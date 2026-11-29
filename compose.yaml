@@ -1,0 +1,36 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: incidentlens
+      POSTGRES_USER: incidentlens
+      POSTGRES_PASSWORD: incidentlens
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidentlens -d incidentlens"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports: ["${INCIDENTLENS_DB_PORT:-5433}:5432"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+  api:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: sh -c "../.venv/bin/alembic upgrade head && ../.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://incidentlens:incidentlens@db:5432/incidentlens
+      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:-change-me-in-production}
+    depends_on: {db: {condition: service_healthy}}
+    ports: ["${INCIDENTLENS_API_PORT:-8000}:8000"]
+  worker:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: ../.venv/bin/python -m app.worker
+    environment:
+      DATABASE_URL: postgresql+asyncpg://incidentlens:incidentlens@db:5432/incidentlens
+    depends_on: {db: {condition: service_healthy}}
+  frontend:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    depends_on: [api]
+    ports: ["${INCIDENTLENS_FRONTEND_PORT:-5173}:5173"]
+volumes:
+  postgres_data:

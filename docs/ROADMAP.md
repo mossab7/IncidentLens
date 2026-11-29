@@ -14,11 +14,11 @@ Status legend: `todo`, `active`, `done`, `blocked`, `unverified`.
 
 | Task | Tier | Acceptance criteria | Dependencies | Status |
 | --- | --- | --- | --- | --- |
-| Compose platform | MUST | API, worker, Postgres+pgvector, frontend start from a clean clone | P0 | todo |
-| Backend foundation | MUST | Migration, readiness, correlation logs, metrics, workspace auth, incident CRUD | Compose | todo |
-| Alert ingestion | MUST | Authenticated Alertmanager webhook is idempotent and creates/deduplicates incidents | Backend | todo |
-| Investigation loop | MUST | Persistent/recoverable job runs deterministic provider through real tools/evidence pipeline | Backend | todo |
-| Live UI | MUST | User can authenticate and follow an investigation via SSE | API | todo |
+| Compose platform | MUST | API, worker, Postgres+pgvector, frontend start from a clean clone | P0 | active |
+| Backend foundation | MUST | Migration, readiness, correlation logs, metrics, workspace auth, incident CRUD | Compose | active |
+| Alert ingestion | MUST | Authenticated Alertmanager webhook is idempotent and creates/deduplicates incidents | Backend | active |
+| Investigation loop | MUST | Persistent/recoverable job runs deterministic provider through real tools/evidence pipeline | Backend | active |
+| Live UI | MUST | User can authenticate and follow an investigation via SSE | API | active |
 | Phase gate | MUST | Unit/integration/end-to-end full flow green and documented | All P1 tasks | todo |
 
 ## Phase 2 — Integrations and knowledge
