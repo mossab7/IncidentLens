@@ -2,6 +2,9 @@ import os
 from collections.abc import AsyncIterator
 
 import pytest
+from app.db import get_session
+from app.main import app
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
@@ -42,3 +45,21 @@ async def isolated_database(
         )
         await session.commit()
     yield
+
+
+@pytest.fixture
+async def api_client(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> AsyncIterator[AsyncClient]:
+    async def override_session() -> AsyncIterator[AsyncSession]:
+        async with session_factory() as session:
+            yield session
+
+    app.dependency_overrides[get_session] = override_session
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://incidentlens.test"
+        ) as client:
+            yield client
+    finally:
+        app.dependency_overrides.clear()

@@ -244,7 +244,12 @@ async def alertmanager_webhook(
         raise HTTPException(status_code=422, detail="alerts must be a list")
     results: list[dict[str, object]] = []
     for raw_alert in alerts:
-        alert = dict(raw_alert) if isinstance(raw_alert, dict) else {}
+        if not isinstance(raw_alert, dict):
+            raise HTTPException(status_code=422, detail="each alert must be an object")
+        raw_labels = raw_alert.get("labels", {})
+        if not isinstance(raw_labels, dict):
+            raise HTTPException(status_code=422, detail="alert labels must be an object")
+        alert = dict(raw_alert)
         alert.setdefault("status", payload.get("status", "firing"))
         incident, deduplicated, resolved = await apply_alert(session, workspace.id, alert)
         results.append(

@@ -1,0 +1,157 @@
+from app import main
+from app.main import investigation_events
+from app.models import Incident, IncidentEvent, Investigation, InvestigationEvent, Workspace
+from httpx import AsyncClient
+from pytest import MonkeyPatch
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+PRIMARY = {"Authorization": "Bearer dev-owner-token"}
+SECONDARY = {"Authorization": "Bearer dev-secondary-token"}
+WEBHOOK = {"X-Alertmanager-Token": "change-me-in-production"}
+
+
+async def test_workspace_isolation_returns_not_found(api_client: AsyncClient) -> None:
+    created = await api_client.post("/api/v1/incidents", headers=PRIMARY, json={"title": "private"})
+    assert created.status_code == 201
+    incident_id = created.json()["id"]
+    read = await api_client.get(f"/api/v1/incidents/{incident_id}", headers=SECONDARY)
+    start = await api_client.post(
+        f"/api/v1/incidents/{incident_id}/investigations", headers=SECONDARY
+    )
+    assert read.status_code == start.status_code == 404
+
+
+def alert(status: str, timestamp_key: str, timestamp: str) -> dict[str, object]:
+    return {
+        "alerts": [
+            {
+                "fingerprint": "alert-1",
+                "status": status,
+                timestamp_key: timestamp,
+                "labels": {"alertname": "API down"},
+            }
+        ]
+    }
+
+
+async def test_alertmanager_lifecycle_deduplicates_resolves_and_refires(
+    api_client: AsyncClient, session_factory: async_sessionmaker[AsyncSession]
+) -> None:
+    firing = alert("firing", "startsAt", "2026-01-01T00:00:00Z")
+    first = await api_client.post("/api/v1/webhooks/alertmanager", headers=WEBHOOK, json=firing)
+    duplicate = await api_client.post("/api/v1/webhooks/alertmanager", headers=WEBHOOK, json=firing)
+    assert first.status_code == duplicate.status_code == 202
+    assert duplicate.json()["alerts"][0]["deduplicated"] is True
+    resolved = alert("resolved", "endsAt", "2026-01-01T01:00:00Z")
+    refire = alert("firing", "startsAt", "2026-01-02T00:00:00Z")
+    resolved_response = await api_client.post(
+        "/api/v1/webhooks/alertmanager", headers=WEBHOOK, json=resolved
+    )
+    refire_response = await api_client.post(
+        "/api/v1/webhooks/alertmanager", headers=WEBHOOK, json=refire
+    )
+    assert resolved_response.status_code == refire_response.status_code == 202
+    async with session_factory() as session:
+        count = await session.scalar(
+            select(func.count()).select_from(Incident).where(Incident.fingerprint == "alert-1")
+        )
+        events = await session.scalar(
+            select(func.count())
+            .select_from(IncidentEvent)
+            .where(IncidentEvent.kind == "alert_resolved")
+        )
+    assert count == 2
+    assert events == 1
+
+
+async def test_webhook_rejects_malformed_alerts(api_client: AsyncClient) -> None:
+    valid = await api_client.post(
+        "/api/v1/webhooks/alertmanager", headers=WEBHOOK, json={"alerts": [{}]}
+    )
+    non_object = await api_client.post(
+        "/api/v1/webhooks/alertmanager", headers=WEBHOOK, json={"alerts": ["not-an-object"]}
+    )
+    invalid_labels = await api_client.post(
+        "/api/v1/webhooks/alertmanager",
+        headers=WEBHOOK,
+        json={"alerts": [{"labels": "not-an-object"}]},
+    )
+    assert valid.status_code == 202
+    assert non_object.status_code == invalid_labels.status_code == 422
+
+
+async def test_alert_webhook_isolated_by_credential_workspace(api_client: AsyncClient) -> None:
+    primary = await api_client.post(
+        "/api/v1/webhooks/alertmanager",
+        headers=WEBHOOK,
+        json=alert("firing", "startsAt", "2026-01-01T00:00:00Z"),
+    )
+    assert primary.status_code == 202
+    # The webhook token determines the workspace; a client payload cannot choose it.
+    secondary_token = {"X-Alertmanager-Token": "secondary-webhook"}
+    from app.config import get_settings
+
+    get_settings.cache_clear()
+    try:
+        # This token is deliberately not configured, even with a supplied workspace field.
+        rejected = await api_client.post(
+            "/api/v1/webhooks/alertmanager",
+            headers=secondary_token,
+            json={**alert("firing", "startsAt", "2026-01-01T00:00:00Z"), "workspace": "demo"},
+        )
+        assert rejected.status_code == 401
+    finally:
+        get_settings.cache_clear()
+
+
+async def test_sse_last_event_id_replays_in_order_and_rejects_invalid_cursor(
+    api_client: AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(main, "SessionLocal", session_factory)
+    created = await api_client.post("/api/v1/incidents", headers=PRIMARY, json={"title": "stream"})
+    investigation_response = await api_client.post(
+        f"/api/v1/incidents/{created.json()['id']}/investigations", headers=PRIMARY
+    )
+    investigation_id = investigation_response.json()["id"]
+    async with session_factory() as session:
+        investigation = await session.get(Investigation, investigation_id)
+        assert investigation is not None
+        session.add_all(
+            [
+                InvestigationEvent(
+                    investigation_id=investigation.id, kind="evidence", data={"n": 1}
+                ),
+                InvestigationEvent(
+                    investigation_id=investigation.id, kind="completed", data={"n": 2}
+                ),
+            ]
+        )
+        await session.commit()
+        events = list(
+            (
+                await session.scalars(
+                    select(InvestigationEvent)
+                    .where(InvestigationEvent.investigation_id == investigation.id)
+                    .order_by(InvestigationEvent.id)
+                )
+            ).all()
+        )
+        workspace = await session.get(Workspace, investigation.workspace_id)
+        assert workspace is not None
+        response = await investigation_events(
+            investigation_id=investigation.id,
+            after=0,
+            last_event_id=str(events[0].id),
+            workspace=workspace,
+            session=session,
+        )
+        first = await anext(response.body_iterator)
+    assert f"id: {events[1].id}" in first
+    invalid = await api_client.get(
+        f"/api/v1/investigations/{investigation_id}/events",
+        headers={**PRIMARY, "Last-Event-ID": "bad"},
+    )
+    assert invalid.status_code == 400

@@ -29,7 +29,12 @@ async def process_one() -> bool:
             )
         )
         await session.commit()
-        incident = await session.get(Incident, investigation.incident_id)
+        incident = await session.scalar(
+            select(Incident).where(
+                Incident.id == investigation.incident_id,
+                Incident.workspace_id == investigation.workspace_id,
+            )
+        )
         if incident is None:
             investigation.status = "failed"
             await session.commit()
