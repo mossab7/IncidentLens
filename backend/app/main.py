@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.cors import CORSMiddleware
@@ -236,9 +237,14 @@ async def alertmanager_webhook(
         raise HTTPException(status_code=401, detail="invalid webhook token")
     workspace = await session.scalar(select(Workspace).where(Workspace.slug == workspace_slug))
     if workspace is None:
-        workspace = Workspace(slug=workspace_slug)
-        session.add(workspace)
-        await session.flush()
+        await session.execute(
+            insert(Workspace)
+            .values(slug=workspace_slug)
+            .on_conflict_do_nothing(index_elements=[Workspace.slug])
+        )
+        workspace = await session.scalar(select(Workspace).where(Workspace.slug == workspace_slug))
+        if workspace is None:  # pragma: no cover - PostgreSQL insert/select invariant
+            raise HTTPException(status_code=500, detail="workspace creation failed")
     alerts = payload.get("alerts", [])
     if not isinstance(alerts, list):
         raise HTTPException(status_code=422, detail="alerts must be a list")

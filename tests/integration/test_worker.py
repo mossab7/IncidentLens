@@ -1,3 +1,5 @@
+import asyncio
+
 from app.models import Incident, Investigation, Workspace
 from app.worker import process_one
 from pytest import MonkeyPatch
@@ -32,6 +34,32 @@ async def test_worker_claims_once_then_recovers_queue(
         assert result is not None
         assert result.status == "completed"
         assert result.tool_calls == 1
+
+
+async def test_competing_workers_claim_one_investigation(
+    session_factory: async_sessionmaker[AsyncSession], monkeypatch: MonkeyPatch
+) -> None:
+    from app import worker
+
+    monkeypatch.setattr(worker, "SessionLocal", session_factory)
+    async with session_factory() as session:
+        workspace = Workspace(slug="competing-workers")
+        session.add(workspace)
+        await session.flush()
+        incident = Incident(workspace_id=workspace.id, title="contended")
+        session.add(incident)
+        await session.flush()
+        investigation = Investigation(workspace_id=workspace.id, incident_id=incident.id)
+        session.add(investigation)
+        await session.commit()
+
+    results = await asyncio.gather(process_one(), process_one())
+    assert sorted(results) == [False, True]
+    async with session_factory() as session:
+        restored = await session.get(Investigation, investigation.id)
+        assert restored is not None
+        assert restored.status == "completed"
+        assert restored.tool_calls == 1
 
 
 async def test_worker_fails_workspace_mismatched_investigation(

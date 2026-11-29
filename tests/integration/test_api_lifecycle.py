@@ -1,3 +1,5 @@
+import asyncio
+
 from app import main
 from app.main import investigation_events
 from app.models import Incident, IncidentEvent, Investigation, InvestigationEvent, Workspace
@@ -63,6 +65,25 @@ async def test_alertmanager_lifecycle_deduplicates_resolves_and_refires(
         )
     assert count == 2
     assert events == 1
+
+
+async def test_concurrent_duplicate_deliveries_create_one_incident(
+    api_client: AsyncClient, session_factory: async_sessionmaker[AsyncSession]
+) -> None:
+    """Database uniqueness and advisory locking serialize independent deliveries."""
+    payload = alert("firing", "startsAt", "2026-02-01T00:00:00Z")
+    responses = await asyncio.gather(
+        *[
+            api_client.post("/api/v1/webhooks/alertmanager", headers=WEBHOOK, json=payload)
+            for _ in range(4)
+        ]
+    )
+    assert all(response.status_code == 202 for response in responses)
+    async with session_factory() as session:
+        count = await session.scalar(
+            select(func.count()).select_from(Incident).where(Incident.fingerprint == "alert-1")
+        )
+    assert count == 1
 
 
 async def test_webhook_rejects_malformed_alerts(api_client: AsyncClient) -> None:
