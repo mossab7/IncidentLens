@@ -1,13 +1,21 @@
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Protocol
 
 
-class FakeTelemetryTool:
+class TelemetryProvider(Protocol):
+    """Authorized telemetry capability used by the investigation service."""
+
+    name: str
+
+    async def query_metrics(self, labels: dict[str, str]) -> dict[str, Any]: ...
+
+
+class FakeTelemetryProvider:
     """Demo-only telemetry adapter; its output is normal evidence, never a final finding."""
 
     name = "query_metrics"
 
-    async def run(self, labels: dict[str, str]) -> dict[str, Any]:
+    async def query_metrics(self, labels: dict[str, str]) -> dict[str, Any]:
         service = labels.get("service", "unknown-service")
         return {"service": service, "error_rate": 0.24, "window": "5m", "source": "fake-telemetry"}
 
@@ -17,8 +25,8 @@ async def deterministic_investigation(
 ) -> tuple[list[dict[str, object]], dict[str, object]]:
     if max_tool_calls < 1:
         raise ValueError("max_tool_calls must be positive")
-    tool = FakeTelemetryTool()
-    observation = await tool.run(labels)
+    tool: TelemetryProvider = FakeTelemetryProvider()
+    observation = await tool.query_metrics(labels)
     evidence_id = "ev_metrics_1"
     evidence = {
         "id": evidence_id,

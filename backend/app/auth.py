@@ -17,17 +17,14 @@ async def workspace_for_request(
     session: AsyncSession = Depends(get_session),
 ) -> Workspace:
     settings = get_settings()
-    if (
-        credentials is None
-        or credentials.scheme.lower() != "bearer"
-        or credentials.credentials != settings.dev_owner_token
-    ):
+    if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=401, detail="valid bearer token required")
-    workspace = await session.scalar(
-        select(Workspace).where(Workspace.slug == settings.workspace_slug)
-    )
+    workspace_slug = settings.token_map(settings.dev_workspace_tokens).get(credentials.credentials)
+    if workspace_slug is None:
+        raise HTTPException(status_code=401, detail="valid bearer token required")
+    workspace = await session.scalar(select(Workspace).where(Workspace.slug == workspace_slug))
     if workspace is None:
-        workspace = Workspace(id=uuid.uuid4(), slug=settings.workspace_slug)
+        workspace = Workspace(id=uuid.uuid4(), slug=workspace_slug)
         session.add(workspace)
         await session.commit()
         await session.refresh(workspace)

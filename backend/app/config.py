@@ -8,11 +8,18 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://incidentlens:incidentlens@db:5432/incidentlens"
     webhook_token: str = "change-me-in-production"
-    dev_owner_token: str = "dev-owner-token"
-    workspace_slug: str = "demo"
+    # Development-only credential maps.  Workspace identity is derived from the
+    # credential, never accepted from a request header or JSON payload.
+    dev_workspace_tokens: str = "dev-owner-token:demo,dev-secondary-token:secondary"
+    webhook_workspace_tokens: str = "change-me-in-production:demo"
     investigation_poll_seconds: float = 1.0
     max_investigation_seconds: int = 60
     max_tool_calls: int = 8
+
+    @staticmethod
+    def token_map(value: str) -> dict[str, str]:
+        pairs = (part.strip().split(":", 1) for part in value.split(",") if part.strip())
+        return {token: workspace for token, workspace in pairs if token and workspace}
 
 
 @lru_cache

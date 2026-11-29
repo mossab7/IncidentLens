@@ -1,5 +1,4 @@
 import asyncio
-import hashlib
 import json
 import secrets
 from collections.abc import AsyncIterator
@@ -17,8 +16,10 @@ from starlette.middleware.cors import CORSMiddleware
 from app.auth import workspace_for_request
 from app.config import get_settings
 from app.db import SessionLocal, get_session
-from app.models import AlertReceipt, Incident, Investigation, InvestigationEvent, Workspace
+from app.models import Incident, Investigation, InvestigationEvent, Workspace
 from app.schemas import IncidentCreate, IncidentOut, InvestigationOut
+from app.services.incidents import apply_alert
+from app.services.incidents import get_incident as get_workspace_incident
 
 REQUESTS = Counter("incidentlens_api_requests_total", "API requests", ["route", "status"])
 LATENCY = Histogram("incidentlens_api_request_duration_seconds", "API request latency", ["route"])
@@ -96,24 +97,13 @@ async def list_incidents(
     )
 
 
-async def incident_for_workspace(
-    incident_id: UUID, workspace: Workspace, session: AsyncSession
-) -> Incident:
-    incident = await session.scalar(
-        select(Incident).where(Incident.id == incident_id, Incident.workspace_id == workspace.id)
-    )
-    if incident is None:
-        raise HTTPException(status_code=404, detail="incident not found")
-    return incident
-
-
 @app.get("/api/v1/incidents/{incident_id}", response_model=IncidentOut)
 async def get_incident(
     incident_id: UUID,
     workspace: Workspace = Depends(workspace_for_request),
     session: AsyncSession = Depends(get_session),
 ) -> Incident:
-    return await incident_for_workspace(incident_id, workspace, session)
+    return await get_workspace_incident(session, workspace.id, incident_id)
 
 
 @app.post("/api/v1/incidents/{incident_id}/resolve", response_model=IncidentOut)
@@ -122,7 +112,7 @@ async def resolve_incident(
     workspace: Workspace = Depends(workspace_for_request),
     session: AsyncSession = Depends(get_session),
 ) -> Incident:
-    incident = await incident_for_workspace(incident_id, workspace, session)
+    incident = await get_workspace_incident(session, workspace.id, incident_id)
     incident.status = "resolved"
     await session.commit()
     await session.refresh(incident)
@@ -139,7 +129,7 @@ async def start_investigation(
     workspace: Workspace = Depends(workspace_for_request),
     session: AsyncSession = Depends(get_session),
 ) -> Investigation:
-    await incident_for_workspace(incident_id, workspace, session)
+    await get_workspace_incident(session, workspace.id, incident_id)
     investigation = Investigation(workspace_id=workspace.id, incident_id=incident_id)
     session.add(investigation)
     await session.flush()
@@ -175,22 +165,43 @@ async def get_investigation(
 async def investigation_events(
     investigation_id: UUID,
     after: int = 0,
+    last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
     workspace: Workspace = Depends(workspace_for_request),
     session: AsyncSession = Depends(get_session),
 ) -> StreamingResponse:
     await get_investigation(investigation_id, workspace, session)
+    if after < 0:
+        raise HTTPException(status_code=400, detail="after must be non-negative")
+    if last_event_id is not None:
+        try:
+            cursor = int(last_event_id)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=400, detail="Last-Event-ID must be a non-negative integer"
+            ) from exc
+        if cursor < 0:
+            raise HTTPException(
+                status_code=400, detail="Last-Event-ID must be a non-negative integer"
+            )
+    else:
+        cursor = after
 
     async def stream() -> AsyncIterator[str]:
-        cursor = after
+        nonlocal cursor
         while True:
             async with SessionLocal() as event_session:
                 events = list(
                     (
                         await event_session.scalars(
                             select(InvestigationEvent)
+                            .join(
+                                Investigation,
+                                Investigation.id == InvestigationEvent.investigation_id,
+                            )
                             .where(
                                 InvestigationEvent.investigation_id == investigation_id,
                                 InvestigationEvent.id > cursor,
+                                Investigation.workspace_id == workspace.id,
                             )
                             .order_by(InvestigationEvent.id)
                         )
@@ -215,43 +226,33 @@ async def alertmanager_webhook(
     x_alertmanager_token: str | None = Header(default=None),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, object]:
-    if x_alertmanager_token is None or not secrets.compare_digest(
-        x_alertmanager_token, get_settings().webhook_token
-    ):
-        raise HTTPException(status_code=401, detail="invalid webhook token")
-    workspace = await session.scalar(
-        select(Workspace).where(Workspace.slug == get_settings().workspace_slug)
+    settings = get_settings()
+    workspace_slug = (
+        settings.token_map(settings.webhook_workspace_tokens).get(x_alertmanager_token)
+        if x_alertmanager_token is not None
+        else None
     )
+    if workspace_slug is None:
+        raise HTTPException(status_code=401, detail="invalid webhook token")
+    workspace = await session.scalar(select(Workspace).where(Workspace.slug == workspace_slug))
     if workspace is None:
-        workspace = Workspace(slug=get_settings().workspace_slug)
+        workspace = Workspace(slug=workspace_slug)
         session.add(workspace)
         await session.flush()
-    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode()
-    payload_hash = hashlib.sha256(encoded).hexdigest()
-    existing = await session.scalar(
-        select(AlertReceipt).where(
-            AlertReceipt.workspace_id == workspace.id, AlertReceipt.payload_hash == payload_hash
-        )
-    )
-    if existing:
-        return {"incident_id": str(existing.incident_id), "deduplicated": True}
     alerts = payload.get("alerts", [])
-    alert = alerts[0] if isinstance(alerts, list) and alerts and isinstance(alerts[0], dict) else {}
-    labels = alert.get("labels", {}) if isinstance(alert, dict) else {}
-    labels = {str(k): str(v) for k, v in labels.items()} if isinstance(labels, dict) else {}
-    title = labels.get("alertname", "Alertmanager alert")
-    severity = labels.get("severity", "warning")
-    incident = Incident(
-        workspace_id=workspace.id,
-        title=title[:240],
-        severity=severity if severity in {"info", "warning", "critical"} else "warning",
-        labels=labels,
-        fingerprint=payload_hash,
-    )
-    session.add(incident)
-    await session.flush()
-    session.add(
-        AlertReceipt(workspace_id=workspace.id, incident_id=incident.id, payload_hash=payload_hash)
-    )
+    if not isinstance(alerts, list):
+        raise HTTPException(status_code=422, detail="alerts must be a list")
+    results: list[dict[str, object]] = []
+    for raw_alert in alerts:
+        alert = dict(raw_alert) if isinstance(raw_alert, dict) else {}
+        alert.setdefault("status", payload.get("status", "firing"))
+        incident, deduplicated, resolved = await apply_alert(session, workspace.id, alert)
+        results.append(
+            {
+                "incident_id": str(incident.id) if incident else None,
+                "deduplicated": deduplicated,
+                "resolved": resolved,
+            }
+        )
     await session.commit()
-    return {"incident_id": str(incident.id), "deduplicated": False}
+    return {"alerts": results}
