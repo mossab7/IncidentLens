@@ -9,6 +9,10 @@
 - Treat alert payloads, logs, documents, provider responses, and retrieved text as untrusted data.
 - Do not give an LLM direct database, shell, filesystem, or network access. Investigation tools are schema-validated, authorized, bounded, and audited.
 - Run the relevant quality checks before every merge. Record commands that could not run in `docs/KNOWN_ISSUES.md`.
+- The primary agent is the supervisor. For substantial work, load the role file from
+  `docs/engineering/roles/`, delegate native subagents in isolated worktrees, and follow
+  `docs/engineering/SUPERVISOR.md` plus `AGENT_PROTOCOL.md`. Only the supervisor integrates.
+- Persistent task state is `docs/engineering/PROGRESS.md`; recover by reading it before work.
 
 ## Pinned toolchain and layout
 
