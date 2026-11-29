@@ -28,6 +28,7 @@ uv run ruff check backend tests
 uv run ruff format --check backend tests
 uv run mypy backend
 uv run pytest
+make test-integration
 pnpm --dir frontend install --frozen-lockfile
 pnpm --dir frontend lint
 pnpm --dir frontend test --run

@@ -28,6 +28,7 @@ ignore = ["B008"] # FastAPI dependency declarations use callable defaults by des
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+markers = ["integration: requires real PostgreSQL with pgvector"]
 
 [tool.mypy]
 python_version = "3.11"

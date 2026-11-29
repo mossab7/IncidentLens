@@ -1,0 +1,44 @@
+import os
+from collections.abc import AsyncIterator
+
+import pytest
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+
+@pytest.fixture(scope="session")
+def test_database_url() -> str:
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url or not url.startswith("postgresql+asyncpg://"):
+        pytest.fail(
+            "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+        )
+    return url
+
+
+@pytest.fixture
+async def session_factory(
+    test_database_url: str,
+) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    engine = create_async_engine(test_database_url, pool_pre_ping=True)
+    try:
+        async with engine.begin() as connection:
+            await connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        yield async_sessionmaker(engine, expire_on_commit=False)
+    finally:
+        await engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+async def isolated_database(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> AsyncIterator[None]:
+    async with session_factory() as session:
+        await session.execute(
+            text(
+                "TRUNCATE investigation_events, alert_receipts, investigations, incidents, "
+                "workspaces RESTART IDENTITY CASCADE"
+            )
+        )
+        await session.commit()
+    yield
