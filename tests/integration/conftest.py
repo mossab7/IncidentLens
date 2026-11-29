@@ -35,7 +35,11 @@ async def session_factory(
 @pytest.fixture(autouse=True)
 async def isolated_database(
     session_factory: async_sessionmaker[AsyncSession],
+    request: pytest.FixtureRequest,
 ) -> AsyncIterator[None]:
+    if request.node.get_closest_marker("migration_lifecycle"):
+        yield
+        return
     async with session_factory() as session:
         await session.execute(
             text(
