@@ -1184,3 +1184,14 @@ FAILURE CATEGORY: test-harness security exposure; verification infrastructure fa
 ATTEMPTS: 1 of 3 repairs; no reset
 NEXT ACTION: Narrow loopback port fix; reconstruct cleanly onto latest integration head; fresh tester/reviewer using explicit isolated Docker bridge and pinned frontend image.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:56 UTC reviewer finding recorded and repair dispatched.
+
+TASK: IL-P3-GRAFANA rejected-candidate tester result
+AGENT: grafana_clean_tester (COMPLETED, FAIL/NOT APPROVED); reviewer rejected; p3_grafana_implementer (REPAIRING attempt 1/3)
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (tester result collected; no candidate state transition)
+CANDIDATE SHA: 056efb1091c5764c20992eb04e0b924fd2518bdd remains REJECTED and unmerged
+VERIFICATION: Tester confirmed not approved because reviewer found loopback binding issue. Ruff, mypy, 45 focused tests, and frontend lint/type/build passed; API integration test setup lacked `TEST_DATABASE_URL`; per supervisor no full gate/E2E was run on rejected candidate. Logs/report under `docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/`.
+FAILURE CATEGORY: test-harness security exposure; tester infra setup incomplete
+ATTEMPTS: 1 of 3
+NEXT ACTION: Finish loopback repair and fixture validation, then clean transplant onto latest integration head and fresh exact-SHA full gates.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:58 UTC rejected tester report persisted.

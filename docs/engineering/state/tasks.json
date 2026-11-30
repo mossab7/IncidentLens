@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:56:00Z",
+  "updated_at": "2026-11-30T23:58:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -598,7 +598,7 @@
       "candidate_commit": "056efb1091c5764c20992eb04e0b924fd2518bdd",
       "repair_count": 1,
       "blockers": [],
-      "next_action": "Bind the fixture Grafana host port to 127.0.0.1 because it uses a known admin password; retain all provider/application behavior. Then cleanly reconstruct onto current integration head and rerun independent exact-SHA gates using explicit Docker networks.",
+      "next_action": "Finish loopback binding repair, rerun task-owned Grafana fixture, cleanly reconstruct onto latest integration head, then fresh exact-SHA tester/reviewer full gates.",
       "assigned_agent": "p3_grafana_implementer (repair attempt 1/3); independent tester finishing infrastructure report",
       "acceptance_criteria": [
         "Server-only GRAFANA_URL, browser-only trusted GRAFANA_PUBLIC_URL, explicit allowed CIDRs, SecretStr API key, workspace-slug-to-dashboard-UID allowlist, and explicit variable-label allowlist are validated; missing/invalid config returns stable unavailable response and no links.",
@@ -642,9 +642,9 @@
           "candidate_sha": "056efb1091c5764c20992eb04e0b924fd2518bdd",
           "category": "test-harness security exposure",
           "signature": "test harness security + Grafana port binding | admin service published on all host interfaces with known fixture password",
-          "tester": "pending; infrastructure setup failures observed",
+          "tester": "FAIL/NOT APPROVED: candidate rejected; Ruff/mypy/45 focused tests/frontend lint/type/build passed; API integration had no TEST_DATABASE_URL; no full gate/E2E run on rejected candidate.",
           "reviewer": "REJECTED",
-          "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/reviewer.md",
+          "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/",
           "summary": "Grafana fixture binds host port on all interfaces while using known admin password; bind to loopback."
         }
       ],
@@ -652,7 +652,7 @@
         "status": "REVIEWER_REJECTED_TESTER_INFRA_FAILURE_PENDING",
         "candidate_sha": "056efb1091c5764c20992eb04e0b924fd2518bdd",
         "reviewer": "REJECTED: bind fixture port 127.0.0.1 because fixture uses known admin password.",
-        "tester": "Not pass: host Compose default address pools exhausted; host corepack unavailable; corrected exact test still pending.",
+        "tester": "FAIL/NOT APPROVED; no full gate on rejected candidate. Focused provider/backend checks and frontend lint/type/build passed; API integration missing TEST_DATABASE_URL.",
         "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/"
       },
       "candidate_history": [
