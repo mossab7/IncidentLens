@@ -687,3 +687,15 @@ FAILURE CATEGORY: architecture defect; evidence validation defect; UI reference 
 ATTEMPTS: 2 of 3 repair attempts
 NEXT ACTION: Require explicit stream terminal markers; enforce citations or explicit insufficiency; render valid citation targets; add tests and rerun focused PG/HTTP/Compose/browser gates before a new candidate.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:26 UTC independent review rejected exact candidate; repair dispatched.
+
+
+TASK: ORCH-STATE-DB-MIGRATION
+AGENT: orch_state_db_final_tester (COMPLETED, PASS); orch_state_db_final_reviewer (RUNNING)
+PREVIOUS STATE: TESTING
+NEW STATE: REVIEWING
+CANDIDATE SHA: cff325b9c62c3c8f88c9a88cca910710b4e8f071; rejected commits 4f75ca43 and c9ecee7 are not ancestors
+VERIFICATION: Independent tester PASS: focused tests 9; bounded project tests 73; Ruff/format; POSIX and Windows absolute evidence suffix bypass, relative valid path, traversal, symlink and URL handling; concurrent import and stale rejection; corrupted restore preserves both files; disposable CLI import/validate/graph/transition/export/restore and DB ignore. One existing pending-task teardown warning after provider timeout. Reviewer pending. Evidence log under docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/cff325b9c62c3c8f88c9a88cca910710b4e8f071/.
+FAILURE CATEGORY: none on final candidate; two repair attempts used
+ATTEMPTS: 2 of 2 repairs
+NEXT ACTION: Collect reviewer approval, then integrate exact candidate and run full verification.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:27 UTC independent final SQLite tester passed.

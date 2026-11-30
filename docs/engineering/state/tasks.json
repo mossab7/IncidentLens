@@ -161,7 +161,7 @@
       "id": "ORCH-STATE-DB-MIGRATION",
       "title": "SQLite task state import/export",
       "priority": "P0",
-      "state": "TESTING",
+      "state": "REVIEWING",
       "dependencies": [],
       "base_commit": "05ab8d28ccfb1b97d5398c7536231a64f04fbd45",
       "candidate_commit": "cff325b9c62c3c8f88c9a88cca910710b4e8f071",
@@ -176,10 +176,10 @@
         "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
       ],
       "blockers": [],
-      "next_action": "Fresh tester verify POSIX/Windows absolute path bypass and all lifecycle criteria on exact SHA; obtain reviewer approval; then integrate exact clean-ancestry candidate and run full project gate.",
+      "next_action": "Collect independent exact-SHA review; if approved, integrate exact clean-ancestry candidate and run full project verification gate.",
       "execution_budget_seconds": 3600,
       "repair_budget": 2,
-      "assigned_agent": "orch_state_db_final_tester and independent reviewer",
+      "assigned_agent": "orch_state_db_final_reviewer",
       "rejected_candidates": [
         "4f75ca43aebd9903700b2ec80e0406c4445b5c6b",
         "c9ecee7d96f24ad65859cdb959982e8df808d686"
@@ -203,9 +203,10 @@
         }
       ],
       "verification": {
-        "status": "PENDING_INDEPENDENT_TEST_AND_REVIEW",
+        "status": "TESTER_PASS_REVIEW_PENDING",
         "candidate_sha": "cff325b9c62c3c8f88c9a88cca910710b4e8f071",
-        "source_patch_sha": "42926f59bed016ad6ad232e2f40c68b4c85363a2"
+        "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/cff325b9c62c3c8f88c9a88cca910710b4e8f071",
+        "summary": "Independent tester PASSed focused 9 tests, 73 unit tests, Ruff/format, POSIX+Windows absolute/traversal/symlink/URL validation, concurrent import, corrupted restore and disposable CLI lifecycle. Rejected candidates not ancestors."
       },
       "current_base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
       "candidate_history": [
@@ -220,7 +221,7 @@
         },
         {
           "sha": "cff325b9c62c3c8f88c9a88cca910710b4e8f071",
-          "status": "final repair candidate; independent gates pending",
+          "status": "independent tester PASS; reviewer pending",
           "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
         }
       ]
