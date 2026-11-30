@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:02:00Z",
+  "updated_at": "2026-11-30T23:04:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -639,12 +639,12 @@
       "id": "ORCH-STATE-SNAPSHOT-RECOVERY",
       "title": "Use one immutable source snapshot for SQLite import and backup",
       "priority": "P0",
-      "state": "IMPLEMENTING",
+      "state": "TESTING",
       "dependencies": [],
       "recovery_parent": "ORCH-STATE-DB-MIGRATION",
       "recovery_depth": 1,
       "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
-      "candidate_commit": "29f14f815fcd3c8eb48df42fadcbb447529c029e",
+      "candidate_commit": "93cce9e5b76797308dbafc783ac9e9692d5eabf0",
       "repair_count": 1,
       "repair_budget": 2,
       "acceptance_criteria": [
@@ -669,14 +669,14 @@
         "checksum and unchanged-source roundtrip tests",
         "candidate commit and independent evidence"
       ],
-      "assigned_agent": "orchestrator_state_migration_implementer (clean rebuild from original base)",
-      "next_action": "Rebuild clean from 5316b7c without rejected candidate ancestry; add a cross-process state-operation lock held from capture through SQLite commit and lock-aware import/export/restore; verify lock contention and rollback with bounded process test.",
+      "assigned_agent": "independent tester pending; reviewer pending capacity",
+      "next_action": "Independently test exact candidate 93cce9e, then review exact SHA; verify clean parent/base and assess non-cooperating direct-writer limitation against acceptance.",
       "execution_budget_seconds": 1800,
       "verification": {
-        "status": "TESTER_PASS_REVIEWER_REJECTED",
-        "tester": "10 focused tests passed; Ruff check/format and diff check passed; mutation/backup, rollback, restore, Windows path protections inspected.",
-        "reviewer": "REJECTED high: source mutation after final signature check and before SQLite commit can leave authority/task state committed from captured stale bytes.",
-        "evidence": "docs/engineering/evidence/ORCH-STATE-SNAPSHOT-RECOVERY/29f14f815fcd3c8eb48df42fadcbb447529c029e/"
+        "status": "IMPLEMENTER_PASS_INDEPENDENT_GATES_PENDING",
+        "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
+        "implementer": "11 focused tests and 75 project nonintegration tests passed; Ruff check/format, diff checks, and disposable CLI import/validate/graph/export/restore roundtrip passed. Cross-process lock test denies concurrent restore without source writes.",
+        "limitation": "Lock is cooperative across state CLI commands. Direct non-cooperating source edits during import are documented as unsupported; exact acceptance still requires reviewer assessment."
       },
       "failure_history": [
         {
@@ -692,6 +692,11 @@
         {
           "sha": "29f14f815fcd3c8eb48df42fadcbb447529c029e",
           "status": "REJECTED by reviewer; preserved and not integrated; useful implementation to reconstruct only as patch",
+          "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
+        },
+        {
+          "sha": "93cce9e5b76797308dbafc783ac9e9692d5eabf0",
+          "status": "implementer checks pass; independent tester/reviewer pending",
           "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
         }
       ],

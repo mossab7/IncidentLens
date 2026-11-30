@@ -931,3 +931,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0
 NEXT ACTION: Dispatch isolated implementer from current integration head when verification capacity permits; preserve project scope and independent exact-SHA gates.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:02 UTC architecture delivered and task made READY.
+
+TASK: ORCH-STATE-SNAPSHOT-RECOVERY
+AGENT: orchestrator_state_migration_implementer (COMPLETED; repair attempt 1/2); independent tester pending; independent reviewer pending capacity
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: 93cce9e5b76797308dbafc783ac9e9692d5eabf0 (direct parent exact clean base 5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00; no rejected ancestry)
+VERIFICATION: Implementer reports 11 focused tests, 75 project nonintegration tests, Ruff check/format, diff checks, disposable CLI import/validate/graph/export/restore byte-equality pass. Cross-process lock test proves concurrent lock-aware restore fails busy without modifying files. Snapshot change during backup rolls back. Docs specify lock and direct-edit restriction. The original acceptance’s unqualified source-mutation condition may extend to non-cooperating direct writers; reviewer must assess explicitly and must not treat the documented limit as satisfying that broader requirement.
+FAILURE CATEGORY: prior data integrity race addressed for lock-aware state operations; arbitrary external writer semantics unresolved
+ATTEMPTS: 1 of 2 recovery-child repairs; parent remains exhausted at 2/2
+NEXT ACTION: Fresh tester/reviewer exact-SHA checks; no integration until acceptance interpretation and all criteria pass.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:04 UTC clean lock-protocol candidate committed.
