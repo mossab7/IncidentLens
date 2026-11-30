@@ -771,3 +771,15 @@ FAILURE CATEGORY: none on clean candidate; prior two HIGH findings addressed in 
 ATTEMPTS: 2 of 3 repairs
 NEXT ACTION: Fresh tester and reviewer inspect exact bb1 SHA; then merge and run full integrated gate.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:35 UTC clean chat candidate committed.
+
+
+TASK: IL-P5-INVESTIGATION-EVAL / INTEGRATED GATE
+AGENT: p5_finding_integration_tester (COMPLETED, PASS); p5_finding_integration_reviewer (COMPLETED, REJECTED metadata); supervisor reconciliation
+PREVIOUS STATE: INTEGRATING
+NEW STATE: REVIEWING (exact integration checkpoint correction required)
+CANDIDATE SHA: source 9b0cc9bddac60916f7d0b92cc2389446ee812a7b; integration merge f453feee8237da08ec916a6990611876be52bf60
+VERIFICATION: Independent exact-SHA `timeout 1200 ./scripts/verify.sh` PASS: 77 unit, 22 PostgreSQL integration, 1 Playwright E2E; strict offline evaluator CLI and 18 targeted evaluator tests pass. Reviewer REJECTED the f453 snapshot because its task tracker still showed APPROVED with merge/full gate pending. The feature patch itself matched approved candidate and rejected commits were absent; evidence in docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/f453feee8237da08ec916a6990611876be52bf60/.
+FAILURE CATEGORY: supervisor persistence/checkpoint defect; task metadata stale at reviewed integration SHA
+ATTEMPTS: no implementation repair consumed; source implementation remains at two of three
+NEXT ACTION: Correct task status/evidence on integration branch, commit checkpoint, run full gate on resulting exact branch HEAD and obtain fresh independent integration review.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:37 UTC tester gate passed; reviewer identified stale integrated checkpoint.

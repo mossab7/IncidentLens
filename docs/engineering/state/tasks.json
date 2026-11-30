@@ -368,7 +368,7 @@
       "id": "IL-P5-INVESTIGATION-EVAL",
       "title": "Deterministic finding and evidence-quality evaluation",
       "priority": "P1",
-      "state": "INTEGRATING",
+      "state": "REVIEWING",
       "dependencies": [
         "IL-P2-RAG",
         "IL-P3-TOOLS"
@@ -377,7 +377,7 @@
       "candidate_commit": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
       "repair_count": 2,
       "blockers": [],
-      "next_action": "Run full scripts/verify.sh and strict evaluator CLI on exact integrated merge SHA; obtain independent integrated review before completion.",
+      "next_action": "Record integrated tester pass and stale-state review finding; review and verify current corrected integration branch HEAD, then mark complete only with fresh approval.",
       "rejected_candidates": [
         "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
         "546b794892e4797a58a689183a2d9791b3e27788"
@@ -405,12 +405,13 @@
         }
       ],
       "verification": {
-        "status": "INTEGRATED_CANDIDATE_GATE_PENDING",
-        "candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
+        "status": "FULL_GATE_PASS_INTEGRATION_REVIEW_STALE_PROGRESS",
+        "source_candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
         "integration_sha": "f453feee8237da08ec916a6990611876be52bf60",
-        "tester": "p5_finding_integration_tester"
+        "tester": "PASS",
+        "reviewer": "REJECTED: task state at exact merge SHA still said APPROVED / pending merge; follow-up current branch state must be re-reviewed."
       },
-      "assigned_agent": "p5_finding_integration_tester; independent integration reviewer pending",
+      "assigned_agent": "supervisor state reconciliation; independent reviewer pending",
       "current_base_commit": "4919a4d0fe5cf88695e4a73e64fd58ba42d071ce",
       "candidate_history": [
         {
