@@ -171,7 +171,7 @@ the JSON snapshot as the authoritative database.
       "priority": "P0",
       "state": "IMPLEMENTING",
       "dependencies": [],
-      "base_commit": "54f98638f865dff05802367a176552324f29f90f",
+      "base_commit": "05ab8d28ccfb1b97d5398c7536231a64f04fbd45",
       "candidate_commit": null,
       "repair_count": 0,
       "acceptance_criteria": [
@@ -500,7 +500,7 @@ TASK: ORCH-STATE-DB-MIGRATION
 AGENT: orchestrator_state_migration_implementer (dispatched)
 PREVIOUS STATE: READY / PLANNED
 NEW STATE: IMPLEMENTING
-CANDIDATE SHA: none; base commit `54f98638f865dff05802367a176552324f29f90f`; local repair budget 2
+CANDIDATE SHA: none; base commit `05ab8d28ccfb1b97d5398c7536231a64f04fbd45`; local repair budget 2
 VERIFICATION: Architect acceptance and tests recorded above. The source task snapshot and progress ledger are backed up in `docs/engineering/state/archive/tasks.pre-reconciliation.2026-11-30.json` and the previous document history; live SQLite remains non-authoritative until independent approval.
 FAILURE CATEGORY: none
 ATTEMPTS: 0 of 2

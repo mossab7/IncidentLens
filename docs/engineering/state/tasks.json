@@ -163,7 +163,7 @@
       "priority": "P0",
       "state": "IMPLEMENTING",
       "dependencies": [],
-      "base_commit": "54f98638f865dff05802367a176552324f29f90f",
+      "base_commit": "05ab8d28ccfb1b97d5398c7536231a64f04fbd45",
       "candidate_commit": null,
       "repair_count": 0,
       "acceptance_criteria": [
