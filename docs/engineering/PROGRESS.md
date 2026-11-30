@@ -579,3 +579,15 @@ FAILURE CATEGORY: none on candidate; prior rejected SHA remains in history
 ATTEMPTS: 1 of 3 repairs
 NEXT ACTION: Dispatch fresh tester and reviewer on exact SHA; verify report/scorer and no network/database/model access, then integrate only after both approve.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:07 UTC corrected candidate committed.
+
+
+TASK: ORCH-STATE-DB-MIGRATION
+AGENT: orch_state_db_repair_tester (COMPLETED); orchestrator_state_migration_implementer (repair attempt 2/2)
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING (attempt 2 of 2)
+CANDIDATE SHA: c9ecee7d96f24ad65859cdb959982e8df808d686 (REJECTED; preserved)
+VERIFICATION: Tester PASSed focused 9 tests, 73 unit tests, Ruff, CLI import/reimport/validate/graph/export/transition/restore/stale rejection, concurrent import, corrupted-backup atomicity, traversal and symlink checks. Tester FAIL: absolute evidence path outside repo was accepted if suffix matched an existing internal evidence path. Reproducible exact probe is in docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/c9ecee7d96f24ad65859cdb959982e8df808d686/tester.log.
+FAILURE CATEGORY: path validation defect; repeated failure signature after incomplete first repair
+ATTEMPTS: 2 of 2 repair attempts
+NEXT ACTION: Use a different parsing strategy: reject absolute input before extracting embedded references; test absolute outside path with matching valid in-repo suffix, traversal and symlink escapes. Freeze a new candidate and run fresh independent verification.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:11 UTC repeated absolute-path escape reproduced and repair strategy changed.

@@ -161,11 +161,11 @@
       "id": "ORCH-STATE-DB-MIGRATION",
       "title": "SQLite task state import/export",
       "priority": "P0",
-      "state": "TESTING",
+      "state": "REPAIRING",
       "dependencies": [],
       "base_commit": "05ab8d28ccfb1b97d5398c7536231a64f04fbd45",
       "candidate_commit": "c9ecee7d96f24ad65859cdb959982e8df808d686",
-      "repair_count": 1,
+      "repair_count": 2,
       "acceptance_criteria": [
         "Back up tasks.json and PROGRESS.md byte-for-byte and record SHA-256 in a migration manifest.",
         "Idempotently import task states, dependencies, candidate/rejected SHAs, repair counters, blockers, next actions and evidence references.",
@@ -176,12 +176,13 @@
         "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
       ],
       "blockers": [],
-      "next_action": "Independently test concurrent imports, checksum-first restore, traversal rejection, CLI lifecycle and suite; obtain fresh reviewer approval before integration.",
+      "next_action": "Repair attempt 2/2: reject absolute evidence paths before regex suffix extraction; add absolute path whose suffix maps to a real internal evidence file, plus relative traversal and symlink probes. Re-run focused and CLI validation; do not repeat suffix-based path filtering.",
       "execution_budget_seconds": 3600,
       "repair_budget": 2,
       "assigned_agent": "independent tester and reviewer",
       "rejected_candidates": [
-        "4f75ca43aebd9903700b2ec80e0406c4445b5c6b"
+        "4f75ca43aebd9903700b2ec80e0406c4445b5c6b",
+        "c9ecee7d96f24ad65859cdb959982e8df808d686"
       ],
       "failure_history": [
         {
@@ -191,13 +192,22 @@
           "tester": "PASS",
           "reviewer": "REJECTED",
           "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/4f75ca43aebd9903700b2ec80e0406c4445b5c6b/"
+        },
+        {
+          "candidate_sha": "c9ecee7d96f24ad65859cdb959982e8df808d686",
+          "category": "path validation defect",
+          "signature": "path validation + absolute evidence location | absolute path suffix accepted after regex extraction",
+          "tester": "FAIL",
+          "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/c9ecee7d96f24ad65859cdb959982e8df808d686/tester.log",
+          "summary": "Absolute evidence path outside repository accepted when its suffix matches an existing internal docs/engineering/evidence path. Traversal and symlink probes rejected; concurrent import and restore fixes pass."
         }
       ],
       "verification": {
-        "status": "PENDING_INDEPENDENT_TEST_AND_REVIEW",
-        "candidate_sha": "c9ecee7d96f24ad65859cdb959982e8df808d686"
+        "status": "REJECTED",
+        "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/c9ecee7d96f24ad65859cdb959982e8df808d686/tester.log",
+        "summary": "Independent tester rejected absolute-path escape case. Focused 9 tests, 73 unit tests, CLI/concurrency/restore checks pass; absolute path bypass fails."
       },
-      "current_base_commit": "4f75ca43aebd9903700b2ec80e0406c4445b5c6b",
+      "current_base_commit": "c9ecee7d96f24ad65859cdb959982e8df808d686",
       "candidate_history": [
         {
           "sha": "c9ecee7d96f24ad65859cdb959982e8df808d686",
