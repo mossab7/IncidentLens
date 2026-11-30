@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:08:00Z",
+  "updated_at": "2026-11-30T23:12:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -770,7 +770,10 @@
         "candidate commit and independent evidence"
       ],
       "assigned_agent": "none; architect confirmed independent execution safe",
-      "next_action": "Implement candidate_history SHA/object validation before backup and database mutation in a fresh worktree from 5316b7c; test commits vs malformed/nonexistent/blob/tree values and unchanged DB/backup."
+      "next_action": "Finish bounded diff review, commit candidate, then independent tester/reviewer.",
+      "verification": {
+        "preliminary": "27 focused tests passed; Ruff check/format clean; semantic `base`, `*_sha`, and `*_commit` keys validated. Exact candidate/independent gates pending."
+      }
     },
     {
       "id": "IL-P3-CHAT-LEASE-FENCING",
@@ -819,7 +822,10 @@
         "clean lineage reconstruction"
       ],
       "execution_budget_seconds": 1800,
-      "next_action": "Implement durable claim generation/token rotation and conditional finalizers; add bounded real-PostgreSQL races where old claimant loses ownership and cannot write or emit events."
+      "next_action": "Run real-PostgreSQL reclaim/finalizer barrier races and migration lifecycle/backfill/downgrade tests; then units and commit.",
+      "verification": {
+        "preliminary": "Ruff check/format and mypy passed; UPDATE RETURNING ownership-result typing fixed. PostgreSQL 16/pgvector candidate fixture is isolated on port 5549; focused race/migration tests pending."
+      }
     }
   ]
 }

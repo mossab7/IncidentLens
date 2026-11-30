@@ -1008,3 +1008,25 @@ FAILURE CATEGORY: concurrency/lease ownership architecture defect
 ATTEMPTS: parent 3/3 exhausted; child IL-P3-CHAT-LEASE-FENCING 0/2 implementing
 NEXT ACTION: Continue fencing child implementation; later transplant and rerun full gate after independent child approval.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:08 UTC exact tester result collected.
+
+TASK: ORCH-STATE-CANDIDATE-HISTORY-VALIDATION
+AGENT: orchestrator_state_migration_implementer (IMPLEMENTING)
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (meaningful implementation/test progress)
+CANDIDATE SHA: none; source changes in `/tmp/incidentlens-orch-candidate-history`, exact base 5316b7c
+VERIFICATION: Focused suite 27/27 passed; Ruff check/format clean. Validator covers semantic `base`, all `*_sha` and `*_commit` fields; valid full commit accepted, PROGRESS-derived short SHAs normalized, direct candidate-history abbreviations rejected, invalid history causes no authority/task/backup side effects. Exact candidate commit and independent gates still pending.
+FAILURE CATEGORY: none
+ATTEMPTS: 0 of 2
+NEXT ACTION: Finish diff hygiene and commit exact candidate, then fresh independent test/review.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:12 UTC expanded semantic SHA coverage and 27 focused tests passed.
+
+TASK: IL-P3-CHAT-LEASE-FENCING
+AGENT: p3chat_lease_implementer (IMPLEMENTING)
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (focused verification starting)
+CANDIDATE SHA: none; isolated source worktree `/tmp/incidentlens-p3-chat-fencing`, based on 467e3ba source candidate
+VERIFICATION: Durable generation/token migration and conditional finalizer are in place; Ruff check/format and mypy pass. Task-owned PostgreSQL 16/pgvector fixture is healthy on port 5549 and migrated to candidate head. Real race and migration lifecycle tests pending.
+FAILURE CATEGORY: none
+ATTEMPTS: 0 of 2 child budget; parent 3/3 exhausted
+NEXT ACTION: Run PostgreSQL reclaim/finalizer race, migration upgrade/backfill/downgrade, chat integration and unit tests; commit once passing.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:12 UTC static checks completed and isolated database ready.
