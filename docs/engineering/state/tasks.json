@@ -350,16 +350,16 @@
       "id": "IL-P5-INVESTIGATION-EVAL",
       "title": "Deterministic finding and evidence-quality evaluation",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P2-RAG",
         "IL-P3-TOOLS"
       ],
       "base_commit": "165fc04be7ddfdcf058e3ce190378c0094c194be",
-      "candidate_commit": "546b794892e4797a58a689183a2d9791b3e27788",
+      "candidate_commit": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
       "repair_count": 2,
       "blockers": [],
-      "next_action": "Repair attempt 2/3 from exact candidate: compare every emitted Evidence field to the case fixture and label/score unknowns text; add malicious mutation tests proving both fail.",
+      "next_action": "Fresh exact-SHA tester and reviewer verify v1.2 evidence integrity/unknown labels and clean-checkout docs; if approved, integrate and run full scripts/verify.sh.",
       "rejected_candidates": [
         "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
         "546b794892e4797a58a689183a2d9791b3e27788"
@@ -387,12 +387,13 @@
         }
       ],
       "verification": {
-        "status": "REJECTED",
-        "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/546b794892e4797a58a689183a2d9791b3e27788",
-        "summary": "Independent reviewer rejected fabricated evidence content and unsupported unknowns prose. Independent tester also rejected the documented focused pytest command because clean checkout lacks PYTHONPATH=backend; other metrics/tests passed."
+        "status": "PENDING_INDEPENDENT_TEST_AND_REVIEW",
+        "candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
+        "source_patch_sha": "8d769669312f2862f629e7229e3e6d8c037f3882",
+        "rejected_ancestors_absent": true
       },
-      "assigned_agent": "independent tester and reviewer",
-      "current_base_commit": "546b794892e4797a58a689183a2d9791b3e27788",
+      "assigned_agent": "p5_eval_final_clean_tester and independent reviewer",
+      "current_base_commit": "4919a4d0fe5cf88695e4a73e64fd58ba42d071ce",
       "candidate_history": [
         {
           "sha": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d",
@@ -402,6 +403,15 @@
           "sha": "546b794892e4797a58a689183a2d9791b3e27788",
           "status": "clean integration candidate; independent gates pending",
           "source_approved_sha": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d"
+        },
+        {
+          "sha": "8d769669312f2862f629e7229e3e6d8c037f3882",
+          "status": "implementation source patch for final clean candidate"
+        },
+        {
+          "sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
+          "status": "clean candidate; independent gates pending",
+          "base": "4919a4d0fe5cf88695e4a73e64fd58ba42d071ce"
         }
       ]
     },

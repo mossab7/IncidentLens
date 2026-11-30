@@ -699,3 +699,15 @@ FAILURE CATEGORY: none on final candidate; two repair attempts used
 ATTEMPTS: 2 of 2 repairs
 NEXT ACTION: Collect reviewer approval, then integrate exact candidate and run full verification.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:27 UTC independent final SQLite tester passed.
+
+
+TASK: IL-P5-INVESTIGATION-EVAL / FINAL CLEAN CANDIDATE
+AGENT: p5_finding_eval_implementer (COMPLETED); p5_eval_final_clean_tester (RUNNING); reviewer (next)
+PREVIOUS STATE: REPAIRING attempt 2 of 3
+NEW STATE: TESTING (clean candidate; independent gates pending)
+CANDIDATE SHA: 9b0cc9bddac60916f7d0b92cc2389446ee812a7b; base 4919a4d0fe5cf88695e4a73e64fd58ba42d071ce; rejected f3e6e43 and 546b794 are not ancestors
+VERIFICATION: Final offline evaluator patch includes exact emitted evidence record integrity, expected unknowns labels/scoring, v1.2 corpus/report, and clean-checkout test command with `PYTHONPATH=backend`. Diff check passed. Fresh tester/reviewer pending. Source patch `8d769669` had local 13 focused/77 unit tests and strict CLI pass; exact clean candidate still requires independent approval.
+FAILURE CATEGORY: none on current candidate; previous attempt-two findings addressed
+ATTEMPTS: 2 of 3 feature repair attempts
+NEXT ACTION: Collect independent tester/reviewer results on exact clean SHA, then integrate and run full project gate.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:29 UTC clean candidate created with both rejected candidate SHAs excluded from ancestry.
