@@ -711,3 +711,15 @@ FAILURE CATEGORY: none on current candidate; previous attempt-two findings addre
 ATTEMPTS: 2 of 3 feature repair attempts
 NEXT ACTION: Collect independent tester/reviewer results on exact clean SHA, then integrate and run full project gate.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:29 UTC clean candidate created with both rejected candidate SHAs excluded from ancestry.
+
+
+TASK: ORCH-STATE-DB-MIGRATION
+AGENT: orch_state_db_final_tester (COMPLETED, PASS); orch_state_db_final_reviewer (COMPLETED, REJECTED); supervisor diagnosing/decomposing
+PREVIOUS STATE: REVIEWING
+NEW STATE: DIAGNOSING -> DECOMPOSING (repair budget exhausted)
+CANDIDATE SHA: cff325b9c62c3c8f88c9a88cca910710b4e8f071 (REJECTED; clean ancestry; preserved)
+VERIFICATION: Independent tester PASSed focused 9, 73 unit tests, Ruff/format, path protections including Windows, concurrent import, corrupted restore and CLI lifecycle. Reviewer REJECTED two MEDIUM findings: import digest snapshot and backup_sources read files separately (TOCTOU can make restored backup differ from imported state); candidate_history SHAs are not Git-validated. Exact evidence under docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/cff325b9c62c3c8f88c9a88cca910710b4e8f071/.
+FAILURE CATEGORY: data integrity race; Git reference validation
+ATTEMPTS: 2 of 2 local repair attempts (exhausted; not reset)
+NEXT ACTION: Decompose into two distinct recovery tasks: immutable source-byte snapshot used by both import and manifest backup; validate each candidate_history SHA as a Git commit. Obtain precise acceptance from architect; work sequentially because both touch the same state module. Continue unrelated approved product work.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:31 UTC original local repair budget exhausted; structured recovery decomposition started.

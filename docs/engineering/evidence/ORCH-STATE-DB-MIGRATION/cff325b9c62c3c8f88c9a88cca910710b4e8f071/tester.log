@@ -100,5 +100,3 @@ COMMAND: git check-ignore -v docs/engineering/state/tasks.sqlite3
 [2026-11-30T22:26:28Z] END sqlite_ignore_check exit=0 elapsed_seconds=0
 
 CLI_TEMP_DIR=/tmp/incidentlens-orch-cli.dvLlZs
-
-Evidence handling: redacted 0 test database credential string(s) and removed trailing whitespace from 0 line(s); test exit status/output is preserved.
