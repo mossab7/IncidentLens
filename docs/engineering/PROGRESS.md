@@ -1041,3 +1041,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0 of 2 recovery-child budget; snapshot recovery sibling remains BLOCKED at 2/2
 NEXT ACTION: Collect fresh tester and reviewer results; no integration until both approve.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:14 UTC exact candidate committed cleanly.
+
+TASK: IL-P3-CHAT-LEASE-FENCING
+AGENT: p3chat_lease_implementer (COMPLETED; repair child attempt 0/2); supervisor clean reconstruction; fresh tester/reviewer pending
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: source `0b847158bac61a07875a4cca8157320b1960556e` descends from rejected 467e3ba and is preserved/unmerged; clean candidate `4f80e767ae7358a15ee2b121c7836086b8dd64bb` based on `dbb51bac181a8a2bd379a4112d19092738e4864d`
+VERIFICATION: Source implementer: 11 focused real-PostgreSQL chat + migration integration tests, 86 unit tests, Ruff check/format, mypy, and diff check passed. New fencing token rotates per claim/reclaim; terminal finalization conditionally updates by turn/workspace/running/token and writes buffered events transactionally. Migration backfills existing running turns and downgrade was tested. Two PostgreSQL barriers cover A after B completes and A after B claims but before B completes. Reconstructed combined feature/fencing diff cleanly; candidate parent is dbb51ba, and rejected 467e3ba/bb1e8a1 are not ancestors. Fresh exact-SHA full gate and independent review pending.
+FAILURE CATEGORY: recovery implementation addressed lease ownership race; verification pending
+ATTEMPTS: child 0 of 2; parent IL-P3-CHAT remains exhausted 3/3
+NEXT ACTION: Fresh tester runs exact clean SHA, including isolated Compose Playwright; independent reviewer checks every finalizer's claim fencing; no integration until both approve.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:16 UTC clean reconstructed fencing candidate committed.
