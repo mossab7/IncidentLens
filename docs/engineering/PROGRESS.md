@@ -169,9 +169,9 @@ the JSON snapshot as the authoritative database.
       "id": "ORCH-STATE-DB-MIGRATION",
       "title": "SQLite task state import/export",
       "priority": "P0",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [],
-      "base_commit": "165fc04be7ddfdcf058e3ce190378c0094c194be",
+      "base_commit": "54f98638f865dff05802367a176552324f29f90f",
       "candidate_commit": null,
       "repair_count": 0,
       "acceptance_criteria": [
@@ -184,9 +184,10 @@ the JSON snapshot as the authoritative database.
         "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
       ],
       "blockers": [],
-      "next_action": "Implement in isolated worktree from 165fc04; do not merge/reuse rejected orchestrator ancestry wholesale.",
+      "next_action": "Implement SQLite import/export CLI and tests in an isolated worktree from the recorded base; do not switch authority until independent approval.",
       "execution_budget_seconds": 3600,
-      "repair_budget": 2
+      "repair_budget": 2,
+      "assigned_agent": "orchestrator_state_migration_implementer"
     },
     {
       "id": "IL-P2-PROVIDERS",
@@ -493,3 +494,15 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0
 NEXT ACTION: Implement as focused test/evaluation artifacts and repeatable command without external model credentials.
 LAST MEANINGFUL PROGRESS: 2026-11-30 retrieval dependency completed.
+
+
+TASK: ORCH-STATE-DB-MIGRATION
+AGENT: orchestrator_state_migration_implementer (dispatched)
+PREVIOUS STATE: READY / PLANNED
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base commit `54f98638f865dff05802367a176552324f29f90f`; local repair budget 2
+VERIFICATION: Architect acceptance and tests recorded above. The source task snapshot and progress ledger are backed up in `docs/engineering/state/archive/tasks.pre-reconciliation.2026-11-30.json` and the previous document history; live SQLite remains non-authoritative until independent approval.
+FAILURE CATEGORY: none
+ATTEMPTS: 0 of 2
+NEXT ACTION: Implement the isolated migration and CLI with idempotent import, validation, transactional transitions, recoverable exports, and fault tests.
+LAST MEANINGFUL PROGRESS: 2026-11-30 migration implementation dispatched.

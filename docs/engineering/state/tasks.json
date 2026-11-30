@@ -161,9 +161,9 @@
       "id": "ORCH-STATE-DB-MIGRATION",
       "title": "SQLite task state import/export",
       "priority": "P0",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [],
-      "base_commit": "165fc04be7ddfdcf058e3ce190378c0094c194be",
+      "base_commit": "54f98638f865dff05802367a176552324f29f90f",
       "candidate_commit": null,
       "repair_count": 0,
       "acceptance_criteria": [
@@ -176,9 +176,10 @@
         "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
       ],
       "blockers": [],
-      "next_action": "Implement in isolated worktree from 165fc04; do not merge/reuse rejected orchestrator ancestry wholesale.",
+      "next_action": "Implement SQLite import/export CLI and tests in an isolated worktree from the recorded base; do not switch authority until independent approval.",
       "execution_budget_seconds": 3600,
-      "repair_budget": 2
+      "repair_budget": 2,
+      "assigned_agent": "orchestrator_state_migration_implementer"
     },
     {
       "id": "IL-P2-PROVIDERS",
