@@ -355,15 +355,18 @@
       "id": "IL-P3-CHAT",
       "title": "Workspace-safe streaming investigation chat",
       "priority": "P2",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [
         "IL-P3-LLM"
       ],
-      "base_commit": "2a13c746f1629b80844c6e39026f1585dae1d1e0",
+      "base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Implement persisted workspace-scoped conversations, bounded HTTP streaming/cancellation/reconnect and authorized evidence citations with real HTTP tests."
+      "next_action": "Implement persisted idempotent chat turns, worker-backed stored delta events, Last-Event-ID replay, safe configured responder, minimal chat panel and real-HTTP/Compose E2E.",
+      "assigned_agent": "p3_chat_implementer",
+      "execution_budget_seconds": 1800,
+      "repair_budget": 3
     },
     {
       "id": "IL-P3-GRAFANA",

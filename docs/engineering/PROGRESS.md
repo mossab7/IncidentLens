@@ -363,15 +363,18 @@ the JSON snapshot as the authoritative database.
       "id": "IL-P3-CHAT",
       "title": "Workspace-safe streaming investigation chat",
       "priority": "P2",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [
         "IL-P3-LLM"
       ],
-      "base_commit": "2a13c746f1629b80844c6e39026f1585dae1d1e0",
+      "base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Implement persisted workspace-scoped conversations, bounded HTTP streaming/cancellation/reconnect and authorized evidence citations with real HTTP tests."
+      "next_action": "Implement persisted idempotent chat turns, worker-backed stored delta events, Last-Event-ID replay, safe configured responder, minimal chat panel and real-HTTP/Compose E2E.",
+      "assigned_agent": "p3_chat_implementer",
+      "execution_budget_seconds": 1800,
+      "repair_budget": 3
     },
     {
       "id": "IL-P3-GRAFANA",
@@ -506,3 +509,15 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0 of 2
 NEXT ACTION: Implement the isolated migration and CLI with idempotent import, validation, transactional transitions, recoverable exports, and fault tests.
 LAST MEANINGFUL PROGRESS: 2026-11-30 migration implementation dispatched.
+
+
+TASK: IL-P3-CHAT
+AGENT: chat_grafana_architect (COMPLETED); p3_chat_implementer (dispatching)
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; exact worktree base `7e6a6539d23ac904934f51031d12618c926bf5fb`; repair budget 3
+VERIFICATION: Architect defined durable workspace-scoped `ChatTurn` and monotonic `ChatEvent` records; idempotent client turn IDs; worker-backed streamed chunks; safe reconnect from Last-Event-ID; bounded provider and payloads; server-only finding/evidence context and validated citations. Required tests cover provider/parser bounds, real PostgreSQL constraints/claims, real TCP disconnect/replay/workspace isolation and Compose Playwright. P3 includes minimal chat panel; broader accessibility/theme/UI remains Phase 4.
+FAILURE CATEGORY: none
+ATTEMPTS: 0
+NEXT ACTION: Implement the complete narrow feature in an isolated worktree; leave Grafana and broad Phase 4 visual work separate.
+LAST MEANINGFUL PROGRESS: 2026-11-30 chat architecture accepted and implementation dispatched.
