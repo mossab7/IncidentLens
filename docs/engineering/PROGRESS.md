@@ -591,3 +591,15 @@ FAILURE CATEGORY: path validation defect; repeated failure signature after incom
 ATTEMPTS: 2 of 2 repair attempts
 NEXT ACTION: Use a different parsing strategy: reject absolute input before extracting embedded references; test absolute outside path with matching valid in-repo suffix, traversal and symlink escapes. Freeze a new candidate and run fresh independent verification.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:11 UTC repeated absolute-path escape reproduced and repair strategy changed.
+
+
+TASK: IL-P5-INVESTIGATION-EVAL
+AGENT: p5_finding_eval_repair_implementer; p5_finding_eval_repair_tester (COMPLETED); p5_finding_eval_repair_reviewer (COMPLETED)
+PREVIOUS STATE: TESTING / REVIEWING
+NEW STATE: APPROVED (source candidate; integration pending)
+CANDIDATE SHA: aa608c2d84b000f0ddc320e1017a9a094bb62a7d; repaired from rejected f3e6e43f3aae7d4b989e2b11678fad6232c47a91
+VERIFICATION: Independent tester and reviewer APPROVED exact SHA. 11 focused tests; strict offline CLI all thresholds 1.0; seven unsafe/unsupported mutation probes rejected including unsupported causal hypothesis and destructive recommendation; repeat output deterministic; no database/network/model access; Ruff/mypy pass. Corpus v1.1 SHA-256 d4e6c87209c28c712d42fc01984faaf6a5088df0c8c8c6602beed969d3e667b. Reports: docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/aa608c2d84b000f0ddc320e1017a9a094bb62a7d/.
+FAILURE CATEGORY: none on candidate; previous rejection repaired in attempt 1
+ATTEMPTS: 1 of 3 repairs
+NEXT ACTION: Transplant approved source diff onto clean integration history so rejected SHA f3e6e43 is not an ancestor; run full exact-SHA integration gate and fresh independent review before integrating.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:12 UTC independent test and review approved.

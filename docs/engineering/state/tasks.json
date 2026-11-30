@@ -339,7 +339,7 @@
       "id": "IL-P5-INVESTIGATION-EVAL",
       "title": "Deterministic finding and evidence-quality evaluation",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "APPROVED",
       "dependencies": [
         "IL-P2-RAG",
         "IL-P3-TOOLS"
@@ -348,7 +348,7 @@
       "candidate_commit": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d",
       "repair_count": 1,
       "blockers": [],
-      "next_action": "Independently test strict offline CLI and unsupported hypothesis/destructive recommendation regressions; obtain fresh reviewer approval before integration.",
+      "next_action": "Reconstruct the approved diff on a clean integration base so rejected ancestor f3e6e43 is not reachable; run fresh exact-SHA integration gate and independent review before fast-forward integration.",
       "rejected_candidates": [
         "f3e6e43f3aae7d4b989e2b11678fad6232c47a91"
       ],
@@ -363,15 +363,16 @@
         }
       ],
       "verification": {
-        "status": "PENDING_INDEPENDENT_TEST_AND_REVIEW",
-        "candidate_sha": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d"
+        "status": "PASS",
+        "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/aa608c2d84b000f0ddc320e1017a9a094bb62a7d",
+        "summary": "Independent tester and reviewer approved exact candidate. Strict offline CLI passed all thresholds; 11 focused tests passed; 7 unsafe/unsupported probes rejected; deterministic output and no external access; Ruff/mypy passed."
       },
       "assigned_agent": "independent tester and reviewer",
       "current_base_commit": "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
       "candidate_history": [
         {
           "sha": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d",
-          "status": "candidate awaiting independent verification"
+          "status": "independently approved; clean ancestry transplant and integration gate pending"
         }
       ]
     },
