@@ -371,7 +371,7 @@
       "id": "IL-P5-INVESTIGATION-EVAL",
       "title": "Deterministic finding and evidence-quality evaluation",
       "priority": "P1",
-      "state": "REVIEWING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P2-RAG",
         "IL-P3-TOOLS"
@@ -380,7 +380,7 @@
       "candidate_commit": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
       "repair_count": 2,
       "blockers": [],
-      "next_action": "Record integrated tester pass and stale-state review finding; review and verify current corrected integration branch HEAD, then mark complete only with fresh approval.",
+      "next_action": "none",
       "rejected_candidates": [
         "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
         "546b794892e4797a58a689183a2d9791b3e27788"
@@ -408,13 +408,14 @@
         }
       ],
       "verification": {
-        "status": "FULL_GATE_PASS_INTEGRATION_REVIEW_STALE_PROGRESS",
-        "source_candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
+        "status": "PASS",
+        "candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
         "integration_sha": "f453feee8237da08ec916a6990611876be52bf60",
-        "tester": "PASS",
-        "reviewer": "REJECTED: task state at exact merge SHA still said APPROVED / pending merge; follow-up current branch state must be re-reviewed."
+        "verified_checkpoint_sha": "3b7f630f7c72664e8372cca385172a1e7bea9911",
+        "tester": "PASS: timeout 1200 scripts/verify.sh, strict CLI, 18 targeted evaluation tests",
+        "reviewer": "APPROVED exact 3b7f630 at 22:40 UTC; role file requires read-only review so approval is recorded here and in PROGRESS, no reviewer file was written."
       },
-      "assigned_agent": "supervisor state reconciliation; independent reviewer pending",
+      "assigned_agent": null,
       "current_base_commit": "4919a4d0fe5cf88695e4a73e64fd58ba42d071ce",
       "candidate_history": [
         {
@@ -437,7 +438,7 @@
         },
         {
           "sha": "f453feee8237da08ec916a6990611876be52bf60",
-          "status": "merge of approved clean candidate; full gate/review pending",
+          "status": "integrated; full gate and fresh review passed at verified checkpoint 3b7f630",
           "source_candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b"
         }
       ],

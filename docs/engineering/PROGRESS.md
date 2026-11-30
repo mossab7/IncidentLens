@@ -817,3 +817,15 @@ FAILURE CATEGORY: none; recovery decomposition
 ATTEMPTS: 0 of 2 child repair budget
 NEXT ACTION: Start only after independent approval of ORCH-STATE-SNAPSHOT-RECOVERY.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:38 UTC task card added.
+
+
+TASK: IL-P5-INVESTIGATION-EVAL / COMPLETED
+AGENT: p5_finding_state_retest (COMPLETED, PASS); p5_finding_state_reviewer (COMPLETED, APPROVED); supervisor
+PREVIOUS STATE: REVIEWING
+NEW STATE: COMPLETED
+CANDIDATE SHA: approved clean candidate 9b0cc9bddac60916f7d0b92cc2389446ee812a7b; integration merge f453feee8237da08ec916a6990611876be52bf60; verified checkpoint 3b7f630f7c72664e8372cca385172a1e7bea9911
+VERIFICATION: Fresh exact-checkpoint `timeout 1200 ./scripts/verify.sh` exit 0: 77 unit, 22 PostgreSQL integration, 1 Playwright E2E. Strict offline evaluator CLI and 18 targeted tests pass; all 10 corpus cases clean, v1.2 SHA 045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441; evaluator source SHA 95c99c48…9a1386c9. Fresh independent reviewer APPROVED 3b7f630 at 22:40 UTC, confirming corrected task state and code/evidence hashes. Reviewer role requires read-only and prohibited writing a file; approval and findings are recorded here. Reports/logs under docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/3b7f630f7c72664e8372cca385172a1e7bea9911/.
+FAILURE CATEGORY: none on completed integration; stale state review finding was corrected and freshly approved
+ATTEMPTS: 2 of 3 repairs
+NEXT ACTION: Continue remaining Phase 3 chat repair, then other eligible roadmap work.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:42 UTC full gate and exact checkpoint review passed; task completed.
