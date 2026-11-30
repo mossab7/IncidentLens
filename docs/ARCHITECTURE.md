@@ -74,3 +74,28 @@ limits as other providers. Model responses can propose only registered tools; th
 validated and executed by the existing workspace-authorized tool orchestrator. Findings are
 validated against the evidence rows persisted by that orchestrator. Provider failures are reported
 as failed investigations; configured model mode never silently falls back to deterministic output.
+
+## Investigation chat
+
+Chat turns are persisted in `chat_turns` and ordered queued/delta/completed/failed events in
+`chat_events`. Composite workspace foreign keys bind turns to their investigation and events to
+their turn. The unique `(workspace, investigation, client_turn_id)` key makes retries idempotent;
+reusing that key for different text returns HTTP 409. The API rejects bodies above 4000 UTF-8
+bytes and bounds active workspace turns, turns per investigation, generation time, context, and
+answer bytes. The worker claims queued turns with PostgreSQL `FOR UPDATE SKIP LOCKED`, so an
+HTTP client disconnect does not cancel or repeat generation. `Last-Event-ID` resumes after the
+last stored global event ID; invalid negative or non-integer cursors return HTTP 400. The
+workspace-scoped chat evidence detail route backs citation links with rendered evidence anchors.
+
+`CHAT_PROVIDER_MODE` defaults to `deterministic` and streams several evidence-backed chunks for
+CI and local demonstrations. `openai_compatible` and `ollama` use the deployment-configured
+decision endpoint/model and the same DNS-pinned, redirect-disabled HTTP transport as decision
+providers. Errors are terminal and do not fall back to deterministic output. Chat context is
+assembled server-side from the selected investigation finding and evidence rows filtered by both
+investigation and workspace. User and evidence text are untrusted; chat has no tools or direct
+database, shell, filesystem, or arbitrary network capabilities. The final answer is stored as
+authoritative only when each substantive answer contains at least one `[evidence:ID]` citation
+that resolves to loaded evidence, or the answer is an explicit evidence-insufficiency statement.
+OpenAI-compatible streams must end with `[DONE]`, and Ollama streams must end with `done: true`;
+truncated streams become failed turns. If evidence is missing, the deterministic responder states
+that a conclusion cannot be supported.

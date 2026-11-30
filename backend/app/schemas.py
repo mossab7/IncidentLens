@@ -63,3 +63,30 @@ class KnowledgeChunkOut(BaseModel):
     embedding_model: str
     embedding_version: str
     score: float
+
+
+class ChatTurnCreate(BaseModel):
+    client_turn_id: str = Field(min_length=1, max_length=64)
+    message: str = Field(min_length=1, max_length=4000)
+
+
+class ChatTurnOut(BaseModel):
+    id: UUID
+    client_turn_id: str
+    status: str
+    assistant_text: str | None
+    evidence_ids: list[str]
+    failure_code: str | None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class ChatEvidenceOut(BaseModel):
+    id: UUID
+    tool: str
+    provenance: str
+    captured_at: datetime
+    content: dict[str, object]
+
+    model_config = {"from_attributes": True}

@@ -30,7 +30,7 @@ async def _assert_head_schema(database_url: str) -> None:
     try:
         async with engine.connect() as connection:
             assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-                "0004_investigation_evidence"
+                "0006_chat_claim_fence"
             )
             assert await connection.scalar(text("SELECT vector_dims('[1,2,3]'::vector)")) == 3
             tables = set(
@@ -50,7 +50,20 @@ async def _assert_head_schema(database_url: str) -> None:
                 "knowledge_sources",
                 "knowledge_chunks",
                 "investigation_evidence",
+                "chat_turns",
+                "chat_events",
             } <= tables
+            chat_columns = set(
+                (
+                    await connection.scalars(
+                        text(
+                            "SELECT column_name FROM information_schema.columns "
+                            "WHERE table_name = 'chat_turns'"
+                        )
+                    )
+                ).all()
+            )
+            assert {"claim_generation", "claim_token"} <= chat_columns
             index_definition = await connection.scalar(
                 text(
                     "SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' "
@@ -94,6 +107,18 @@ async def _assert_head_schema(database_url: str) -> None:
                 ).all()
             )
             assert "fk_evidence_investigation_workspace" in evidence_constraints
+            chat_constraints = set(
+                (
+                    await connection.scalars(
+                        text(
+                            "SELECT conname FROM pg_constraint "
+                            "WHERE conrelid = 'chat_turns'::regclass"
+                        )
+                    )
+                ).all()
+            )
+            assert "fk_chat_turn_investigation_workspace" in chat_constraints
+            assert "uq_chat_turn_idempotency" in chat_constraints
             assert (
                 await connection.scalar(
                     text(
@@ -302,6 +327,123 @@ async def test_alembic_upgrade_downgrade_and_reupgrade_real_pgvector(
         await _alembic(config, "upgrade", "head")
         await _assert_head_schema(disposable_url)
         await _insert_valid_lifecycle_fixture(disposable_url, "reupgrade-fixture")
+    finally:
+        async with admin_engine.connect() as connection:
+            await connection.execute(
+                text(
+                    "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                    f"WHERE datname = '{database}' AND pid <> pg_backend_pid()"
+                )
+            )
+            await connection.execute(text(f'DROP DATABASE IF EXISTS "{database}"'))
+        await admin_engine.dispose()
+
+
+@pytest.mark.integration
+@pytest.mark.migration_lifecycle
+async def test_chat_claim_fence_backfills_running_rows_and_downgrades(
+    test_database_url: str, tmp_path: Path
+) -> None:
+    database = f"chat_fence_migration_{uuid.uuid4().hex}"
+    admin_engine = create_async_engine(
+        _database_url(test_database_url, "postgres"), isolation_level="AUTOCOMMIT"
+    )
+    disposable_url = _database_url(test_database_url, database)
+    config = tmp_path / "alembic.ini"
+    config.write_text(
+        "[alembic]\nscript_location = alembic\nprepend_sys_path = .\n"
+        f"sqlalchemy.url = {disposable_url.replace('+asyncpg', '+psycopg')}\n",
+        encoding="utf-8",
+    )
+    ids = [uuid.uuid4() for _ in range(4)]
+    workspace_id, incident_id, investigation_id, turn_id = ids
+    try:
+        async with admin_engine.connect() as connection:
+            await connection.execute(text(f'CREATE DATABASE "{database}"'))
+        await _alembic(config, "upgrade", "0005_chat")
+        engine = create_async_engine(disposable_url)
+        try:
+            async with engine.begin() as connection:
+                await connection.execute(
+                    text("INSERT INTO workspaces (id, slug) VALUES (:id, 'chat-fence')"),
+                    {"id": workspace_id},
+                )
+                await connection.execute(
+                    text(
+                        "INSERT INTO incidents "
+                        "(id, workspace_id, title, status, severity, labels) "
+                        "VALUES (:id, :workspace_id, 'fence', 'open', 'warning', '{}'::jsonb)"
+                    ),
+                    {"id": incident_id, "workspace_id": workspace_id},
+                )
+                await connection.execute(
+                    text(
+                        "INSERT INTO investigations "
+                        "(id, workspace_id, incident_id, status, tool_calls) "
+                        "VALUES (:id, :workspace_id, :incident_id, 'completed', 0)"
+                    ),
+                    {
+                        "id": investigation_id,
+                        "workspace_id": workspace_id,
+                        "incident_id": incident_id,
+                    },
+                )
+                await connection.execute(
+                    text(
+                        "INSERT INTO chat_turns "
+                        "(id, workspace_id, investigation_id, client_turn_id, request_hash, "
+                        "user_text, status, evidence_ids) "
+                        "VALUES (:id, :workspace_id, :investigation_id, 'legacy', 'hash', "
+                        "'question', 'running', '[]'::jsonb)"
+                    ),
+                    {
+                        "id": turn_id,
+                        "workspace_id": workspace_id,
+                        "investigation_id": investigation_id,
+                    },
+                )
+        finally:
+            await engine.dispose()
+        await _alembic(config, "upgrade", "head")
+        engine = create_async_engine(disposable_url)
+        try:
+            async with engine.connect() as connection:
+                assert (
+                    await connection.scalar(
+                        text("SELECT claim_generation FROM chat_turns WHERE id = :id"),
+                        {"id": turn_id},
+                    )
+                    == 1
+                )
+                assert (
+                    await connection.scalar(
+                        text("SELECT claim_token IS NOT NULL FROM chat_turns WHERE id = :id"),
+                        {"id": turn_id},
+                    )
+                    is True
+                )
+        finally:
+            await engine.dispose()
+        await _alembic(config, "downgrade", "0005_chat")
+        engine = create_async_engine(disposable_url)
+        try:
+            async with engine.connect() as connection:
+                assert (
+                    await connection.scalar(text("SELECT to_regclass('public.chat_turns')"))
+                    is not None
+                )
+                assert (
+                    await connection.scalar(
+                        text(
+                            "SELECT COUNT(*) FROM information_schema.columns "
+                            "WHERE table_name = 'chat_turns' AND column_name IN "
+                            "('claim_generation', 'claim_token')"
+                        )
+                    )
+                    == 0
+                )
+        finally:
+            await engine.dispose()
     finally:
         async with admin_engine.connect() as connection:
             await connection.execute(

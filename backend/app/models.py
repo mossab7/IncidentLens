@@ -105,6 +105,57 @@ class InvestigationEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class ChatTurn(Base):
+    __tablename__ = "chat_turns"
+    __table_args__ = (
+        UniqueConstraint(
+            "workspace_id", "investigation_id", "client_turn_id", name="uq_chat_turn_idempotency"
+        ),
+        UniqueConstraint("id", "workspace_id", name="uq_chat_turn_id_workspace"),
+        ForeignKeyConstraint(
+            ["investigation_id", "workspace_id"],
+            ["investigations.id", "investigations.workspace_id"],
+            ondelete="CASCADE",
+            name="fk_chat_turn_investigation_workspace",
+        ),
+        Index("ix_chat_turns_workspace_status", "workspace_id", "status"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    investigation_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    client_turn_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    user_text: Mapped[str] = mapped_column(String(4000), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="queued")
+    claim_generation: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    claim_token: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    assistant_text: Mapped[str | None] = mapped_column(String(16000), nullable=True)
+    evidence_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    failure_code: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ChatEvent(Base):
+    __tablename__ = "chat_events"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["turn_id", "workspace_id"],
+            ["chat_turns.id", "chat_turns.workspace_id"],
+            ondelete="CASCADE",
+            name="fk_chat_event_turn_workspace",
+        ),
+        Index("ix_chat_events_turn_id", "turn_id", "id"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    turn_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    data: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class IncidentEvent(Base):
     __tablename__ = "incident_events"
     __table_args__ = (Index("ix_incident_events_incident_created", "incident_id", "created_at"),)

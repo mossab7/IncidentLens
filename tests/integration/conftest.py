@@ -43,7 +43,8 @@ async def isolated_database(
     async with session_factory() as session:
         await session.execute(
             text(
-                "TRUNCATE investigation_evidence, knowledge_chunks, knowledge_sources, "
+                "TRUNCATE chat_events, chat_turns, investigation_evidence, knowledge_chunks, "
+                "knowledge_sources, "
                 "investigation_events, "
                 "alert_receipts, investigations, incidents, workspaces RESTART IDENTITY CASCADE"
             )

@@ -3,6 +3,7 @@ import uuid
 from fastapi import Depends, HTTPException, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -24,8 +25,13 @@ async def workspace_for_request(
         raise HTTPException(status_code=401, detail="valid bearer token required")
     workspace = await session.scalar(select(Workspace).where(Workspace.slug == workspace_slug))
     if workspace is None:
-        workspace = Workspace(id=uuid.uuid4(), slug=workspace_slug)
-        session.add(workspace)
+        await session.execute(
+            insert(Workspace)
+            .values(id=uuid.uuid4(), slug=workspace_slug)
+            .on_conflict_do_nothing(index_elements=[Workspace.slug])
+        )
         await session.commit()
-        await session.refresh(workspace)
+        workspace = await session.scalar(select(Workspace).where(Workspace.slug == workspace_slug))
+        if workspace is None:  # pragma: no cover - insert/select database invariant
+            raise HTTPException(status_code=500, detail="workspace creation failed")
     return workspace

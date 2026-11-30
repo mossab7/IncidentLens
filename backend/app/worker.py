@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.chat_service import process_chat_one
 from app.config import get_settings
 from app.db import SessionLocal
 from app.investigation import run_investigation
@@ -94,6 +95,8 @@ async def main() -> None:
     while True:
         try:
             did_work = await process_one()
+            if not did_work:
+                did_work = await process_chat_one()
         except SQLAlchemyError:
             # API applies migrations on startup. A restarted worker may beat it to the DB.
             did_work = False

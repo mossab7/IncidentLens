@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     decision_max_context_bytes: int = 48_000
     decision_max_tokens: int = 1200
     decision_max_tool_rounds: int = 3
+    chat_timeout_seconds: float = 45.0
+    chat_max_active_workspace: int = 8
+    chat_max_turns_per_investigation: int = 50
+    chat_max_output_bytes: int = 16_000
+    chat_provider_mode: str = "deterministic"
+    chat_deterministic_chunk_delay_seconds: float = 0.2
 
     @staticmethod
     def cidr_list(value: str) -> tuple[str, ...]:

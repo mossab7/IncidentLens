@@ -15,6 +15,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.cors import CORSMiddleware
 
 from app.auth import workspace_for_request
+from app.chat_api import router as chat_router
 from app.config import get_settings
 from app.db import SessionLocal, get_session
 from app.knowledge.embeddings import configured_embedding
@@ -49,6 +50,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
 )
+app.include_router(chat_router)
 
 
 @app.middleware("http")

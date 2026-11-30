@@ -37,6 +37,6 @@ services:
     build: {context: ., dockerfile: frontend/e2e.Dockerfile}
     environment:
       E2E_BASE_URL: http://frontend:5173
-    depends_on: [frontend]
+    depends_on: [frontend, worker]
 volumes:
   postgres_data:
