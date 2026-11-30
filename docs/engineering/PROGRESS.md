@@ -615,3 +615,15 @@ FAILURE CATEGORY: none; clean ancestry reconstruction
 ATTEMPTS: 1 of 3 feature repair attempts; no budget reset
 NEXT ACTION: Fresh tester checks offline evaluator tests/strict CLI/Ruff/mypy on this SHA; fresh reviewer inspects exact SHA; then integrate only this candidate and run `scripts/verify.sh`.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:13 UTC clean integration candidate created and rejected ancestry excluded.
+
+
+TASK: IL-P5-INVESTIGATION-EVAL / CLEAN CANDIDATE
+AGENT: p5_finding_clean_tester (COMPLETED, PASS); p5_finding_clean_reviewer (COMPLETED, REJECTED); p5_finding_eval_implementer (repair attempt 2/3)
+PREVIOUS STATE: TESTING / REVIEWING
+NEW STATE: REPAIRING (attempt 2 of 3)
+CANDIDATE SHA: 546b794892e4797a58a689183a2d9791b3e27788 (REJECTED; clean ancestry retained)
+VERIFICATION: Tester REJECTED the exact candidate because the documented focused pytest command fails on a clean checkout without `PYTHONPATH=backend` (all focused tests pass with the correction); strict CLI, invalid probes, determinism/network+DB isolation, Ruff/mypy passed. Reviewer REJECTED two reproducible MEDIUM findings: scorer accepts fabricated/contradictory embedded Evidence content under valid IDs; arbitrary unsupported `unknowns` prose is unscored. Report/test evidence in docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/546b794892e4797a58a689183a2d9791b3e27788/.
+FAILURE CATEGORY: evaluator implementation defect; missing evaluation coverage; documentation command defect
+ATTEMPTS: 2 of 3 repair attempts
+NEXT ACTION: Match all emitted Evidence fields to human-labeled case fixture, score unknowns against explicit corpus labels, add mutation tests for fabricated content and unsupported unknowns, then rerun all offline checks and create a new candidate.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:20 UTC reviewer reproduced both gaps; repair dispatched.

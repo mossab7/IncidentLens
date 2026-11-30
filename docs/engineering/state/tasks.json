@@ -339,18 +339,19 @@
       "id": "IL-P5-INVESTIGATION-EVAL",
       "title": "Deterministic finding and evidence-quality evaluation",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P2-RAG",
         "IL-P3-TOOLS"
       ],
       "base_commit": "165fc04be7ddfdcf058e3ce190378c0094c194be",
       "candidate_commit": "546b794892e4797a58a689183a2d9791b3e27788",
-      "repair_count": 1,
+      "repair_count": 2,
       "blockers": [],
-      "next_action": "Independently verify clean candidate SHA 546b794892e4797a58a689183a2d9791b3e27788; only integrate exact SHA after fresh approvals and full gate.",
+      "next_action": "Repair attempt 2/3 from exact candidate: compare every emitted Evidence field to the case fixture and label/score unknowns text; add malicious mutation tests proving both fail.",
       "rejected_candidates": [
-        "f3e6e43f3aae7d4b989e2b11678fad6232c47a91"
+        "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
+        "546b794892e4797a58a689183a2d9791b3e27788"
       ],
       "failure_history": [
         {
@@ -360,16 +361,27 @@
           "tester": "PASS",
           "reviewer": "REJECTED",
           "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/f3e6e43f3aae7d4b989e2b11678fad6232c47a91/"
+        },
+        {
+          "candidate_sha": "546b794892e4797a58a689183a2d9791b3e27788",
+          "category": "implementation defect; missing evaluation coverage",
+          "signatures": [
+            "evaluator evidence-integrity failure | valid evidence id accepted with fabricated content",
+            "missing evaluation coverage | unsupported unknowns prose is not scored"
+          ],
+          "tester": "FAIL",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/546b794892e4797a58a689183a2d9791b3e27788",
+          "summary": "Reviewer reproduced fabricated/contradictory embedded Evidence content with valid IDs scoring perfectly and arbitrary unsupported unknowns text scoring zero. Tester additionally found documented focused pytest command fails without PYTHONPATH=backend (clean-checkout ModuleNotFoundError); corrected invocation passes."
         }
       ],
       "verification": {
-        "status": "PENDING_INDEPENDENT_TEST_AND_REVIEW",
-        "source_candidate_sha": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d",
-        "integration_candidate_sha": "546b794892e4797a58a689183a2d9791b3e27788",
-        "note": "Clean transplant excludes rejected candidate ancestors; exact new SHA requires fresh approval."
+        "status": "REJECTED",
+        "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/546b794892e4797a58a689183a2d9791b3e27788",
+        "summary": "Independent reviewer rejected fabricated evidence content and unsupported unknowns prose. Independent tester also rejected the documented focused pytest command because clean checkout lacks PYTHONPATH=backend; other metrics/tests passed."
       },
       "assigned_agent": "independent tester and reviewer",
-      "current_base_commit": "54261ae0562bb47348adcd8689e78cbfe47086c4",
+      "current_base_commit": "546b794892e4797a58a689183a2d9791b3e27788",
       "candidate_history": [
         {
           "sha": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d",
