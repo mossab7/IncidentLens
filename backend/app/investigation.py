@@ -176,7 +176,7 @@ async def run_investigation(
         )
         context = ToolContext(workspace_id, session, settings)
         max_rounds = min(max(settings.decision_max_tool_rounds, 1), 8)
-        for _ in range(max_rounds + 1):
+        for round_index in range(max_rounds + 1):
             prompt_data = {
                 "incident": {
                     "title": title[:400],
@@ -197,10 +197,12 @@ async def run_investigation(
             if decision.finding is not None:
                 if decision.tool_requests:
                     raise ValueError("decision must not request tools and finalize in one turn")
-                finding = validate_finding_draft(decision.finding, evidence)
+                finding = validate_finding_draft(decision.finding.model_dump(mode="json"), evidence)
                 return evidence, finding, len(results)
             if not decision.tool_requests or len(results) >= orchestrator.max_calls:
                 raise ValueError("decision provider did not complete within the tool budget")
+            if round_index >= max_rounds:
+                raise ValueError("decision provider exceeded the tool round limit")
             if len(results) + len(decision.tool_requests) > orchestrator.max_calls:
                 raise ValueError("decision provider exceeded the tool call budget")
             for raw_request in decision.tool_requests:

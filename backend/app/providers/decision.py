@@ -7,20 +7,30 @@ validated by the application's closed Pydantic schema before execution.
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.config import Settings
 from app.providers.http import HttpLimits, ProviderError, SafeHttpProvider
-from app.tools.finding import Finding
+from app.tools.finding import Finding, Hypothesis, ObservedFact, Recommendation
 from app.tools.schemas import KnowledgeInput, LogsInput, MetricsInput, ToolRequest
+
+
+class FindingDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    summary: str = Field(min_length=1, max_length=2000)
+    status: Literal["in_progress", "inconclusive", "completed", "cancelled", "failed"]
+    observed_facts: list[ObservedFact]
+    hypotheses: list[Hypothesis]
+    unknowns: list[str]
+    recommended_actions: list[Recommendation]
 
 
 class DecisionOutput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     tool_requests: list[dict[str, Any]] = Field(max_length=8)
-    finding: dict[str, Any] | None = None
+    finding: FindingDraft | None = None
 
 
 class DecisionHttpClient(SafeHttpProvider):
@@ -142,17 +152,6 @@ class DecisionHttpClient(SafeHttpProvider):
             raise ProviderError(
                 "invalid_tool_request", "Decision provider proposed an invalid tool"
             ) from exc
-        if output.finding is not None:
-            allowed = {
-                "summary",
-                "status",
-                "observed_facts",
-                "hypotheses",
-                "unknowns",
-                "recommended_actions",
-            }
-            if set(output.finding) != allowed:
-                raise ProviderError("invalid_finding", "Decision provider finding was invalid")
         return output
 
 
