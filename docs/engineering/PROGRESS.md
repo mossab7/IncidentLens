@@ -865,3 +865,14 @@ FAILURE CATEGORY: evidence exposure/security defect; worker recovery reliability
 ATTEMPTS: 3 of 3 repair attempts; no reset
 NEXT ACTION: Validate answer before any event is published, atomically commit validated chunks and terminal state, add bounded lease/recovery for stale running turns with duplicate prevention, and regress both; then new clean transplant and fresh tests/review. If final attempt fails, diagnose/decompose and continue unrelated tasks; do not claim completion.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:46 UTC final repair requirements recorded.
+
+TASK: IL-P5-INVESTIGATION-EVAL
+AGENT: p5_eval_checkpoint_tester (COMPLETED, PASS); p5_eval_checkpoint_reviewer (COMPLETED, APPROVED); supervisor
+PREVIOUS STATE: REVIEWING
+NEW STATE: COMPLETED
+CANDIDATE SHA: 322cb37b696a4f6859646c3a6d044a8c729044d2 (validated task-state checkpoint; source 9b0cc9bddac60916f7d0b92cc2389446ee812a7b integrated by f453feee8237da08ec916a6990611876be52bf60)
+VERIFICATION: Fresh exact-checkpoint `CI=1 timeout 1200 ./scripts/verify.sh` exit 0 at 2026-11-30T22:49:22Z (77 unit, 22 PostgreSQL integration, 1 Playwright E2E); strict offline evaluator exit 0, 10/10 corpus cases, all contract metrics 1.0, zero unsupported claims; 13 focused tests passed. Independent reviewer approved corrected metadata/evidence at exact SHA. Tester log and collected reviewer outcome are under `docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/322cb37b696a4f6859646c3a6d044a8c729044d2/`.
+FAILURE CATEGORY: resolved supervisor persistence/checkpoint defect
+ATTEMPTS: 2 of 3 repairs; no counter reset
+NEXT ACTION: Continue P3 chat final repair and ORCH snapshot recovery independently.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:50 UTC exact checkpoint tester and reviewer both approved; task completed.

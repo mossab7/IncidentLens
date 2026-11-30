@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-11-30T22:50:31Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -371,7 +371,7 @@
       "id": "IL-P5-INVESTIGATION-EVAL",
       "title": "Deterministic finding and evidence-quality evaluation",
       "priority": "P1",
-      "state": "REVIEWING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P2-RAG",
         "IL-P3-TOOLS"
@@ -380,7 +380,7 @@
       "candidate_commit": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
       "repair_count": 2,
       "blockers": [],
-      "next_action": "Run full gate on current checkpoint and independently confirm task status/progress/evidence are consistent with full gate and reviewer outcomes; only then mark COMPLETED.",
+      "next_action": "Continue remaining Phase 3 work; this task is complete.",
       "rejected_candidates": [
         "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
         "546b794892e4797a58a689183a2d9791b3e27788"
@@ -408,15 +408,15 @@
         }
       ],
       "verification": {
-        "status": "INTEGRATED_CODE_GATE_PASS_TASK_METADATA_RETTEST_PENDING",
-        "candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
+        "status": "PASS",
+        "candidate_sha": "322cb37b696a4f6859646c3a6d044a8c729044d2",
+        "source_candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
         "integration_sha": "f453feee8237da08ec916a6990611876be52bf60",
-        "prior_checkpoint_sha": "3b7f630f7c72664e8372cca385172a1e7bea9911",
-        "prior_gate": "PASS",
-        "prior_review": "APPROVED",
-        "prior_tester_metadata_check": "FAIL: checkpoint 3b task state/progress still pointed to f453 and had stale next action; this state commit reopens for exact refreshed verification."
+        "tester": "PASS: CI=1 timeout 1200 ./scripts/verify.sh exit 0 at 2026-11-30T22:49:22Z; strict offline evaluator exit 0 (10/10 corpus cases, all metrics 1.0, zero unsupported claims); focused tests 13 passed.",
+        "reviewer": "APPROVED exact checkpoint 322cb37; read-only agent result recorded under evidence.",
+        "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/322cb37b696a4f6859646c3a6d044a8c729044d2/"
       },
-      "assigned_agent": "fresh integrated checkpoint tester and reviewer",
+      "assigned_agent": "supervisor; independent exact-checkpoint tester and reviewer completed",
       "current_base_commit": "4919a4d0fe5cf88695e4a73e64fd58ba42d071ce",
       "candidate_history": [
         {
