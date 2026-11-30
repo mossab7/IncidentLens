@@ -735,3 +735,15 @@ FAILURE CATEGORY: none on clean candidate
 ATTEMPTS: 2 of 3 feature repair attempts
 NEXT ACTION: Collect exact-SHA independent review, then integrate candidate and run full `scripts/verify.sh`.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:32 UTC tester passed final clean candidate.
+
+
+TASK: IL-P5-INVESTIGATION-EVAL / CLEAN CANDIDATE
+AGENT: p5_eval_final_clean_tester (COMPLETED, PASS); p5_eval_final_clean_reviewer (COMPLETED, APPROVED)
+PREVIOUS STATE: REVIEWING
+NEW STATE: APPROVED (integration gate pending)
+CANDIDATE SHA: 9b0cc9bddac60916f7d0b92cc2389446ee812a7b; rejected candidates f3e6e43 and 546b794 are not ancestors
+VERIFICATION: Fresh independent tester PASSed 13 focused tests, 77 unit tests, strict offline CLI, v1.2 corpus hash 045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441, fabricated evidence/unknown/hypothesis/destructive recommendation probes, Ruff/format/mypy and deterministic report. Fresh reviewer APPROVED exact SHA with no findings. Evidence under docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b/.
+FAILURE CATEGORY: none; two scoped repairs resolved; one task repair remains unused
+ATTEMPTS: 2 of 3 repairs
+NEXT ACTION: Integrate the exact clean candidate, then run full scripts/verify.sh and fresh integrated tester/reviewer.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:33 UTC independent final review approved.

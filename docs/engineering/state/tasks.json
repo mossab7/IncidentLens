@@ -368,7 +368,7 @@
       "id": "IL-P5-INVESTIGATION-EVAL",
       "title": "Deterministic finding and evidence-quality evaluation",
       "priority": "P1",
-      "state": "REVIEWING",
+      "state": "APPROVED",
       "dependencies": [
         "IL-P2-RAG",
         "IL-P3-TOOLS"
@@ -377,7 +377,7 @@
       "candidate_commit": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
       "repair_count": 2,
       "blockers": [],
-      "next_action": "Review exact clean candidate for full evidence-record fidelity, unknowns scoring, citations/claims, strict CLI and offline requirements.",
+      "next_action": "Merge clean candidate into current integration branch, then run full scripts/verify.sh and fresh independent integrated SHA review/test.",
       "rejected_candidates": [
         "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
         "546b794892e4797a58a689183a2d9791b3e27788"
@@ -405,12 +405,12 @@
         }
       ],
       "verification": {
-        "status": "TESTER_PASS_REVIEW_PENDING",
+        "status": "PASS",
         "candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
         "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
-        "summary": "Fresh tester confirmed rejected SHAs absent from ancestry; 13 focused and 77 non-integration tests, strict offline CLI, malformed/fabricated evidence/unsupported claims, Ruff/format/mypy pass. Corpus v1.2 SHA 045a6cb5\u2026; test command explicitly excludes integration/migration fixtures."
+        "summary": "Independent tester PASSed 13 focused and 77 non-integration tests; strict offline CLI/thresholds and negative probes passed. Independent reviewer APPROVED exact SHA; rejected candidates f3e6e43 and 546b794 are not ancestors. Corpus v1.2 SHA 045a6cb5\u2026"
       },
-      "assigned_agent": "independent reviewer",
+      "assigned_agent": "supervisor",
       "current_base_commit": "4919a4d0fe5cf88695e4a73e64fd58ba42d071ce",
       "candidate_history": [
         {
@@ -428,7 +428,7 @@
         },
         {
           "sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
-          "status": "independent tester PASS; reviewer pending",
+          "status": "independently approved; integration gate pending",
           "base": "4919a4d0fe5cf88695e4a73e64fd58ba42d071ce"
         }
       ]
