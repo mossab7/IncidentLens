@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:19:00Z",
+  "updated_at": "2026-11-30T23:21:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -812,7 +812,7 @@
       "candidate_commit": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
       "repair_count": 0,
       "repair_budget": 2,
-      "assigned_agent": "fresh exact-SHA tester pending; independent reviewer pending capacity",
+      "assigned_agent": "chat_fencing_clean_tester (TESTING); chat_fencing_clean_reviewer (COMPLETED, APPROVED)",
       "acceptance_criteria": [
         "Persist a monotonically increasing claim generation/version or opaque token on chat turns; rotate it atomically on each new claim/reclaim and return it to the worker.",
         "Every success/failure finalizer conditionally updates by turn/workspace/status/current claim token; only a matching claim may persist answer/status/events in that same transaction.",
@@ -853,7 +853,8 @@
         "source_candidate_sha": "0b847158bac61a07875a4cca8157320b1960556e",
         "clean_candidate_sha": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
         "source_implementer": "11 focused PostgreSQL chat+migration integration tests passed; 86 unit tests passed; Ruff, mypy, diff check passed.",
-        "clean_candidate": "Reconstructed combined chat feature+fencing patch onto current accepted head dbb51ba; parent is dbb51bac181a8a2bd379a4112d19092738e4864d; rejected 467e3ba and bb1e8a1 ancestry checks both false. Fresh exact-SHA full verification and reviewer pending."
+        "clean_candidate": "Reconstructed combined chat feature+fencing patch onto current accepted head dbb51ba; parent is dbb51bac181a8a2bd379a4112d19092738e4864d; rejected 467e3ba and bb1e8a1 ancestry checks both false. Fresh exact-SHA full verification and reviewer pending.",
+        "reviewer": "APPROVED exact SHA 4f80e76; conditional finalizers and event transaction verified; no rejected ancestry."
       },
       "candidate_history": [
         {
