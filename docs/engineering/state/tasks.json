@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:16:00Z",
+  "updated_at": "2026-11-30T23:18:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -738,13 +738,13 @@
       "id": "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION",
       "title": "Validate every candidate history SHA before SQLite authority switch",
       "priority": "P0",
-      "state": "TESTING",
+      "state": "REPAIRING",
       "dependencies": [],
       "recovery_parent": "ORCH-STATE-DB-MIGRATION",
       "recovery_depth": 1,
       "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
       "candidate_commit": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
-      "repair_count": 0,
+      "repair_count": 1,
       "repair_budget": 2,
       "acceptance_criteria": [
         "Validate candidate_history as a list of objects before backup or SQLite mutation.",
@@ -769,19 +769,33 @@
         "malformed/missing/nonexistent/non-commit/valid SHA tests",
         "candidate commit and independent evidence"
       ],
-      "assigned_agent": "orch_candidate_history_tester and orch_candidate_history_reviewer (independent exact-SHA checks)",
-      "next_action": "Collect fresh exact-SHA test and review. If approved, preserve candidate; combine only with any future accepted snapshot implementation and rerun combined migration gate.",
+      "assigned_agent": "orchestrator_state_migration_implementer (repair attempt 1/2)",
+      "next_action": "Convert Git subprocess timeout failures into controlled StateError; resolve progress SHA objects before backup and reuse normalized data so no subprocess occurs after backup starts; rerun bounded failure/backup assertions.",
       "verification": {
-        "status": "IMPLEMENTER_PASS_INDEPENDENT_GATES_PENDING",
-        "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
-        "implementer": "27 focused tests passed; Ruff check/format, diff checks, and disposable current-repo snapshot import passed. Invalid candidate history leaves DB state unchanged and creates no backup.",
-        "candidate_sha": "a5b5bebd496e4c08c82953a5625a018df8d0e946"
+        "status": "REVIEWER_REJECTED_TESTER_PENDING",
+        "candidate_sha": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
+        "reviewer": "REJECTED: catch TimeoutExpired and ensure all Git subprocess resolution occurs before backup; use prevalidated normalized records during import.",
+        "evidence": "docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/a5b5bebd496e4c08c82953a5625a018df8d0e946/"
       },
       "candidate_history": [
         {
           "sha": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
-          "status": "implementer checks pass; fresh independent tester/reviewer pending",
+          "status": "REJECTED by independent reviewer; preserve candidate",
           "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
+        }
+      ],
+      "rejected_candidates": [
+        "a5b5bebd496e4c08c82953a5625a018df8d0e946"
+      ],
+      "failure_history": [
+        {
+          "candidate_sha": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
+          "category": "infrastructure/error handling and backup side effect",
+          "signature": "Git subprocess timeout + import backup ordering | TimeoutExpired escapes StateError handling after backup creation",
+          "tester": "pending",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/a5b5bebd496e4c08c82953a5625a018df8d0e946/reviewer.md",
+          "summary": "Review found 10-second cat-file/rev-parse timeouts escape as traceback; progress SHA is resolved again after backup, so timeout may leave backup despite import failure."
         }
       ]
     },

@@ -1052,3 +1052,14 @@ FAILURE CATEGORY: recovery implementation addressed lease ownership race; verifi
 ATTEMPTS: child 0 of 2; parent IL-P3-CHAT remains exhausted 3/3
 NEXT ACTION: Fresh tester runs exact clean SHA, including isolated Compose Playwright; independent reviewer checks every finalizer's claim fencing; no integration until both approve.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:16 UTC clean reconstructed fencing candidate committed.
+
+TASK: ORCH-STATE-CANDIDATE-HISTORY-VALIDATION
+AGENT: orch_history_reviewer (COMPLETED, REJECTED); orch_history_tester (TESTING); orchestrator_state_migration_implementer repair attempt 1/2 to follow
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING (attempt 1 of 2)
+CANDIDATE SHA: a5b5bebd496e4c08c82953a5625a018df8d0e946 (REJECTED; preserved, not integrated)
+VERIFICATION: Reviewer approved SHA/object coverage and pre-backup validation but found `subprocess.TimeoutExpired` escapes controlled `StateError` handling at Git lookup calls; additionally progress SHA resolution is repeated after backup creation, so timeout can leave a backup after failed import. Detailed review is persisted under `docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/a5b5bebd496e4c08c82953a5625a018df8d0e946/reviewer.md`. Tester result is still pending.
+FAILURE CATEGORY: subprocess timeout/error handling; backup side effect after failure
+ATTEMPTS: child 1 of 2; parent 2/2 remains incomplete and snapshot sibling blocked
+NEXT ACTION: Catch Git subprocess timeout as StateError; resolve/normalize progress SHAs before backup and reuse data so no Git process runs after backup begins; fresh candidate gates required.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:18 UTC independent reviewer finding recorded.
