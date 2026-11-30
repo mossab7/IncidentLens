@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:04:00Z",
+  "updated_at": "2026-11-30T23:06:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -484,7 +484,7 @@
       "id": "IL-P3-CHAT",
       "title": "Workspace-safe streaming investigation chat",
       "priority": "P2",
-      "state": "TESTING",
+      "state": "DIAGNOSING",
       "dependencies": [
         "IL-P3-LLM"
       ],
@@ -492,8 +492,8 @@
       "candidate_commit": "467e3ba74b80c8eb205ea457760244a35b1af35e",
       "repair_count": 3,
       "blockers": [],
-      "next_action": "Collect exact-SHA results for clean candidate 467e3ba; integrate only if both fresh independent gates pass.",
-      "assigned_agent": "p3chat_final_tester and p3chat_final_reviewer (independent exact-SHA verification)",
+      "next_action": "Collect tester result; architect a separate lease-fencing recovery child with conditional claim-token finalization and deterministic reclaim race test. Parent repair budget remains exhausted at 3/3.",
+      "assigned_agent": "p3chat_lease_architect (recovery decomposition); exact-SHA tester still running",
       "execution_budget_seconds": 1800,
       "repair_budget": 3,
       "current_base_commit": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
@@ -531,6 +531,15 @@
           "reviewer": "REJECTED",
           "evidence": "docs/engineering/evidence/IL-P3-CHAT/bb1e8a177928390ccbad9e8ef362026b34b03d30/reviewer.md",
           "summary": "Reviewer reproduced unsupported text exposure before terminal citation validation and running-turn lease/recovery gap; no tests run by reviewer."
+        },
+        {
+          "candidate_sha": "467e3ba74b80c8eb205ea457760244a35b1af35e",
+          "category": "worker lease ownership race",
+          "signature": "worker ownership race + reclaim while old worker active | finalizer lacks claim token/fencing predicate",
+          "tester": "pending",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P3-CHAT/467e3ba74b80c8eb205ea457760244a35b1af35e/reviewer.md",
+          "summary": "Lease starts before database/evidence loading; old claimant can be reclaimed and later unconditionally overwrite replacement result and emit duplicate events."
         }
       ],
       "verification": {
@@ -561,13 +570,14 @@
         },
         {
           "sha": "467e3ba74b80c8eb205ea457760244a35b1af35e",
-          "status": "clean reconstruction on current integration head; exact-SHA independent tester and reviewer pending",
+          "status": "REJECTED by independent reviewer; preserved, not integrated",
           "base": "b1d26f0"
         }
       ],
       "rejected_candidates": [
         "40a252052c4f5126afa85b1a1f83d166796e0f7b",
-        "bb1e8a177928390ccbad9e8ef362026b34b03d30"
+        "bb1e8a177928390ccbad9e8ef362026b34b03d30",
+        "467e3ba74b80c8eb205ea457760244a35b1af35e"
       ]
     },
     {

@@ -942,3 +942,14 @@ FAILURE CATEGORY: prior data integrity race addressed for lock-aware state opera
 ATTEMPTS: 1 of 2 recovery-child repairs; parent remains exhausted at 2/2
 NEXT ACTION: Fresh tester/reviewer exact-SHA checks; no integration until acceptance interpretation and all criteria pass.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:04 UTC clean lock-protocol candidate committed.
+
+TASK: IL-P3-CHAT
+AGENT: p3chat_final_reviewer (COMPLETED, REJECTED); p3chat_final_tester (TESTING exact SHA); p3chat_lease_architect (DIAGNOSING/decomposition)
+PREVIOUS STATE: TESTING
+NEW STATE: DIAGNOSING (parent repair budget exhausted)
+CANDIDATE SHA: 467e3ba74b80c8eb205ea457760244a35b1af35e (REJECTED, preserved and unmerged); rejected/source ancestry checks false
+VERIFICATION: Reviewer found HIGH lease ownership race: `process_chat_one` claims `running` before DB/evidence load and generation deadline; lease can expire while an old worker is still active. Finalizers unconditionally update and emit events, so stale claimant may overwrite current status or duplicate events. Citation validation, atomic publication, workspace/evidence binding, replay ordering, and diff hygiene were otherwise approved. Exact reviewer report is persisted under `docs/engineering/evidence/IL-P3-CHAT/467e3ba74b80c8eb205ea457760244a35b1af35e/reviewer.md`. Fresh tester is still running; result must be collected idempotently.
+FAILURE CATEGORY: concurrency/lease ownership architecture defect
+ATTEMPTS: 3 of 3 implementation repairs exhausted; no reset
+NEXT ACTION: Collect exact-SHA tester result; decompose separate claim-fencing recovery child with per-claim token/version and deterministic reclaim/finalize race test; preserve all verified chat code; no integration.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:06 UTC reviewer rejection recorded and architecture diagnosis dispatched.
