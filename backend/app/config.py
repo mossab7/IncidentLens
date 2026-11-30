@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     prometheus_allowed_cidrs: str = ""
     loki_url: str = ""
     loki_allowed_cidrs: str = ""
+    grafana_url: str = ""
+    grafana_public_url: str = ""
+    grafana_allowed_cidrs: str = ""
+    grafana_api_key: SecretStr = SecretStr("")
+    grafana_workspace_dashboards: str = ""
+    grafana_variable_labels: str = ""
     ollama_url: str = ""
     ollama_allowed_cidrs: str = ""
     embedding_model: str = "nomic-embed-text"

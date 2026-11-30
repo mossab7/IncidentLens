@@ -1,0 +1,11 @@
+{
+  "id": null,
+  "uid": "internal_99",
+  "title": "Internal only",
+  "tags": ["incidentlens", "internal"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "",
+  "panels": []
+}

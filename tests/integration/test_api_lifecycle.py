@@ -45,6 +45,56 @@ async def test_workspace_isolation_returns_not_found(api_client: AsyncClient) ->
     assert read.status_code == start.status_code == 404
 
 
+async def test_grafana_discovery_is_workspace_scoped_and_bounds_optional_query(
+    api_client: AsyncClient, monkeypatch: MonkeyPatch
+) -> None:
+    calls: list[str] = []
+
+    class FakeGrafana:
+        async def search(
+            self, workspace_slug: str, query: str, _labels: object
+        ) -> list[dict[str, str]]:
+            assert workspace_slug == "demo"
+            calls.append(query)
+            return [
+                {
+                    "uid": "permitted",
+                    "title": "Dashboard",
+                    "href": "https://grafana.example/d/permitted",
+                }
+            ]
+
+    monkeypatch.setattr(main, "configured_grafana", lambda _settings: FakeGrafana())
+    created = await api_client.post(
+        "/api/v1/incidents", headers=PRIMARY, json={"title": "Grafana test"}
+    )
+    assert created.status_code == 201
+    incident_id = created.json()["id"]
+    omitted = await api_client.get(
+        f"/api/v1/incidents/{incident_id}/grafana/dashboards", headers=PRIMARY
+    )
+    maximum = await api_client.get(
+        f"/api/v1/incidents/{incident_id}/grafana/dashboards",
+        params={"q": "x" * 100},
+        headers=PRIMARY,
+    )
+    oversized = await api_client.get(
+        f"/api/v1/incidents/{incident_id}/grafana/dashboards",
+        params={"q": "x" * 101},
+        headers=PRIMARY,
+    )
+    cross_workspace = await api_client.get(
+        f"/api/v1/incidents/{incident_id}/grafana/dashboards", headers=SECONDARY
+    )
+    unauthenticated = await api_client.get(f"/api/v1/incidents/{incident_id}/grafana/dashboards")
+    assert omitted.status_code == maximum.status_code == 200
+    assert omitted.json()["dashboards"][0]["uid"] == "permitted"
+    assert calls == ["", "x" * 100]
+    assert oversized.status_code == 422
+    assert cross_workspace.status_code == 404
+    assert unauthenticated.status_code == 401
+
+
 def alert(status: str, timestamp_key: str, timestamp: str) -> dict[str, object]:
     return {
         "alerts": [
