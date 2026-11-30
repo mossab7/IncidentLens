@@ -438,16 +438,16 @@
       "id": "IL-P3-CHAT",
       "title": "Workspace-safe streaming investigation chat",
       "priority": "P2",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P3-LLM"
       ],
       "base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
-      "candidate_commit": null,
+      "candidate_commit": "40a252052c4f5126afa85b1a1f83d166796e0f7b",
       "repair_count": 1,
       "blockers": [],
-      "next_action": "Start the worker in the isolated E2E stack, make concurrent demo workspace creation conflict-safe, add race regression coverage, and rerun the real Compose Playwright journey/reconnect/isolation checks.",
-      "assigned_agent": "p3_chat_implementer",
+      "next_action": "Collect fresh exact-SHA full scripts/verify.sh, HTTP replay, Compose Playwright, and independent review evidence; then integrate only this candidate.",
+      "assigned_agent": "independent tester and reviewer",
       "execution_budget_seconds": 1800,
       "repair_budget": 3,
       "current_base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
@@ -464,9 +464,16 @@
         }
       ],
       "verification": {
-        "status": "FAIL_REPAIRING",
-        "evidence": "Implementer report; full Compose E2E is being rerun after scoped fixes."
-      }
+        "status": "PENDING_INDEPENDENT_TEST_AND_REVIEW",
+        "candidate_sha": "40a252052c4f5126afa85b1a1f83d166796e0f7b",
+        "implementer_checks": "70 unit, 27 PostgreSQL integration, 5 focused chat HTTP, 2 Playwright E2E, Ruff/mypy/frontend lint/test/build passed; live external model not exercised."
+      },
+      "candidate_history": [
+        {
+          "sha": "40a252052c4f5126afa85b1a1f83d166796e0f7b",
+          "status": "candidate frozen; independent verification pending"
+        }
+      ]
     },
     {
       "id": "IL-P3-GRAFANA",
