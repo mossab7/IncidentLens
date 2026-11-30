@@ -521,3 +521,26 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0
 NEXT ACTION: Implement the complete narrow feature in an isolated worktree; leave Grafana and broad Phase 4 visual work separate.
 LAST MEANINGFUL PROGRESS: 2026-11-30 chat architecture accepted and implementation dispatched.
+
+
+TASK: ORCH-STATE-DB-MIGRATION
+AGENT: orchestrator_state_migration_implementer; orch_state_db_tester (COMPLETED); orch_state_db_reviewer (COMPLETED)
+PREVIOUS STATE: TESTING / REVIEWING
+NEW STATE: REPAIRING (attempt 1 of 2)
+CANDIDATE SHA: 4f75ca43aebd9903700b2ec80e0406c4445b5c6b (REJECTED; preserved)
+VERIFICATION: Independent tester PASS: focused tests 6, unit tests 70, Ruff/format, disposable CLI lifecycle and rollback; full suite collection could not run due backend import path and duplicate test module names. Independent reviewer REJECTED exact SHA: HIGH concurrent stale-import overwrite; MEDIUM partial source restore before checking all hashes; MEDIUM evidence path traversal outside repository. Reports: docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/4f75ca43aebd9903700b2ec80e0406c4445b5c6b/.
+FAILURE CATEGORY: architecture defect; data integrity; path validation
+ATTEMPTS: 1 of 2 repair attempts
+NEXT ACTION: Fix the import race under serialized transaction, validate both backup hashes before any restore write, and constrain evidence paths to repository root; add focused regression tests, then freeze a new candidate.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:05 UTC independent review findings recorded; repair dispatched.
+
+TASK: IL-P5-INVESTIGATION-EVAL
+AGENT: p5_finding_eval_implementer; p5_finding_eval_tester (COMPLETED); p5_finding_eval_reviewer (COMPLETED)
+PREVIOUS STATE: TESTING / REVIEWING
+NEW STATE: REPAIRING (attempt 1 of 3)
+CANDIDATE SHA: f3e6e43f3aae7d4b989e2b11678fad6232c47a91 (REJECTED; preserved)
+VERIFICATION: Independent tester PASS: 9 focused tests, strict offline CLI and failure probe, Ruff/mypy; 10-case corpus and no database/network/model access. Independent reviewer REJECTED exact SHA: scorer permits unsupported causal hypothesis statements and destructive recommendation actions despite passing abstention/advisory metrics. Reports: docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/f3e6e43f3aae7d4b989e2b11678fad6232c47a91/.
+FAILURE CATEGORY: missing test coverage; evaluator defect
+ATTEMPTS: 1 of 3 repair attempts
+NEXT ACTION: Validate hypothesis statement and recommendation action content; add negative mutation tests proving unsupported causal/destructive claims fail; preserve strict offline gates, then freeze and reverify a new candidate.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:05 UTC independent review finding recorded; repair dispatched.
