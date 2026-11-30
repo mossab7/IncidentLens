@@ -544,3 +544,15 @@ FAILURE CATEGORY: missing test coverage; evaluator defect
 ATTEMPTS: 1 of 3 repair attempts
 NEXT ACTION: Validate hypothesis statement and recommendation action content; add negative mutation tests proving unsupported causal/destructive claims fail; preserve strict offline gates, then freeze and reverify a new candidate.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:05 UTC independent review finding recorded; repair dispatched.
+
+
+TASK: IL-P3-CHAT
+AGENT: p3_chat_implementer
+PREVIOUS STATE: IMPLEMENTING / first integration checks
+NEW STATE: REPAIRING (attempt 1 of 3)
+CANDIDATE SHA: none; worktree `feat/p3-chat` at base `7e6a6539d23ac904934f51031d12618c926bf5fb`
+VERIFICATION: PostgreSQL chat integration passed 4/4 after a response schema correction. First real Compose Playwright attempt failed: E2E stack did not start worker, so chat remained queued; concurrent initial token authentication raced to insert the same demo workspace. These are implementation defects, not acceptance changes.
+FAILURE CATEGORY: implementation defect; integration configuration defect
+ATTEMPTS: 1 of 3 repair attempts
+NEXT ACTION: Start worker in isolated E2E stack; make demo workspace creation conflict-safe and cover concurrent token auth; rerun real Compose Playwright for streaming, disconnect/reconnect replay, ordering and workspace denial.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:06 UTC failures triaged and scoped repair sent.
