@@ -1085,3 +1085,14 @@ FAILURE CATEGORY: none; independent review approved
 ATTEMPTS: recovery child 0 of 2; parent 3/3 exhausted
 NEXT ACTION: Collect exact-SHA tester full gate; integrate only if it passes.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:21 UTC reviewer approved exact clean candidate.
+
+TASK: ORCH-STATE-CANDIDATE-HISTORY-VALIDATION
+AGENT: orchestrator_state_migration_implementer (COMPLETED; repair attempt 1/2); supervisor clean reconstruction; exact-SHA tester/reviewer pending
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: source repair `d145b73181293c5d297349fabb9530ca6457a66e` descends from rejected a5b5beb and is preserved/unmerged; clean candidate `42998f5e7544b8d58dd7ebd5fd874a51df4acb5d` is based directly on 5316b7c, with no rejected ancestry
+VERIFICATION: Source repair: 31 focused tests, Ruff check/format, diff check and disposable current-state CLI import/validate/export pass. New tests convert Git timeout to StateError, ensure pre-backup timeout leaves no backup/DB/source mutation, and ensure import reuses prevalidated progress SHA without post-backup Git calls. Transplanted exact diff onto clean original base; fresh independent gates must run on 42998f5.
+FAILURE CATEGORY: reviewer subprocess/backup finding addressed in source repair
+ATTEMPTS: 1 of 2 child repair attempts; parent migration remains incomplete and snapshot sibling BLOCKED at 2/2
+NEXT ACTION: Fresh independent tester and reviewer on clean SHA 42998f5; do not integrate until both pass and parent migration criteria resolve.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:22 UTC corrected clean candidate rebuilt without rejected ancestry.

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:21:00Z",
+  "updated_at": "2026-11-30T23:22:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -738,12 +738,12 @@
       "id": "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION",
       "title": "Validate every candidate history SHA before SQLite authority switch",
       "priority": "P0",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [],
       "recovery_parent": "ORCH-STATE-DB-MIGRATION",
       "recovery_depth": 1,
       "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
-      "candidate_commit": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
+      "candidate_commit": "42998f5e7544b8d58dd7ebd5fd874a51df4acb5d",
       "repair_count": 1,
       "repair_budget": 2,
       "acceptance_criteria": [
@@ -769,19 +769,29 @@
         "malformed/missing/nonexistent/non-commit/valid SHA tests",
         "candidate commit and independent evidence"
       ],
-      "assigned_agent": "orchestrator_state_migration_implementer (repair attempt 1/2)",
-      "next_action": "Convert Git subprocess timeout failures into controlled StateError; resolve progress SHA objects before backup and reuse normalized data so no subprocess occurs after backup starts; rerun bounded failure/backup assertions.",
+      "assigned_agent": "orch_history_clean_reviewer and orch_history_clean_tester pending exact-SHA verification",
+      "next_action": "Independently review and test exact clean candidate 42998f5; integrate neither child until snapshot sibling resolution and combined migration gate.",
       "verification": {
-        "status": "REVIEWER_REJECTED_TESTER_PENDING",
-        "candidate_sha": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
-        "reviewer": "REJECTED: catch TimeoutExpired and ensure all Git subprocess resolution occurs before backup; use prevalidated normalized records during import.",
-        "evidence": "docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/a5b5bebd496e4c08c82953a5625a018df8d0e946/",
-        "tester": "PASS: 27 focused tests, Ruff check/format, diff check, temporary Git+SQLite import and pre-backup invalid-tree probe."
+        "status": "IMPLEMENTER_PASS_CLEAN_RECONSTRUCTION_PENDING",
+        "source_candidate_sha": "d145b73181293c5d297349fabb9530ca6457a66e",
+        "candidate_sha": "42998f5e7544b8d58dd7ebd5fd874a51df4acb5d",
+        "implementer": "31 focused tests passed; Ruff check/format and diff check passed; disposable current-state CLI import/validate/export passed. Tests cover timeout-to-StateError, no backup/database/source mutation on pre-backup Git timeout, and no Git calls after backup while normalized progress SHAs import.",
+        "lineage": "Reconstructed exact diff onto 5316b7c clean base; rejected a5b5beb is not ancestor."
       },
       "candidate_history": [
         {
           "sha": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
           "status": "REJECTED by independent reviewer; preserve candidate",
+          "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
+        },
+        {
+          "sha": "d145b73181293c5d297349fabb9530ca6457a66e",
+          "status": "corrected source candidate; descended from rejected a5b5beb; not integrated",
+          "base": "a5b5bebd496e4c08c82953a5625a018df8d0e946"
+        },
+        {
+          "sha": "42998f5e7544b8d58dd7ebd5fd874a51df4acb5d",
+          "status": "clean reconstruction; independent tester/reviewer pending",
           "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
         }
       ],
