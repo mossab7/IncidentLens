@@ -747,3 +747,15 @@ FAILURE CATEGORY: none; two scoped repairs resolved; one task repair remains unu
 ATTEMPTS: 2 of 3 repairs
 NEXT ACTION: Integrate the exact clean candidate, then run full scripts/verify.sh and fresh integrated tester/reviewer.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:33 UTC independent final review approved.
+
+
+TASK: IL-P5-INVESTIGATION-EVAL / INTEGRATION
+AGENT: supervisor (merged approved exact candidate); p5_finding_integration_tester (RUNNING); independent reviewer (next)
+PREVIOUS STATE: APPROVED clean candidate 9b0cc9bddac60916f7d0b92cc2389446ee812a7b
+NEW STATE: INTEGRATING (full integrated gate pending)
+CANDIDATE SHA: source 9b0cc9bddac60916f7d0b92cc2389446ee812a7b; integration merge f453feee8237da08ec916a6990611876be52bf60
+VERIFICATION: Exact approved candidate merged; merge verified to include 9b0cc9 and exclude rejected f3e6e43/546b794 ancestors. Fresh independent full `scripts/verify.sh` plus strict evaluator CLI and integrated review pending.
+FAILURE CATEGORY: none
+ATTEMPTS: 2 of 3 recovery repairs
+NEXT ACTION: Complete full gate/tester and independent integrated-SHA review; then mark task complete only if all checks pass.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:34 UTC approved candidate integrated; full verification dispatched.
