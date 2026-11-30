@@ -663,3 +663,15 @@ FAILURE CATEGORY: none on exact candidate
 ATTEMPTS: 1 of 3 repairs; current candidate tester pass
 NEXT ACTION: Independent reviewer examines exact SHA; then clean integration/release gate.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:24 UTC full independent gate and real-stack replay E2E passed.
+
+
+TASK: ORCH-STATE-DB-MIGRATION
+AGENT: orchestrator_state_migration_implementer (COMPLETED); orch_state_db_final_tester (RUNNING); reviewer (next)
+PREVIOUS STATE: REPAIRING attempt 2 of 2
+NEW STATE: TESTING (final repair candidate; independent verification pending)
+CANDIDATE SHA: cff325b9c62c3c8f88c9a88cca910710b4e8f071; base 5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00; rejected 4f75ca43/c9ecee7 are not ancestors
+VERIFICATION: Targeted portability follow-up normalizes Windows separators before checking absolute evidence paths; local path test passes POSIX/Windows absolute, traversal, symlink, relative-valid and URL cases; Ruff/format/diff checks pass. Full independent tests/review pending.
+FAILURE CATEGORY: none on final candidate; previous absolute path bypass closed before freeze
+ATTEMPTS: 2 of 2 repairs (budget exhausted after this candidate if rejected)
+NEXT ACTION: Independent tester and reviewer inspect exact SHA. If rejected, diagnose and document exhausted budget; no reset.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:25 UTC final candidate frozen and fresh tester dispatched.

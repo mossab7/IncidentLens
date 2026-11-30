@@ -161,10 +161,10 @@
       "id": "ORCH-STATE-DB-MIGRATION",
       "title": "SQLite task state import/export",
       "priority": "P0",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [],
       "base_commit": "05ab8d28ccfb1b97d5398c7536231a64f04fbd45",
-      "candidate_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
+      "candidate_commit": "cff325b9c62c3c8f88c9a88cca910710b4e8f071",
       "repair_count": 2,
       "acceptance_criteria": [
         "Back up tasks.json and PROGRESS.md byte-for-byte and record SHA-256 in a migration manifest.",
@@ -176,10 +176,10 @@
         "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
       ],
       "blockers": [],
-      "next_action": "Final audit Windows absolute evidence paths as well as POSIX; freeze a candidate from this clean base, then independent test/review exact SHA.",
+      "next_action": "Fresh tester verify POSIX/Windows absolute path bypass and all lifecycle criteria on exact SHA; obtain reviewer approval; then integrate exact clean-ancestry candidate and run full project gate.",
       "execution_budget_seconds": 3600,
       "repair_budget": 2,
-      "assigned_agent": "independent tester and reviewer",
+      "assigned_agent": "orch_state_db_final_tester and independent reviewer",
       "rejected_candidates": [
         "4f75ca43aebd9903700b2ec80e0406c4445b5c6b",
         "c9ecee7d96f24ad65859cdb959982e8df808d686"
@@ -203,9 +203,9 @@
         }
       ],
       "verification": {
-        "status": "REJECTED",
-        "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/c9ecee7d96f24ad65859cdb959982e8df808d686/tester.log",
-        "summary": "Independent tester rejected absolute-path escape case. Focused 9 tests, 73 unit tests, CLI/concurrency/restore checks pass; absolute path bypass fails."
+        "status": "PENDING_INDEPENDENT_TEST_AND_REVIEW",
+        "candidate_sha": "cff325b9c62c3c8f88c9a88cca910710b4e8f071",
+        "source_patch_sha": "42926f59bed016ad6ad232e2f40c68b4c85363a2"
       },
       "current_base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
       "candidate_history": [
@@ -217,6 +217,11 @@
           "sha": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
           "status": "clean ancestry candidate; final portability audit pending",
           "source_repair_sha": "42926f59bed016ad6ad232e2f40c68b4c85363a2"
+        },
+        {
+          "sha": "cff325b9c62c3c8f88c9a88cca910710b4e8f071",
+          "status": "final repair candidate; independent gates pending",
+          "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
         }
       ]
     },
