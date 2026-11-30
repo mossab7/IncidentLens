@@ -1096,3 +1096,14 @@ FAILURE CATEGORY: reviewer subprocess/backup finding addressed in source repair
 ATTEMPTS: 1 of 2 child repair attempts; parent migration remains incomplete and snapshot sibling BLOCKED at 2/2
 NEXT ACTION: Fresh independent tester and reviewer on clean SHA 42998f5; do not integrate until both pass and parent migration criteria resolve.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:22 UTC corrected clean candidate rebuilt without rejected ancestry.
+
+TASK: ORCH-STATE-CANDIDATE-HISTORY-VALIDATION exact review result
+AGENT: orch_history_clean_reviewer (COMPLETED, APPROVED); orch_history_clean_tester (TESTING)
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (review passed, exact tester active)
+CANDIDATE SHA: 42998f5e7544b8d58dd7ebd5fd874a51df4acb5d (clean base 5316b7c, no rejected ancestry)
+VERIFICATION: Independent reviewer APPROVED exact SHA and reports 31 focused tests passed. Confirmed Git subprocess timeouts become StateError; all progress SHA resolution is before backup/DB connection and reused afterward; no Git command after backup; recursive commit-object validation covers semantic fields. Full reviewer result at `docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/42998f5e7544b8d58dd7ebd5fd874a51df4acb5d/reviewer.md`. Fresh independent tester is running.
+FAILURE CATEGORY: none
+ATTEMPTS: 1 of 2 child repair attempts; snapshot sibling remains blocked
+NEXT ACTION: Collect exact tester result; retain the task as independently approved but do not integrate until the snapshot blocker is resolved or the combined parent gate is otherwise satisfied.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:24 UTC exact-SHA review approved.

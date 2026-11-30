@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:22:00Z",
+  "updated_at": "2026-11-30T23:24:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -769,14 +769,15 @@
         "malformed/missing/nonexistent/non-commit/valid SHA tests",
         "candidate commit and independent evidence"
       ],
-      "assigned_agent": "orch_history_clean_reviewer and orch_history_clean_tester pending exact-SHA verification",
+      "assigned_agent": "orch_history_clean_reviewer (COMPLETED, APPROVED); orch_history_clean_tester (TESTING)",
       "next_action": "Independently review and test exact clean candidate 42998f5; integrate neither child until snapshot sibling resolution and combined migration gate.",
       "verification": {
         "status": "IMPLEMENTER_PASS_CLEAN_RECONSTRUCTION_PENDING",
         "source_candidate_sha": "d145b73181293c5d297349fabb9530ca6457a66e",
         "candidate_sha": "42998f5e7544b8d58dd7ebd5fd874a51df4acb5d",
         "implementer": "31 focused tests passed; Ruff check/format and diff check passed; disposable current-state CLI import/validate/export passed. Tests cover timeout-to-StateError, no backup/database/source mutation on pre-backup Git timeout, and no Git calls after backup while normalized progress SHAs import.",
-        "lineage": "Reconstructed exact diff onto 5316b7c clean base; rejected a5b5beb is not ancestor."
+        "lineage": "Reconstructed exact diff onto 5316b7c clean base; rejected a5b5beb is not ancestor.",
+        "reviewer": "APPROVED exact clean SHA 42998f5; 31 tests independently passed by reviewer; timeout conversion and pre-backup/no-post-backup Git ordering verified."
       },
       "candidate_history": [
         {
