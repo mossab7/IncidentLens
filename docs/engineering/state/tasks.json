@@ -484,19 +484,19 @@
       "id": "IL-P3-CHAT",
       "title": "Workspace-safe streaming investigation chat",
       "priority": "P2",
-      "state": "TESTING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P3-LLM"
       ],
       "base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
       "candidate_commit": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
-      "repair_count": 2,
+      "repair_count": 3,
       "blockers": [],
-      "next_action": "Fresh exact-SHA verify full gate, real provider parser terminal handling, citations/insufficiency, evidence links and Compose replay; approve then integrate.",
+      "next_action": "Repair attempt 3/3: validate/buffer final output before publishing any deltas; atomically publish validated events and terminal state; add stale-running lease recovery/reclaim with no duplicate terminal events; test ungrounded delta never reaches HTTP and simulated worker crash recovers. Preserve EOF markers, citations/insufficiency and real evidence anchors.",
       "assigned_agent": "independent tester and reviewer",
       "execution_budget_seconds": 1800,
       "repair_budget": 3,
-      "current_base_commit": "5f43349025c15322dd67ec523314412c07c2665b",
+      "current_base_commit": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
       "failure_history": [
         {
           "category": "implementation defect",
@@ -519,13 +519,24 @@
           "reviewer": "REJECTED",
           "evidence": "docs/engineering/evidence/IL-P3-CHAT/40a252052c4f5126afa85b1a1f83d166796e0f7b/reviewer.md",
           "summary": "Reviewer reproduced truncated configured streams marked complete and substantive answer with no citations accepted. Citation hrefs target absent evidence anchors."
+        },
+        {
+          "candidate_sha": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
+          "category": "evidence exposure defect; worker crash recovery gap",
+          "signatures": [
+            "evidence exposure | unvalidated answer deltas persisted and streamed before citation validation",
+            "worker recovery failure | crash after running transition strands turn indefinitely"
+          ],
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P3-CHAT/bb1e8a177928390ccbad9e8ef362026b34b03d30/reviewer.md",
+          "summary": "Reviewer reproduced unsupported text exposure before terminal citation validation and running-turn lease/recovery gap; no tests run by reviewer."
         }
       ],
       "verification": {
-        "status": "PENDING_INDEPENDENT_TEST_AND_REVIEW",
-        "candidate_sha": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
-        "source_patch_sha": "b4a4732c45549b6e620dda5d73be566f100aac22",
-        "rejected_ancestor_absent": true
+        "status": "REJECTED",
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT/bb1e8a177928390ccbad9e8ef362026b34b03d30",
+        "summary": "Tester passed full gate and Compose E2E. Reviewer rejected pre-validation delta exposure and indefinite running turn after worker crash."
       },
       "candidate_history": [
         {
@@ -543,7 +554,8 @@
         }
       ],
       "rejected_candidates": [
-        "40a252052c4f5126afa85b1a1f83d166796e0f7b"
+        "40a252052c4f5126afa85b1a1f83d166796e0f7b",
+        "bb1e8a177928390ccbad9e8ef362026b34b03d30"
       ]
     },
     {

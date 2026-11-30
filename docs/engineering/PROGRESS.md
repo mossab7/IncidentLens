@@ -853,3 +853,15 @@ FAILURE CATEGORY: none; distinct recovery subtask
 ATTEMPTS: 0 of 2 child repair attempts
 NEXT ACTION: Implement in a fresh isolated worktree from exact clean base; run deterministic interleaving/roundtrip tests.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:44 UTC recovery implementer dispatched.
+
+
+TASK: IL-P3-CHAT / CLEAN REPAIR CANDIDATE
+AGENT: p3_chat_clean_reviewer (COMPLETED, REJECTED); p3_chat_implementer (repair attempt 3/3)
+PREVIOUS STATE: TESTING / REVIEWING
+NEW STATE: REPAIRING (attempt 3 of 3; final local implementation attempt)
+CANDIDATE SHA: bb1e8a177928390ccbad9e8ef362026b34b03d30 (REJECTED; clean ancestry preserved)
+VERIFICATION: Independent source tester full gate and Compose replay E2E PASS. Independent reviewer REJECTED exact candidate with HIGH finding: chat_service commits/emits provider deltas before final citation validation, exposing unsupported text even if turn later fails. MEDIUM finding: worker crash after setting running strands turn indefinitely. Report in docs/engineering/evidence/IL-P3-CHAT/bb1e8a177928390ccbad9e8ef362026b34b03d30/reviewer.md.
+FAILURE CATEGORY: evidence exposure/security defect; worker recovery reliability defect
+ATTEMPTS: 3 of 3 repair attempts; no reset
+NEXT ACTION: Validate answer before any event is published, atomically commit validated chunks and terminal state, add bounded lease/recovery for stale running turns with duplicate prevention, and regress both; then new clean transplant and fresh tests/review. If final attempt fails, diagnose/decompose and continue unrelated tasks; do not claim completion.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:46 UTC final repair requirements recorded.
