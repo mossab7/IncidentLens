@@ -759,3 +759,15 @@ FAILURE CATEGORY: none
 ATTEMPTS: 2 of 3 recovery repairs
 NEXT ACTION: Complete full gate/tester and independent integrated-SHA review; then mark task complete only if all checks pass.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:34 UTC approved candidate integrated; full verification dispatched.
+
+
+TASK: IL-P3-CHAT / CLEAN REPAIR CANDIDATE
+AGENT: supervisor (clean transplant from repaired source patch); independent tester/reviewer dispatched
+PREVIOUS STATE: REPAIRING attempt 2 of 3
+NEW STATE: TESTING (clean candidate; fresh gates pending)
+CANDIDATE SHA: bb1e8a177928390ccbad9e8ef362026b34b03d30; base 5f43349025c15322dd67ec523314412c07c2665b; rejected chat SHA 40a252052c4f5126afa85b1a1f83d166796e0f7b is not an ancestor
+VERIFICATION: Reconstructed exact repaired feature diff from clean accepted base without rejected ancestry. Source patch b4a4732 local unit 9, PostgreSQL integration 27, frontend lint/test/build and isolated E2E 2 passed; independent exact clean SHA verification is pending. Provider EOF now requires OpenAI `[DONE]`/Ollama `done:true`; substantive uncited answers fail except explicit insufficiency; citations link to authorized evidence detail anchors. Live external provider remains untested.
+FAILURE CATEGORY: none on clean candidate; prior two HIGH findings addressed in source patch
+ATTEMPTS: 2 of 3 repairs
+NEXT ACTION: Fresh tester and reviewer inspect exact bb1 SHA; then merge and run full integrated gate.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:35 UTC clean chat candidate committed.
