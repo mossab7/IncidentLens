@@ -580,7 +580,7 @@
       "id": "ORCH-STATE-SNAPSHOT-RECOVERY",
       "title": "Use one immutable source snapshot for SQLite import and backup",
       "priority": "P0",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [],
       "recovery_parent": "ORCH-STATE-DB-MIGRATION",
       "recovery_depth": 1,
@@ -611,7 +611,8 @@
         "candidate commit and independent evidence"
       ],
       "assigned_agent": "orchestrator_state_migration_implementer",
-      "next_action": "Create a new isolated worktree from the clean base; reconstruct the migration code and Windows evidence path behavior without using rejected candidate ancestry."
+      "next_action": "Implement immutable source-byte snapshot once; use it for parse/digest/backup/manifest; add deterministic source mutation interleaving test and preserve reviewed Windows evidence path behavior.",
+      "execution_budget_seconds": 1800
     },
     {
       "id": "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION",

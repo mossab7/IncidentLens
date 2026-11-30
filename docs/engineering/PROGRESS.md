@@ -841,3 +841,15 @@ FAILURE CATEGORY: supervisor persistence/checkpoint defect
 ATTEMPTS: no implementation repair consumed; 2 of 3 remain
 NEXT ACTION: Run full gate on corrected branch head and fresh independent review of task metadata/evidence; complete only after both agree.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:43 UTC stale metadata result reconciled; task reopened.
+
+
+TASK: ORCH-STATE-SNAPSHOT-RECOVERY
+AGENT: supervisor dispatching orchestrator_state_migration_implementer
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; exact base 5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00; rejected ancestors 4f75ca43/c9ecee7/cff325b9 excluded
+VERIFICATION: Architect criteria accepted; two-repair child budget 0/2; parent task repair budget remains exhausted at 2/2. Scope is immutable source snapshot used consistently for import/digest/backup/manifest, fail-closed source mutation, and preserving Windows absolute evidence-path validation.
+FAILURE CATEGORY: none; distinct recovery subtask
+ATTEMPTS: 0 of 2 child repair attempts
+NEXT ACTION: Implement in a fresh isolated worktree from exact clean base; run deterministic interleaving/roundtrip tests.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:44 UTC recovery implementer dispatched.
