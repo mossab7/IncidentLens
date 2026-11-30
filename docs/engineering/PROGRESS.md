@@ -556,3 +556,26 @@ FAILURE CATEGORY: implementation defect; integration configuration defect
 ATTEMPTS: 1 of 3 repair attempts
 NEXT ACTION: Start worker in isolated E2E stack; make demo workspace creation conflict-safe and cover concurrent token auth; rerun real Compose Playwright for streaming, disconnect/reconnect replay, ordering and workspace denial.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:06 UTC failures triaged and scoped repair sent.
+
+
+TASK: ORCH-STATE-DB-MIGRATION
+AGENT: orchestrator_state_migration_implementer (COMPLETED); independent tester and reviewer (dispatched next)
+PREVIOUS STATE: REPAIRING (attempt 1 of 2)
+NEW STATE: TESTING (candidate frozen; reviewer gate pending)
+CANDIDATE SHA: c9ecee7d96f24ad65859cdb959982e8df808d686; parent is rejected SHA 4f75ca43aebd9903700b2ec80e0406c4445b5c6b
+VERIFICATION: Implementer reports 9 focused tests and 73 unit tests PASS, Ruff/diff checks PASS, disposable real-snapshot import/validate/graph/export PASS. Corrected concurrent stale-import race, restore hash prevalidation and evidence traversal; independent evidence not yet collected.
+FAILURE CATEGORY: none on candidate; prior rejected SHA remains in history
+ATTEMPTS: 1 of 2 repairs
+NEXT ACTION: Dispatch fresh tester and reviewer on exact SHA; do not integrate until both approve.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:07 UTC corrected candidate committed.
+
+TASK: IL-P5-INVESTIGATION-EVAL
+AGENT: p5_finding_eval_implementer (COMPLETED); independent tester and reviewer (dispatched next)
+PREVIOUS STATE: REPAIRING (attempt 1 of 3)
+NEW STATE: TESTING (candidate frozen; reviewer gate pending)
+CANDIDATE SHA: aa608c2d84b000f0ddc320e1017a9a094bb62a7d; parent is rejected SHA f3e6e43f3aae7d4b989e2b11678fad6232c47a91
+VERIFICATION: Implementer reports focused tests 11 PASS, offline unit tests 75 PASS, Ruff/mypy PASS, strict offline CLI PASS with corpus v1.1 hash d4e6c872… and new unsupported hypothesis/destructive recommendation regressions. Independent evidence not yet collected.
+FAILURE CATEGORY: none on candidate; prior rejected SHA remains in history
+ATTEMPTS: 1 of 3 repairs
+NEXT ACTION: Dispatch fresh tester and reviewer on exact SHA; verify report/scorer and no network/database/model access, then integrate only after both approve.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:07 UTC corrected candidate committed.

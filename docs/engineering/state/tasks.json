@@ -161,10 +161,10 @@
       "id": "ORCH-STATE-DB-MIGRATION",
       "title": "SQLite task state import/export",
       "priority": "P0",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [],
       "base_commit": "05ab8d28ccfb1b97d5398c7536231a64f04fbd45",
-      "candidate_commit": "4f75ca43aebd9903700b2ec80e0406c4445b5c6b",
+      "candidate_commit": "c9ecee7d96f24ad65859cdb959982e8df808d686",
       "repair_count": 1,
       "acceptance_criteria": [
         "Back up tasks.json and PROGRESS.md byte-for-byte and record SHA-256 in a migration manifest.",
@@ -176,10 +176,10 @@
         "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
       ],
       "blockers": [],
-      "next_action": "Repair only reviewer findings from the rejected candidate in an isolated worktree; create a new candidate and rerun independent verification.",
+      "next_action": "Independently test concurrent imports, checksum-first restore, traversal rejection, CLI lifecycle and suite; obtain fresh reviewer approval before integration.",
       "execution_budget_seconds": 3600,
       "repair_budget": 2,
-      "assigned_agent": "orchestrator_state_migration_implementer",
+      "assigned_agent": "independent tester and reviewer",
       "rejected_candidates": [
         "4f75ca43aebd9903700b2ec80e0406c4445b5c6b"
       ],
@@ -194,11 +194,16 @@
         }
       ],
       "verification": {
-        "status": "REJECTED",
-        "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/4f75ca43aebd9903700b2ec80e0406c4445b5c6b/",
-        "summary": "Independent tester PASS: 6 focused tests, 70 non-integration tests, CLI lifecycle, stale import rejection, restore checksums and transaction rollback. Independent reviewer REJECTED: concurrent stale-import race (HIGH), restore may write tasks before validating PROGRESS backup (MEDIUM), evidence paths can escape repo root (MEDIUM)."
+        "status": "PENDING_INDEPENDENT_TEST_AND_REVIEW",
+        "candidate_sha": "c9ecee7d96f24ad65859cdb959982e8df808d686"
       },
-      "current_base_commit": "4f75ca43aebd9903700b2ec80e0406c4445b5c6b"
+      "current_base_commit": "4f75ca43aebd9903700b2ec80e0406c4445b5c6b",
+      "candidate_history": [
+        {
+          "sha": "c9ecee7d96f24ad65859cdb959982e8df808d686",
+          "status": "candidate awaiting independent verification"
+        }
+      ]
     },
     {
       "id": "IL-P2-PROVIDERS",
@@ -324,16 +329,16 @@
       "id": "IL-P5-INVESTIGATION-EVAL",
       "title": "Deterministic finding and evidence-quality evaluation",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P2-RAG",
         "IL-P3-TOOLS"
       ],
       "base_commit": "165fc04be7ddfdcf058e3ce190378c0094c194be",
-      "candidate_commit": "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
+      "candidate_commit": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d",
       "repair_count": 1,
       "blockers": [],
-      "next_action": "Repair only reviewer findings from the rejected candidate in an isolated worktree; create a new candidate and rerun independent verification.",
+      "next_action": "Independently test strict offline CLI and unsupported hypothesis/destructive recommendation regressions; obtain fresh reviewer approval before integration.",
       "rejected_candidates": [
         "f3e6e43f3aae7d4b989e2b11678fad6232c47a91"
       ],
@@ -348,12 +353,17 @@
         }
       ],
       "verification": {
-        "status": "REJECTED",
-        "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/f3e6e43f3aae7d4b989e2b11678fad6232c47a91/",
-        "summary": "Independent tester PASS: 9 focused tests, strict offline CLI and negative CLI failure probe, Ruff/mypy; no external access. Independent reviewer REJECTED: scorer accepts unsupported causal claims in hypothesis.statement and destructive recommendation.action while abstention/advisory metrics still pass."
+        "status": "PENDING_INDEPENDENT_TEST_AND_REVIEW",
+        "candidate_sha": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d"
       },
-      "assigned_agent": "p5_finding_eval_implementer",
-      "current_base_commit": "f3e6e43f3aae7d4b989e2b11678fad6232c47a91"
+      "assigned_agent": "independent tester and reviewer",
+      "current_base_commit": "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
+      "candidate_history": [
+        {
+          "sha": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d",
+          "status": "candidate awaiting independent verification"
+        }
+      ]
     },
     {
       "id": "IL-P5-RELEASE-DOCS",
