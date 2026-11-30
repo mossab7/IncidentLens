@@ -1,13 +1,13 @@
 import asyncio
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import get_settings
 from app.db import SessionLocal
 from app.investigation import run_investigation
-from app.models import Incident, Investigation, InvestigationEvent
+from app.models import Evidence, Incident, Investigation, InvestigationEvent
 
 
 async def process_one() -> bool:
@@ -52,6 +52,17 @@ async def process_one() -> bool:
             # A bounded failed result is preferable to leaving a claimed job running forever.
             investigation.status = "failed"
             investigation.completed_at = datetime.now(UTC)
+            # Evidence is flushed only after a tool result completes; use it to preserve the
+            # completed-call count when a later provider round times out.
+            investigation.tool_calls = int(
+                await session.scalar(
+                    select(func.count(Evidence.id)).where(
+                        Evidence.investigation_id == investigation.id,
+                        Evidence.workspace_id == investigation.workspace_id,
+                    )
+                )
+                or 0
+            )
             session.add(
                 InvestigationEvent(
                     investigation_id=investigation.id,

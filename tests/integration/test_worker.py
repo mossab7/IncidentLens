@@ -283,3 +283,135 @@ async def test_slow_decision_provider_hits_investigation_deadline(
         failed = [event for event in events if event.kind == "failed"]
         assert len(failed) == 1
         assert failed[0].data == {"reason": "investigation_execution_failed"}
+
+
+async def test_decision_rounds_share_one_cumulative_investigation_deadline(
+    session_factory: async_sessionmaker[AsyncSession], monkeypatch: MonkeyPatch
+) -> None:
+    from time import monotonic
+    from uuid import UUID
+
+    from app import worker
+    from app.config import Settings
+    from app.providers.decision import DecisionHttpClient, DecisionOutput
+    from app.tools.registry import ToolContext, ToolOrchestrator
+    from app.tools.schemas import ToolRequest
+
+    deadline_seconds = 3
+    phase_delay_seconds = 1.1
+    first_decision_elapsed: list[float] = []
+    tool_elapsed: list[float] = []
+    second_decision_started = asyncio.Event()
+    second_decision_cancelled = asyncio.Event()
+    decision_calls = 0
+
+    monkeypatch.setattr(worker, "SessionLocal", session_factory)
+    settings = Settings(
+        decision_provider_mode="openai_compatible",
+        decision_endpoint_url="https://llm.example.test",
+        decision_model="integration-model",
+        max_investigation_seconds=deadline_seconds,
+    )
+    monkeypatch.setattr(worker, "get_settings", lambda: settings)
+
+    async def decide(_: DecisionHttpClient, __: Settings, ___: str) -> DecisionOutput:
+        nonlocal decision_calls
+        decision_calls += 1
+        if decision_calls == 1:
+            started = monotonic()
+            await asyncio.sleep(phase_delay_seconds)
+            first_decision_elapsed.append(monotonic() - started)
+            return DecisionOutput(
+                tool_requests=[{"name": "query_metrics", "arguments": {"labels": {}}}],
+                finding=None,
+            )
+
+        second_decision_started.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            second_decision_cancelled.set()
+            raise
+        raise AssertionError("the second decision should be cancelled by the overall deadline")
+
+    original_execute = ToolOrchestrator.execute
+
+    async def execute_one_slow_tool(
+        orchestrator: ToolOrchestrator,
+        request: ToolRequest,
+        context: ToolContext,
+        *,
+        investigation_id: UUID,
+    ) -> tuple[Evidence, dict[str, object]]:
+        started = monotonic()
+        result = await original_execute(
+            orchestrator,
+            request,
+            context,
+            investigation_id=investigation_id,
+        )
+        await asyncio.sleep(phase_delay_seconds)
+        tool_elapsed.append(monotonic() - started)
+        return result
+
+    monkeypatch.setattr(DecisionHttpClient, "decide", decide)
+    monkeypatch.setattr(ToolOrchestrator, "execute", execute_one_slow_tool)
+    async with session_factory() as session:
+        workspace = Workspace(slug="llm-cumulative-timeout")
+        session.add(workspace)
+        await session.flush()
+        incident = Incident(workspace_id=workspace.id, title="multiple slow decision rounds")
+        session.add(incident)
+        await session.flush()
+        investigation = Investigation(workspace_id=workspace.id, incident_id=incident.id)
+        session.add(investigation)
+        await session.commit()
+
+    started = monotonic()
+    assert await asyncio.wait_for(worker.process_one(), timeout=deadline_seconds + 2) is True
+    elapsed = monotonic() - started
+
+    assert decision_calls == 2
+    assert second_decision_started.is_set()
+    assert second_decision_cancelled.is_set()
+    assert len(first_decision_elapsed) == 1
+    assert len(tool_elapsed) == 1
+    assert first_decision_elapsed[0] < deadline_seconds
+    assert tool_elapsed[0] < deadline_seconds
+    assert elapsed >= deadline_seconds
+    assert elapsed < deadline_seconds + 2
+
+    async with session_factory() as session:
+        result = await session.get(Investigation, investigation.id)
+        assert result is not None and result.status == "failed"
+        assert result.completed_at is not None
+        assert result.finding is None
+        assert result.tool_calls == 1
+
+        evidence = list(
+            (
+                await session.scalars(
+                    select(Evidence).where(
+                        Evidence.investigation_id == investigation.id,
+                        Evidence.workspace_id == workspace.id,
+                    )
+                )
+            ).all()
+        )
+        assert len(evidence) == 1
+        events = list(
+            (
+                await session.scalars(
+                    select(InvestigationEvent).where(
+                        InvestigationEvent.investigation_id == investigation.id
+                    )
+                )
+            ).all()
+        )
+        assert not any(event.kind == "completed" for event in events)
+        failed = [event for event in events if event.kind == "failed"]
+        assert len(failed) == 1
+        assert failed[0].data == {"reason": "investigation_execution_failed"}
+        evidence_events = [event for event in events if event.kind == "evidence"]
+        assert len(evidence_events) == 1
+        assert evidence_events[0].data == {"evidence_ids": [str(evidence[0].id)]}
