@@ -186,6 +186,23 @@ async def test_alembic_upgrade_downgrade_and_reupgrade_real_pgvector(
     try:
         async with admin_engine.connect() as connection:
             await connection.execute(text(f'CREATE DATABASE "{database}"'))
+        # This direct transition is intentionally first: it proves a truly empty
+        # PostgreSQL database can reach the current revision in one Alembic command.
+        await _alembic(config, "upgrade", "head")
+        await _assert_head_schema(disposable_url)
+        await _insert_valid_lifecycle_fixture(disposable_url, "empty-head-fixture")
+        await _alembic(config, "downgrade", "base")
+        engine = create_async_engine(disposable_url)
+        try:
+            async with engine.connect() as connection:
+                assert (
+                    await connection.scalar(text("SELECT to_regclass('public.workspaces')")) is None
+                )
+                assert await connection.scalar(text("SELECT COUNT(*) FROM alembic_version")) == 0
+        finally:
+            await engine.dispose()
+
+        # A separate base-to-0001-to-head path exercises the 0002 source_key data migration.
         await _alembic(config, "upgrade", "0001_initial")
         legacy_workspace_id = uuid.uuid4()
         legacy_incident_id = uuid.uuid4()
