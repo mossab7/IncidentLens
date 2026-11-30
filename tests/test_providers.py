@@ -35,11 +35,22 @@ def _mock_factory(
         "http://telemetry.example/path?query=1",
         "http://telemetry.example/path#fragment",
         "http://telemetry.example/../admin",
+        "http://telemetry.example/%2e/admin",
+        "http://telemetry.example/%2e%2e/admin",
+        "http://telemetry.example/%252e%252e/admin",
+        "http://telemetry.example/metrics%2f..%2fadmin",
+        "http://telemetry.example/metrics%5c..%5cadmin",
+        "http://telemetry.example/%252f%252fadmin",
     ],
 )
 def test_provider_rejects_unsafe_configured_urls(url: str) -> None:
     with pytest.raises(ValueError):
         PrometheusProvider(url)
+
+
+def test_provider_base_path_is_percent_decoded_to_one_canonical_form() -> None:
+    provider = PrometheusProvider("http://telemetry.example/prometheus%20api/")
+    assert provider.base_url == "http://telemetry.example/prometheus api"
 
 
 @pytest.mark.asyncio

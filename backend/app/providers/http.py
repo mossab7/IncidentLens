@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import re
 import socket
 import ssl
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 import httpcore
 import httpx
@@ -15,6 +16,7 @@ from httpcore._backends.auto import AutoBackend
 from httpcore._backends.base import AsyncNetworkBackend, AsyncNetworkStream
 
 Resolver = Callable[[str, int], Awaitable[Iterable[str]]]
+_ENCODED_PATH_SEPARATOR = re.compile(r"%(?:2f|5c)", re.IGNORECASE)
 
 
 class ProviderError(Exception):
@@ -59,14 +61,30 @@ def validate_base_url(
         or parts.password is not None
         or parts.query
         or parts.fragment
-        or any(segment in {".", ".."} for segment in parts.path.split("/"))
     ):
         raise ValueError(
             "provider URL must be an http(s) origin/path without credentials, query, or fragment"
         )
     if port is not None and not 1 <= port <= 65535:
         raise ValueError("provider URL port is invalid")
-    return value.rstrip("/"), networks
+    canonical_path = parts.path
+    for _ in range(8):
+        if _ENCODED_PATH_SEPARATOR.search(canonical_path):
+            raise ValueError("provider URL path cannot contain encoded slash or backslash")
+        if any(segment in {".", ".."} for segment in canonical_path.split("/")):
+            raise ValueError("provider URL path cannot contain dot segments")
+        decoded_path = unquote(canonical_path, errors="strict")
+        if decoded_path == canonical_path:
+            break
+        canonical_path = decoded_path
+    else:
+        raise ValueError("provider URL path has excessive nested encoding")
+    if "\\" in canonical_path:
+        raise ValueError("provider URL path cannot contain backslashes")
+    if any(segment in {".", ".."} for segment in canonical_path.split("/")):
+        raise ValueError("provider URL path cannot contain dot segments")
+    canonical = urlunsplit((parts.scheme, parts.netloc, canonical_path, "", ""))
+    return canonical.rstrip("/"), networks
 
 
 class _PinnedBackend(AsyncNetworkBackend):
