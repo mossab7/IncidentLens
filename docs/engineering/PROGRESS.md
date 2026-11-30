@@ -876,3 +876,14 @@ FAILURE CATEGORY: resolved supervisor persistence/checkpoint defect
 ATTEMPTS: 2 of 3 repairs; no counter reset
 NEXT ACTION: Continue P3 chat final repair and ORCH snapshot recovery independently.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:50 UTC exact checkpoint tester and reviewer both approved; task completed.
+
+TASK: ORCH-STATE-SNAPSHOT-RECOVERY
+AGENT: implementer completed; independent tester completed (PASS); independent reviewer completed (REJECTED); architect recovery analysis dispatched
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: REPAIRING (attempt 1 of 2)
+CANDIDATE SHA: 29f14f815fcd3c8eb48df42fadcbb447529c029e (preserved, not integrated)
+VERIFICATION: Tester: focused suite 10 passed; Ruff check/format and diff check passed; source snapshot, backup/restore and path safeguards inspected. Reviewer found uncovered race after final source signature check at `engineering_state.py:517` and before SQLite commit at :524, allowing committed authority/task state if inputs mutate in that interval; current test mutates during backup before the final check. Reports and tester log are preserved under `docs/engineering/evidence/ORCH-STATE-SNAPSHOT-RECOVERY/29f14f815fcd3c8eb48df42fadcbb447529c029e/`.
+FAILURE CATEGORY: data integrity race / acceptance coverage gap
+ATTEMPTS: 1 of 2 recovery-child repairs; parent remains exhausted at 2/2
+NEXT ACTION: Get architect ruling on a lock/checkpoint protocol that actually enforces the no-mutation interval; repair only this race with deterministic transition-insertion mutation test; then fresh exact-SHA tester and reviewer.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:52 UTC independent verification collected and failure persisted.

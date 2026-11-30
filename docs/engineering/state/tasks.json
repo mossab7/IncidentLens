@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T22:50:31Z",
+  "updated_at": "2026-11-30T22:52:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -592,13 +592,13 @@
       "id": "ORCH-STATE-SNAPSHOT-RECOVERY",
       "title": "Use one immutable source snapshot for SQLite import and backup",
       "priority": "P0",
-      "state": "IMPLEMENTING",
+      "state": "REPAIRING",
       "dependencies": [],
       "recovery_parent": "ORCH-STATE-DB-MIGRATION",
       "recovery_depth": 1,
       "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
-      "candidate_commit": null,
-      "repair_count": 0,
+      "candidate_commit": "29f14f815fcd3c8eb48df42fadcbb447529c029e",
+      "repair_count": 1,
       "repair_budget": 2,
       "acceptance_criteria": [
         "Capture tasks.json and PROGRESS.md bytes once into immutable variables; parse, validate, compute source digest, and write backup files/manifest from exactly those bytes without reopening source paths.",
@@ -622,9 +622,25 @@
         "checksum and unchanged-source roundtrip tests",
         "candidate commit and independent evidence"
       ],
-      "assigned_agent": "orchestrator_state_migration_implementer",
-      "next_action": "Implement immutable source-byte snapshot once; use it for parse/digest/backup/manifest; add deterministic source mutation interleaving test and preserve reviewed Windows evidence path behavior.",
-      "execution_budget_seconds": 1800
+      "assigned_agent": "supervisor recovery; implementer follow-up pending architectural clarification",
+      "next_action": "Obtain architect decision on an enforceable source lock/checkpoint protocol, then implement the narrow final-transaction mutation regression within repair attempt 1/2.",
+      "execution_budget_seconds": 1800,
+      "verification": {
+        "status": "TESTER_PASS_REVIEWER_REJECTED",
+        "tester": "10 focused tests passed; Ruff check/format and diff check passed; mutation/backup, rollback, restore, Windows path protections inspected.",
+        "reviewer": "REJECTED high: source mutation after final signature check and before SQLite commit can leave authority/task state committed from captured stale bytes.",
+        "evidence": "docs/engineering/evidence/ORCH-STATE-SNAPSHOT-RECOVERY/29f14f815fcd3c8eb48df42fadcbb447529c029e/"
+      },
+      "failure_history": [
+        {
+          "candidate_sha": "29f14f815fcd3c8eb48df42fadcbb447529c029e",
+          "category": "data integrity race",
+          "signature": "data integrity race + source mutation during authority switch | source changed after final signature check before SQLite commit",
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "summary": "Fresh reviewer identified uncovered mutation interval between final signature check and SQLite commit; tester independently noted the same narrow test gap."
+        }
+      ]
     },
     {
       "id": "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION",
