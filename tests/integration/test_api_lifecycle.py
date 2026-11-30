@@ -13,6 +13,27 @@ SECONDARY = {"Authorization": "Bearer dev-secondary-token"}
 WEBHOOK = {"X-Alertmanager-Token": "change-me-in-production"}
 
 
+async def test_knowledge_search_rejects_unbounded_query_and_top_k(api_client: AsyncClient) -> None:
+    oversized_query = await api_client.get(
+        "/api/v1/knowledge/search",
+        params={"q": "x" * 1001},
+        headers=PRIMARY,
+    )
+    oversized_top_k = await api_client.get(
+        "/api/v1/knowledge/search",
+        params={"q": "valid", "top_k": 21},
+        headers=PRIMARY,
+    )
+    zero_top_k = await api_client.get(
+        "/api/v1/knowledge/search",
+        params={"q": "valid", "top_k": 0},
+        headers=PRIMARY,
+    )
+    assert (
+        oversized_query.status_code == oversized_top_k.status_code == zero_top_k.status_code == 422
+    )
+
+
 async def test_workspace_isolation_returns_not_found(api_client: AsyncClient) -> None:
     created = await api_client.post("/api/v1/incidents", headers=PRIMARY, json={"title": "private"})
     assert created.status_code == 201

@@ -122,7 +122,7 @@ async def ingest_document(
     source_key = _sha(source_uri.strip() if source_uri else f"content:{content_hash}")
     await session.execute(
         text("SELECT pg_advisory_xact_lock(hashtext(:lock_key))"),
-        {"lock_key": f"knowledge:{workspace_id}:{content_hash}"},
+        {"lock_key": f"knowledge:{workspace_id}:{source_key}"},
     )
     existing = await session.scalar(
         select(KnowledgeSource).where(

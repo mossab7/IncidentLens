@@ -51,7 +51,11 @@ async def hybrid_search(
         (
             await session.scalars(
                 select(KnowledgeChunk)
-                .where(KnowledgeChunk.workspace_id == workspace_id)
+                .where(
+                    KnowledgeChunk.workspace_id == workspace_id,
+                    KnowledgeChunk.embedding_model == embedding_provider.model,
+                    KnowledgeChunk.embedding_version == embedding_provider.version,
+                )
                 .order_by(KnowledgeChunk.embedding.cosine_distance(vector), KnowledgeChunk.id)
                 .limit(top_k * 4)
             )

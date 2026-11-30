@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from sqlalchemy import select
@@ -19,7 +19,7 @@ from app.config import get_settings
 from app.db import SessionLocal, get_session
 from app.knowledge.embeddings import configured_embedding
 from app.knowledge.ingestion import ingest_document
-from app.knowledge.retrieval import hybrid_search
+from app.knowledge.retrieval import MAX_QUERY_CHARS, MAX_TOP_K, hybrid_search
 from app.models import Incident, Investigation, InvestigationEvent, KnowledgeSource, Workspace
 from app.providers.http import ProviderError
 from app.schemas import (
@@ -142,8 +142,8 @@ async def ingest_knowledge_source(
 
 @app.get("/api/v1/knowledge/search", response_model=list[KnowledgeChunkOut])
 async def search_knowledge(
-    q: str,
-    top_k: int = 5,
+    q: str = Query(min_length=1, max_length=MAX_QUERY_CHARS),
+    top_k: int = Query(default=5, ge=1, le=MAX_TOP_K),
     workspace: Workspace = Depends(workspace_for_request),
     session: AsyncSession = Depends(get_session),
 ) -> list[KnowledgeChunkOut]:
