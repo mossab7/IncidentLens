@@ -783,3 +783,37 @@ FAILURE CATEGORY: supervisor persistence/checkpoint defect; task metadata stale 
 ATTEMPTS: no implementation repair consumed; source implementation remains at two of three
 NEXT ACTION: Correct task status/evidence on integration branch, commit checkpoint, run full gate on resulting exact branch HEAD and obtain fresh independent integration review.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:37 UTC tester gate passed; reviewer identified stale integrated checkpoint.
+
+
+TASK: ORCH-STATE-DB-MIGRATION
+AGENT: chat_grafana_architect (COMPLETED); supervisor decomposition
+PREVIOUS STATE: DIAGNOSING
+NEW STATE: DECOMPOSING; parent repair budget exhausted
+CANDIDATE SHA: cff325b9c62c3c8f88c9a88cca910710b4e8f071 (REJECTED; preserved)
+VERIFICATION: Architect confirmed exactly two independent findings and recommended sequential recovery because both touch scripts/engineering_state.py. Recovery cards and acceptance are recorded in tasks.json. Preserve POSIX/Windows path fixes; base from clean commit 5316b7c; do not use rejected cff, 4f75ca43 or c9ecee7 ancestry.
+FAILURE CATEGORY: architecture/data integrity; Git reference validation
+ATTEMPTS: parent 2/2 exhausted; child budgets are each 0/2 and do not refund parent
+NEXT ACTION: Implement ORCH-STATE-SNAPSHOT-RECOVERY; only after independent approval begin ORCH-STATE-CANDIDATE-HISTORY-VALIDATION; then rebuild clean candidate and rerun original full gate.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:38 UTC recovery decomposition architected and persisted.
+
+TASK: ORCH-STATE-SNAPSHOT-RECOVERY
+AGENT: supervisor dispatching implementer after state recovery commit
+PREVIOUS STATE: PENDING
+NEW STATE: READY
+CANDIDATE SHA: none; clean base `5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00`
+VERIFICATION: Architect acceptance requires one captured byte snapshot used for import, digest, backup and restore; fail closed if sources change before authority switch; deterministic interleaving test plus unchanged roundtrip; retain verified path, restore and import protections.
+FAILURE CATEGORY: none; recovery decomposition
+ATTEMPTS: 0 of 2 child repair budget
+NEXT ACTION: Isolated implementation worktree from clean base; no rejected ancestry.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:38 UTC task card added.
+
+TASK: ORCH-STATE-CANDIDATE-HISTORY-VALIDATION
+AGENT: pending dependency ORCH-STATE-SNAPSHOT-RECOVERY
+PREVIOUS STATE: PENDING
+NEW STATE: PENDING
+CANDIDATE SHA: none; base will be approved snapshot recovery SHA
+VERIFICATION: Validate required and optional SHA fields in every candidate_history entry as Git commits; malformed, missing, nonexistent and blob/tree SHAs fail before backup/authority switch, with unchanged DB.
+FAILURE CATEGORY: none; recovery decomposition
+ATTEMPTS: 0 of 2 child repair budget
+NEXT ACTION: Start only after independent approval of ORCH-STATE-SNAPSHOT-RECOVERY.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:38 UTC task card added.

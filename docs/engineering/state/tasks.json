@@ -176,9 +176,11 @@
         "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
       ],
       "blockers": [
-        "Local repair budget exhausted at 2/2; decompose TOCTOU snapshot consistency and candidate_history Git object validation into bounded recovery subtasks."
+        "Parent local repair budget exhausted at 2/2; do not reset.",
+        "Independent reviewer found TOCTOU mismatch between imported source bytes and reopened backup bytes.",
+        "candidate_history SHA-bearing fields are not Git-object validated."
       ],
-      "next_action": "DIAGNOSING: architect the two distinct remaining findings into independently testable recovery tasks, preserving all verified fixes; continue unrelated product tasks.",
+      "next_action": "Complete ORCH-STATE-SNAPSHOT-RECOVERY, then ORCH-STATE-CANDIDATE-HISTORY-VALIDATION; reconstruct final clean candidate from accepted base, run full independent gates, then mark parent complete.",
       "execution_budget_seconds": 3600,
       "repair_budget": 2,
       "assigned_agent": "orch_state_db_final_reviewer",
@@ -240,9 +242,10 @@
         }
       ],
       "recovery_children": [
-        "planned: source snapshot/backup atomicity",
-        "planned: candidate_history SHA validation"
-      ]
+        "ORCH-STATE-SNAPSHOT-RECOVERY",
+        "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION"
+      ],
+      "recovery_depth": 1
     },
     {
       "id": "IL-P2-PROVIDERS",
@@ -570,6 +573,80 @@
       "repair_count": 0,
       "blockers": [],
       "next_action": "Implement approved SHOULD scope after Phase 4 core."
+    },
+    {
+      "id": "ORCH-STATE-SNAPSHOT-RECOVERY",
+      "title": "Use one immutable source snapshot for SQLite import and backup",
+      "priority": "P0",
+      "state": "READY",
+      "dependencies": [],
+      "recovery_parent": "ORCH-STATE-DB-MIGRATION",
+      "recovery_depth": 1,
+      "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 2,
+      "acceptance_criteria": [
+        "Capture tasks.json and PROGRESS.md bytes once into immutable variables; parse, validate, compute source digest, and write backup files/manifest from exactly those bytes without reopening source paths.",
+        "If either source changes between capture and authority switch, fail closed with no SQLite authority/task-row change; backup still represents exactly the captured bytes.",
+        "Restore validates the manifest and both file checksums before replacing either source file.",
+        "Preserve previously verified state transitions, CLI, concurrency/stale import, Git/evidence path (including Windows absolute path), repair budgets and candidate history behavior through clean reconstruction."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_engineering_state.py -q",
+        "uv run ruff check scripts/engineering_state.py tests/test_engineering_state.py",
+        "uv run ruff format --check scripts/engineering_state.py tests/test_engineering_state.py",
+        "git diff --check"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "temporary files and SQLite; no network or Docker"
+      ],
+      "expected_artifacts": [
+        "atomic source snapshot implementation",
+        "deterministic mutation-between-capture-and-backup test",
+        "checksum and unchanged-source roundtrip tests",
+        "candidate commit and independent evidence"
+      ],
+      "assigned_agent": "orchestrator_state_migration_implementer",
+      "next_action": "Create a new isolated worktree from the clean base; reconstruct the migration code and Windows evidence path behavior without using rejected candidate ancestry."
+    },
+    {
+      "id": "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION",
+      "title": "Validate every candidate history SHA before SQLite authority switch",
+      "priority": "P0",
+      "state": "PENDING",
+      "dependencies": [
+        "ORCH-STATE-SNAPSHOT-RECOVERY"
+      ],
+      "recovery_parent": "ORCH-STATE-DB-MIGRATION",
+      "recovery_depth": 1,
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 2,
+      "acceptance_criteria": [
+        "Require candidate_history to be a list of entries with required well-formed sha strings; validate optional SHA fields such as source_approved_sha.",
+        "Every history SHA must resolve to a Git commit using git cat-file under the supplied repository root; reject malformed, missing, nonexistent and non-commit blob/tree objects.",
+        "Invalid history fails before source backup/authority switch and leaves database task rows, metadata and authority unchanged; valid history preserves candidate/rejected dispositions."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_engineering_state.py -q",
+        "uv run ruff check scripts/engineering_state.py tests/test_engineering_state.py",
+        "uv run ruff format --check scripts/engineering_state.py tests/test_engineering_state.py",
+        "git diff --check"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "temporary Git repository with commits and blob/tree objects; SQLite; no network or Docker"
+      ],
+      "expected_artifacts": [
+        "candidate_history schema/Git validation",
+        "malformed/missing/nonexistent/non-commit/valid SHA tests",
+        "candidate commit and independent evidence"
+      ],
+      "assigned_agent": null,
+      "next_action": "Wait for independently approved ORCH-STATE-SNAPSHOT-RECOVERY, then implement in a fresh worktree from that exact approved SHA."
     }
   ]
 }
