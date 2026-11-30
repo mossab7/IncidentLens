@@ -122,7 +122,7 @@ def test_supported_hypothesis_requires_evidence_and_recommendations_are_advisory
         "recommended_actions": [],
         "evidence": [],
     }
-    with pytest.raises(ValidationError, match="require evidence"):
+    with pytest.raises(ValidationError, match="require supporting evidence"):
         Finding.model_validate(base)
     base["hypotheses"] = []
     base["recommended_actions"] = [
@@ -130,3 +130,45 @@ def test_supported_hypothesis_requires_evidence_and_recommendations_are_advisory
     ]
     with pytest.raises(ValidationError):
         Finding.model_validate(base)
+
+
+@pytest.mark.parametrize(
+    ("state", "supporting", "contradicting", "error"),
+    [
+        ("supported", [], ["e1"], "supported hypotheses require supporting evidence"),
+        ("contradicted", ["e1"], [], "contradicted hypotheses require contradicting evidence"),
+    ],
+)
+def test_hypothesis_state_requires_matching_evidence_direction(
+    state: str, supporting: list[str], contradicting: list[str], error: str
+) -> None:
+    with pytest.raises(ValidationError, match=error):
+        Finding.model_validate(
+            {
+                "schema_version": "finding.v1",
+                "summary": "A result",
+                "status": "inconclusive",
+                "observed_facts": [],
+                "hypotheses": [
+                    {
+                        "id": "h",
+                        "statement": "Cause",
+                        "confidence": "medium",
+                        "state": state,
+                        "supporting_evidence_ids": supporting,
+                        "contradicting_evidence_ids": contradicting,
+                    }
+                ],
+                "unknowns": [],
+                "recommended_actions": [],
+                "evidence": [
+                    {
+                        "id": "e1",
+                        "tool": "query_metrics",
+                        "captured_at": "2026-11-30T00:00:00Z",
+                        "provenance": "test",
+                        "content": {},
+                    }
+                ],
+            }
+        )

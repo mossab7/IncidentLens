@@ -58,8 +58,10 @@ class Finding(BaseModel):
             )
             if not all_refs <= evidence_ids:
                 raise ValueError("hypotheses must cite existing evidence")
-            if hypothesis.state in {"supported", "contradicted"} and not all_refs:
-                raise ValueError("confirmed hypothesis states require evidence")
+            if hypothesis.state == "supported" and not hypothesis.supporting_evidence_ids:
+                raise ValueError("supported hypotheses require supporting evidence")
+            if hypothesis.state == "contradicted" and not hypothesis.contradicting_evidence_ids:
+                raise ValueError("contradicted hypotheses require contradicting evidence")
             if hypothesis.state == "insufficient_evidence" and all_refs:
                 raise ValueError("insufficient evidence hypotheses cannot cite support")
         for recommendation in self.recommended_actions:
