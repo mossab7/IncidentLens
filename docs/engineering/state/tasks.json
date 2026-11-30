@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:28:00Z",
+  "updated_at": "2026-11-30T23:30:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -590,16 +590,16 @@
       "id": "IL-P3-GRAFANA",
       "title": "Safe Grafana discovery and links",
       "priority": "P2",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [
         "IL-P3-LLM"
       ],
-      "base_commit": "fc2025d72868464f81feb1ed8e1937e835af5349",
+      "base_commit": "c0a596d",
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Dispatch isolated Grafana implementer from integrated chat head fc2025d; architecture is complete and acceptance criteria are recorded.",
-      "assigned_agent": "none; architecture accepted",
+      "next_action": "Implement bounded workspace-scoped Grafana dashboard discovery using SafeHttpProvider, explicit config/allowlists, normalized trusted links, and real HTTP + Compose E2E tests in an isolated worktree.",
+      "assigned_agent": "p3_grafana_implementer",
       "acceptance_criteria": [
         "Server-only GRAFANA_URL, browser-only trusted GRAFANA_PUBLIC_URL, explicit allowed CIDRs, SecretStr API key, workspace-slug-to-dashboard-UID allowlist, and explicit variable-label allowlist are validated; missing/invalid config returns stable unavailable response and no links.",
         "GET /api/v1/incidents/{incident_id}/grafana/dashboards authenticates via workspace scope and fetches the incident by id plus workspace; cross-workspace access returns 404.",
