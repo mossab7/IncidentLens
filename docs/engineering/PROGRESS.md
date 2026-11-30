@@ -723,3 +723,15 @@ FAILURE CATEGORY: data integrity race; Git reference validation
 ATTEMPTS: 2 of 2 local repair attempts (exhausted; not reset)
 NEXT ACTION: Decompose into two distinct recovery tasks: immutable source-byte snapshot used by both import and manifest backup; validate each candidate_history SHA as a Git commit. Obtain precise acceptance from architect; work sequentially because both touch the same state module. Continue unrelated approved product work.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:31 UTC original local repair budget exhausted; structured recovery decomposition started.
+
+
+TASK: IL-P5-INVESTIGATION-EVAL
+AGENT: p5_eval_final_clean_tester (COMPLETED, PASS); independent reviewer (next)
+PREVIOUS STATE: TESTING
+NEW STATE: REVIEWING
+CANDIDATE SHA: 9b0cc9bddac60916f7d0b92cc2389446ee812a7b; no rejected f3e6e43 or 546b794 ancestors
+VERIFICATION: Independent tester PASS: 13 focused tests; 77 non-integration tests; strict offline CLI all thresholds 1.0, zero unsupported; malformed schema, fabricated evidence, unsupported unknown/hypothesis, destructive recommendation all rejected; Ruff/format/mypy/diff-check. Corpus v1.2 SHA-256 045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441. Explicit test command excludes integration/migration because marker-only path invokes DB fixtures. Report/log in docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b/. Reviewer pending.
+FAILURE CATEGORY: none on clean candidate
+ATTEMPTS: 2 of 3 feature repair attempts
+NEXT ACTION: Collect exact-SHA independent review, then integrate candidate and run full `scripts/verify.sh`.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:32 UTC tester passed final clean candidate.
