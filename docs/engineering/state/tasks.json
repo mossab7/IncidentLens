@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:18:00Z",
+  "updated_at": "2026-11-30T23:19:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -775,7 +775,8 @@
         "status": "REVIEWER_REJECTED_TESTER_PENDING",
         "candidate_sha": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
         "reviewer": "REJECTED: catch TimeoutExpired and ensure all Git subprocess resolution occurs before backup; use prevalidated normalized records during import.",
-        "evidence": "docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/a5b5bebd496e4c08c82953a5625a018df8d0e946/"
+        "evidence": "docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/a5b5bebd496e4c08c82953a5625a018df8d0e946/",
+        "tester": "PASS: 27 focused tests, Ruff check/format, diff check, temporary Git+SQLite import and pre-backup invalid-tree probe."
       },
       "candidate_history": [
         {
@@ -792,9 +793,9 @@
           "candidate_sha": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
           "category": "infrastructure/error handling and backup side effect",
           "signature": "Git subprocess timeout + import backup ordering | TimeoutExpired escapes StateError handling after backup creation",
-          "tester": "pending",
+          "tester": "PASS",
           "reviewer": "REJECTED",
-          "evidence": "docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/a5b5bebd496e4c08c82953a5625a018df8d0e946/reviewer.md",
+          "evidence": "docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/a5b5bebd496e4c08c82953a5625a018df8d0e946/",
           "summary": "Review found 10-second cat-file/rev-parse timeouts escape as traceback; progress SHA is resolved again after backup, so timeout may leave backup despite import failure."
         }
       ]

@@ -1063,3 +1063,14 @@ FAILURE CATEGORY: subprocess timeout/error handling; backup side effect after fa
 ATTEMPTS: child 1 of 2; parent 2/2 remains incomplete and snapshot sibling blocked
 NEXT ACTION: Catch Git subprocess timeout as StateError; resolve/normalize progress SHAs before backup and reuse data so no Git process runs after backup begins; fresh candidate gates required.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:18 UTC independent reviewer finding recorded.
+
+TASK: ORCH-STATE-CANDIDATE-HISTORY-VALIDATION exact tester result
+AGENT: orch_history_tester (COMPLETED, PASS); implementation repair attempt 1/2 underway
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (tester evidence collected)
+CANDIDATE SHA: a5b5bebd496e4c08c82953a5625a018df8d0e946 remains REJECTED by reviewer
+VERIFICATION: Tester PASS: 27 focused tests; Ruff check/format and diff check pass; temporary Git+SQLite accepted full commit fields and rejected tree-valued base before backup/DB mutation. Detailed evidence at `docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/a5b5bebd496e4c08c82953a5625a018df8d0e946/20261130T231227Z-validation.md`. Reviewer timeout/backup finding remains controlling.
+FAILURE CATEGORY: timeout handling / backup side effect
+ATTEMPTS: child 1 of 2
+NEXT ACTION: Continue narrow repair; fresh exact-SHA tester/reviewer after new candidate.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:19 UTC tester PASS collected on rejected candidate.
