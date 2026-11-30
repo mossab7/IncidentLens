@@ -1173,3 +1173,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0
 NEXT ACTION: Implement provider/API/config plus real HTTP and browser coverage; preserve workspace isolation and SSRF bounds.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:30 UTC P3 Grafana dependency became ready and implementation dispatched.
+
+TASK: IL-P3-GRAFANA
+AGENT: grafana_clean_reviewer (COMPLETED, REJECTED); grafana_clean_tester (TESTING/infra diagnosis); p3_grafana_implementer (REPAIRING attempt 1/3)
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 056efb1091c5764c20992eb04e0b924fd2518bdd (REJECTED; preserved and unmerged; parent c627b46)
+VERIFICATION: Reviewer found one HIGH security gap in the real fixture: Grafana host port is published on all interfaces while the fixture has known admin password `grafana-test-only`; bind `127.0.0.1`. Other provider/auth/query/link/allowlist checks found no blocker. Exact report `docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/reviewer.md`. Tester had not established PASS: Docker default network pools exhausted and host corepack absent; focused invocation also needs `PYTHONPATH=backend`. Fresh corrected exact-SHA gates required.
+FAILURE CATEGORY: test-harness security exposure; verification infrastructure failure
+ATTEMPTS: 1 of 3 repairs; no reset
+NEXT ACTION: Narrow loopback port fix; reconstruct cleanly onto latest integration head; fresh tester/reviewer using explicit isolated Docker bridge and pinned frontend image.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:56 UTC reviewer finding recorded and repair dispatched.

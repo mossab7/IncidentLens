@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:30:00Z",
+  "updated_at": "2026-11-30T23:56:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -590,16 +590,16 @@
       "id": "IL-P3-GRAFANA",
       "title": "Safe Grafana discovery and links",
       "priority": "P2",
-      "state": "IMPLEMENTING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P3-LLM"
       ],
       "base_commit": "c0a596d",
-      "candidate_commit": null,
-      "repair_count": 0,
+      "candidate_commit": "056efb1091c5764c20992eb04e0b924fd2518bdd",
+      "repair_count": 1,
       "blockers": [],
-      "next_action": "Implement bounded workspace-scoped Grafana dashboard discovery using SafeHttpProvider, explicit config/allowlists, normalized trusted links, and real HTTP + Compose E2E tests in an isolated worktree.",
-      "assigned_agent": "p3_grafana_implementer",
+      "next_action": "Bind the fixture Grafana host port to 127.0.0.1 because it uses a known admin password; retain all provider/application behavior. Then cleanly reconstruct onto current integration head and rerun independent exact-SHA gates using explicit Docker networks.",
+      "assigned_agent": "p3_grafana_implementer (repair attempt 1/3); independent tester finishing infrastructure report",
       "acceptance_criteria": [
         "Server-only GRAFANA_URL, browser-only trusted GRAFANA_PUBLIC_URL, explicit allowed CIDRs, SecretStr API key, workspace-slug-to-dashboard-UID allowlist, and explicit variable-label allowlist are validated; missing/invalid config returns stable unavailable response and no links.",
         "GET /api/v1/incidents/{incident_id}/grafana/dashboards authenticates via workspace scope and fetches the incident by id plus workspace; cross-workspace access returns 404.",
@@ -633,6 +633,34 @@
         "bounded UID allowlist/link normalization",
         "HTTP and Compose browser tests",
         "deployment configuration documentation"
+      ],
+      "rejected_candidates": [
+        "056efb1091c5764c20992eb04e0b924fd2518bdd"
+      ],
+      "failure_history": [
+        {
+          "candidate_sha": "056efb1091c5764c20992eb04e0b924fd2518bdd",
+          "category": "test-harness security exposure",
+          "signature": "test harness security + Grafana port binding | admin service published on all host interfaces with known fixture password",
+          "tester": "pending; infrastructure setup failures observed",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/reviewer.md",
+          "summary": "Grafana fixture binds host port on all interfaces while using known admin password; bind to loopback."
+        }
+      ],
+      "verification": {
+        "status": "REVIEWER_REJECTED_TESTER_INFRA_FAILURE_PENDING",
+        "candidate_sha": "056efb1091c5764c20992eb04e0b924fd2518bdd",
+        "reviewer": "REJECTED: bind fixture port 127.0.0.1 because fixture uses known admin password.",
+        "tester": "Not pass: host Compose default address pools exhausted; host corepack unavailable; corrected exact test still pending.",
+        "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/"
+      },
+      "candidate_history": [
+        {
+          "sha": "056efb1091c5764c20992eb04e0b924fd2518bdd",
+          "status": "REJECTED by reviewer; preserved, not integrated",
+          "base": "c627b465c05dcf9e73f5b35ba492e3856189a382"
+        }
       ]
     },
     {
