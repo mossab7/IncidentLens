@@ -964,3 +964,14 @@ FAILURE CATEGORY: concurrency/lease ownership architecture defect
 ATTEMPTS: parent 3/3 exhausted; distinct recovery child 0/2; no reset
 NEXT ACTION: Dispatch child implementer after current exact-SHA verification capacity frees; preserve all verified work.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:08 UTC architecture decomposition persisted.
+
+TASK: ORCH-STATE-SNAPSHOT-RECOVERY
+AGENT: orch_snapshot_final_tester (COMPLETED, FAIL); supervisor diagnosis
+PREVIOUS STATE: TESTING
+NEW STATE: BLOCKED (child repair budget exhausted 2/2)
+CANDIDATE SHA: 93cce9e5b76797308dbafc783ac9e9692d5eabf0 (REJECTED and preserved; direct parent 5316b7c)
+VERIFICATION: Focused suite 11 passed; Ruff and diff check passed; cooperative lock/restore/source rollback lifecycle passed. Independent tester ran a deterministic non-cooperating writer probe: it changed `tasks.json` after final signature validation but before SQLite COMMIT; import still succeeded and activated SQLite authority with digest from the earlier snapshot. Evidence, command log and probe are under `docs/engineering/evidence/ORCH-STATE-SNAPSHOT-RECOVERY/93cce9e5b76797308dbafc783ac9e9692d5eabf0/`.
+FAILURE CATEGORY: cross-resource atomicity / strict acceptance failure
+ATTEMPTS: 2 of 2 recovery-child attempts; parent remains 2/2; no resets
+NEXT ACTION: Keep this child blocked; continue independent candidate-history validation and product tasks. Resolution requires a platform-specific exclusive-source mechanism, external snapshot/permission service, or architectural clarification; cooperative CLI lock is insufficient for the approved unqualified criterion.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:10 UTC exact direct-writer failure reproduced and persisted.

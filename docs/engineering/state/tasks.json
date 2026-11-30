@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:08:00Z",
+  "updated_at": "2026-11-30T23:10:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -653,13 +653,13 @@
       "id": "ORCH-STATE-SNAPSHOT-RECOVERY",
       "title": "Use one immutable source snapshot for SQLite import and backup",
       "priority": "P0",
-      "state": "TESTING",
+      "state": "BLOCKED",
       "dependencies": [],
       "recovery_parent": "ORCH-STATE-DB-MIGRATION",
       "recovery_depth": 1,
       "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
       "candidate_commit": "93cce9e5b76797308dbafc783ac9e9692d5eabf0",
-      "repair_count": 1,
+      "repair_count": 2,
       "repair_budget": 2,
       "acceptance_criteria": [
         "Capture tasks.json and PROGRESS.md bytes once into immutable variables; parse, validate, compute source digest, and write backup files/manifest from exactly those bytes without reopening source paths.",
@@ -683,14 +683,17 @@
         "checksum and unchanged-source roundtrip tests",
         "candidate commit and independent evidence"
       ],
-      "assigned_agent": "independent tester pending; reviewer pending capacity",
-      "next_action": "Independently test exact candidate 93cce9e, then review exact SHA; verify clean parent/base and assess non-cooperating direct-writer limitation against acceptance.",
+      "assigned_agent": "supervisor diagnosis complete; no portable authorized implementation remains",
+      "next_action": "Remain blocked pending a portable enforceable exclusive-source mechanism or an approved requirement scope decision. Continue independent ORCH candidate-history validation and other product tasks; do not reset budget.",
       "execution_budget_seconds": 1800,
       "verification": {
-        "status": "IMPLEMENTER_PASS_INDEPENDENT_GATES_PENDING",
-        "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
-        "implementer": "11 focused tests and 75 project nonintegration tests passed; Ruff check/format, diff checks, and disposable CLI import/validate/graph/export/restore roundtrip passed. Cross-process lock test denies concurrent restore without source writes.",
-        "limitation": "Lock is cooperative across state CLI commands. Direct non-cooperating source edits during import are documented as unsupported; exact acceptance still requires reviewer assessment."
+        "status": "FAIL_ACCEPTANCE",
+        "candidate_sha": "93cce9e5b76797308dbafc783ac9e9692d5eabf0",
+        "focused_tests": "11 passed",
+        "ruff": "PASS",
+        "diff_check": "PASS",
+        "mutation_probe": "FAIL: direct writer modifies source after final signature check before commit; import still switches SQLite authority",
+        "evidence": "docs/engineering/evidence/ORCH-STATE-SNAPSHOT-RECOVERY/93cce9e5b76797308dbafc783ac9e9692d5eabf0/"
       },
       "failure_history": [
         {
@@ -700,6 +703,15 @@
           "tester": "PASS",
           "reviewer": "REJECTED",
           "summary": "Fresh reviewer identified uncovered mutation interval between final signature check and SQLite commit; tester independently noted the same narrow test gap."
+        },
+        {
+          "candidate_sha": "93cce9e5b76797308dbafc783ac9e9692d5eabf0",
+          "category": "cross-resource atomicity / acceptance failure",
+          "signature": "cross-resource atomicity + direct source mutation before commit | import succeeds after source changed following final signature check",
+          "tester": "FAIL",
+          "reviewer": "not dispatched after acceptance failure",
+          "evidence": "docs/engineering/evidence/ORCH-STATE-SNAPSHOT-RECOVERY/93cce9e5b76797308dbafc783ac9e9692d5eabf0/",
+          "summary": "Exact tester probe mutated tasks.json after final signature check and before SQLite commit; import succeeded and switched authority with database digest from old snapshot. Cooperative lock protocol cannot satisfy unqualified requirement against direct writers."
         }
       ],
       "candidate_history": [
@@ -710,11 +722,17 @@
         },
         {
           "sha": "93cce9e5b76797308dbafc783ac9e9692d5eabf0",
-          "status": "implementer checks pass; independent tester/reviewer pending",
+          "status": "REJECTED by independent tester; non-cooperating writer probe changed source after final check and before SQLite commit, yet import switched authority",
           "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
         }
       ],
-      "architectural_recovery": "Architect confirms an atomic check against arbitrary non-cooperating filesystem writers is impossible portably across filesystem and SQLite transactions. Scope the enforceable guarantee to state-tool writers using a cross-process lock; require import/export/restore to honor the lock, fail busy before writes, and document direct edits during import as unsupported. If requirements include arbitrary direct writers, retain as external/architecture blocker."
+      "architectural_recovery": "Architect confirms an atomic check against arbitrary non-cooperating filesystem writers is impossible portably across filesystem and SQLite transactions. Scope the enforceable guarantee to state-tool writers using a cross-process lock; require import/export/restore to honor the lock, fail busy before writes, and document direct edits during import as unsupported. If requirements include arbitrary direct writers, retain as external/architecture blocker.",
+      "rejected_candidates": [
+        "93cce9e5b76797308dbafc783ac9e9692d5eabf0"
+      ],
+      "blockers": [
+        "The approved requirement demands fail-closed behavior if source files change before authority switch. SQLite commit and arbitrary filesystem writes have no portable cross-resource atomic lock; the tested non-cooperating direct writer changes tasks.json after final signature check and import still commits. Two distinct recovery attempts completed (29f14f8 snapshot-only; 93cce9e cooperative lock) without satisfying the requirement. Requires a platform-specific exclusive file mechanism, external filesystem snapshot/permission service, or architectural clarification; do not claim solved."
+      ]
     },
     {
       "id": "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION",
