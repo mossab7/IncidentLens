@@ -627,3 +627,15 @@ FAILURE CATEGORY: evaluator implementation defect; missing evaluation coverage; 
 ATTEMPTS: 2 of 3 repair attempts
 NEXT ACTION: Match all emitted Evidence fields to human-labeled case fixture, score unknowns against explicit corpus labels, add mutation tests for fabricated content and unsupported unknowns, then rerun all offline checks and create a new candidate.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:20 UTC reviewer reproduced both gaps; repair dispatched.
+
+
+TASK: ORCH-STATE-DB-MIGRATION / CLEAN INTEGRATION PATCH
+AGENT: supervisor (clean ancestry transplant); orchestrator_state_migration_implementer (targeted portability audit)
+PREVIOUS STATE: REPAIRING attempt 2 of 2; source repair candidate 42926f59bed016ad6ad232e2f40c68b4c85363a2 passed implementer checks
+NEW STATE: REPAIRING attempt 2 of 2 (clean integration candidate staged for final audit)
+CANDIDATE SHA: 5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00; base 05b29c1bbde12fd92ede9774300a09a897e83155; rejected SHA 4f75ca43aebd9903700b2ec80e0406c4445b5c6b is not an ancestor
+VERIFICATION: Exact code diff from accepted base 7e6a6539 to repair SHA 42926f59 was reconstructed in an isolated candidate worktree. `git diff --check` passed. Supervisor's final review identified a portability edge in Windows absolute path normalization; independent gates have not started pending that narrow audit.
+FAILURE CATEGORY: none new; final security portability audit before freeze
+ATTEMPTS: 2 of 2 repair attempts; no reset
+NEXT ACTION: Normalize and test Windows absolute evidence path variants, commit a final candidate, then dispatch fresh tester/reviewer.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:22 UTC final path portability gap caught before independent verification.

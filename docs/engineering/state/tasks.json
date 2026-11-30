@@ -164,7 +164,7 @@
       "state": "REPAIRING",
       "dependencies": [],
       "base_commit": "05ab8d28ccfb1b97d5398c7536231a64f04fbd45",
-      "candidate_commit": "c9ecee7d96f24ad65859cdb959982e8df808d686",
+      "candidate_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
       "repair_count": 2,
       "acceptance_criteria": [
         "Back up tasks.json and PROGRESS.md byte-for-byte and record SHA-256 in a migration manifest.",
@@ -176,7 +176,7 @@
         "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
       ],
       "blockers": [],
-      "next_action": "Repair attempt 2/2: reject absolute evidence paths before regex suffix extraction; add absolute path whose suffix maps to a real internal evidence file, plus relative traversal and symlink probes. Re-run focused and CLI validation; do not repeat suffix-based path filtering.",
+      "next_action": "Final audit Windows absolute evidence paths as well as POSIX; freeze a candidate from this clean base, then independent test/review exact SHA.",
       "execution_budget_seconds": 3600,
       "repair_budget": 2,
       "assigned_agent": "independent tester and reviewer",
@@ -207,11 +207,16 @@
         "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/c9ecee7d96f24ad65859cdb959982e8df808d686/tester.log",
         "summary": "Independent tester rejected absolute-path escape case. Focused 9 tests, 73 unit tests, CLI/concurrency/restore checks pass; absolute path bypass fails."
       },
-      "current_base_commit": "c9ecee7d96f24ad65859cdb959982e8df808d686",
+      "current_base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
       "candidate_history": [
         {
           "sha": "c9ecee7d96f24ad65859cdb959982e8df808d686",
           "status": "candidate awaiting independent verification"
+        },
+        {
+          "sha": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
+          "status": "clean ancestry candidate; final portability audit pending",
+          "source_repair_sha": "42926f59bed016ad6ad232e2f40c68b4c85363a2"
         }
       ]
     },
