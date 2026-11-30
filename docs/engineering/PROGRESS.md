@@ -675,3 +675,15 @@ FAILURE CATEGORY: none on final candidate; previous absolute path bypass closed 
 ATTEMPTS: 2 of 2 repairs (budget exhausted after this candidate if rejected)
 NEXT ACTION: Independent tester and reviewer inspect exact SHA. If rejected, diagnose and document exhausted budget; no reset.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:25 UTC final candidate frozen and fresh tester dispatched.
+
+
+TASK: IL-P3-CHAT
+AGENT: p3_chat_tester (COMPLETED, PASS); p3_chat_reviewer (COMPLETED, REJECTED); p3_chat_implementer (repair attempt 2/3)
+PREVIOUS STATE: REVIEWING
+NEW STATE: REPAIRING (attempt 2 of 3)
+CANDIDATE SHA: 40a252052c4f5126afa85b1a1f83d166796e0f7b (REJECTED; preserved)
+VERIFICATION: Independent tester exact-SHA `scripts/verify.sh` and isolated Compose E2E PASSed. Reviewer REJECTED two HIGH issues: configured provider EOF without OpenAI `[DONE]` / Ollama `done:true` could mark truncated content completed; substantive answers with no citations pass validation. Reviewer also found evidence links point to missing anchors. Report in docs/engineering/evidence/IL-P3-CHAT/40a252052c4f5126afa85b1a1f83d166796e0f7b/reviewer.md; tester evidence adjacent.
+FAILURE CATEGORY: architecture defect; evidence validation defect; UI reference defect
+ATTEMPTS: 2 of 3 repair attempts
+NEXT ACTION: Require explicit stream terminal markers; enforce citations or explicit insufficiency; render valid citation targets; add tests and rerun focused PG/HTTP/Compose/browser gates before a new candidate.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:26 UTC independent review rejected exact candidate; repair dispatched.

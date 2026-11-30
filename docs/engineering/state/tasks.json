@@ -443,19 +443,19 @@
       "id": "IL-P3-CHAT",
       "title": "Workspace-safe streaming investigation chat",
       "priority": "P2",
-      "state": "REVIEWING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P3-LLM"
       ],
       "base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
       "candidate_commit": "40a252052c4f5126afa85b1a1f83d166796e0f7b",
-      "repair_count": 1,
+      "repair_count": 2,
       "blockers": [],
-      "next_action": "Collect fresh exact-SHA security/architecture review; if approved, reconstruct a clean integration candidate if needed and run final integrated gate.",
+      "next_action": "Repair attempt 2/3: require explicit OpenAI/Ollama stream terminal markers, fail substantive uncited answers while permitting explicit insufficiency, and render real citation targets; add regression tests.",
       "assigned_agent": "p3_chat_reviewer",
       "execution_budget_seconds": 1800,
       "repair_budget": 3,
-      "current_base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
+      "current_base_commit": "40a252052c4f5126afa85b1a1f83d166796e0f7b",
       "failure_history": [
         {
           "category": "implementation defect",
@@ -466,19 +466,33 @@
           "candidate_sha": null,
           "repair_attempt": 1,
           "summary": "First actual Compose Playwright attempt exposed missing worker startup in E2E profile and concurrent initial token-auth workspace insert race; PostgreSQL chat integration passed 4/4 after schema correction."
+        },
+        {
+          "candidate_sha": "40a252052c4f5126afa85b1a1f83d166796e0f7b",
+          "category": "architecture defect; evidence validation defect",
+          "signatures": [
+            "stream protocol defect | EOF without terminal marker persisted as completed",
+            "evidence validation defect | uncited substantive answer accepted"
+          ],
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P3-CHAT/40a252052c4f5126afa85b1a1f83d166796e0f7b/reviewer.md",
+          "summary": "Reviewer reproduced truncated configured streams marked complete and substantive answer with no citations accepted. Citation hrefs target absent evidence anchors."
         }
       ],
       "verification": {
-        "status": "TESTER_PASS_REVIEW_PENDING",
-        "candidate_sha": "40a252052c4f5126afa85b1a1f83d166796e0f7b",
+        "status": "REJECTED",
         "evidence": "docs/engineering/evidence/IL-P3-CHAT/40a252052c4f5126afa85b1a1f83d166796e0f7b",
-        "summary": "Independent exact-SHA tester PASS: timeout 1200 scripts/verify.sh; unit/integration/frontend/Compose; separate isolated Compose E2E chat and Phase1 Playwright replay and workspace denial. External live provider not exercised."
+        "summary": "Tester full gate PASSed; reviewer rejected EOF truncation and uncited substantive answers; noted missing evidence targets."
       },
       "candidate_history": [
         {
           "sha": "40a252052c4f5126afa85b1a1f83d166796e0f7b",
           "status": "independent tester PASS; reviewer pending"
         }
+      ],
+      "rejected_candidates": [
+        "40a252052c4f5126afa85b1a1f83d166796e0f7b"
       ]
     },
     {
