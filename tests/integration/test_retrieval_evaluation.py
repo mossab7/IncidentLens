@@ -73,3 +73,4 @@ async def test_checked_in_retrieval_corpus_recall_and_mrr(session_factory) -> No
     metrics = score_retrieval(rankings, labels, k=3)
     assert metrics.recall_at_k >= 1.0
     assert metrics.mean_reciprocal_rank >= 0.66
+    assert metrics.ndcg_at_k >= 0.66

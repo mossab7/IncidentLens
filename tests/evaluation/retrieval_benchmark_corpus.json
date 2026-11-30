@@ -1,0 +1,30 @@
+{
+  "evaluation_version": "incidentlens-retrieval-benchmark-v1",
+  "provenance": "Synthetic, hand-authored incident-response passages and relevance labels created for a deterministic retrieval benchmark; no production customer data.",
+  "author": "IncidentLens project",
+  "license": "CC0-1.0",
+  "documents": [
+    {"key": "postgres-pool", "title": "PostgreSQL connection pool saturation", "content": "# PostgreSQL latency\n\nConnection pool saturation causes database latency and connection timeouts. Inspect pool size, transaction duration, and database wait events."},
+    {"key": "postgres-locks", "title": "PostgreSQL lock contention", "content": "# Database locks\n\nLong transactions can hold row locks and block concurrent writes. Inspect pg_stat_activity, lock wait events, and transaction age before changing pool settings."},
+    {"key": "kubernetes-crash", "title": "Kubernetes crash loop remediation", "content": "# CrashLoopBackOff\n\nA Kubernetes pod crash loop often follows failed health checks, missing configuration, or an application startup error. Inspect container logs and recent deployment changes."},
+    {"key": "kubernetes-dns", "title": "Kubernetes DNS lookup failures", "content": "# Cluster DNS\n\nIntermittent service-name resolution failures can follow CoreDNS saturation or packet loss. Inspect DNS request errors, CoreDNS resource pressure, and node network paths."},
+    {"key": "loki-ingestion", "title": "Loki log ingestion delay", "content": "# Loki ingestion\n\nDelayed log ingestion can result from distributor backpressure, undersized ingesters, or storage latency. Check ingestion rate and rejected samples."},
+    {"key": "prometheus-scrape", "title": "Prometheus scrape target failures", "content": "# Scrape health\n\nTargets become unavailable when scrape timeouts, network errors, or invalid metrics responses occur. Inspect up, scrape_duration_seconds, target labels, and recent configuration changes."},
+    {"key": "redis-eviction", "title": "Redis memory pressure and evictions", "content": "# Cache memory\n\nRedis evicts keys when memory reaches maxmemory under an eviction policy. Inspect used_memory, evicted_keys, client buffers, and the configured maxmemory-policy."},
+    {"key": "kafka-lag", "title": "Kafka consumer group lag", "content": "# Consumer lag\n\nConsumer group lag grows when message production exceeds processing throughput or consumers are unavailable. Inspect partition assignment, processing latency, and broker request errors."},
+    {"key": "tls-expiry", "title": "TLS certificate expiration", "content": "# Certificate expiry\n\nExpired certificates break TLS handshakes. Inspect certificate notAfter dates, renewal job status, certificate chain, and which endpoints serve the affected certificate."},
+    {"key": "object-store-throttle", "title": "Object storage request throttling", "content": "# Storage throttling\n\nElevated object-store 503 Slow Down responses can indicate request-rate throttling. Inspect retry-after headers, request distribution, and client exponential backoff behavior."}
+  ],
+  "queries": [
+    {"query": "database connections timing out because all pool slots are used", "relevant": ["postgres-pool"]},
+    {"query": "writes waiting behind old database transactions", "relevant": ["postgres-locks"]},
+    {"query": "pods repeatedly restart after readiness probes fail", "relevant": ["kubernetes-crash"]},
+    {"query": "services cannot resolve names in cluster", "relevant": ["kubernetes-dns"]},
+    {"query": "logs are delayed and ingesters reject samples", "relevant": ["loki-ingestion"]},
+    {"query": "monitoring targets fail to scrape metrics before timeout", "relevant": ["prometheus-scrape"]},
+    {"query": "cache keys disappear when memory fills up", "relevant": ["redis-eviction"]},
+    {"query": "stream processing backlog increases for a consumer group", "relevant": ["kafka-lag"]},
+    {"query": "client handshake errors started after certificate validity ended", "relevant": ["tls-expiry"]},
+    {"query": "storage API returns slow down and 503 responses", "relevant": ["object-store-throttle"]}
+  ]
+}
