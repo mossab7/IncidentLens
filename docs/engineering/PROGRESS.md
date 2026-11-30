@@ -1107,3 +1107,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: 1 of 2 child repair attempts; snapshot sibling remains blocked
 NEXT ACTION: Collect exact tester result; retain the task as independently approved but do not integrate until the snapshot blocker is resolved or the combined parent gate is otherwise satisfied.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:24 UTC exact-SHA review approved.
+
+TASK: ORCH-STATE-CANDIDATE-HISTORY-VALIDATION
+AGENT: orch_history_clean_tester (COMPLETED, PASS); orch_history_clean_reviewer (COMPLETED, APPROVED); supervisor
+PREVIOUS STATE: TESTING
+NEW STATE: APPROVED
+CANDIDATE SHA: 42998f5e7544b8d58dd7ebd5fd874a51df4acb5d (clean base 5316b7c, no rejected ancestry; preserved, not integrated)
+VERIFICATION: Exact tester PASS: 31 focused tests; Ruff check/format; diff check; temporary Git/SQLite commit-field validation; timeout and invalid-input no-backup/no-DB-change probes; no Git calls after backup. Reviewer APPROVED exact SHA, validation scope, timeout conversion, ordering and diff hygiene. Evidence at `docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/42998f5e7544b8d58dd7ebd5fd874a51df4acb5d/`.
+FAILURE CATEGORY: none
+ATTEMPTS: recovery child 1 of 2; parent ORCH migration remains incomplete; snapshot sibling BLOCKED at 2/2
+NEXT ACTION: Preserve approved child; do not integrate until the snapshot sibling has an authorized enforceable resolution and the combined parent gate passes. Continue independent product tasks.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:23 UTC exact tester and reviewer passed.
