@@ -1,0 +1,194 @@
+[2026-11-30T23:06:16Z] COMMAND: isolated-network Compose Playwright E2E
+ Image incidentlens-p3-chat-e2e-api Building
+ Image incidentlens-p3-chat-e2e-worker Building
+ Image incidentlens-p3-chat-e2e-frontend Building
+ Image incidentlens-p3-chat-e2e-e2e Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.05kB done
+#1 DONE 0.0s
+
+#2 [worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [e2e internal] load build definition from e2e.Dockerfile
+#3 transferring dockerfile: 386B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load build definition from Dockerfile
+#4 transferring dockerfile: 226B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.0s
+
+#7 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#7 DONE 0.0s
+
+#8 [frontend internal] load build context
+#8 transferring context: 66.93kB 0.0s done
+#8 DONE 0.0s
+
+#9 [frontend 2/6] WORKDIR /app
+#9 CACHED
+
+#10 [frontend 3/6] RUN corepack enable
+#10 CACHED
+
+#11 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#11 CACHED
+
+#12 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#12 CACHED
+
+#13 [frontend 6/6] COPY frontend ./
+#13 CACHED
+
+#14 [frontend] exporting to image
+#14 exporting layers done
+#14 writing image sha256:9708979cce33ea079ee0db0ef966ac54066d252b9454482c41caa54b39dde601 done
+#14 naming to docker.io/library/incidentlens-p3-chat-e2e-frontend done
+#14 DONE 0.1s
+
+#15 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#15 ...
+
+#16 [frontend] resolving provenance for metadata file
+#16 DONE 0.0s
+
+#17 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#17 DONE 0.3s
+
+#6 [e2e internal] load .dockerignore
+#6 CACHED
+
+#18 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#18 DONE 0.0s
+
+#19 [e2e internal] load build context
+#19 transferring context: 701B done
+#19 DONE 0.1s
+
+#20 [e2e 2/5] WORKDIR /app/frontend
+#20 CACHED
+
+#21 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#21 CACHED
+
+#22 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#22 CACHED
+
+#23 [e2e 5/5] COPY frontend ./
+#23 CACHED
+
+#24 [e2e] exporting to image
+#24 exporting layers done
+#24 writing image sha256:8e3f288e20ab291c517c0588cea811b7334b6683b9061b8d2177b57b5d5dfbab done
+#24 naming to docker.io/library/incidentlens-p3-chat-e2e-e2e done
+#24 DONE 0.0s
+
+#25 [e2e] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#15 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#15 DONE 0.8s
+
+#6 [worker internal] load .dockerignore
+#6 CACHED
+
+#26 [api 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#26 DONE 0.0s
+
+#27 [api internal] load build context
+#27 transferring context: 462.81kB 0.0s done
+#27 DONE 0.0s
+
+#28 [api 5/7] RUN uv sync --no-dev --no-install-project
+#28 CACHED
+
+#29 [api 4/7] COPY pyproject.toml uv.lock* ./
+#29 CACHED
+
+#30 [api 6/7] COPY backend ./backend
+#30 CACHED
+
+#31 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#31 CACHED
+
+#32 [api 2/7] WORKDIR /app
+#32 CACHED
+
+#33 [api 7/7] WORKDIR /app/backend
+#33 CACHED
+
+#34 [worker] exporting to image
+#34 exporting layers done
+#34 writing image sha256:842549ea334275fc1197bcc83162dff162e9e7d9c53598d9ca8f4c77da438004 done
+#34 naming to docker.io/library/incidentlens-p3-chat-e2e-worker done
+#34 DONE 0.0s
+
+#35 [api] exporting to image
+#35 exporting layers done
+#35 writing image sha256:9cf695eb90fac4f849ba288d16436175d8f40d2a4dbeda1368c91ed2f97decb4 done
+#35 naming to docker.io/library/incidentlens-p3-chat-e2e-api done
+#35 DONE 0.0s
+
+#36 [worker] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [api] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image incidentlens-p3-chat-e2e-api Built
+ Image incidentlens-p3-chat-e2e-frontend Built
+ Image incidentlens-p3-chat-e2e-worker Built
+ Image incidentlens-p3-chat-e2e-e2e Built
+ Container incidentlens-p3-chat-e2e-db-1 Creating
+ Container incidentlens-p3-chat-e2e-db-1 Created
+ Container incidentlens-p3-chat-e2e-api-1 Creating
+ Container incidentlens-p3-chat-e2e-worker-1 Creating
+ Container incidentlens-p3-chat-e2e-worker-1 Created
+ Container incidentlens-p3-chat-e2e-api-1 Created
+ Container incidentlens-p3-chat-e2e-frontend-1 Creating
+ Container incidentlens-p3-chat-e2e-frontend-1 Created
+ Container incidentlens-p3-chat-e2e-e2e-1 Creating
+ Container incidentlens-p3-chat-e2e-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-p3-chat-e2e-db-1 Starting
+ Container incidentlens-p3-chat-e2e-db-1 Started
+ Container incidentlens-p3-chat-e2e-db-1 Waiting
+ Container incidentlens-p3-chat-e2e-db-1 Waiting
+ Container incidentlens-p3-chat-e2e-db-1 Healthy
+ Container incidentlens-p3-chat-e2e-worker-1 Starting
+ Container incidentlens-p3-chat-e2e-db-1 Healthy
+ Container incidentlens-p3-chat-e2e-api-1 Starting
+ Container incidentlens-p3-chat-e2e-worker-1 Started
+ Container incidentlens-p3-chat-e2e-api-1 Started
+ Container incidentlens-p3-chat-e2e-frontend-1 Starting
+ Container incidentlens-p3-chat-e2e-frontend-1 Started
+ Container incidentlens-p3-chat-e2e-e2e-1 Starting
+ Container incidentlens-p3-chat-e2e-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 2 tests using 2 workers
+e2e-1  |
+e2e-1  | [1A[2K[1/2] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K[2/2] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K  2 passed (7.6s)
+
+[Ke2e-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-p3-chat-e2e-e2e-1 Stopping
+ Container incidentlens-p3-chat-e2e-e2e-1 Stopped
+[2026-11-30T23:06:40Z] EXIT: 0

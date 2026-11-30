@@ -1,0 +1,271 @@
+[2026-11-30T23:03:06Z] COMMAND: env COMPOSE_PROJECT_NAME=incidentlens-p3-chat-e2e INCIDENTLENS_DB_PORT=15464 INCIDENTLENS_API_PORT=18063 INCIDENTLENS_FRONTEND_PORT=15173 VITE_API_BASE_URL=http://api:8000 docker compose -p incidentlens-p3-chat-e2e -f compose.yaml -f /tmp/chat-compose-override.yaml --profile e2e up --build --abort-on-container-exit --exit-code-from e2e e2e
+ Image incidentlens-p3-chat-e2e-e2e Building
+ Image incidentlens-p3-chat-e2e-api Building
+ Image incidentlens-p3-chat-e2e-worker Building
+ Image incidentlens-p3-chat-e2e-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.05kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B 0.0s done
+#3 DONE 0.0s
+
+#4 [e2e internal] load build definition from e2e.Dockerfile
+#4 transferring dockerfile: 386B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B 0.0s done
+#6 DONE 0.1s
+
+#7 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#7 DONE 0.0s
+
+#8 [frontend internal] load build context
+#8 transferring context: 701B done
+#8 DONE 0.0s
+
+#9 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [frontend 2/6] WORKDIR /app
+#10 CACHED
+
+#11 [frontend 3/6] RUN corepack enable
+#11 CACHED
+
+#12 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#12 CACHED
+
+#13 [frontend 6/6] COPY frontend ./
+#13 CACHED
+
+#14 [frontend] exporting to image
+#14 exporting layers done
+#14 writing image sha256:9708979cce33ea079ee0db0ef966ac54066d252b9454482c41caa54b39dde601 0.0s done
+#14 naming to docker.io/library/incidentlens-p3-chat-e2e-frontend
+#14 naming to docker.io/library/incidentlens-p3-chat-e2e-frontend done
+#14 DONE 0.1s
+
+#15 [frontend] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#16 [api internal] load metadata for docker.io/library/python:3.11-slim
+#16 ...
+
+#17 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#17 DONE 0.4s
+
+#6 [api internal] load .dockerignore
+#6 CACHED
+
+#16 [api internal] load metadata for docker.io/library/python:3.11-slim
+#16 DONE 0.6s
+
+#18 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#18 DONE 0.0s
+
+#19 [api 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#19 DONE 0.0s
+
+#20 [e2e internal] load build context
+#20 transferring context: 701B done
+#20 DONE 0.0s
+
+#21 [e2e 2/5] WORKDIR /app/frontend
+#21 CACHED
+
+#22 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#22 CACHED
+
+#23 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#23 CACHED
+
+#24 [e2e 5/5] COPY frontend ./
+#24 CACHED
+
+#25 [e2e] exporting to image
+#25 exporting layers done
+#25 writing image sha256:8e3f288e20ab291c517c0588cea811b7334b6683b9061b8d2177b57b5d5dfbab done
+#25 naming to docker.io/library/incidentlens-p3-chat-e2e-e2e done
+#25 DONE 0.0s
+
+#26 [api internal] load build context
+#26 transferring context: 462.81kB 0.0s done
+#26 DONE 0.3s
+
+#27 [worker 2/7] WORKDIR /app
+#27 CACHED
+
+#28 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#28 CACHED
+
+#29 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#29 CACHED
+
+#30 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#30 CACHED
+
+#31 [api 6/7] COPY backend ./backend
+#31 DONE 0.2s
+
+#32 [e2e] resolving provenance for metadata file
+#32 DONE 0.0s
+
+#33 [worker 7/7] WORKDIR /app/backend
+#33 DONE 0.0s
+
+#34 [worker] exporting to image
+#34 exporting layers 0.0s done
+#34 writing image sha256:842549ea334275fc1197bcc83162dff162e9e7d9c53598d9ca8f4c77da438004 done
+#34 naming to docker.io/library/incidentlens-p3-chat-e2e-worker done
+#34 DONE 0.0s
+
+#35 [api] exporting to image
+#35 exporting layers 0.0s done
+#35 writing image sha256:9cf695eb90fac4f849ba288d16436175d8f40d2a4dbeda1368c91ed2f97decb4 done
+#35 naming to docker.io/library/incidentlens-p3-chat-e2e-api done
+#35 DONE 0.0s
+
+#36 [api] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [worker] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image incidentlens-p3-chat-e2e-api Built
+ Image incidentlens-p3-chat-e2e-frontend Built
+ Image incidentlens-p3-chat-e2e-worker Built
+ Image incidentlens-p3-chat-e2e-e2e Built
+ Volume incidentlens-p3-chat-e2e_postgres_data Creating
+ Volume incidentlens-p3-chat-e2e_postgres_data Creating
+ Volume incidentlens-p3-chat-e2e_postgres_data Created
+ Volume incidentlens-p3-chat-e2e_postgres_data Created
+ Container incidentlens-p3-chat-e2e-db-1 Creating
+ Container incidentlens-p3-chat-e2e-db-1 Created
+ Container incidentlens-p3-chat-e2e-api-1 Creating
+ Container incidentlens-p3-chat-e2e-worker-1 Creating
+ Container incidentlens-p3-chat-e2e-api-1 Created
+ Container incidentlens-p3-chat-e2e-worker-1 Created
+ Container incidentlens-p3-chat-e2e-frontend-1 Creating
+ Container incidentlens-p3-chat-e2e-frontend-1 Created
+ Container incidentlens-p3-chat-e2e-e2e-1 Creating
+ Container incidentlens-p3-chat-e2e-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-p3-chat-e2e-db-1 Starting
+ Container incidentlens-p3-chat-e2e-db-1 Started
+ Container incidentlens-p3-chat-e2e-db-1 Waiting
+ Container incidentlens-p3-chat-e2e-db-1 Waiting
+ Container incidentlens-p3-chat-e2e-db-1 Healthy
+ Container incidentlens-p3-chat-e2e-worker-1 Starting
+ Container incidentlens-p3-chat-e2e-db-1 Healthy
+ Container incidentlens-p3-chat-e2e-api-1 Starting
+ Container incidentlens-p3-chat-e2e-worker-1 Started
+ Container incidentlens-p3-chat-e2e-api-1 Started
+ Container incidentlens-p3-chat-e2e-frontend-1 Starting
+ Container incidentlens-p3-chat-e2e-frontend-1 Started
+ Container incidentlens-p3-chat-e2e-e2e-1 Starting
+ Container incidentlens-p3-chat-e2e-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 2 tests using 2 workers
+e2e-1  |
+e2e-1  | [1A[2K[1/2] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K[2/2] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K  1) e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident ────
+e2e-1  |
+e2e-1  |     Error: [31mTimed out 5000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m
+e2e-1  |
+e2e-1  |     Locator: getByRole('listitem').filter({ hasText: 'Browser checkout regression 1796079806624' })
+e2e-1  |     Expected string: [32m"open"[39m
+e2e-1  |     Received: <element(s) not found>
+e2e-1  |     Call log:
+e2e-1  |     [2m  - expect.toContainText with timeout 5000ms[22m
+e2e-1  |     [2m  - waiting for getByRole('listitem').filter({ hasText: 'Browser checkout regression 1796079806624' })[22m
+e2e-1  |
+e2e-1  |
+e2e-1  |        8 |   await page.getByRole("button", { name: "Create", exact: true }).click();
+e2e-1  |        9 |   const incident = page.getByRole("listitem").filter({ hasText: title });
+e2e-1  |     > 10 |   await expect(incident).toContainText("open");
+e2e-1  |          |                          ^
+e2e-1  |       11 |   await incident.getByRole("button", { name: "Investigate" }).click();
+e2e-1  |       12 |   await expect(page.getByRole("heading", { name: "Investigation" })).toBeVisible();
+e2e-1  |       13 |   await expect(page.getByLabel("Investigation events")).toContainText("queued", { timeout: 15_000 });
+e2e-1  |         at /app/frontend/e2e/phase1.spec.ts:10:26
+e2e-1  |
+e2e-1  |     Error Context: test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/error-context.md
+e2e-1  |
+e2e-1  |     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K  2) e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ────
+e2e-1  |
+e2e-1  |     [31mTest timeout of 30000ms exceeded.[39m
+e2e-1  |
+e2e-1  |     Error: page.waitForResponse: Test timeout of 30000ms exceeded.
+e2e-1  |
+e2e-1  |        7 |   await page.getByRole("button", { name: "Create", exact: true }).click();
+e2e-1  |        8 |   const incident = page.getByRole("listitem").filter({ hasText: title });
+e2e-1  |     >  9 |   const investigationCreated = page.waitForResponse(
+e2e-1  |          |                                     ^
+e2e-1  |       10 |     (response) =>
+e2e-1  |       11 |       response.request().method() === "POST" &&
+e2e-1  |       12 |       /\/api\/v1\/incidents\/[^/]+\/investigations$/.test(response.url()),
+e2e-1  |         at /app/frontend/e2e/chat.spec.ts:9:37
+e2e-1  |
+e2e-1  |     Error: locator.click: Test timeout of 30000ms exceeded.
+e2e-1  |     Call log:
+e2e-1  |     [2m  - waiting for getByRole('listitem').filter({ hasText: 'Chat incident 1796079806624' }).getByRole('button', { name: 'Investigate' })[22m
+e2e-1  |
+e2e-1  |
+e2e-1  |       12 |       /\/api\/v1\/incidents\/[^/]+\/investigations$/.test(response.url()),
+e2e-1  |       13 |   );
+e2e-1  |     > 14 |   await incident.getByRole("button", { name: "Investigate" }).click();
+e2e-1  |          |                                                               ^
+e2e-1  |       15 |   const investigationResponse = await investigationCreated;
+e2e-1  |       16 |   const investigationId = (await investigationResponse.json()).id as string;
+e2e-1  |       17 |   await expect(page.getByRole("heading", { name: "Investigation" })).toBeVisible();
+e2e-1  |         at /app/frontend/e2e/chat.spec.ts:14:63
+e2e-1  |
+e2e-1  |     attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K  2 failed
+e2e-1  |     e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ─────
+e2e-1  |     e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident ─────
+e2e-1  |  ELIFECYCLE  Command failed with exit code 1.
+
+[Ke2e-1 exited with code 1
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-p3-chat-e2e-e2e-1 Stopping
+ Container incidentlens-p3-chat-e2e-e2e-1 Stopped
+
+[2026-11-30T23:03:57Z] EXIT: 1

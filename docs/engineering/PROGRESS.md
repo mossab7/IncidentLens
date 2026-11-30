@@ -997,3 +997,14 @@ FAILURE CATEGORY: recovery decomposition
 ATTEMPTS: child 0 of 2; parent 3 of 3
 NEXT ACTION: Implement narrow fencing protocol and deterministic PostgreSQL races in isolated recovery worktree; do not integrate rejected source ancestry.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:15 UTC fencing recovery implementation dispatched.
+
+TASK: IL-P3-CHAT exact candidate verification result
+AGENT: p3chat_final_tester (COMPLETED, PASS); p3chat_final_reviewer (COMPLETED, REJECTED)
+PREVIOUS STATE: DECOMPOSING
+NEW STATE: DECOMPOSING (no task transition; evidence collection)
+CANDIDATE SHA: 467e3ba74b80c8eb205ea457760244a35b1af35e (clean lineage candidate; not merged)
+VERIFICATION: Exact-SHA tester PASS: 9 chat unit tests, 7 PostgreSQL HTTP integration tests, Ruff, mypy, frontend lint/type/build, isolated Compose Playwright 2/2, diff check. Reviewer rejected high lease ownership race; this result remains controlling. Exact logs/report copied into `docs/engineering/evidence/IL-P3-CHAT/467e3ba74b80c8eb205ea457760244a35b1af35e/`. Tester-owned containers/network cleaned; retained its volumes; no pruning.
+FAILURE CATEGORY: concurrency/lease ownership architecture defect
+ATTEMPTS: parent 3/3 exhausted; child IL-P3-CHAT-LEASE-FENCING 0/2 implementing
+NEXT ACTION: Continue fencing child implementation; later transplant and rerun full gate after independent child approval.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:08 UTC exact tester result collected.

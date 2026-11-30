@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:15:00Z",
+  "updated_at": "2026-11-30T23:08:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -536,18 +536,18 @@
           "candidate_sha": "467e3ba74b80c8eb205ea457760244a35b1af35e",
           "category": "worker lease ownership race",
           "signature": "worker ownership race + reclaim while old worker active | finalizer lacks claim token/fencing predicate",
-          "tester": "pending",
+          "tester": "PASS",
           "reviewer": "REJECTED",
-          "evidence": "docs/engineering/evidence/IL-P3-CHAT/467e3ba74b80c8eb205ea457760244a35b1af35e/reviewer.md",
+          "evidence": "docs/engineering/evidence/IL-P3-CHAT/467e3ba74b80c8eb205ea457760244a35b1af35e/",
           "summary": "Lease starts before database/evidence loading; old claimant can be reclaimed and later unconditionally overwrite replacement result and emit duplicate events."
         }
       ],
       "verification": {
-        "status": "IMPLEMENTER_PASS_EXACT_SOURCE_CANDIDATE_CLEAN_TRANSPLANT_PENDING",
-        "source_candidate_sha": "9a0b9ff4ca1b007b20eb9e51666d6a95fa8cffd1",
-        "clean_candidate_sha": "467e3ba74b80c8eb205ea457760244a35b1af35e",
-        "implementer": "86 unit, 29 PostgreSQL integration, Ruff, mypy, frontend lint/type/build, Compose Playwright 2/2, diff check passed on source candidate; fresh exact-clean-SHA tester/reviewer pending.",
-        "evidence": "/tmp/incidentlens-p3-chat-repair3-*"
+        "status": "TESTER_PASS_REVIEWER_REJECTED",
+        "candidate_sha": "467e3ba74b80c8eb205ea457760244a35b1af35e",
+        "tester": "9 chat unit + 7 PostgreSQL HTTP integration; Ruff, mypy, frontend lint/type/build; Compose Playwright 2/2; diff check passed.",
+        "reviewer": "REJECTED high: stale worker can finalize after reclaim without claim fencing.",
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT/467e3ba74b80c8eb205ea457760244a35b1af35e/"
       },
       "candidate_history": [
         {
