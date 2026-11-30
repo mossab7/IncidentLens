@@ -975,3 +975,14 @@ FAILURE CATEGORY: cross-resource atomicity / strict acceptance failure
 ATTEMPTS: 2 of 2 recovery-child attempts; parent remains 2/2; no resets
 NEXT ACTION: Keep this child blocked; continue independent candidate-history validation and product tasks. Resolution requires a platform-specific exclusive-source mechanism, external snapshot/permission service, or architectural clarification; cooperative CLI lock is insufficient for the approved unqualified criterion.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:10 UTC exact direct-writer failure reproduced and persisted.
+
+TASK: ORCH-STATE-CANDIDATE-HISTORY-VALIDATION
+AGENT: chat_grafana_architect (COMPLETED, independent execution approved); implementer to dispatch
+PREVIOUS STATE: PENDING (procedurally dependent on snapshot child)
+NEW STATE: READY (dependency edge removed after architecture confirmed no semantic dependency)
+CANDIDATE SHA: none; clean base 5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00
+VERIFICATION: Candidate-history checks run in document validation before backup or SQLite mutation and do not depend on snapshot-byte semantics. Independent temporary-Git/SQLite/backup fixtures avoid shared infrastructure; same-module integration happens only after independent gates. Acceptance requires `candidate_history` list and all SHA-bearing fields to resolve as Git commits; malformed/missing/nonexistent/blob/tree fail before writes, with no DB/authority changes. Parent migration remains incomplete while snapshot child is blocked.
+FAILURE CATEGORY: none; dependency graph recomputed
+ATTEMPTS: 0 of 2 recovery-child budget; parent budget remains exhausted at 2/2
+NEXT ACTION: Dispatch isolated implementation from 5316b7c; test invalid histories fail before backup and valid commit SHAs import.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:12 UTC architect confirmed child can proceed without snapshot recovery.

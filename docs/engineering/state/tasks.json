@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:10:00Z",
+  "updated_at": "2026-11-30T23:12:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -180,7 +180,7 @@
         "Independent reviewer found TOCTOU mismatch between imported source bytes and reopened backup bytes.",
         "candidate_history SHA-bearing fields are not Git-object validated."
       ],
-      "next_action": "Complete ORCH-STATE-SNAPSHOT-RECOVERY, then ORCH-STATE-CANDIDATE-HISTORY-VALIDATION; reconstruct final clean candidate from accepted base, run full independent gates, then mark parent complete.",
+      "next_action": "Snapshot recovery is blocked on the unqualified direct-writer atomicity requirement. Independently complete ORCH-STATE-CANDIDATE-HISTORY-VALIDATION; keep parent incomplete and do not combine/integrate until both criteria are resolved.",
       "execution_budget_seconds": 3600,
       "repair_budget": 2,
       "assigned_agent": "orch_state_db_final_reviewer",
@@ -738,20 +738,21 @@
       "id": "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION",
       "title": "Validate every candidate history SHA before SQLite authority switch",
       "priority": "P0",
-      "state": "PENDING",
-      "dependencies": [
-        "ORCH-STATE-SNAPSHOT-RECOVERY"
-      ],
+      "state": "READY",
+      "dependencies": [],
       "recovery_parent": "ORCH-STATE-DB-MIGRATION",
       "recovery_depth": 1,
-      "base_commit": null,
+      "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
       "candidate_commit": null,
       "repair_count": 0,
       "repair_budget": 2,
       "acceptance_criteria": [
-        "Require candidate_history to be a list of entries with required well-formed sha strings; validate optional SHA fields such as source_approved_sha.",
-        "Every history SHA must resolve to a Git commit using git cat-file under the supplied repository root; reject malformed, missing, nonexistent and non-commit blob/tree objects.",
-        "Invalid history fails before source backup/authority switch and leaves database task rows, metadata and authority unchanged; valid history preserves candidate/rejected dispositions."
+        "Validate candidate_history as a list of objects before backup or SQLite mutation.",
+        "Require each entry sha and validate any source_approved_sha / other SHA-bearing field as a full Git commit object using git cat-file; malformed, missing, nonexistent, blob or tree SHAs fail closed.",
+        "Invalid history causes no backup hook/file writes, no authority switch, and no task-row/database mutation; existing database state is unchanged.",
+        "Accept valid commits in a temporary Git repository; do not require arbitrary historical SHAs from unrelated repositories.",
+        "Preserve all existing import schema/path/transition/budget checks; modify only scripts/engineering_state.py and its focused tests.",
+        "Fresh independent tester and reviewer approve exact SHA; later transplant only this validator change onto the accepted snapshot recovery candidate and rerun combined tests/full migration gate."
       ],
       "verification_commands": [
         "uv run pytest tests/test_engineering_state.py -q",
@@ -761,15 +762,15 @@
       ],
       "required_infrastructure": [
         "Python 3.11",
-        "temporary Git repository with commits and blob/tree objects; SQLite; no network or Docker"
+        "temporary Git repository, SQLite file, temporary backup directory; no Docker or network"
       ],
       "expected_artifacts": [
         "candidate_history schema/Git validation",
         "malformed/missing/nonexistent/non-commit/valid SHA tests",
         "candidate commit and independent evidence"
       ],
-      "assigned_agent": null,
-      "next_action": "Wait for independently approved ORCH-STATE-SNAPSHOT-RECOVERY, then implement in a fresh worktree from that exact approved SHA."
+      "assigned_agent": "none; architect confirmed independent execution safe",
+      "next_action": "Implement candidate_history SHA/object validation before backup and database mutation in a fresh worktree from 5316b7c; test commits vs malformed/nonexistent/blob/tree values and unchanged DB/backup."
     },
     {
       "id": "IL-P3-CHAT-LEASE-FENCING",
