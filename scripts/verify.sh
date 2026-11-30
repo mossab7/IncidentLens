@@ -25,4 +25,5 @@ pnpm_frontend test
 pnpm_frontend build
 docker compose config --quiet
 docker compose build api worker frontend
+./scripts/run-e2e.sh
 ./scripts/verify-agent-setup.sh
