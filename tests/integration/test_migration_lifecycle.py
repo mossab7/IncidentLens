@@ -67,6 +67,102 @@ async def _assert_head_schema(database_url: str) -> None:
                 ).all()
             )
             assert "uq_alert_receipt_source" in constraints
+            foreign_keys = set(
+                (
+                    await connection.execute(
+                        text(
+                            "SELECT conrelid::regclass::text, confrelid::regclass::text, "
+                            "pg_get_constraintdef(oid) "
+                            "FROM pg_constraint WHERE contype = 'f'"
+                        )
+                    )
+                ).all()
+            )
+            assert {
+                (
+                    "incidents",
+                    "workspaces",
+                    "FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE",
+                ),
+                (
+                    "investigations",
+                    "workspaces",
+                    "FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE",
+                ),
+                (
+                    "investigations",
+                    "incidents",
+                    "FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE",
+                ),
+                (
+                    "alert_receipts",
+                    "workspaces",
+                    "FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE",
+                ),
+                (
+                    "alert_receipts",
+                    "incidents",
+                    "FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE",
+                ),
+                (
+                    "incident_events",
+                    "workspaces",
+                    "FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE",
+                ),
+                (
+                    "incident_events",
+                    "incidents",
+                    "FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE",
+                ),
+                (
+                    "investigation_events",
+                    "investigations",
+                    "FOREIGN KEY (investigation_id) "
+                    "REFERENCES investigations(id) ON DELETE CASCADE",
+                ),
+            } <= foreign_keys
+    finally:
+        await engine.dispose()
+
+
+async def _insert_valid_lifecycle_fixture(database_url: str, source_key: str) -> None:
+    workspace_id = uuid.uuid4()
+    incident_id = uuid.uuid4()
+    receipt_id = uuid.uuid4()
+    engine = create_async_engine(database_url, pool_pre_ping=True)
+    try:
+        async with engine.begin() as connection:
+            await connection.execute(
+                text("INSERT INTO workspaces (id, slug) VALUES (:id, :slug)"),
+                {"id": workspace_id, "slug": f"migration-{workspace_id.hex}"},
+            )
+            await connection.execute(
+                text(
+                    "INSERT INTO incidents "
+                    "(id, workspace_id, title, status, severity, fingerprint, labels) "
+                    "VALUES (:id, :workspace_id, 'migration fixture', 'open', 'warning', "
+                    ":fingerprint, '{}'::jsonb)"
+                ),
+                {
+                    "id": incident_id,
+                    "workspace_id": workspace_id,
+                    "fingerprint": source_key,
+                },
+            )
+            await connection.execute(
+                text(
+                    "INSERT INTO alert_receipts "
+                    "(id, workspace_id, incident_id, payload_hash, source_key) "
+                    "VALUES (:id, :workspace_id, :incident_id, :payload_hash, :source_key)"
+                ),
+                {
+                    "id": receipt_id,
+                    "workspace_id": workspace_id,
+                    "incident_id": incident_id,
+                    "payload_hash": source_key,
+                    "source_key": source_key,
+                },
+            )
     finally:
         await engine.dispose()
 
@@ -90,8 +186,56 @@ async def test_alembic_upgrade_downgrade_and_reupgrade_real_pgvector(
     try:
         async with admin_engine.connect() as connection:
             await connection.execute(text(f'CREATE DATABASE "{database}"'))
+        await _alembic(config, "upgrade", "0001_initial")
+        legacy_workspace_id = uuid.uuid4()
+        legacy_incident_id = uuid.uuid4()
+        legacy_receipt_id = uuid.uuid4()
+        legacy_hash = "legacy-payload-hash"
+        legacy_engine = create_async_engine(disposable_url, pool_pre_ping=True)
+        try:
+            async with legacy_engine.begin() as connection:
+                await connection.execute(
+                    text("INSERT INTO workspaces (id, slug) VALUES (:id, 'legacy')"),
+                    {"id": legacy_workspace_id},
+                )
+                await connection.execute(
+                    text(
+                        "INSERT INTO incidents "
+                        "(id, workspace_id, title, status, severity, labels) "
+                        "VALUES (:id, :workspace_id, 'legacy', 'open', 'warning', '{}'::jsonb)"
+                    ),
+                    {"id": legacy_incident_id, "workspace_id": legacy_workspace_id},
+                )
+                await connection.execute(
+                    text(
+                        "INSERT INTO alert_receipts "
+                        "(id, workspace_id, incident_id, payload_hash) "
+                        "VALUES (:id, :workspace_id, :incident_id, :payload_hash)"
+                    ),
+                    {
+                        "id": legacy_receipt_id,
+                        "workspace_id": legacy_workspace_id,
+                        "incident_id": legacy_incident_id,
+                        "payload_hash": legacy_hash,
+                    },
+                )
+        finally:
+            await legacy_engine.dispose()
         await _alembic(config, "upgrade", "head")
         await _assert_head_schema(disposable_url)
+        engine = create_async_engine(disposable_url, pool_pre_ping=True)
+        try:
+            async with engine.connect() as connection:
+                assert (
+                    await connection.scalar(
+                        text("SELECT source_key FROM alert_receipts WHERE id = :id"),
+                        {"id": legacy_receipt_id},
+                    )
+                    == legacy_hash
+                )
+        finally:
+            await engine.dispose()
+        await _insert_valid_lifecycle_fixture(disposable_url, "head-fixture")
         await _alembic(config, "downgrade", "base")
         engine = create_async_engine(disposable_url)
         try:
@@ -104,6 +248,7 @@ async def test_alembic_upgrade_downgrade_and_reupgrade_real_pgvector(
             await engine.dispose()
         await _alembic(config, "upgrade", "head")
         await _assert_head_schema(disposable_url)
+        await _insert_valid_lifecycle_fixture(disposable_url, "reupgrade-fixture")
     finally:
         async with admin_engine.connect() as connection:
             await connection.execute(
