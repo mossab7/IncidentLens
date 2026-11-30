@@ -344,3 +344,101 @@ class SafeHttpProvider:
                 await asyncio.sleep(0.05 * (2**attempt))
         assert last_error is not None
         raise last_error
+
+    async def _post_json(
+        self,
+        path: str,
+        payload: dict[str, object],
+        *,
+        headers: dict[str, str] | None = None,
+        max_response_bytes: int = 1_000_000,
+    ) -> dict[str, Any]:
+        """Send bounded JSON to an already validated, deployment-owned endpoint."""
+        if path.startswith("/") or ".." in path.split("/"):
+            raise ProviderError("invalid_path", "Provider request path is invalid")
+        if not 1 <= max_response_bytes <= 10_000_000:
+            raise ValueError("response byte limit is invalid")
+        try:
+            request_body = httpx.Request("POST", "https://local.invalid", json=payload).content
+        except (TypeError, ValueError) as exc:
+            raise ProviderError("invalid_request", "Provider request is invalid") from exc
+        if len(request_body) > max_response_bytes:
+            raise ProviderError("request_too_large", "Provider request exceeded limit")
+        components = [part for part in (self.service_path, path) if part]
+        url = f"{self.base_url}/{'/'.join(components)}"
+        timeout = httpx.Timeout(
+            connect=self.limits.connect_timeout,
+            read=self.limits.read_timeout,
+            write=self.limits.write_timeout,
+            pool=self.limits.pool_timeout,
+        )
+        last_error: ProviderError | None = None
+        for attempt in range(self.limits.retries + 1):
+            try:
+                pins = await self._validated_pins()
+                transport = self._transport_factory(pins, self._verify, 4)
+                async with httpx.AsyncClient(
+                    transport=transport,
+                    timeout=timeout,
+                    follow_redirects=False,
+                    trust_env=False,
+                    max_redirects=0,
+                ) as client:
+                    async with client.stream(
+                        "POST",
+                        url,
+                        json=payload,
+                        headers={"Content-Type": "application/json", **(headers or {})},
+                    ) as response:
+                        if response.status_code in {429, 500, 502, 503, 504}:
+                            raise ProviderError(
+                                "upstream_unavailable",
+                                "Configured decision provider is temporarily unavailable",
+                                retryable=True,
+                            )
+                        if response.status_code < 200 or response.status_code >= 300:
+                            raise ProviderError(
+                                "upstream_error",
+                                "Configured decision provider returned "
+                                f"HTTP {response.status_code}",
+                            )
+                        body = bytearray()
+                        async for chunk in response.aiter_bytes():
+                            body.extend(chunk)
+                            if len(body) > max_response_bytes:
+                                raise ProviderError(
+                                    "response_too_large",
+                                    "Configured decision provider response exceeded limit",
+                                )
+                try:
+                    decoded = httpx.Response(200, content=bytes(body)).json()
+                except ValueError as exc:
+                    raise ProviderError(
+                        "invalid_response", "Configured decision provider returned invalid JSON"
+                    ) from exc
+                if not isinstance(decoded, dict):
+                    raise ProviderError(
+                        "invalid_response", "Configured decision provider returned invalid data"
+                    )
+                return decoded
+            except ProviderError as exc:
+                last_error = exc
+                if not exc.retryable or attempt >= self.limits.retries:
+                    raise
+            except (
+                httpx.TimeoutException,
+                httpx.NetworkError,
+                httpcore.TimeoutException,
+                httpcore.NetworkError,
+            ) as exc:
+                last_error = ProviderError(
+                    "transport_error",
+                    "Configured decision provider request failed",
+                    retryable=True,
+                )
+                if attempt >= self.limits.retries:
+                    raise last_error from exc
+            if attempt < self.limits.retries:
+                await asyncio.sleep(0.05 * (2**attempt))
+        assert last_error is not None
+        raise last_error

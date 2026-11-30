@@ -59,3 +59,18 @@ do not include upstream response bodies or transport internals.
 Set `PROMETHEUS_URL` / `LOKI_URL` and, for intentionally private networks,
 `PROMETHEUS_ALLOWED_CIDRS` / `LOKI_ALLOWED_CIDRS` as comma-separated CIDRs. Empty CIDR settings
 allow only globally routable provider addresses. TLS certificate verification cannot be disabled.
+
+## Investigation decision providers
+
+`DECISION_PROVIDER_MODE` defaults to `deterministic`, which requires no external model. Set it to
+`openai_compatible` or `ollama` to enable model-assisted decisions. Configure
+`DECISION_ENDPOINT_URL` and `DECISION_MODEL`; OpenAI-compatible endpoints use
+`/v1/chat/completions`, while Ollama uses `/api/chat` and defaults to `OLLAMA_URL` when no
+decision endpoint is set. `DECISION_API_KEY` is accepted only as deployment configuration and is
+redacted from settings representations. Private endpoints require explicit
+`DECISION_ALLOWED_CIDRS` (or `OLLAMA_ALLOWED_CIDRS` for Ollama). Requests use the same DNS-pinned,
+redirect-disabled transport and bounded timeout, retries, context, response, token, and tool-round
+limits as other providers. Model responses can propose only registered tools; their arguments are
+validated and executed by the existing workspace-authorized tool orchestrator. Findings are
+validated against the evidence rows persisted by that orchestrator. Provider failures are reported
+as failed investigations; configured model mode never silently falls back to deterministic output.

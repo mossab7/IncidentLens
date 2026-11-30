@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,6 +26,17 @@ class Settings(BaseSettings):
     embedding_version: str = "nomic-embed-text-v1.5"
     embedding_dimensions: int = 768
     max_knowledge_bytes: int = 1_000_000
+    decision_provider_mode: str = "deterministic"
+    decision_model: str = ""
+    decision_endpoint_url: str = ""
+    decision_api_key: SecretStr = SecretStr("")
+    decision_allowed_cidrs: str = ""
+    decision_timeout_seconds: float = 20.0
+    decision_max_retries: int = 1
+    decision_max_response_bytes: int = 256_000
+    decision_max_context_bytes: int = 48_000
+    decision_max_tokens: int = 1200
+    decision_max_tool_rounds: int = 3
 
     @staticmethod
     def cidr_list(value: str) -> tuple[str, ...]:

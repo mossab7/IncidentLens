@@ -10,7 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import Settings
 from app.models import Evidence
 from app.tools.finding import Finding
-from app.tools.registry import execute_requests
+from app.tools.registry import (
+    ToolContext,
+    ToolOrchestrator,
+    execute_requests,
+    record_evidence_event,
+)
 from app.tools.schemas import ToolRequest
 
 
@@ -159,8 +164,63 @@ async def run_investigation(
     decision_provider: DecisionProvider | None = None,
 ) -> tuple[list[Evidence], Finding, int]:
     provider = decision_provider or DeterministicDecisionProvider()
+    if decision_provider is None and settings.decision_provider_mode != "deterministic":
+        from app.providers.decision import DecisionHttpClient, validate_finding_draft
+
+        client = DecisionHttpClient(settings)
+        evidence: list[Evidence] = []
+        results: list[tuple[Evidence, dict[str, object]]] = []
+        orchestrator = ToolOrchestrator(
+            max_calls=min(settings.max_tool_calls, 8),
+            timeout_seconds=float(settings.max_investigation_seconds),
+        )
+        context = ToolContext(workspace_id, session, settings)
+        max_rounds = min(max(settings.decision_max_tool_rounds, 1), 8)
+        for _ in range(max_rounds + 1):
+            prompt_data = {
+                "incident": {
+                    "title": title[:400],
+                    "labels": {k[:128]: v[:128] for k, v in labels.items()},
+                },
+                "evidence": [
+                    {
+                        "id": str(item.id),
+                        "tool": item.tool,
+                        "provenance": item.provenance,
+                        "content": item.content,
+                    }
+                    for item in evidence
+                ],
+            }
+            prompt = json_dumps(prompt_data)
+            decision = await client.decide(settings, prompt)
+            if decision.finding is not None:
+                if decision.tool_requests:
+                    raise ValueError("decision must not request tools and finalize in one turn")
+                finding = validate_finding_draft(decision.finding, evidence)
+                return evidence, finding, len(results)
+            if not decision.tool_requests or len(results) >= orchestrator.max_calls:
+                raise ValueError("decision provider did not complete within the tool budget")
+            if len(results) + len(decision.tool_requests) > orchestrator.max_calls:
+                raise ValueError("decision provider exceeded the tool call budget")
+            for raw_request in decision.tool_requests:
+                request = ToolRequest.model_validate(raw_request)
+                item, result = await orchestrator.execute(
+                    request, context, investigation_id=investigation_id
+                )
+                evidence.append(item)
+                results.append((item, result))
+                await record_evidence_event(session, investigation_id, item.id)
+        raise ValueError("decision provider exceeded the tool round limit")
     requests = provider.requests(title, labels)
     results = await execute_requests(session, workspace_id, investigation_id, requests, settings)
     evidence = [item for item, _ in results]
     finding = provider.finding(evidence)
     return evidence, finding, len(results)
+
+
+def json_dumps(value: object) -> str:
+    import json
+
+    # Compact encoding keeps the prompt within its explicit byte budget.
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=str)

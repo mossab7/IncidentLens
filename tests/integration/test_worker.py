@@ -111,3 +111,119 @@ async def test_worker_fails_workspace_mismatched_investigation(
         result = await session.get(Investigation, investigation.id)
         assert result is not None
         assert result.status == "failed"
+
+
+async def test_configured_decision_mode_persists_validated_finding(
+    session_factory: async_sessionmaker[AsyncSession], monkeypatch: MonkeyPatch
+) -> None:
+    import json
+
+    from app import worker
+    from app.config import Settings
+    from app.providers.decision import DecisionHttpClient, DecisionOutput
+
+    monkeypatch.setattr(worker, "SessionLocal", session_factory)
+    monkeypatch.setattr(
+        worker,
+        "get_settings",
+        lambda: Settings(
+            decision_provider_mode="openai_compatible",
+            decision_endpoint_url="https://llm.example.test",
+            decision_model="integration-model",
+        ),
+    )
+
+    async def fake_decide(_: DecisionHttpClient, __: Settings, prompt: str) -> DecisionOutput:
+        context = json.loads(prompt)
+        if not context["evidence"]:
+            return DecisionOutput(
+                tool_requests=[{"name": "query_metrics", "arguments": {"labels": {}}}],
+                finding=None,
+            )
+        evidence_id = context["evidence"][0]["id"]
+        return DecisionOutput(
+            tool_requests=[],
+            finding={
+                "summary": "Metrics evidence was collected; cause remains unconfirmed.",
+                "status": "inconclusive",
+                "observed_facts": [
+                    {
+                        "statement": "A bounded metric query completed.",
+                        "evidence_ids": [evidence_id],
+                    }
+                ],
+                "hypotheses": [],
+                "unknowns": ["The root cause is not established."],
+                "recommended_actions": [],
+            },
+        )
+
+    monkeypatch.setattr(DecisionHttpClient, "decide", fake_decide)
+    async with session_factory() as session:
+        workspace = Workspace(slug="llm-worker")
+        session.add(workspace)
+        await session.flush()
+        incident = Incident(workspace_id=workspace.id, title="configured decision")
+        session.add(incident)
+        await session.flush()
+        investigation = Investigation(workspace_id=workspace.id, incident_id=incident.id)
+        session.add(investigation)
+        await session.commit()
+
+    assert await process_one() is True
+    async with session_factory() as session:
+        result = await session.get(Investigation, investigation.id)
+        assert result is not None and result.status == "completed"
+        assert result.tool_calls == 1
+        assert result.finding["summary"].startswith("Metrics evidence")
+        evidence = list(
+            (
+                await session.scalars(
+                    select(Evidence).where(Evidence.investigation_id == investigation.id)
+                )
+            ).all()
+        )
+        assert len(evidence) == 1
+        assert result.finding["evidence"][0]["id"] == str(evidence[0].id)
+
+
+async def test_configured_decision_failure_does_not_fall_back(
+    session_factory: async_sessionmaker[AsyncSession], monkeypatch: MonkeyPatch
+) -> None:
+    from app import worker
+    from app.config import Settings
+    from app.providers.decision import DecisionHttpClient
+    from app.providers.http import ProviderError
+
+    monkeypatch.setattr(worker, "SessionLocal", session_factory)
+    monkeypatch.setattr(
+        worker,
+        "get_settings",
+        lambda: Settings(
+            decision_provider_mode="openai_compatible",
+            decision_endpoint_url="https://llm.example.test",
+            decision_model="integration-model",
+        ),
+    )
+
+    async def fail_decide(_: DecisionHttpClient, __: Settings, ___: str) -> None:
+        raise ProviderError("upstream_error", "Configured model is unavailable")
+
+    monkeypatch.setattr(DecisionHttpClient, "decide", fail_decide)
+    async with session_factory() as session:
+        workspace = Workspace(slug="llm-failure")
+        session.add(workspace)
+        await session.flush()
+        incident = Incident(workspace_id=workspace.id, title="configured decision failure")
+        session.add(incident)
+        await session.flush()
+        investigation = Investigation(workspace_id=workspace.id, incident_id=incident.id)
+        session.add(investigation)
+        await session.commit()
+
+    assert await process_one() is True
+    async with session_factory() as session:
+        result = await session.get(Investigation, investigation.id)
+        assert result is not None and result.status == "failed"
+        assert result.finding is None
+        assert result.tool_calls == 0
