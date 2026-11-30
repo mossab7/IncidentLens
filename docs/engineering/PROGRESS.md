@@ -1140,3 +1140,25 @@ FAILURE CATEGORY: resolved lease ownership defect; integrated gate pending
 ATTEMPTS: 3 of 3 parent repairs exhausted; no reset
 NEXT ACTION: Clean transplant to current `feat/phase2-planning` HEAD, exact integrated candidate full verify and reviewer approval.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:27 UTC parent advanced to integration.
+
+TASK: IL-P3-CHAT-LEASE-FENCING
+AGENT: chat_fencing_clean_tester (COMPLETED, PASS); chat_fencing_clean_reviewer (COMPLETED, APPROVED); supervisor
+PREVIOUS STATE: APPROVED
+NEW STATE: COMPLETED
+CANDIDATE SHA: fc2025d72868464f81feb1ed8e1937e835af5349 (integrated exact clean candidate; direct parent 220b1cf; no rejected ancestry)
+VERIFICATION: Fast-forward integration to exact candidate after all required gates. Fresh exact-SHA `timeout 1200 ./scripts/verify.sh` exit 0: 86 unit, 32 PostgreSQL integration, Ruff, mypy, frontend checks/build, Compose builds, 2 Playwright E2E, workflow docs. Fresh independent reviewer APPROVED exact integrated SHA. Reports/logs under `docs/engineering/evidence/IL-P3-CHAT-INTEGRATION/fc2025d72868464f81feb1ed8e1937e835af5349/`. Earlier shared-network alias failures were diagnosed; the successful full run used isolated project-specific networks. No unrelated containers/networks were removed.
+FAILURE CATEGORY: resolved lease ownership defect
+ATTEMPTS: child recovery task 0 of 2; parent implementation repair count remains 3/3; no reset
+NEXT ACTION: Continue IL-P3-GRAFANA from integrated chat head; Phase 4 security/UI remain dependent on Grafana.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:28 UTC integrated candidate gates passed and task completed.
+
+TASK: IL-P3-CHAT
+AGENT: supervisor integration; independent tester/reviewer completed
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: fc2025d72868464f81feb1ed8e1937e835af5349
+VERIFICATION: Exact integrated candidate full gate and independent review passed. Durable claim fencing blocks stale worker writes/events; citation validation precedes event publication; chat HTTP replay, workspace authorization, migration lifecycle and Compose browser workflows are covered.
+FAILURE CATEGORY: resolved during decomposed recovery
+ATTEMPTS: original parent repair budget 3/3 exhausted; separate fencing child completed without resetting it
+NEXT ACTION: none; proceed to next dependency-ready task IL-P3-GRAFANA.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:28 UTC exact integrated commit verified and completed.

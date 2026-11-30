@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:27:00Z",
+  "updated_at": "2026-11-30T23:28:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -484,16 +484,16 @@
       "id": "IL-P3-CHAT",
       "title": "Workspace-safe streaming investigation chat",
       "priority": "P2",
-      "state": "INTEGRATING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P3-LLM"
       ],
       "base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
-      "candidate_commit": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
+      "candidate_commit": "fc2025d72868464f81feb1ed8e1937e835af5349",
       "repair_count": 3,
       "blockers": [],
-      "next_action": "Transplant the approved clean diff onto the current integration branch HEAD, then run full Phase 3 chat gate and fresh independent tester/reviewer on resulting exact SHA before marking parent complete.",
-      "assigned_agent": "supervisor integration; fresh exact integrated-candidate tester/reviewer pending",
+      "next_action": "none",
+      "assigned_agent": "supervisor integration; independent tester and reviewer completed",
       "execution_budget_seconds": 1800,
       "repair_budget": 3,
       "current_base_commit": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
@@ -543,12 +543,13 @@
         }
       ],
       "verification": {
-        "status": "RECOVERY_CHILD_APPROVED_INTEGRATED_CANDIDATE_GATE_PENDING",
-        "child_candidate_sha": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
-        "source_full_gate": "PASS exact SHA",
-        "source_review": "APPROVED exact SHA",
-        "current_integration_head": "0d35f4f",
-        "next_gate": "Reconstruct onto current HEAD and rerun full verification plus fresh review."
+        "status": "PASS",
+        "candidate_sha": "fc2025d72868464f81feb1ed8e1937e835af5349",
+        "source_child_sha": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
+        "tester": "PASS exact SHA: timeout 1200 ./scripts/verify.sh exit 0; 86 unit, 32 PostgreSQL integration, frontend install/lint/type/build, Compose builds, 2 Playwright E2E, workflow docs.",
+        "reviewer": "APPROVED exact SHA: no high issues; claim fencing, stale-worker races, migrations, validation-before-publication, workspace scope and replay verified.",
+        "integration_commit": "fc2025d72868464f81feb1ed8e1937e835af5349",
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT-INTEGRATION/fc2025d72868464f81feb1ed8e1937e835af5349/"
       },
       "candidate_history": [
         {
@@ -593,11 +594,11 @@
       "dependencies": [
         "IL-P3-LLM"
       ],
-      "base_commit": "1d50b53",
+      "base_commit": "fc2025d72868464f81feb1ed8e1937e835af5349",
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Dispatch isolated implementer from 1d50b53 when capacity is available. Implement configured workspace-authorized incident dashboard discovery using SafeHttpProvider DNS-pinned transport; intersect results with workspace UID allowlist; construct links from trusted public base + validated UID; fail closed if config absent; add real HTTP fixture and link E2E.",
+      "next_action": "Dispatch isolated Grafana implementer from integrated chat head fc2025d; architecture is complete and acceptance criteria are recorded.",
       "assigned_agent": "none; architecture accepted",
       "acceptance_criteria": [
         "Server-only GRAFANA_URL, browser-only trusted GRAFANA_PUBLIC_URL, explicit allowed CIDRs, SecretStr API key, workspace-slug-to-dashboard-UID allowlist, and explicit variable-label allowlist are validated; missing/invalid config returns stable unavailable response and no links.",
@@ -815,15 +816,15 @@
       "id": "IL-P3-CHAT-LEASE-FENCING",
       "title": "Fence stale chat workers after lease reclaim",
       "priority": "P1",
-      "state": "APPROVED",
+      "state": "COMPLETED",
       "dependencies": [],
       "recovery_parent": "IL-P3-CHAT",
       "recovery_depth": 1,
       "base_commit": "467e3ba74b80c8eb205ea457760244a35b1af35e",
-      "candidate_commit": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
+      "candidate_commit": "fc2025d72868464f81feb1ed8e1937e835af5349",
       "repair_count": 0,
       "repair_budget": 2,
-      "assigned_agent": "chat_fencing_clean_tester (COMPLETED, PASS); chat_fencing_clean_reviewer (COMPLETED, APPROVED)",
+      "assigned_agent": "supervisor integration; tester/reviewer completed",
       "acceptance_criteria": [
         "Persist a monotonically increasing claim generation/version or opaque token on chat turns; rotate it atomically on each new claim/reclaim and return it to the worker.",
         "Every success/failure finalizer conditionally updates by turn/workspace/status/current claim token; only a matching claim may persist answer/status/events in that same transaction.",
@@ -858,13 +859,14 @@
         "clean lineage reconstruction"
       ],
       "execution_budget_seconds": 1800,
-      "next_action": "Preserve approved clean candidate; parent chat task now enters integration checkpoint and needs fresh gates on resulting commit.",
+      "next_action": "none",
       "verification": {
         "status": "PASS",
         "candidate_sha": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
         "tester": "PASS: timeout 1200 ./scripts/verify.sh exit 0 at 2026-11-30T23:25:59Z; 86 unit, 32 PostgreSQL integration, Ruff, mypy, frontend install/lint/type/build, Compose builds, 2 Playwright E2E, workflow docs.",
         "reviewer": "APPROVED exact clean SHA; token fencing, stale-claim race tests, migration backfill/downgrade, citation buffering, workspace/replay checked.",
-        "evidence": "docs/engineering/evidence/IL-P3-CHAT-LEASE-FENCING/4f80e767ae7358a15ee2b121c7836086b8dd64bb/"
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT-LEASE-FENCING/4f80e767ae7358a15ee2b121c7836086b8dd64bb/",
+        "integration_sha": "fc2025d72868464f81feb1ed8e1937e835af5349"
       },
       "candidate_history": [
         {
