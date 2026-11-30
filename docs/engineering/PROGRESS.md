@@ -603,3 +603,15 @@ FAILURE CATEGORY: none on candidate; previous rejection repaired in attempt 1
 ATTEMPTS: 1 of 3 repairs
 NEXT ACTION: Transplant approved source diff onto clean integration history so rejected SHA f3e6e43 is not an ancestor; run full exact-SHA integration gate and fresh independent review before integrating.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:12 UTC independent test and review approved.
+
+
+TASK: IL-P5-INVESTIGATION-EVAL / CLEAN INTEGRATION CANDIDATE
+AGENT: supervisor (clean transplant); independent tester and reviewer dispatched next
+PREVIOUS STATE: APPROVED source candidate aa608c2d84b000f0ddc320e1017a9a094bb62a7d; rejected ancestor f3e6e43 remains preserved
+NEW STATE: TESTING (clean candidate frozen; fresh independent gates pending)
+CANDIDATE SHA: 546b794892e4797a58a689183a2d9791b3e27788, based on 54261ae0562bb47348adcd8689e78cbfe47086c4; `f3e6e43f3aae7d4b989e2b11678fad6232c47a91` is not an ancestor
+VERIFICATION: Exact source diff from the independently approved candidate was applied to a clean branch and committed without rejected ancestry. Diff check passed. Fresh tester/reviewer results pending; full project gate is required after integration.
+FAILURE CATEGORY: none; clean ancestry reconstruction
+ATTEMPTS: 1 of 3 feature repair attempts; no budget reset
+NEXT ACTION: Fresh tester checks offline evaluator tests/strict CLI/Ruff/mypy on this SHA; fresh reviewer inspects exact SHA; then integrate only this candidate and run `scripts/verify.sh`.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:13 UTC clean integration candidate created and rejected ancestry excluded.
