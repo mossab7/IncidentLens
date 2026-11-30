@@ -920,3 +920,14 @@ FAILURE CATEGORY: prior exposure and crash-recovery findings addressed by final 
 ATTEMPTS: 3 of 3 implementation repairs exhausted; candidate correction would require diagnosis/decomposition if rejected
 NEXT ACTION: Fresh independent tester and reviewer validate exact clean SHA 467e3ba; integrate only after both pass and applicable gate passes on integrated result.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:00 UTC clean candidate reconstructed without rejected ancestry.
+
+TASK: IL-P3-GRAFANA
+AGENT: chat_grafana_architect (COMPLETED, architecture accepted); implementer pending capacity
+PREVIOUS STATE: PLANNING
+NEW STATE: READY
+CANDIDATE SHA: none; planned base `1d50b53`
+VERIFICATION: Architect found no existing Grafana provider/config/link component. Plan reuses `SafeHttpProvider` DNS-pinned transport, adds server URL/public trusted URL/API SecretStr/explicit CIDR/workspace UID and variable label allowlists, workspace-scoped incident endpoint, strict query/result/timeout/byte/redirect bounds, and links built only from trusted public origin plus validated dashboard UID. Optional pinned Grafana Compose fixture plus HTTP and Playwright verifies the real path. No database migration; dashboard panels/self-monitoring deferred to Phase 4 roles dashboard. Detailed acceptance and commands are in tasks.json.
+FAILURE CATEGORY: none
+ATTEMPTS: 0
+NEXT ACTION: Dispatch isolated implementer from current integration head when verification capacity permits; preserve project scope and independent exact-SHA gates.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:02 UTC architecture delivered and task made READY.

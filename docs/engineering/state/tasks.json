@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:00:00Z",
+  "updated_at": "2026-11-30T23:02:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -492,8 +492,8 @@
       "candidate_commit": "467e3ba74b80c8eb205ea457760244a35b1af35e",
       "repair_count": 3,
       "blockers": [],
-      "next_action": "Run independent full verification and review against exact clean candidate 467e3ba; do not integrate until both approve.",
-      "assigned_agent": "fresh exact-SHA tester/reviewer pending; supervisor clean reconstruction",
+      "next_action": "Collect exact-SHA results for clean candidate 467e3ba; integrate only if both fresh independent gates pass.",
+      "assigned_agent": "p3chat_final_tester and p3chat_final_reviewer (independent exact-SHA verification)",
       "execution_budget_seconds": 1800,
       "repair_budget": 3,
       "current_base_commit": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
@@ -574,25 +574,50 @@
       "id": "IL-P3-GRAFANA",
       "title": "Safe Grafana discovery and links",
       "priority": "P2",
-      "state": "PLANNING",
+      "state": "READY",
       "dependencies": [
         "IL-P3-LLM"
       ],
-      "base_commit": "2a13c746f1629b80844c6e39026f1585dae1d1e0",
+      "base_commit": "1d50b53",
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Define testable Grafana endpoint, workspace authorization, dashboard UID/query safety, SSRF bounds, isolated HTTP tests and verification commands; inspect current interfaces before implementation.",
-      "assigned_agent": "chat_grafana_architect",
+      "next_action": "Dispatch isolated implementer from 1d50b53 when capacity is available. Implement configured workspace-authorized incident dashboard discovery using SafeHttpProvider DNS-pinned transport; intersect results with workspace UID allowlist; construct links from trusted public base + validated UID; fail closed if config absent; add real HTTP fixture and link E2E.",
+      "assigned_agent": "none; architecture accepted",
       "acceptance_criteria": [
-        "Grafana endpoint is explicitly configured and disabled/unavailable by default when configuration is missing.",
-        "Every dashboard/link lookup is workspace-authorized; workspace and investigation context cannot be overridden by user query parameters.",
-        "Dashboard UIDs and query values are validated/encoded; no arbitrary URL, host, path traversal, or open redirect is possible.",
-        "Outbound Grafana requests enforce SSRF-safe scheme/host/port and redirect limits; credentials are not leaked in links or logs.",
-        "HTTP-level tests cover authorization isolation, malformed IDs/query values, missing configuration, and safe generated links using isolated local fixtures.",
-        "Focused checks, complete applicable verification gate, and independent exact-SHA tester/reviewer pass before integration."
+        "Server-only GRAFANA_URL, browser-only trusted GRAFANA_PUBLIC_URL, explicit allowed CIDRs, SecretStr API key, workspace-slug-to-dashboard-UID allowlist, and explicit variable-label allowlist are validated; missing/invalid config returns stable unavailable response and no links.",
+        "GET /api/v1/incidents/{incident_id}/grafana/dashboards authenticates via workspace scope and fetches the incident by id plus workspace; cross-workspace access returns 404.",
+        "Search query is bounded to 100 characters and encoded as a query parameter to a fixed API path; no caller-controlled target URL, host, path, or redirect.",
+        "Use existing SafeHttpProvider DNS-pinned transport with redirects disabled, trust_env false, explicit private CIDRs, timeout <=5s, response <=1MB, <=20 results, and bounded retry policy.",
+        "Validate dashboard UID to [A-Za-z0-9_-]{1,40}; intersect upstream search results with configured workspace UID allowlist; ignore upstream URL/slug; construct href only from trusted public URL and validated UID.",
+        "Only configured allowlisted incident labels with bounded values may become encoded Grafana variables; secrets never persist or appear in links/logs.",
+        "Unit/API tests cover fail-closed config, auth/workspace isolation, malformed query/UID, upstream URL ignored, redirect/SSRF controls, private/mixed DNS, bounds, redaction, and encoded allowlisted variables.",
+        "Real HTTP tests against optional pinned Grafana Compose fixture verify API auth/search/normalization, with isolated Compose project/ports/fixtures; Playwright confirms only permitted link appears.",
+        "Ruff, mypy, focused backend/frontend checks, complete applicable verification gate, and fresh independent exact-SHA tester/reviewer pass before integration."
       ],
-      "execution_budget_seconds": 1800
+      "execution_budget_seconds": 1800,
+      "required_infrastructure": [
+        "Python 3.11",
+        "Node 22/pnpm 9",
+        "isolated local HTTP test fixture",
+        "optional pinned Grafana Compose fixture with test dashboard and token; isolated project, DB, ports and explicit service CIDR"
+      ],
+      "verification_commands": [
+        "uv run pytest <Grafana unit/API/HTTP tests>",
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "pnpm --dir frontend lint && pnpm --dir frontend test --run && pnpm --dir frontend build",
+        "timeout 1200 ./scripts/verify.sh",
+        "isolated Grafana Compose HTTP + Playwright E2E commands"
+      ],
+      "expected_artifacts": [
+        "workspace-scoped Grafana search API",
+        "SSRF-safe configured provider boundary",
+        "bounded UID allowlist/link normalization",
+        "HTTP and Compose browser tests",
+        "deployment configuration documentation"
+      ]
     },
     {
       "id": "IL-P4-ROLES-DASHBOARD",
