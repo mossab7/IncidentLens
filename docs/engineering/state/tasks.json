@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:12:00Z",
+  "updated_at": "2026-11-30T23:15:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -776,7 +776,7 @@
       "id": "IL-P3-CHAT-LEASE-FENCING",
       "title": "Fence stale chat workers after lease reclaim",
       "priority": "P1",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [],
       "recovery_parent": "IL-P3-CHAT",
       "recovery_depth": 1,
@@ -784,7 +784,7 @@
       "candidate_commit": null,
       "repair_count": 0,
       "repair_budget": 2,
-      "assigned_agent": "none; architect accepted design",
+      "assigned_agent": "p3chat_lease_implementer",
       "acceptance_criteria": [
         "Persist a monotonically increasing claim generation/version or opaque token on chat turns; rotate it atomically on each new claim/reclaim and return it to the worker.",
         "Every success/failure finalizer conditionally updates by turn/workspace/status/current claim token; only a matching claim may persist answer/status/events in that same transaction.",
@@ -819,7 +819,7 @@
         "clean lineage reconstruction"
       ],
       "execution_budget_seconds": 1800,
-      "next_action": "After active verification jobs free capacity, implement durable claim-token fencing and real-PostgreSQL stale-claimant race tests in an isolated recovery worktree; do not merge rejected 467e3ba ancestry."
+      "next_action": "Implement durable claim generation/token rotation and conditional finalizers; add bounded real-PostgreSQL races where old claimant loses ownership and cannot write or emit events."
     }
   ]
 }

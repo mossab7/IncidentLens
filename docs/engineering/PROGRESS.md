@@ -986,3 +986,14 @@ FAILURE CATEGORY: none; dependency graph recomputed
 ATTEMPTS: 0 of 2 recovery-child budget; parent budget remains exhausted at 2/2
 NEXT ACTION: Dispatch isolated implementation from 5316b7c; test invalid histories fail before backup and valid commit SHAs import.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:12 UTC architect confirmed child can proceed without snapshot recovery.
+
+TASK: IL-P3-CHAT-LEASE-FENCING
+AGENT: p3chat_lease_implementer (IMPLEMENTING)
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING (recovery child attempt 0 of 2)
+CANDIDATE SHA: none; isolated source base 467e3ba74b80c8eb205ea457760244a35b1af35e; final clean lineage reconstruction will be required
+VERIFICATION: Architect acceptance is recorded in tasks.json: durable claim version/token rotates atomically on each claim/reclaim; every finalizer is conditional on current owner; stale workers produce no row/events; real PostgreSQL barrier races validate takeover and completion ordering; migration lifecycle and existing citation/replay/isolation tests remain passing. Parent IL-P3-CHAT remains exhausted at 3/3; this distinct child owns its own 2-attempt budget.
+FAILURE CATEGORY: recovery decomposition
+ATTEMPTS: child 0 of 2; parent 3 of 3
+NEXT ACTION: Implement narrow fencing protocol and deterministic PostgreSQL races in isolated recovery worktree; do not integrate rejected source ancestry.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:15 UTC fencing recovery implementation dispatched.
