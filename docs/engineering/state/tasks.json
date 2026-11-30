@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T22:53:00Z",
+  "updated_at": "2026-11-30T22:58:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -562,7 +562,7 @@
       "id": "IL-P3-GRAFANA",
       "title": "Safe Grafana discovery and links",
       "priority": "P2",
-      "state": "READY",
+      "state": "PLANNING",
       "dependencies": [
         "IL-P3-LLM"
       ],
@@ -570,7 +570,17 @@
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Implement configured endpoint, workspace authorization, safe dashboard UID/query handling, SSRF bounds and isolated HTTP tests."
+      "next_action": "Define testable Grafana endpoint, workspace authorization, dashboard UID/query safety, SSRF bounds, isolated HTTP tests and verification commands; inspect current interfaces before implementation.",
+      "assigned_agent": "chat_grafana_architect",
+      "acceptance_criteria": [
+        "Grafana endpoint is explicitly configured and disabled/unavailable by default when configuration is missing.",
+        "Every dashboard/link lookup is workspace-authorized; workspace and investigation context cannot be overridden by user query parameters.",
+        "Dashboard UIDs and query values are validated/encoded; no arbitrary URL, host, path traversal, or open redirect is possible.",
+        "Outbound Grafana requests enforce SSRF-safe scheme/host/port and redirect limits; credentials are not leaked in links or logs.",
+        "HTTP-level tests cover authorization isolation, malformed IDs/query values, missing configuration, and safe generated links using isolated local fixtures.",
+        "Focused checks, complete applicable verification gate, and independent exact-SHA tester/reviewer pass before integration."
+      ],
+      "execution_budget_seconds": 1800
     },
     {
       "id": "IL-P4-ROLES-DASHBOARD",
