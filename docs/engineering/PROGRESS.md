@@ -829,3 +829,15 @@ FAILURE CATEGORY: none on completed integration; stale state review finding was 
 ATTEMPTS: 2 of 3 repairs
 NEXT ACTION: Continue remaining Phase 3 chat repair, then other eligible roadmap work.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:42 UTC full gate and exact checkpoint review passed; task completed.
+
+
+TASK: IL-P5-INVESTIGATION-EVAL / CHECKPOINT REOPEN
+AGENT: p5_finding_state_retest (COMPLETED, full code gate PASS / metadata FAIL); supervisor; fresh tester/reviewer to follow
+PREVIOUS STATE: COMPLETED (premature task-state record at checkpoint 3b7f630)
+NEW STATE: REVIEWING (reopened because exact checkpoint tester found stale task metadata)
+CANDIDATE SHA: approved clean source 9b0cc9bddac60916f7d0b92cc2389446ee812a7b; code integration f453feee8237da08ec916a6990611876be52bf60; prior checkpoint 3b7f630f7c72664e8372cca385172a1e7bea9911
+VERIFICATION: Full scripts/verify.sh, strict evaluator CLI and 13 tests passed on 3b7f630. Its independent reviewer approved 3b7f630. A later tester consistency check found that 3b's tasks.json/PROGRESS still referenced f453's earlier stale state and pending next action. This record reopens the task and requires fresh exact-checkpoint verification; no product code changed. Failure report and log are preserved under docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/3b7f630f7c72664e8372cca385172a1e7bea9911/.
+FAILURE CATEGORY: supervisor persistence/checkpoint defect
+ATTEMPTS: no implementation repair consumed; 2 of 3 remain
+NEXT ACTION: Run full gate on corrected branch head and fresh independent review of task metadata/evidence; complete only after both agree.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:43 UTC stale metadata result reconciled; task reopened.

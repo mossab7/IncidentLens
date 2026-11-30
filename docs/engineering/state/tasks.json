@@ -371,7 +371,7 @@
       "id": "IL-P5-INVESTIGATION-EVAL",
       "title": "Deterministic finding and evidence-quality evaluation",
       "priority": "P1",
-      "state": "COMPLETED",
+      "state": "REVIEWING",
       "dependencies": [
         "IL-P2-RAG",
         "IL-P3-TOOLS"
@@ -380,7 +380,7 @@
       "candidate_commit": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
       "repair_count": 2,
       "blockers": [],
-      "next_action": "none",
+      "next_action": "Run full gate on current checkpoint and independently confirm task status/progress/evidence are consistent with full gate and reviewer outcomes; only then mark COMPLETED.",
       "rejected_candidates": [
         "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
         "546b794892e4797a58a689183a2d9791b3e27788"
@@ -408,14 +408,15 @@
         }
       ],
       "verification": {
-        "status": "PASS",
+        "status": "INTEGRATED_CODE_GATE_PASS_TASK_METADATA_RETTEST_PENDING",
         "candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
         "integration_sha": "f453feee8237da08ec916a6990611876be52bf60",
-        "verified_checkpoint_sha": "3b7f630f7c72664e8372cca385172a1e7bea9911",
-        "tester": "PASS: timeout 1200 scripts/verify.sh, strict CLI, 18 targeted evaluation tests",
-        "reviewer": "APPROVED exact 3b7f630 at 22:40 UTC; role file requires read-only review so approval is recorded here and in PROGRESS, no reviewer file was written."
+        "prior_checkpoint_sha": "3b7f630f7c72664e8372cca385172a1e7bea9911",
+        "prior_gate": "PASS",
+        "prior_review": "APPROVED",
+        "prior_tester_metadata_check": "FAIL: checkpoint 3b task state/progress still pointed to f453 and had stale next action; this state commit reopens for exact refreshed verification."
       },
-      "assigned_agent": null,
+      "assigned_agent": "fresh integrated checkpoint tester and reviewer",
       "current_base_commit": "4919a4d0fe5cf88695e4a73e64fd58ba42d071ce",
       "candidate_history": [
         {
