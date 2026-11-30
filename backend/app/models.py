@@ -60,6 +60,7 @@ class AlertReceipt(Base):
 
 class Investigation(Base):
     __tablename__ = "investigations"
+    __table_args__ = (UniqueConstraint("id", "workspace_id", name="uq_investigation_id_workspace"),)
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
     incident_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("incidents.id", ondelete="CASCADE"))
@@ -68,6 +69,28 @@ class Investigation(Base):
     finding: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Evidence(Base):
+    __tablename__ = "investigation_evidence"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["investigation_id", "workspace_id"],
+            ["investigations.id", "investigations.workspace_id"],
+            ondelete="CASCADE",
+            name="fk_evidence_investigation_workspace",
+        ),
+        Index("ix_evidence_investigation_workspace", "investigation_id", "workspace_id"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    investigation_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    tool: Mapped[str] = mapped_column(String(80))
+    provenance: Mapped[str] = mapped_column(String(1000))
+    content: Mapped[dict[str, object]] = mapped_column(JSONB)
+    captured_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class InvestigationEvent(Base):

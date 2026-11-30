@@ -1,6 +1,6 @@
 import asyncio
 
-from app.models import Incident, Investigation, Workspace
+from app.models import Evidence, Incident, Investigation, InvestigationEvent, Workspace
 from app.worker import process_one
 from pytest import MonkeyPatch
 from sqlalchemy import select
@@ -33,7 +33,34 @@ async def test_worker_claims_once_then_recovers_queue(
         )
         assert result is not None
         assert result.status == "completed"
-        assert result.tool_calls == 1
+        assert result.tool_calls == 3
+        evidence = list(
+            (
+                await session.scalars(
+                    select(Evidence).where(
+                        Evidence.investigation_id == investigation.id,
+                        Evidence.workspace_id == workspace.id,
+                    )
+                )
+            ).all()
+        )
+        assert len(evidence) == 3
+        evidence_ids = {str(item.id) for item in evidence}
+        events = list(
+            (
+                await session.scalars(
+                    select(InvestigationEvent).where(
+                        InvestigationEvent.investigation_id == investigation.id,
+                        InvestigationEvent.kind == "evidence",
+                    )
+                )
+            ).all()
+        )
+        event_evidence_ids = {
+            evidence_id for event in events for evidence_id in event.data.get("evidence_ids", [])
+        }
+        assert event_evidence_ids == evidence_ids
+        assert {item["id"] for item in result.finding["evidence"]} == evidence_ids
 
 
 async def test_competing_workers_claim_one_investigation(
@@ -59,7 +86,7 @@ async def test_competing_workers_claim_one_investigation(
         restored = await session.get(Investigation, investigation.id)
         assert restored is not None
         assert restored.status == "completed"
-        assert restored.tool_calls == 1
+        assert restored.tool_calls == 3
 
 
 async def test_worker_fails_workspace_mismatched_investigation(

@@ -6,7 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import get_settings
 from app.db import SessionLocal
-from app.investigation import deterministic_investigation
+from app.investigation import run_investigation
 from app.models import Incident, Investigation, InvestigationEvent
 
 
@@ -39,25 +39,40 @@ async def process_one() -> bool:
             investigation.status = "failed"
             await session.commit()
             return True
-        _, finding = await deterministic_investigation(
-            incident.labels, get_settings().max_tool_calls
-        )
-        investigation.finding = finding
-        investigation.tool_calls = 1
+        try:
+            evidence, finding, tool_calls = await run_investigation(
+                session,
+                get_settings(),
+                investigation.workspace_id,
+                investigation.id,
+                incident.title,
+                incident.labels,
+            )
+        except Exception:
+            # A bounded failed result is preferable to leaving a claimed job running forever.
+            investigation.status = "failed"
+            investigation.completed_at = datetime.now(UTC)
+            session.add(
+                InvestigationEvent(
+                    investigation_id=investigation.id,
+                    kind="failed",
+                    data={"reason": "investigation_execution_failed"},
+                )
+            )
+            await session.commit()
+            return True
+        investigation.finding = finding.model_dump(mode="json")
+        investigation.tool_calls = tool_calls
         investigation.status = "completed"
         investigation.completed_at = datetime.now(UTC)
         session.add(
             InvestigationEvent(
                 investigation_id=investigation.id,
-                kind="evidence",
-                data={"evidence_ids": ["ev_metrics_1"]},
-            )
-        )
-        session.add(
-            InvestigationEvent(
-                investigation_id=investigation.id,
                 kind="completed",
-                data={"summary": finding["summary"]},
+                data={
+                    "summary": finding.summary,
+                    "evidence_ids": [str(item.id) for item in evidence],
+                },
             )
         )
         await session.commit()

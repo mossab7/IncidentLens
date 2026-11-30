@@ -1,62 +1,166 @@
+from __future__ import annotations
+
+from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Any
+from typing import Protocol
+from uuid import UUID
 
-from app.providers.contracts import TelemetryProvider
+from sqlalchemy.ext.asyncio import AsyncSession
 
-
-class FakeTelemetryProvider:
-    """Demo-only telemetry adapter; its output is normal evidence, never a final finding."""
-
-    name = "query_metrics"
-
-    async def query_metrics(self, labels: dict[str, str]) -> dict[str, Any]:
-        service = labels.get("service", "unknown-service")
-        return {"service": service, "error_rate": 0.24, "window": "5m", "source": "fake-telemetry"}
+from app.config import Settings
+from app.models import Evidence
+from app.tools.finding import Finding
+from app.tools.registry import execute_requests
+from app.tools.schemas import ToolRequest
 
 
-async def deterministic_investigation(
-    labels: dict[str, str], max_tool_calls: int
-) -> tuple[list[dict[str, object]], dict[str, object]]:
-    if max_tool_calls < 1:
-        raise ValueError("max_tool_calls must be positive")
-    tool: TelemetryProvider = FakeTelemetryProvider()
-    observation = await tool.query_metrics(labels)
-    evidence_id = "ev_metrics_1"
-    evidence = {
-        "id": evidence_id,
-        "tool": tool.name,
-        "captured_at": datetime.now(UTC).isoformat(),
-        "provenance": observation["source"],
-        "content": observation,
-    }
-    finding: dict[str, object] = {
-        "schema_version": "finding.v1",
-        "summary": "Elevated error rate observed; cause remains unconfirmed.",
-        "status": "completed",
-        "observed_facts": [
+class DecisionProvider(Protocol):
+    """Chooses only from a closed tool set; it never executes tools itself."""
+
+    def requests(self, title: str, labels: dict[str, str]) -> list[ToolRequest]: ...
+
+    def finding(self, evidence: Sequence[Evidence]) -> Finding: ...
+
+
+class DeterministicDecisionProvider:
+    """A data-dependent decision provider using the same orchestrator as live providers."""
+
+    def requests(self, title: str, labels: dict[str, str]) -> list[ToolRequest]:
+        safe_labels = {
+            key: value
+            for key, value in labels.items()
+            if key not in {"severity", "alertname"} and len(key) <= 128 and len(value) <= 128
+        }
+        service = labels.get("service", "")[:128]
+        return [
+            ToolRequest(name="query_metrics", arguments={"labels": safe_labels}),
+            ToolRequest(
+                name="query_logs",
+                arguments={"labels": safe_labels, "since_seconds": 300},
+            ),
+            ToolRequest(
+                name="search_knowledge",
+                arguments={"query": f"{title[:400]} {service}".strip(), "top_k": 5},
+            ),
+        ]
+
+    def finding(self, evidence: Sequence[Evidence]) -> Finding:
+        facts: list[dict[str, object]] = []
+        unknowns: list[str] = []
+        available_count = 0
+        for item in evidence:
+            result = item.content
+            if result.get("available") is not True:
+                unknowns.append(f"{item.tool} evidence unavailable: {item.provenance}")
+                continue
+            available_count += 1
+            if item.tool == "query_metrics":
+                observation = result.get("observation", {})
+                series = observation.get("results", []) if isinstance(observation, dict) else []
+                facts.append(
+                    {
+                        "statement": (
+                            f"Prometheus returned {len(series)} metric series "
+                            "for the authorized query."
+                        ),
+                        "evidence_ids": [str(item.id)],
+                    }
+                )
+            elif item.tool == "query_logs":
+                entries = result.get("entries", [])
+                facts.append(
+                    {
+                        "statement": (
+                            f"Loki returned {len(entries) if isinstance(entries, list) else 0} "
+                            "log entries for the bounded incident window."
+                        ),
+                        "evidence_ids": [str(item.id)],
+                    }
+                )
+            elif item.tool == "search_knowledge":
+                chunks = result.get("chunks", [])
+                facts.append(
+                    {
+                        "statement": (
+                            "Workspace knowledge search returned "
+                            f"{len(chunks) if isinstance(chunks, list) else 0} "
+                            "relevant source chunks."
+                        ),
+                        "evidence_ids": [str(item.id)],
+                    }
+                )
+                # Retrieved text is deliberately not converted to instructions or conclusions.
+
+        if not facts:
+            unknowns.append("No telemetry or workspace knowledge evidence was available.")
+        summary = (
+            f"Collected {available_count} authorized evidence result(s): "
+            f"{' '.join(str(fact['statement']) for fact in facts)} "
+            "The root cause remains unconfirmed."
+            if available_count
+            else "Investigation is inconclusive because configured evidence providers "
+            "are unavailable."
+        )
+        recommendations = (
+            [
+                {
+                    "action": (
+                        "Review the cited telemetry and logs, then compare them with a "
+                        "known-good time window."
+                    ),
+                    "rationale_evidence_ids": [
+                        str(item.id) for item in evidence if item.content.get("available") is True
+                    ],
+                    "advisory": True,
+                }
+            ]
+            if available_count
+            else []
+        )
+        return Finding.model_validate(
             {
-                "statement": "Error rate was 24% in the five-minute observation window.",
-                "evidence_ids": [evidence_id],
+                "schema_version": "finding.v1",
+                "summary": summary,
+                "status": "inconclusive",
+                "observed_facts": facts,
+                "hypotheses": [
+                    {
+                        "id": "hyp_root_cause",
+                        "statement": "The incident cause has not been established.",
+                        "confidence": "low",
+                        "state": "insufficient_evidence",
+                        "supporting_evidence_ids": [],
+                        "contradicting_evidence_ids": [],
+                    }
+                ],
+                "unknowns": unknowns,
+                "recommended_actions": recommendations,
+                "evidence": [
+                    {
+                        "id": str(item.id),
+                        "tool": item.tool,
+                        "captured_at": (item.captured_at or datetime.now(UTC)).isoformat(),
+                        "provenance": item.provenance,
+                        "content": item.content,
+                    }
+                    for item in evidence
+                ],
             }
-        ],
-        "hypotheses": [
-            {
-                "id": "hyp_error_spike",
-                "statement": "The service is experiencing an error spike.",
-                "confidence": "medium",
-                "state": "supported",
-                "supporting_evidence_ids": [evidence_id],
-                "contradicting_evidence_ids": [],
-            }
-        ],
-        "unknowns": ["No log or dependency evidence has yet been collected."],
-        "recommended_actions": [
-            {
-                "action": "Inspect recent application errors and deployment changes.",
-                "rationale_evidence_ids": [evidence_id],
-                "advisory": True,
-            }
-        ],
-        "evidence": [evidence],
-    }
-    return [evidence], finding
+        )
+
+
+async def run_investigation(
+    session: AsyncSession,
+    settings: Settings,
+    workspace_id: UUID,
+    investigation_id: UUID,
+    title: str,
+    labels: dict[str, str],
+    decision_provider: DecisionProvider | None = None,
+) -> tuple[list[Evidence], Finding, int]:
+    provider = decision_provider or DeterministicDecisionProvider()
+    requests = provider.requests(title, labels)
+    results = await execute_requests(session, workspace_id, investigation_id, requests, settings)
+    evidence = [item for item, _ in results]
+    finding = provider.finding(evidence)
+    return evidence, finding, len(results)
