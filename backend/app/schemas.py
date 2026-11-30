@@ -30,3 +30,36 @@ class InvestigationOut(BaseModel):
     finding: dict[str, object] | None
 
     model_config = {"from_attributes": True}
+
+
+class KnowledgeIngest(BaseModel):
+    title: str = Field(min_length=1, max_length=240)
+    content: str = Field(min_length=1, max_length=500_000)
+    source_uri: str | None = Field(default=None, max_length=2048)
+    author: str | None = Field(default=None, max_length=240)
+    license: str | None = Field(default=None, max_length=120)
+
+
+class KnowledgeSourceOut(BaseModel):
+    id: UUID
+    title: str
+    source_uri: str | None
+    author: str | None
+    license: str | None
+    content_hash: str
+
+    model_config = {"from_attributes": True}
+
+
+class KnowledgeChunkOut(BaseModel):
+    chunk_id: UUID
+    source_id: UUID
+    title: str
+    source_uri: str | None
+    author: str | None
+    license: str | None
+    heading: str | None
+    content: str
+    embedding_model: str
+    embedding_version: str
+    score: float

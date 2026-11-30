@@ -17,8 +17,19 @@ from starlette.middleware.cors import CORSMiddleware
 from app.auth import workspace_for_request
 from app.config import get_settings
 from app.db import SessionLocal, get_session
-from app.models import Incident, Investigation, InvestigationEvent, Workspace
-from app.schemas import IncidentCreate, IncidentOut, InvestigationOut
+from app.knowledge.embeddings import configured_embedding
+from app.knowledge.ingestion import ingest_document
+from app.knowledge.retrieval import hybrid_search
+from app.models import Incident, Investigation, InvestigationEvent, KnowledgeSource, Workspace
+from app.providers.http import ProviderError
+from app.schemas import (
+    IncidentCreate,
+    IncidentOut,
+    InvestigationOut,
+    KnowledgeChunkOut,
+    KnowledgeIngest,
+    KnowledgeSourceOut,
+)
 from app.services.incidents import apply_alert
 from app.services.incidents import get_incident as get_workspace_incident
 
@@ -105,6 +116,51 @@ async def get_incident(
     session: AsyncSession = Depends(get_session),
 ) -> Incident:
     return await get_workspace_incident(session, workspace.id, incident_id)
+
+
+@app.post("/api/v1/knowledge/sources", response_model=KnowledgeSourceOut, status_code=201)
+async def ingest_knowledge_source(
+    payload: KnowledgeIngest,
+    workspace: Workspace = Depends(workspace_for_request),
+    session: AsyncSession = Depends(get_session),
+) -> KnowledgeSource:
+    try:
+        provider = configured_embedding(get_settings())
+        return await ingest_document(
+            session,
+            workspace.id,
+            title=payload.title,
+            content=payload.content,
+            source_uri=payload.source_uri,
+            author=payload.author,
+            license=payload.license,
+            embedding_provider=provider,
+        )
+    except ProviderError as exc:
+        raise HTTPException(status_code=503, detail="Embedding provider is unavailable") from exc
+
+
+@app.get("/api/v1/knowledge/search", response_model=list[KnowledgeChunkOut])
+async def search_knowledge(
+    q: str,
+    top_k: int = 5,
+    workspace: Workspace = Depends(workspace_for_request),
+    session: AsyncSession = Depends(get_session),
+) -> list[KnowledgeChunkOut]:
+    try:
+        provider = configured_embedding(get_settings())
+        results = await hybrid_search(
+            session,
+            workspace.id,
+            q,
+            top_k=top_k,
+            embedding_provider=provider,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ProviderError as exc:
+        raise HTTPException(status_code=503, detail="Embedding provider is unavailable") from exc
+    return [KnowledgeChunkOut(**result.__dict__) for result in results]
 
 
 @app.post("/api/v1/incidents/{incident_id}/resolve", response_model=IncidentOut)

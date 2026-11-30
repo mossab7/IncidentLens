@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     prometheus_allowed_cidrs: str = ""
     loki_url: str = ""
     loki_allowed_cidrs: str = ""
+    ollama_url: str = ""
+    ollama_allowed_cidrs: str = ""
+    embedding_model: str = "nomic-embed-text"
+    embedding_version: str = "nomic-embed-text-v1.5"
+    embedding_dimensions: int = 768
+    max_knowledge_bytes: int = 1_000_000
 
     @staticmethod
     def cidr_list(value: str) -> tuple[str, ...]:

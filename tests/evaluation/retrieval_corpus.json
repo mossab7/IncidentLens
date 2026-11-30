@@ -1,0 +1,26 @@
+{
+  "evaluation_version": "incidentlens-retrieval-v1",
+  "notes": "Small deterministic contract corpus for ranking regression; not a production relevance benchmark.",
+  "documents": [
+    {
+      "key": "postgres-pool",
+      "title": "PostgreSQL connection pool saturation",
+      "content": "# PostgreSQL latency\n\nConnection pool saturation causes database latency and connection timeouts. Inspect pool size, transaction duration, and database wait events."
+    },
+    {
+      "key": "kubernetes-crash",
+      "title": "Kubernetes crash loop remediation",
+      "content": "# CrashLoopBackOff\n\nA Kubernetes pod crash loop often follows failed health checks, missing configuration, or an application startup error. Inspect container logs and recent deployment changes."
+    },
+    {
+      "key": "loki-ingestion",
+      "title": "Loki log ingestion delay",
+      "content": "# Loki ingestion\n\nDelayed log ingestion can result from distributor backpressure, undersized ingesters, or storage latency. Check ingestion rate and rejected samples."
+    }
+  ],
+  "queries": [
+    {"query": "PostgreSQL connection pool latency", "relevant": ["postgres-pool"]},
+    {"query": "Kubernetes pod crash loop health checks", "relevant": ["kubernetes-crash"]},
+    {"query": "Loki delayed log ingestion", "relevant": ["loki-ingestion"]}
+  ]
+}

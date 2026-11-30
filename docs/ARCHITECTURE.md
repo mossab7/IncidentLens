@@ -32,6 +32,18 @@ Validation rules: all evidence references must resolve in `evidence`; conclusion
 evidence are marked `insufficient_evidence`; recommendations are advisory; untrusted text
 is evidence only and cannot alter tool policy or instructions.
 
+## Knowledge retrieval (Phase 2)
+
+Knowledge sources are workspace-owned UTF-8 Markdown/plain text with bounded size, metadata,
+and deterministic heading/paragraph chunks. Source and chunk hashes make ingestion
+idempotent; provenance (URI, author, license, title) is retained. Chunks persist the
+embedding model, version, and dimension alongside pgvector embeddings and a PostgreSQL
+English full-text vector. The deployment-configured Ollama-compatible embedding adapter is
+required for production ingestion; evaluation embeddings exist only in tests. Retrieval runs
+separate workspace-filtered vector and full-text rankings and fuses them with reciprocal-rank
+fusion. The checked-in small retrieval corpus measures ranking regressions only and is not a
+claim of production semantic quality.
+
 ## Telemetry provider security boundary
 
 Prometheus and Loki endpoints are deployment configuration, never alert labels or user input.

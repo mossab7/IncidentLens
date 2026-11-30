@@ -23,3 +23,12 @@ canned final finding.
 Knowledge retrieval will combine pgvector semantic search, PostgreSQL full-text search,
 and reciprocal-rank fusion. Every retrieval query is constrained by workspace identity and
 provenance is retained with evidence.
+
+## ADR-004: Versioned embedding provider and workspace-scoped knowledge
+
+Knowledge ingestion is a bounded application service. It stores plain Markdown/text source
+provenance and deterministic chunks. A configured Ollama-compatible embedding provider
+produces vectors; model, version, and dimension are persisted for each chunk. Tests use an
+explicit deterministic fixture, never selected as a production fallback. The initial schema
+uses 768-dimensional vectors, English PostgreSQL FTS, and HNSW cosine indexing. Both retrieval
+branches filter by workspace before reciprocal-rank fusion.

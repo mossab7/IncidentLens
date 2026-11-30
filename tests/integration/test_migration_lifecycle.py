@@ -30,7 +30,7 @@ async def _assert_head_schema(database_url: str) -> None:
     try:
         async with engine.connect() as connection:
             assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-                "0002_alert_lifecycle"
+                "0003_knowledge"
             )
             assert await connection.scalar(text("SELECT vector_dims('[1,2,3]'::vector)")) == 3
             tables = set(
@@ -47,6 +47,8 @@ async def _assert_head_schema(database_url: str) -> None:
                 "investigation_events",
                 "incident_events",
                 "alert_receipts",
+                "knowledge_sources",
+                "knowledge_chunks",
             } <= tables
             index_definition = await connection.scalar(
                 text(
@@ -67,6 +69,28 @@ async def _assert_head_schema(database_url: str) -> None:
                 ).all()
             )
             assert "uq_alert_receipt_source" in constraints
+            knowledge_constraints = set(
+                (
+                    await connection.scalars(
+                        text(
+                            "SELECT conname FROM pg_constraint "
+                            "WHERE conrelid = 'knowledge_chunks'::regclass"
+                        )
+                    )
+                ).all()
+            )
+            assert "fk_knowledge_chunk_source_workspace" in knowledge_constraints
+            assert "uq_knowledge_chunk_ordinal" in knowledge_constraints
+            assert "ck_knowledge_embedding_dimensions" in knowledge_constraints
+            assert (
+                await connection.scalar(
+                    text(
+                        "SELECT indexdef FROM pg_indexes WHERE schemaname = 'public' "
+                        "AND indexname = 'ix_knowledge_chunks_search'"
+                    )
+                )
+                is not None
+            )
             foreign_keys = set(
                 (
                     await connection.execute(
