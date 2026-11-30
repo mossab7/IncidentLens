@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T22:52:00Z",
+  "updated_at": "2026-11-30T22:53:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -592,7 +592,7 @@
       "id": "ORCH-STATE-SNAPSHOT-RECOVERY",
       "title": "Use one immutable source snapshot for SQLite import and backup",
       "priority": "P0",
-      "state": "REPAIRING",
+      "state": "IMPLEMENTING",
       "dependencies": [],
       "recovery_parent": "ORCH-STATE-DB-MIGRATION",
       "recovery_depth": 1,
@@ -622,8 +622,8 @@
         "checksum and unchanged-source roundtrip tests",
         "candidate commit and independent evidence"
       ],
-      "assigned_agent": "supervisor recovery; implementer follow-up pending architectural clarification",
-      "next_action": "Obtain architect decision on an enforceable source lock/checkpoint protocol, then implement the narrow final-transaction mutation regression within repair attempt 1/2.",
+      "assigned_agent": "orchestrator_state_migration_implementer (clean rebuild from original base)",
+      "next_action": "Rebuild clean from 5316b7c without rejected candidate ancestry; add a cross-process state-operation lock held from capture through SQLite commit and lock-aware import/export/restore; verify lock contention and rollback with bounded process test.",
       "execution_budget_seconds": 1800,
       "verification": {
         "status": "TESTER_PASS_REVIEWER_REJECTED",
@@ -640,7 +640,15 @@
           "reviewer": "REJECTED",
           "summary": "Fresh reviewer identified uncovered mutation interval between final signature check and SQLite commit; tester independently noted the same narrow test gap."
         }
-      ]
+      ],
+      "candidate_history": [
+        {
+          "sha": "29f14f815fcd3c8eb48df42fadcbb447529c029e",
+          "status": "REJECTED by reviewer; preserved and not integrated; useful implementation to reconstruct only as patch",
+          "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
+        }
+      ],
+      "architectural_recovery": "Architect confirms an atomic check against arbitrary non-cooperating filesystem writers is impossible portably across filesystem and SQLite transactions. Scope the enforceable guarantee to state-tool writers using a cross-process lock; require import/export/restore to honor the lock, fail busy before writes, and document direct edits during import as unsupported. If requirements include arbitrary direct writers, retain as external/architecture blocker."
     },
     {
       "id": "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION",

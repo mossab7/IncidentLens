@@ -887,3 +887,14 @@ FAILURE CATEGORY: data integrity race / acceptance coverage gap
 ATTEMPTS: 1 of 2 recovery-child repairs; parent remains exhausted at 2/2
 NEXT ACTION: Get architect ruling on a lock/checkpoint protocol that actually enforces the no-mutation interval; repair only this race with deterministic transition-insertion mutation test; then fresh exact-SHA tester and reviewer.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:52 UTC independent verification collected and failure persisted.
+
+TASK: ORCH-STATE-SNAPSHOT-RECOVERY
+AGENT: chat_grafana_architect (COMPLETED, recovery design); orchestrator_state_migration_implementer (IMPLEMENTING clean reconstruction)
+PREVIOUS STATE: REPAIRING
+NEW STATE: IMPLEMENTING (repair attempt 1 of 2)
+CANDIDATE SHA: 29f14f815fcd3c8eb48df42fadcbb447529c029e remains REJECTED and preserved; new candidate pending, clean base 5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00
+VERIFICATION: Architect determined a final digest read cannot atomically coordinate arbitrary filesystem writers with SQLite. Enforceable correction: one cross-process repository state-operation lock held from source capture through commit; import/export/restore must honor it and fail busy before writes; final source signature check remains inside lock immediately before commit. Add bounded real cross-process lock contention test at check/commit seam, retain mutation-before-backup rollback test, and document the supported writer protocol. If acceptance requires excluding arbitrary non-cooperating direct edits, this remains an architectural/external limitation and must not be claimed solved.
+FAILURE CATEGORY: data integrity race / cross-resource atomicity
+ATTEMPTS: 1 of 2 recovery-child repairs; parent remains exhausted at 2/2
+NEXT ACTION: Reconstruct a fresh candidate from 5316b7c without rejected 29f14f8 ancestry; add lock protocol and tests; obtain fresh independent test/review.
+LAST MEANINGFUL PROGRESS: 2026-11-30 22:53 UTC architect established the enforceable boundary and repair scope.
