@@ -909,3 +909,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0
 NEXT ACTION: Complete architecture/acceptance, then isolated implementation once capacity and integration resources allow.
 LAST MEANINGFUL PROGRESS: 2026-11-30 22:58 UTC next independent Phase 3 task planning started.
+
+TASK: IL-P3-CHAT
+AGENT: p3_chat_implementer (COMPLETED; attempt 3/3); supervisor clean reconstruction; fresh tester/reviewer pending
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: source 9a0b9ff4ca1b007b20eb9e51666d6a95fa8cffd1 (descends from rejected bb1e8a1; preserved, not integrated); clean exact candidate 467e3ba74b80c8eb205ea457760244a35b1af35e based on current integration HEAD b1d26f0, with no rejected ancestor
+VERIFICATION: Implementer reports 86 unit tests, 29 PostgreSQL integration tests including TCP no-leak/replay and stale-worker restart, Ruff, mypy, frontend lint/type/build, Compose Playwright 2/2, and diff check passed on source SHA. This is not fresh evidence for clean SHA 467e3ba. New answer chunks are buffered until citation validation and atomically emitted with completed status; invalid citations publish no deltas; stale running turns are reclaimable after bounded lease. Evidence source logs remain under `/tmp/incidentlens-p3-chat-repair3-*`.
+FAILURE CATEGORY: prior exposure and crash-recovery findings addressed by final repair; exact candidate validation pending
+ATTEMPTS: 3 of 3 implementation repairs exhausted; candidate correction would require diagnosis/decomposition if rejected
+NEXT ACTION: Fresh independent tester and reviewer validate exact clean SHA 467e3ba; integrate only after both pass and applicable gate passes on integrated result.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:00 UTC clean candidate reconstructed without rejected ancestry.

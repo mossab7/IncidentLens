@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T22:58:00Z",
+  "updated_at": "2026-11-30T23:00:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -484,16 +484,16 @@
       "id": "IL-P3-CHAT",
       "title": "Workspace-safe streaming investigation chat",
       "priority": "P2",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P3-LLM"
       ],
       "base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
-      "candidate_commit": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
+      "candidate_commit": "467e3ba74b80c8eb205ea457760244a35b1af35e",
       "repair_count": 3,
       "blockers": [],
-      "next_action": "Repair attempt 3/3: validate/buffer final output before publishing any deltas; atomically publish validated events and terminal state; add stale-running lease recovery/reclaim with no duplicate terminal events; test ungrounded delta never reaches HTTP and simulated worker crash recovers. Preserve EOF markers, citations/insufficiency and real evidence anchors.",
-      "assigned_agent": "independent tester and reviewer",
+      "next_action": "Run independent full verification and review against exact clean candidate 467e3ba; do not integrate until both approve.",
+      "assigned_agent": "fresh exact-SHA tester/reviewer pending; supervisor clean reconstruction",
       "execution_budget_seconds": 1800,
       "repair_budget": 3,
       "current_base_commit": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
@@ -534,9 +534,11 @@
         }
       ],
       "verification": {
-        "status": "REJECTED",
-        "evidence": "docs/engineering/evidence/IL-P3-CHAT/bb1e8a177928390ccbad9e8ef362026b34b03d30",
-        "summary": "Tester passed full gate and Compose E2E. Reviewer rejected pre-validation delta exposure and indefinite running turn after worker crash."
+        "status": "IMPLEMENTER_PASS_EXACT_SOURCE_CANDIDATE_CLEAN_TRANSPLANT_PENDING",
+        "source_candidate_sha": "9a0b9ff4ca1b007b20eb9e51666d6a95fa8cffd1",
+        "clean_candidate_sha": "467e3ba74b80c8eb205ea457760244a35b1af35e",
+        "implementer": "86 unit, 29 PostgreSQL integration, Ruff, mypy, frontend lint/type/build, Compose Playwright 2/2, diff check passed on source candidate; fresh exact-clean-SHA tester/reviewer pending.",
+        "evidence": "/tmp/incidentlens-p3-chat-repair3-*"
       },
       "candidate_history": [
         {
@@ -551,6 +553,16 @@
           "sha": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
           "status": "clean candidate; fresh tester/reviewer pending",
           "base": "5f43349025c15322dd67ec523314412c07c2665b"
+        },
+        {
+          "sha": "9a0b9ff4ca1b007b20eb9e51666d6a95fa8cffd1",
+          "status": "implementer checks passed; rejected ancestor bb1e8a1 retained and unmerged",
+          "base": "bb1e8a177928390ccbad9e8ef362026b34b03d30"
+        },
+        {
+          "sha": "467e3ba74b80c8eb205ea457760244a35b1af35e",
+          "status": "clean reconstruction on current integration head; exact-SHA independent tester and reviewer pending",
+          "base": "b1d26f0"
         }
       ],
       "rejected_candidates": [
