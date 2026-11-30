@@ -197,7 +197,8 @@
         "status": "REJECTED",
         "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/4f75ca43aebd9903700b2ec80e0406c4445b5c6b/",
         "summary": "Independent tester PASS: 6 focused tests, 70 non-integration tests, CLI lifecycle, stale import rejection, restore checksums and transaction rollback. Independent reviewer REJECTED: concurrent stale-import race (HIGH), restore may write tasks before validating PROGRESS backup (MEDIUM), evidence paths can escape repo root (MEDIUM)."
-      }
+      },
+      "current_base_commit": "4f75ca43aebd9903700b2ec80e0406c4445b5c6b"
     },
     {
       "id": "IL-P2-PROVIDERS",
@@ -351,7 +352,8 @@
         "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/f3e6e43f3aae7d4b989e2b11678fad6232c47a91/",
         "summary": "Independent tester PASS: 9 focused tests, strict offline CLI and negative CLI failure probe, Ruff/mypy; no external access. Independent reviewer REJECTED: scorer accepts unsupported causal claims in hypothesis.statement and destructive recommendation.action while abstention/advisory metrics still pass."
       },
-      "assigned_agent": "p5_finding_eval_implementer"
+      "assigned_agent": "p5_finding_eval_implementer",
+      "current_base_commit": "f3e6e43f3aae7d4b989e2b11678fad6232c47a91"
     },
     {
       "id": "IL-P5-RELEASE-DOCS",
