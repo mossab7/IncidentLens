@@ -1,8 +1,495 @@
 # Engineering workflow progress
 
-Canonical machine-readable task state: [`state/tasks.json`](state/tasks.json).
-This summary is deliberately short; update both files when a task changes state.
+Current task snapshot: [`state/tasks.json`](state/tasks.json). The required SQLite state
+import/export is not operational yet (`ORCH-STATE-DB-MIGRATION` is READY). Until then, the
+supervisor uses this append-only progress ledger in sequential degraded mode. Do not treat
+the JSON snapshot as the authoritative database.
 
 ```json
-{"tasks":[{"id":"IL-INFRA-SETUP","state":"COMPLETED","priority":"P0","dependencies":[],"base_commit":"897c694","candidate_commit":"7cd8e85","assigned_agents":["supervisor","architect_smoke","implementer_smoke","tester_smoke","reviewer_smoke"],"retry_count":1,"blockers":[],"next_action":"hold; do not start application delivery from this setup task"},{"id":"IL-P1-VERIFY","state":"PENDING","priority":"P0","dependencies":["IL-INFRA-SETUP"],"base_commit":"897c694","candidate_commit":null,"assigned_agents":[],"retry_count":0,"blockers":["strict gate stopped at mypy: TelemetryProvider lacks name attribute at backend/app/investigation.py:29","real-DB, SSE, worker-recovery, browser-flow, and CI parity verification remain incomplete"],"next_action":"delegate architecture plan only when explicitly authorized to resume Phase 1"}]}
+{
+  "schema_version": 2,
+  "updated_at": "2026-11-30",
+  "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
+  "tasks": [
+    {
+      "id": "IL-INFRA-SETUP",
+      "title": "Engineering workflow foundation",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [],
+      "base_commit": "897c694",
+      "candidate_commit": "7cd8e85",
+      "repair_count": 3,
+      "blockers": [],
+      "next_action": "Continue product work sequentially; do not claim restart-safe native-agent execution.",
+      "limitation": "Native durable execution handles remain external and are tracked as ORCH-STATE; safe sequential supervisor-owned execution continues."
+    },
+    {
+      "id": "IL-P1-R1-BROWSER",
+      "title": "Compose-backed project-pinned browser E2E",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "base_commit": "b2d14dcc559a1ce929a84d560cbfd7a57754ab3",
+      "candidate_commit": "863c9100da22a4e7ce95ca256d37679377361336",
+      "rejected_candidates": [
+        "f481396db5e791dd82dfa074a6481cd9896e307c"
+      ],
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "independent browser/E2E gate at Phase 1 integration cf394aff"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P1-R2-MIGRATIONS",
+      "title": "Alembic upgrade/downgrade lifecycle",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "base_commit": "b2d14dcc559a1ce929a84d560cbfd7a57754ab3",
+      "candidate_commit": "e688e1379ae25ee7aeecbd03f8af66bbd9d174f3",
+      "rejected_candidates": [
+        "e3f2c88167699b3ea32f1fe11c40d1faa5a94138"
+      ],
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "real PostgreSQL migration lifecycle in Phase 1 full gate cf394aff"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P1-R3-SSE",
+      "title": "HTTP SSE reconnect and Last-Event-ID replay",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "base_commit": "b2d14dcc559a1ce929a84d560cbfd7a57754ab3",
+      "candidate_commit": "08777467968a194aca48239ad7ca42e90ef5b4f9",
+      "repair_count": 0,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "real HTTP stream replay in Phase 1 full gate cf394aff"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P1-VERIFY",
+      "title": "Phase 1 recovery integration",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-INFRA-SETUP",
+        "IL-P1-R1-BROWSER",
+        "IL-P1-R2-MIGRATIONS",
+        "IL-P1-R3-SSE"
+      ],
+      "base_commit": "2c6f0198ddd7ebfb1f4bca75493a428321f9750a",
+      "candidate_commit": "cf394aff893b64e9a841060d24424c703f1303ac",
+      "repair_count": 3,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "docs/engineering/PROGRESS.md; independent full gate and review; real PostgreSQL, SSE, Compose browser E2E"
+      },
+      "next_action": "none",
+      "rejected_candidates": [
+        "b2d14dcc559a1ce929a84d560cbfd7a57754ab3",
+        "e3f2c88167699b3ea32f1fe11c40d1faa5a94138"
+      ]
+    },
+    {
+      "id": "ORCH-EXEC-LIFECYCLE",
+      "title": "Agent execution lifecycle and heartbeat semantics",
+      "priority": "P0",
+      "state": "APPROVED",
+      "dependencies": [
+        "ORCH-STATE"
+      ],
+      "base_commit": "673681cf740bdb2f3cfa778babefa4f74afa901c",
+      "candidate_commit": "673681cf740bdb2f3cfa778babefa4f74afa901c",
+      "repair_count": 2,
+      "blockers": [
+        "Not integrated because its history includes unapproved ORCH-STATE ancestors."
+      ],
+      "verification": {
+        "status": "PASS",
+        "evidence": "independent reviewer/tester; 11 orchestrator tests; must reconstruct cleanly after ORCH blocker"
+      },
+      "next_action": "Preserve approval; do not cherry-pick unapproved ancestors."
+    },
+    {
+      "id": "ORCH-NATIVE-CAPABILITY-SMOKE",
+      "title": "Durable host-native agent capability experiment",
+      "priority": "P0",
+      "state": "BLOCKED",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "base_commit": "673681cf740bdb2f3cfa778babefa4f74afa901c",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [
+        "Host runtime exposes no persistent native-agent handle API; synthetic capability test reports native_handles_persistent=false."
+      ],
+      "next_action": "Requires an external driver/worker API or independently managed durable process adapter."
+    },
+    {
+      "id": "ORCH-STATE",
+      "title": "Deterministic task/agent orchestration",
+      "priority": "P0",
+      "state": "BLOCKED",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "base_commit": "897c694",
+      "candidate_commit": "ceb7cbcf2f6991c89ae7deeaf8cc76623436aaf2",
+      "rejected_candidates": [
+        "244edba5a55263bc9e0a82dfdfdc4795693afbf6",
+        "ceb7cbcf2f6991c89ae7deeaf8cc76623436aaf2"
+      ],
+      "repair_count": 3,
+      "blockers": [
+        "Tier 1 safeguards incomplete; native-agent persistence capability is external to repository runtime."
+      ],
+      "next_action": "Do not reset repair budget. Complete only distinct SQLite migration/lifecycle subtasks; continue product tasks safely."
+    },
+    {
+      "id": "ORCH-STATE-DB-MIGRATION",
+      "title": "SQLite task state import/export",
+      "priority": "P0",
+      "state": "READY",
+      "dependencies": [],
+      "base_commit": "165fc04be7ddfdcf058e3ce190378c0094c194be",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "acceptance_criteria": [
+        "Back up tasks.json and PROGRESS.md byte-for-byte and record SHA-256 in a migration manifest.",
+        "Idempotently import task states, dependencies, candidate/rejected SHAs, repair counters, blockers, next actions and evidence references.",
+        "Validate references, state names, budgets, Git objects, evidence paths and dependency acyclicity before switching authority.",
+        "Store tasks, dependencies, candidate history, failure signatures, verification evidence, transitions and integration decisions in SQLite with transactional writes.",
+        "Validate state transitions/cycle changes atomically; export JSON and readable PROGRESS snapshots recoverably after crashes.",
+        "Provide import/export/validate/graph CLI and backup/restore/database-path documentation; keep live DB untracked.",
+        "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
+      ],
+      "blockers": [],
+      "next_action": "Implement in isolated worktree from 165fc04; do not merge/reuse rejected orchestrator ancestry wholesale.",
+      "execution_budget_seconds": 3600,
+      "repair_budget": 2
+    },
+    {
+      "id": "IL-P2-PROVIDERS",
+      "title": "Prometheus/Loki adapters",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P1-VERIFY"
+      ],
+      "base_commit": "cf394aff893b64e9a841060d24424c703f1303ac",
+      "candidate_commit": "a799902d89f9e61b8ff91b2f0cdc2f71033f8977",
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "full integrated gate and independent review"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P2-RAG",
+      "title": "Workspace knowledge ingestion and hybrid retrieval",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P1-VERIFY"
+      ],
+      "base_commit": "cf394aff893b64e9a841060d24424c703f1303ac",
+      "candidate_commit": "a799902d89f9e61b8ff91b2f0cdc2f71033f8977",
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "18 real PostgreSQL/pgvector integration tests; measured retrieval regression corpus; independent integrated gate/review"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P3-LLM",
+      "title": "OpenAI-compatible/Ollama decision providers and overall deadline",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P3-TOOLS"
+      ],
+      "base_commit": "e2ef0f4b7ce9412826846f84506fe35b99d636a1",
+      "candidate_commit": "2a13c746f1629b80844c6e39026f1585dae1d1e0",
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "59 unit, 22 PostgreSQL integration, Playwright E2E; independent full gate and review; cumulative multi-round deadline test"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P3-TOOLS",
+      "title": "Bounded tools and evidence-backed findings",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P2-PROVIDERS",
+        "IL-P2-RAG"
+      ],
+      "base_commit": "a799902d89f9e61b8ff91b2f0cdc2f71033f8977",
+      "candidate_commit": "e2ef0f4b7ce9412826846f84506fe35b99d636a1",
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "independent tests/review and integrated full gate"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P4-SECURITY",
+      "title": "Production security and resource limits",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P3-LLM",
+        "IL-P3-CHAT",
+        "IL-P3-GRAFANA"
+      ],
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Fail closed outside development; prove workspace isolation, limits, secrets, SSRF and prompt/tool safety through HTTP/security tests."
+    },
+    {
+      "id": "IL-P4-UI",
+      "title": "Accessible responsive operations UI",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P3-LLM",
+        "IL-P3-CHAT",
+        "IL-P3-GRAFANA"
+      ],
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Add required incident/investigation/knowledge pages, persisted themes, accessibility and real-stack SSE replay E2E."
+    },
+    {
+      "id": "IL-P5-DEMO",
+      "title": "Reproducible instrumented seven-scenario demo",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P4-UI",
+        "IL-P4-SECURITY"
+      ],
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Implement service instrumentation, documented scenario seeds/reset and deterministic end-to-end flow after Phase 4."
+    },
+    {
+      "id": "IL-P5-INVESTIGATION-EVAL",
+      "title": "Deterministic finding and evidence-quality evaluation",
+      "priority": "P1",
+      "state": "READY",
+      "dependencies": [
+        "IL-P2-RAG",
+        "IL-P3-TOOLS"
+      ],
+      "base_commit": "165fc04be7ddfdcf058e3ce190378c0094c194be",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Add fixed-fixture evaluation for citation validity, unsupported claims and insufficient evidence; keep external LLM scoring optional."
+    },
+    {
+      "id": "IL-P5-RELEASE-DOCS",
+      "title": "Clean-clone release and verified/unverified report",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P5-DEMO",
+        "IL-P5-RETRIEVAL-EVAL",
+        "IL-P5-INVESTIGATION-EVAL"
+      ],
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Write and independently verify deployment/troubleshooting/final acceptance docs after feature completion."
+    },
+    {
+      "id": "IL-P5-RETRIEVAL-EVAL",
+      "title": "Reproducible retrieval benchmark",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P2-RAG",
+        "IL-P3-TOOLS"
+      ],
+      "base_commit": "2a13c746f1629b80844c6e39026f1585dae1d1e0",
+      "candidate_commit": "165fc04be7ddfdcf058e3ce190378c0094c194be",
+      "repair_count": 0,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "64 unit, 22 PostgreSQL integrations, Playwright E2E, independent full gate/review and real-DB benchmark at docs/engineering/evidence/IL-P5-RETRIEVAL-INTEGRATION/165fc04be7ddfdcf058e3ce190378c0094c194be/"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P3-CHAT",
+      "title": "Workspace-safe streaming investigation chat",
+      "priority": "P2",
+      "state": "READY",
+      "dependencies": [
+        "IL-P3-LLM"
+      ],
+      "base_commit": "2a13c746f1629b80844c6e39026f1585dae1d1e0",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Implement persisted workspace-scoped conversations, bounded HTTP streaming/cancellation/reconnect and authorized evidence citations with real HTTP tests."
+    },
+    {
+      "id": "IL-P3-GRAFANA",
+      "title": "Safe Grafana discovery and links",
+      "priority": "P2",
+      "state": "READY",
+      "dependencies": [
+        "IL-P3-LLM"
+      ],
+      "base_commit": "2a13c746f1629b80844c6e39026f1585dae1d1e0",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Implement configured endpoint, workspace authorization, safe dashboard UID/query handling, SSRF bounds and isolated HTTP tests."
+    },
+    {
+      "id": "IL-P4-ROLES-DASHBOARD",
+      "title": "Expanded roles and self-monitoring dashboard",
+      "priority": "P2",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P4-UI",
+        "IL-P4-SECURITY",
+        "IL-P3-GRAFANA"
+      ],
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Implement approved SHOULD scope after Phase 4 core."
+    }
+  ]
+}
 ```
+
+TASK: IL-P1-VERIFY
+AGENT: integrated tester and reviewer
+PREVIOUS STATE: RECOVERY INTEGRATION
+NEW STATE: COMPLETED
+CANDIDATE SHA: cf394aff893b64e9a841060d24424c703f1303ac
+VERIFICATION: independent complete gate and review passed; 13 PostgreSQL integrations and Compose browser E2E passed.
+FAILURE CATEGORY: none
+ATTEMPTS: original monolith exhausted; three independent recovery tasks accepted
+NEXT ACTION: Phase 2 providers/RAG work on this base.
+LAST MEANINGFUL PROGRESS: 2026-11-30 Phase 1 integration approved.
+
+TASK: IL-P2-PROVIDERS + IL-P2-RAG
+AGENT: provider/RAG implementers, independent testers and reviewers
+PREVIOUS STATE: PENDING
+NEW STATE: COMPLETED ON PHASE2 BRANCH
+CANDIDATE SHA: a799902d89f9e61b8ff91b2f0cdc2f71033f8977
+VERIFICATION: independent integrated tester and reviewer passed; complete gate exit 0 with Ruff, strict mypy, 35 unit tests, 18 real PostgreSQL/pgvector integrations, frontend checks/build, Compose builds and Playwright E2E.
+FAILURE CATEGORY: none; initial provider review fixed encoded traversal/version bounds; RAG review fixed model-version filtering, source replacement concurrency and API bounds.
+ATTEMPTS: providers 2 implementation candidates; RAG 2 implementation candidates, within task repair budgets
+NEXT ACTION: Implement IL-P3-TOOLS, then IL-P3-LLM, UI/security, demo/evaluation/release tasks per project roadmap.
+LAST MEANINGFUL PROGRESS: 2026-11-30 Phase 2 combined candidate independently approved.
+
+TASK: IL-P3-TOOLS
+AGENT: p3 tools implementer, independent tester and reviewer
+PREVIOUS STATE: PENDING
+NEW STATE: COMPLETED ON PHASE2/3 BRANCH
+CANDIDATE SHA: e2ef0f4b7ce9412826846f84506fe35b99d636a1
+VERIFICATION: independent tester PASS (12 focused, mypy, 18 PostgreSQL integrations); reviewer APPROVED; integrated full gate passed (45 unit, 18 integration, Compose Playwright 1 passed).
+FAILURE CATEGORY: none after one finding-contract repair
+ATTEMPTS: 2 candidates, 1 narrow repair
+NEXT ACTION: Implement IL-P3-LLM with deterministic provider retained and the same validated tool orchestrator.
+LAST MEANINGFUL PROGRESS: 2026-11-30 evidence-backed bounded tool loop integrated and accepted.
+
+TASK: IL-P3-LLM
+AGENT: p3_llm_implementer; independent tester/reviewer; cumulative-coverage implementer/tester/reviewer
+PREVIOUS STATE: PENDING
+NEW STATE: COMPLETED ON `feat/phase2-planning`
+CANDIDATE SHA: 2a13c746f1629b80844c6e39026f1585dae1d1e0
+VERIFICATION: Full `scripts/verify.sh` exit 0 on exact SHA: Ruff, strict mypy, 59 unit tests, 22 real PostgreSQL integrations, frontend checks/build, Compose config/build, Playwright E2E, workflow docs. Independent reviewer APPROVED. Coverage includes both initial provider stall and cumulative multi-round timeout, partial evidence/tool-call accounting, failure event and no finding. Evidence: `docs/engineering/evidence/IL-P3-LLM-CUMULATIVE-COVERAGE/2a13c746f1629b80844c6e39026f1585dae1d1e0/` plus source/integration evidence for 5921d93 and 7685a85.
+FAILURE CATEGORY: none on final candidate; one recovery attempt fixed missing cumulative coverage and partial tool-call persistence.
+ATTEMPTS: source implementation 1 scoped repair; cumulative recovery 1 of 3 attempts
+NEXT ACTION: Start IL-P3-CHAT and IL-P3-GRAFANA as separate scoped tasks; Phase 4 UI/security and Phase 5 eval/demo/release remain incomplete.
+LAST MEANINGFUL PROGRESS: 2026-11-30 Phase 3 LLM deadline and cumulative partial failure accounting fully verified and integrated.
+
+TASK: IL-P3-CHAT / IL-P3-GRAFANA
+AGENT: chat_grafana_architect (COMPLETED)
+PREVIOUS STATE: TODO
+NEW STATE: READY FOR PLANNING/IMPLEMENTATION
+CANDIDATE SHA: none; base `2a13c746f1629b80844c6e39026f1585dae1d1e0`
+VERIFICATION: Separate architecture criteria recorded in top-level progress and engineering roadmap. Chat needs real authorized HTTP streaming/cancel/reconnect and finding evidence citations; Grafana requires deployment-configured safe discovery/links, workspace auth and SSRF bounds.
+FAILURE CATEGORY: none
+ATTEMPTS: 0
+NEXT ACTION: Select these SHOULD tasks in dependency order; do not combine their implementation scopes.
+LAST MEANINGFUL PROGRESS: 2026-11-30 P3 LLM prerequisite complete.
+
+TASK: ORCH-STATE-DB-MIGRATION
+AGENT: state_migration_architect (COMPLETED)
+PREVIOUS STATE: READY
+NEW STATE: PLANNED; implementation-ready, separate from exhausted ORCH-STATE
+CANDIDATE SHA: none; planned base `165fc04be7ddfdcf058e3ce190378c0094c194be`
+VERIFICATION: Architect confirmed there is no SQLite database in state directory; prior orchestrator branch contains rejected ancestry and cannot be merged wholesale. Acceptance includes byte-for-byte task/PROGRESS backups + hashes, idempotent import of task/candidate/rejection/repair/evidence history, graph/state/budget/Git/evidence validation, transactional transitions, crash-recoverable JSON/PROGRESS exports, CLI import/export/validate/graph, and tests for rollback/roundtrip/cycle/invalid-transition. Native durable handle API remains a separate external ORCH blocker.
+FAILURE CATEGORY: none; planning
+ATTEMPTS: 0; new distinct task local repair budget 2, ORCH-STATE repair count remains exhausted at 3
+NEXT ACTION: After P5 integration evidence is durable, implement in clean worktree from SHA 165fc04 and independently verify before switching authority.
+LAST MEANINGFUL PROGRESS: 2026-11-30 SQLite migration scope and recoverability criteria approved by architect.
+
+TASK: IL-P5-RETRIEVAL-EVAL
+AGENT: p5_retrieval_eval_implementer; independent source/integration testers and reviewers
+PREVIOUS STATE: READY
+NEW STATE: COMPLETED AND INTEGRATED
+CANDIDATE SHA: 165fc04be7ddfdcf058e3ce190378c0094c194be on `feat/p5-retrieval-integration` and `feat/phase2-planning`
+VERIFICATION: Independent source and integration reviewers APPROVED. Full integrated gate exit 0: 64 unit tests, 22 PostgreSQL integrations, frontend and Compose, Playwright E2E, workflow docs. Independent PostgreSQL+pgvector benchmark exit 0 and generated a separate result artifact. Measured Recall@5 lexical 0.1, vector 0.9, hybrid 0.9; no fusion benefit is claimed. Evidence under `docs/engineering/evidence/IL-P5-RETRIEVAL-EVAL/` and `IL-P5-RETRIEVAL-INTEGRATION/165fc04be7ddfdcf058e3ce190378c0094c194be/`.
+FAILURE CATEGORY: none
+ATTEMPTS: 0 repairs
+NEXT ACTION: Implement IL-P5-INVESTIGATION-EVAL and separate Phase 3 chat/Grafana tasks; then Phase 4 UI/security, roles/dashboard, P5 demo and release docs.
+LAST MEANINGFUL PROGRESS: 2026-11-30 P5 retrieval benchmark fully verified and integrated.
+
+TASK: IL-P5-INVESTIGATION-EVAL
+AGENT: p5_evals_architect (COMPLETED)
+PREVIOUS STATE: PENDING
+NEW STATE: READY
+CANDIDATE SHA: none; base `165fc04be7ddfdcf058e3ce190378c0094c194be`
+VERIFICATION: Architect decomposed deterministic investigation evaluation separate from retrieval; acceptance includes fixed fixtures for citation validity, unsupported claims and insufficient-evidence handling; external LLM scoring remains optional and outside CI.
+FAILURE CATEGORY: none
+ATTEMPTS: 0
+NEXT ACTION: Implement as focused test/evaluation artifacts and repeatable command without external model credentials.
+LAST MEANINGFUL PROGRESS: 2026-11-30 retrieval dependency completed.

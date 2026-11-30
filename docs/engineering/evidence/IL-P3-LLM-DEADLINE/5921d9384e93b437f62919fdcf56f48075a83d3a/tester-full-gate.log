@@ -1,0 +1,628 @@
+candidate_sha=5921d9384e93b437f62919fdcf56f48075a83d3a
+started_at_utc=2026-11-30 21:01:56 UTC
+command=PATH=/tmp/incidentlens-verify-bin:$PATH COMPOSE_PROJECT_NAME=incidentlens-llm-deadline-gate INCIDENTLENS_DB_PORT=15543 INCIDENTLENS_API_PORT=18080 INCIDENTLENS_FRONTEND_PORT=15183 INCIDENTLENS_E2E_DB_PORT=15543 INCIDENTLENS_E2E_API_PORT=18080 INCIDENTLENS_E2E_FRONTEND_PORT=15183 timeout 1200 ./scripts/verify.sh
+compose_safety=isolated project enforced by /tmp wrapper; down --volumes converted to down to preserve volumes
+46 files already formatted
+All checks passed!
+Success: no issues found in 27 source files
+...........................................................              [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-73' coro=<test_real_read_timeout_is_enforced.<locals>.handle() running at /tmp/incidentlens-p3-llm/tests/test_providers.py:224> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+59 passed in 2.49s
+INCIDENTLENS_DB_PORT=15543 docker compose up -d db
+ Network incidentlens-llm-deadline-gate_default Creating
+ Volume incidentlens-llm-deadline-gate_postgres_data Creating
+ Volume incidentlens-llm-deadline-gate_postgres_data Creating
+ Network incidentlens-llm-deadline-gate_default Creating
+ Volume incidentlens-llm-deadline-gate_postgres_data Created
+ Volume incidentlens-llm-deadline-gate_postgres_data Created
+ Network incidentlens-llm-deadline-gate_default Created
+ Network incidentlens-llm-deadline-gate_default Created
+ Container incidentlens-llm-deadline-gate-db-1 Creating
+ Container incidentlens-llm-deadline-gate-db-1 Created
+ Container incidentlens-llm-deadline-gate-db-1 Starting
+ Container incidentlens-llm-deadline-gate-db-1 Started
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Image incidentlens-llm-deadline-gate-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 542B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 1.7s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 4.86kB done
+#6 DONE 0.0s
+
+#7 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#7 CACHED
+
+#8 [4/7] COPY pyproject.toml uv.lock* ./
+#8 CACHED
+
+#9 [2/7] WORKDIR /app
+#9 CACHED
+
+#10 [5/7] RUN uv sync --no-dev --no-install-project
+#10 CACHED
+
+#11 [6/7] COPY backend ./backend
+#11 CACHED
+
+#12 [7/7] WORKDIR /app/backend
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 writing image sha256:7e6ac3b6d9caeba2ae456551905b0639c4303d9bd836df05a9befffd911b65dc 0.1s done
+#13 naming to docker.io/library/incidentlens-llm-deadline-gate-api
+#13 naming to docker.io/library/incidentlens-llm-deadline-gate-api done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image incidentlens-llm-deadline-gate-api Built
+ Container incidentlens-llm-deadline-gate-api-run-b3f71adfa31c Creating
+ Container incidentlens-llm-deadline-gate-api-run-b3f71adfa31c Created
+TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:[REDACTED]@localhost:15543/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+.....................                                                    [100%]
+21 passed in 18.29s
+ Image incidentlens-llm-deadline-gate-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 30B
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 57.63kB 0.0s done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:6e1e6653db177c8be767f099f3c9b89608544532e993a0b5fbdde880e58b7bb3 done
+#12 naming to docker.io/library/incidentlens-llm-deadline-gate-frontend done
+#12 DONE 0.2s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.1s
+ Image incidentlens-llm-deadline-gate-frontend Built
+ Container incidentlens-llm-deadline-gate-frontend-run-4ff89011c720 Creating
+ Container incidentlens-llm-deadline-gate-frontend-run-4ff89011c720 Created
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.1s
+ Image incidentlens-llm-deadline-gate-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 656B 0.0s done
+#6 DONE 0.0s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [5/6] RUN pnpm install --frozen-lockfile
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:6e1e6653db177c8be767f099f3c9b89608544532e993a0b5fbdde880e58b7bb3 done
+#12 naming to docker.io/library/incidentlens-llm-deadline-gate-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.1s
+ Image incidentlens-llm-deadline-gate-frontend Built
+ Container incidentlens-llm-deadline-gate-frontend-run-4f04a4da0345 Creating
+ Container incidentlens-llm-deadline-gate-frontend-run-4f04a4da0345 Created
+
+> incidentlens-frontend@0.1.0 lint /app
+> eslint src --max-warnings=0
+
+ Image incidentlens-llm-deadline-gate-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 656B done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:6e1e6653db177c8be767f099f3c9b89608544532e993a0b5fbdde880e58b7bb3 done
+#12 naming to docker.io/library/incidentlens-llm-deadline-gate-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.1s
+ Image incidentlens-llm-deadline-gate-frontend Built
+ Container incidentlens-llm-deadline-gate-frontend-run-cd2f7b149b22 Creating
+ Container incidentlens-llm-deadline-gate-frontend-run-cd2f7b149b22 Created
+
+> incidentlens-frontend@0.1.0 test /app
+> tsc -b --pretty false
+
+ Image incidentlens-llm-deadline-gate-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B 0.0s done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 656B 0.0s done
+#6 DONE 0.0s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [5/6] RUN pnpm install --frozen-lockfile
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [3/6] RUN corepack enable
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:6e1e6653db177c8be767f099f3c9b89608544532e993a0b5fbdde880e58b7bb3 done
+#12 naming to docker.io/library/incidentlens-llm-deadline-gate-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-llm-deadline-gate-frontend Built
+ Container incidentlens-llm-deadline-gate-frontend-run-889dccbc120e Creating
+ Container incidentlens-llm-deadline-gate-frontend-run-889dccbc120e Created
+
+> incidentlens-frontend@0.1.0 build /app
+> tsc -b && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.16 kB │ gzip:  0.14 kB
+dist/assets/index-z29vFJnB.css    1.02 kB │ gzip:  0.51 kB
+dist/assets/index-T7l0_WBN.js   222.53 kB │ gzip: 69.79 kB
+
+✓ built in 413ms
+ Image incidentlens-llm-deadline-gate-api Building
+ Image incidentlens-llm-deadline-gate-worker Building
+ Image incidentlens-llm-deadline-gate-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.49kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [api internal] load build definition from Dockerfile
+#4 transferring dockerfile: 358B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load .dockerignore
+#5 transferring context: 232B done
+#5 DONE 0.0s
+
+#6 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#6 DONE 0.0s
+
+#7 [frontend internal] load build context
+#7 transferring context: 656B done
+#7 DONE 0.0s
+
+#8 [frontend 3/6] RUN corepack enable
+#8 CACHED
+
+#9 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [frontend 2/6] WORKDIR /app
+#10 CACHED
+
+#11 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#11 CACHED
+
+#12 [frontend 6/6] COPY frontend ./
+#12 CACHED
+
+#13 [frontend] exporting to image
+#13 exporting layers
+#13 exporting layers done
+#13 writing image sha256:6e1e6653db177c8be767f099f3c9b89608544532e993a0b5fbdde880e58b7bb3 done
+#13 naming to docker.io/library/incidentlens-llm-deadline-gate-frontend done
+#13 DONE 0.0s
+
+#14 [api internal] load metadata for docker.io/library/python:3.11-slim
+#14 ...
+
+#15 [frontend] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#14 [api internal] load metadata for docker.io/library/python:3.11-slim
+#14 DONE 0.7s
+
+#5 [api internal] load .dockerignore
+#5 CACHED
+
+#16 [api 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#16 DONE 0.0s
+
+#17 [worker internal] load build context
+#17 transferring context: 417.75kB 0.1s done
+#17 DONE 0.1s
+
+#18 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#18 CACHED
+
+#19 [api 5/7] RUN uv sync --no-dev --no-install-project
+#19 CACHED
+
+#20 [api 2/7] WORKDIR /app
+#20 CACHED
+
+#21 [api 6/7] COPY backend ./backend
+#21 CACHED
+
+#22 [api 4/7] COPY pyproject.toml uv.lock* ./
+#22 CACHED
+
+#23 [api 7/7] WORKDIR /app/backend
+#23 CACHED
+
+#18 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#18 CACHED
+
+#20 [worker 2/7] WORKDIR /app
+#20 CACHED
+
+#22 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#22 CACHED
+
+#19 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#19 CACHED
+
+#21 [worker 6/7] COPY backend ./backend
+#21 CACHED
+
+#24 [api] exporting to image
+#24 exporting layers done
+#24 writing image sha256:7e6ac3b6d9caeba2ae456551905b0639c4303d9bd836df05a9befffd911b65dc done
+#24 naming to docker.io/library/incidentlens-llm-deadline-gate-api done
+#24 DONE 0.0s
+
+#25 [worker] exporting to image
+#25 exporting layers done
+#25 writing image sha256:50b2f112f370a114125c8fcda2389ce432d2079078d0c382455791bfbbc5cc12 done
+#25 naming to docker.io/library/incidentlens-llm-deadline-gate-worker 0.0s done
+#25 DONE 0.0s
+
+#26 [worker] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image incidentlens-llm-deadline-gate-worker Built
+ Image incidentlens-llm-deadline-gate-frontend Built
+ Image incidentlens-llm-deadline-gate-api Built
+ Image incidentlens-llm-deadline-gate-e2e Building
+ Image incidentlens-llm-deadline-gate-api Building
+ Image incidentlens-llm-deadline-gate-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.48kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B done
+#3 DONE 0.0s
+
+#4 [e2e internal] load build definition from e2e.Dockerfile
+#4 transferring dockerfile: 386B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.0s
+
+#7 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#7 DONE 0.0s
+
+#8 [frontend internal] load build context
+#8 transferring context: 57.63kB 0.0s done
+#8 DONE 0.0s
+
+#9 [frontend 3/6] RUN corepack enable
+#9 CACHED
+
+#10 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#11 CACHED
+
+#12 [frontend 2/6] WORKDIR /app
+#12 CACHED
+
+#13 [frontend 6/6] COPY frontend ./
+#13 CACHED
+
+#14 [frontend] exporting to image
+#14 exporting layers done
+#14 writing image sha256:6e1e6653db177c8be767f099f3c9b89608544532e993a0b5fbdde880e58b7bb3
+#14 writing image sha256:6e1e6653db177c8be767f099f3c9b89608544532e993a0b5fbdde880e58b7bb3 done
+#14 naming to docker.io/library/incidentlens-llm-deadline-gate-frontend done
+#14 DONE 0.1s
+
+#15 [api internal] load metadata for docker.io/library/python:3.11-slim
+#15 DONE 0.2s
+
+#16 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#16 ...
+
+#6 [api internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.0s
+
+#17 [api 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#17 DONE 0.0s
+
+#18 [frontend] resolving provenance for metadata file
+#18 DONE 0.0s
+
+#19 [api internal] load build context
+#19 transferring context: 417.75kB 0.0s done
+#19 DONE 0.1s
+
+#20 [api 2/7] WORKDIR /app
+#20 CACHED
+
+#21 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#21 CACHED
+
+#22 [api 4/7] COPY pyproject.toml uv.lock* ./
+#22 CACHED
+
+#23 [api 6/7] COPY backend ./backend
+#23 CACHED
+
+#24 [api 5/7] RUN uv sync --no-dev --no-install-project
+#24 CACHED
+
+#25 [api 7/7] WORKDIR /app/backend
+#25 CACHED
+
+#26 [api] exporting to image
+#26 exporting layers done
+#26 writing image sha256:7e6ac3b6d9caeba2ae456551905b0639c4303d9bd836df05a9befffd911b65dc done
+#26 naming to docker.io/library/incidentlens-llm-deadline-gate-api done
+#26 DONE 0.0s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.0s
+
+#16 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#16 DONE 2.9s
+
+#6 [e2e internal] load .dockerignore
+#6 CACHED
+
+#28 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#28 DONE 0.0s
+
+#29 [e2e internal] load build context
+#29 transferring context: 57.63kB 0.0s done
+#29 DONE 0.0s
+
+#30 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#30 CACHED
+
+#31 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#31 CACHED
+
+#32 [e2e 2/5] WORKDIR /app/frontend
+#32 CACHED
+
+#33 [e2e 5/5] COPY frontend ./
+#33 CACHED
+
+#34 [e2e] exporting to image
+#34 exporting layers done
+#34 writing image sha256:a37028acbfff4284168272278c79c9944075465c765a662e2bfedebf4bc2fafd done
+#34 naming to docker.io/library/incidentlens-llm-deadline-gate-e2e done
+#34 DONE 0.0s
+
+#35 [e2e] resolving provenance for metadata file
+#35 DONE 0.0s
+ Image incidentlens-llm-deadline-gate-api Built
+ Image incidentlens-llm-deadline-gate-frontend Built
+ Image incidentlens-llm-deadline-gate-e2e Built
+ Container incidentlens-llm-deadline-gate-db-1 Running
+ Container incidentlens-llm-deadline-gate-api-1 Creating
+ Container incidentlens-llm-deadline-gate-api-1 Created
+ Container incidentlens-llm-deadline-gate-frontend-1 Creating
+ Container incidentlens-llm-deadline-gate-frontend-1 Created
+ Container incidentlens-llm-deadline-gate-e2e-1 Creating
+ Container incidentlens-llm-deadline-gate-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-llm-deadline-gate-db-1 Waiting
+ Container incidentlens-llm-deadline-gate-db-1 Healthy
+ Container incidentlens-llm-deadline-gate-api-1 Starting
+ Container incidentlens-llm-deadline-gate-api-1 Started
+ Container incidentlens-llm-deadline-gate-frontend-1 Starting
+ Container incidentlens-llm-deadline-gate-frontend-1 Started
+ Container incidentlens-llm-deadline-gate-e2e-1 Starting
+ Container incidentlens-llm-deadline-gate-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 1 test using 1 worker
+e2e-1  |
+e2e-1  | [1A[2K[1/1] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K  1 passed (4.3s)
+
+[Ke2e-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-llm-deadline-gate-e2e-1 Stopping
+ Container incidentlens-llm-deadline-gate-e2e-1 Stopped
+ Container incidentlens-llm-deadline-gate-e2e-1 Stopping
+ Container incidentlens-llm-deadline-gate-e2e-1 Stopped
+ Container incidentlens-llm-deadline-gate-e2e-1 Removing
+ Container incidentlens-llm-deadline-gate-e2e-1 Removed
+ Container incidentlens-llm-deadline-gate-frontend-1 Stopping
+ Container incidentlens-llm-deadline-gate-frontend-1 Stopped
+ Container incidentlens-llm-deadline-gate-frontend-1 Removing
+ Container incidentlens-llm-deadline-gate-frontend-1 Removed
+ Container incidentlens-llm-deadline-gate-api-1 Stopping
+ Container incidentlens-llm-deadline-gate-api-1 Stopped
+ Container incidentlens-llm-deadline-gate-api-1 Removing
+ Container incidentlens-llm-deadline-gate-api-1 Removed
+ Container incidentlens-llm-deadline-gate-db-1 Stopping
+ Container incidentlens-llm-deadline-gate-db-1 Stopped
+ Container incidentlens-llm-deadline-gate-db-1 Removing
+ Container incidentlens-llm-deadline-gate-db-1 Removed
+ Network incidentlens-llm-deadline-gate_default Removing
+ Network incidentlens-llm-deadline-gate_default Removed
+agent workflow documents: valid
+exit_code=0
+finished_at_utc=2026-11-30 21:03:42 UTC
+
+Evidence handling note: credential-like values in local test connection/config lines were redacted; command outcomes and test output are unchanged.
+
+Evidence handling note: trailing terminal whitespace from captured Compose output was removed for Git hygiene; test results and exit codes are unchanged.
