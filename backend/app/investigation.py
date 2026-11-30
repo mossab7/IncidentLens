@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Protocol
@@ -154,7 +155,7 @@ class DeterministicDecisionProvider:
         )
 
 
-async def run_investigation(
+async def _run_investigation_with_provider(
     session: AsyncSession,
     settings: Settings,
     workspace_id: UUID,
@@ -219,6 +220,28 @@ async def run_investigation(
     evidence = [item for item, _ in results]
     finding = provider.finding(evidence)
     return evidence, finding, len(results)
+
+
+async def run_investigation(
+    session: AsyncSession,
+    settings: Settings,
+    workspace_id: UUID,
+    investigation_id: UUID,
+    title: str,
+    labels: dict[str, str],
+    decision_provider: DecisionProvider | None = None,
+) -> tuple[list[Evidence], Finding, int]:
+    """Run all model and tool work under one wall-clock investigation deadline."""
+    async with asyncio.timeout(settings.max_investigation_seconds):
+        return await _run_investigation_with_provider(
+            session,
+            settings,
+            workspace_id,
+            investigation_id,
+            title,
+            labels,
+            decision_provider,
+        )
 
 
 def json_dumps(value: object) -> str:

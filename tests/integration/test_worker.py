@@ -227,3 +227,59 @@ async def test_configured_decision_failure_does_not_fall_back(
         assert result is not None and result.status == "failed"
         assert result.finding is None
         assert result.tool_calls == 0
+
+
+async def test_slow_decision_provider_hits_investigation_deadline(
+    session_factory: async_sessionmaker[AsyncSession], monkeypatch: MonkeyPatch
+) -> None:
+    import asyncio
+
+    from app import worker
+    from app.config import Settings
+    from app.providers.decision import DecisionHttpClient
+
+    monkeypatch.setattr(worker, "SessionLocal", session_factory)
+    monkeypatch.setattr(
+        worker,
+        "get_settings",
+        lambda: Settings(
+            decision_provider_mode="openai_compatible",
+            decision_endpoint_url="https://llm.example.test",
+            decision_model="integration-model",
+            max_investigation_seconds=0.05,
+        ),
+    )
+
+    async def wait_forever(_: DecisionHttpClient, __: Settings, ___: str) -> None:
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(DecisionHttpClient, "decide", wait_forever)
+    async with session_factory() as session:
+        workspace = Workspace(slug="llm-timeout")
+        session.add(workspace)
+        await session.flush()
+        incident = Incident(workspace_id=workspace.id, title="slow configured decision")
+        session.add(incident)
+        await session.flush()
+        investigation = Investigation(workspace_id=workspace.id, incident_id=incident.id)
+        session.add(investigation)
+        await session.commit()
+
+    assert await process_one() is True
+    async with session_factory() as session:
+        result = await session.get(Investigation, investigation.id)
+        assert result is not None and result.status == "failed"
+        assert result.finding is None
+        assert result.tool_calls == 0
+        events = list(
+            (
+                await session.scalars(
+                    select(InvestigationEvent).where(
+                        InvestigationEvent.investigation_id == investigation.id
+                    )
+                )
+            ).all()
+        )
+        failed = [event for event in events if event.kind == "failed"]
+        assert len(failed) == 1
+        assert failed[0].data == {"reason": "investigation_execution_failed"}
