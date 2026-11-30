@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:23:00Z",
+  "updated_at": "2026-11-30T23:27:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -484,16 +484,16 @@
       "id": "IL-P3-CHAT",
       "title": "Workspace-safe streaming investigation chat",
       "priority": "P2",
-      "state": "DECOMPOSING",
+      "state": "INTEGRATING",
       "dependencies": [
         "IL-P3-LLM"
       ],
       "base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
-      "candidate_commit": "467e3ba74b80c8eb205ea457760244a35b1af35e",
+      "candidate_commit": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
       "repair_count": 3,
       "blockers": [],
-      "next_action": "Complete child recovery IL-P3-CHAT-LEASE-FENCING with independent gates, cleanly reconstruct chat diff onto accepted integration head, rerun full original chat acceptance, then fresh exact-SHA gates.",
-      "assigned_agent": "p3chat_lease_architect (recovery decomposition); exact-SHA tester still running",
+      "next_action": "Transplant the approved clean diff onto the current integration branch HEAD, then run full Phase 3 chat gate and fresh independent tester/reviewer on resulting exact SHA before marking parent complete.",
+      "assigned_agent": "supervisor integration; fresh exact integrated-candidate tester/reviewer pending",
       "execution_budget_seconds": 1800,
       "repair_budget": 3,
       "current_base_commit": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
@@ -543,11 +543,12 @@
         }
       ],
       "verification": {
-        "status": "TESTER_PASS_REVIEWER_REJECTED",
-        "candidate_sha": "467e3ba74b80c8eb205ea457760244a35b1af35e",
-        "tester": "9 chat unit + 7 PostgreSQL HTTP integration; Ruff, mypy, frontend lint/type/build; Compose Playwright 2/2; diff check passed.",
-        "reviewer": "REJECTED high: stale worker can finalize after reclaim without claim fencing.",
-        "evidence": "docs/engineering/evidence/IL-P3-CHAT/467e3ba74b80c8eb205ea457760244a35b1af35e/"
+        "status": "RECOVERY_CHILD_APPROVED_INTEGRATED_CANDIDATE_GATE_PENDING",
+        "child_candidate_sha": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
+        "source_full_gate": "PASS exact SHA",
+        "source_review": "APPROVED exact SHA",
+        "current_integration_head": "0d35f4f",
+        "next_gate": "Reconstruct onto current HEAD and rerun full verification plus fresh review."
       },
       "candidate_history": [
         {
@@ -814,7 +815,7 @@
       "id": "IL-P3-CHAT-LEASE-FENCING",
       "title": "Fence stale chat workers after lease reclaim",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "APPROVED",
       "dependencies": [],
       "recovery_parent": "IL-P3-CHAT",
       "recovery_depth": 1,
@@ -822,7 +823,7 @@
       "candidate_commit": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
       "repair_count": 0,
       "repair_budget": 2,
-      "assigned_agent": "chat_fencing_clean_tester (TESTING); chat_fencing_clean_reviewer (COMPLETED, APPROVED)",
+      "assigned_agent": "chat_fencing_clean_tester (COMPLETED, PASS); chat_fencing_clean_reviewer (COMPLETED, APPROVED)",
       "acceptance_criteria": [
         "Persist a monotonically increasing claim generation/version or opaque token on chat turns; rotate it atomically on each new claim/reclaim and return it to the worker.",
         "Every success/failure finalizer conditionally updates by turn/workspace/status/current claim token; only a matching claim may persist answer/status/events in that same transaction.",
@@ -857,14 +858,13 @@
         "clean lineage reconstruction"
       ],
       "execution_budget_seconds": 1800,
-      "next_action": "Run fresh full chat verification against clean exact candidate 4f80e76 and obtain independent review; integrate only if both approve.",
+      "next_action": "Preserve approved clean candidate; parent chat task now enters integration checkpoint and needs fresh gates on resulting commit.",
       "verification": {
-        "status": "IMPLEMENTER_PASS_SOURCE_CANDIDATE_CLEAN_TRANSPLANT_PENDING",
-        "source_candidate_sha": "0b847158bac61a07875a4cca8157320b1960556e",
-        "clean_candidate_sha": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
-        "source_implementer": "11 focused PostgreSQL chat+migration integration tests passed; 86 unit tests passed; Ruff, mypy, diff check passed.",
-        "clean_candidate": "Reconstructed combined chat feature+fencing patch onto current accepted head dbb51ba; parent is dbb51bac181a8a2bd379a4112d19092738e4864d; rejected 467e3ba and bb1e8a1 ancestry checks both false. Fresh exact-SHA full verification and reviewer pending.",
-        "reviewer": "APPROVED exact SHA 4f80e76; conditional finalizers and event transaction verified; no rejected ancestry."
+        "status": "PASS",
+        "candidate_sha": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
+        "tester": "PASS: timeout 1200 ./scripts/verify.sh exit 0 at 2026-11-30T23:25:59Z; 86 unit, 32 PostgreSQL integration, Ruff, mypy, frontend install/lint/type/build, Compose builds, 2 Playwright E2E, workflow docs.",
+        "reviewer": "APPROVED exact clean SHA; token fencing, stale-claim race tests, migration backfill/downgrade, citation buffering, workspace/replay checked.",
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT-LEASE-FENCING/4f80e767ae7358a15ee2b121c7836086b8dd64bb/"
       },
       "candidate_history": [
         {

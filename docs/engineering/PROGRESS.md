@@ -1118,3 +1118,25 @@ FAILURE CATEGORY: none
 ATTEMPTS: recovery child 1 of 2; parent ORCH migration remains incomplete; snapshot sibling BLOCKED at 2/2
 NEXT ACTION: Preserve approved child; do not integrate until the snapshot sibling has an authorized enforceable resolution and the combined parent gate passes. Continue independent product tasks.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:23 UTC exact tester and reviewer passed.
+
+TASK: IL-P3-CHAT-LEASE-FENCING
+AGENT: chat_fencing_clean_tester (COMPLETED, PASS); chat_fencing_clean_reviewer (COMPLETED, APPROVED); supervisor
+PREVIOUS STATE: TESTING
+NEW STATE: APPROVED
+CANDIDATE SHA: 4f80e767ae7358a15ee2b121c7836086b8dd64bb (clean base dbb51ba; rejected chat candidates are not ancestors; not yet integrated)
+VERIFICATION: Fresh exact-SHA full `timeout 1200 ./scripts/verify.sh` exit 0 at 2026-11-30T23:25:59Z: 86 unit, 32 PostgreSQL integration, Ruff, mypy, frontend install/lint/type/build, Compose builds, 2 Playwright journeys, agent workflow docs. Independent reviewer APPROVED claim generation/token fencing, both stale-worker races, migration backfill/downgrade, citation buffering, replay/workspace isolation. Earlier full-run failures from shared `db` aliases are recorded; corrected gate uses project-specific isolated networks and passes. All evidence under `docs/engineering/evidence/IL-P3-CHAT-LEASE-FENCING/4f80e767ae7358a15ee2b121c7836086b8dd64bb/`. Test-owned containers, volumes and networks were removed; no unrelated networks touched.
+FAILURE CATEGORY: none on approved child candidate; prior lease race resolved
+ATTEMPTS: child 0 of 2; parent repair count remains exhausted at 3/3 and is now integrating approved recovery
+NEXT ACTION: Transplant clean candidate onto current integration branch and rerun full gate with fresh exact-SHA review/test before completing parent chat task.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:27 UTC child gates pass and approval collected.
+
+TASK: IL-P3-CHAT
+AGENT: supervisor
+PREVIOUS STATE: DECOMPOSING
+NEW STATE: INTEGRATING
+CANDIDATE SHA: approved source 4f80e767ae7358a15ee2b121c7836086b8dd64bb; integrated SHA pending
+VERIFICATION: Recovery child passed independent full gate/review at exact SHA. Because current integration branch advanced with documentation commits after that candidate's base, the supervisor will reconstruct the approved patch on the latest integration HEAD and obtain fresh integrated-candidate evidence before completion.
+FAILURE CATEGORY: resolved lease ownership defect; integrated gate pending
+ATTEMPTS: 3 of 3 parent repairs exhausted; no reset
+NEXT ACTION: Clean transplant to current `feat/phase2-planning` HEAD, exact integrated candidate full verify and reviewer approval.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:27 UTC parent advanced to integration.
