@@ -953,3 +953,14 @@ FAILURE CATEGORY: concurrency/lease ownership architecture defect
 ATTEMPTS: 3 of 3 implementation repairs exhausted; no reset
 NEXT ACTION: Collect exact-SHA tester result; decompose separate claim-fencing recovery child with per-claim token/version and deterministic reclaim/finalize race test; preserve all verified chat code; no integration.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:06 UTC reviewer rejection recorded and architecture diagnosis dispatched.
+
+TASK: IL-P3-CHAT
+AGENT: p3chat_lease_architect (COMPLETED, recovery decomposition); exact-SHA tester still running
+PREVIOUS STATE: DIAGNOSING
+NEW STATE: DECOMPOSING (parent repair budget exhausted)
+CANDIDATE SHA: 467e3ba74b80c8eb205ea457760244a35b1af35e remains REJECTED and unmerged
+VERIFICATION: Architect isolated the defect to timestamp-only leases and unfenced finalizers. Recovery child `IL-P3-CHAT-LEASE-FENCING` is defined with its own 2-repair budget: rotate durable claim token/version on every claim/reclaim; make every finalizer conditional on current token and atomically persist answer/events; prove in real PostgreSQL barrier races that a reclaimed stale worker emits no state/events; preserve citation buffering, HTTP replay, idempotency and migration lifecycle. New child uses the rejected candidate only as an isolated source base; final candidate must be reconstructed on accepted integration base without rejected ancestry and freshly gated.
+FAILURE CATEGORY: concurrency/lease ownership architecture defect
+ATTEMPTS: parent 3/3 exhausted; distinct recovery child 0/2; no reset
+NEXT ACTION: Dispatch child implementer after current exact-SHA verification capacity frees; preserve all verified work.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:08 UTC architecture decomposition persisted.

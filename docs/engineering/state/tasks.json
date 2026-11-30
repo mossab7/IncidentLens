@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T23:06:00Z",
+  "updated_at": "2026-11-30T23:08:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -484,7 +484,7 @@
       "id": "IL-P3-CHAT",
       "title": "Workspace-safe streaming investigation chat",
       "priority": "P2",
-      "state": "DIAGNOSING",
+      "state": "DECOMPOSING",
       "dependencies": [
         "IL-P3-LLM"
       ],
@@ -492,7 +492,7 @@
       "candidate_commit": "467e3ba74b80c8eb205ea457760244a35b1af35e",
       "repair_count": 3,
       "blockers": [],
-      "next_action": "Collect tester result; architect a separate lease-fencing recovery child with conditional claim-token finalization and deterministic reclaim race test. Parent repair budget remains exhausted at 3/3.",
+      "next_action": "Complete child recovery IL-P3-CHAT-LEASE-FENCING with independent gates, cleanly reconstruct chat diff onto accepted integration head, rerun full original chat acceptance, then fresh exact-SHA gates.",
       "assigned_agent": "p3chat_lease_architect (recovery decomposition); exact-SHA tester still running",
       "execution_budget_seconds": 1800,
       "repair_budget": 3,
@@ -578,7 +578,11 @@
         "40a252052c4f5126afa85b1a1f83d166796e0f7b",
         "bb1e8a177928390ccbad9e8ef362026b34b03d30",
         "467e3ba74b80c8eb205ea457760244a35b1af35e"
-      ]
+      ],
+      "recovery_children": [
+        "IL-P3-CHAT-LEASE-FENCING"
+      ],
+      "recovery_depth": 1
     },
     {
       "id": "IL-P3-GRAFANA",
@@ -748,6 +752,55 @@
       ],
       "assigned_agent": null,
       "next_action": "Wait for independently approved ORCH-STATE-SNAPSHOT-RECOVERY, then implement in a fresh worktree from that exact approved SHA."
+    },
+    {
+      "id": "IL-P3-CHAT-LEASE-FENCING",
+      "title": "Fence stale chat workers after lease reclaim",
+      "priority": "P1",
+      "state": "READY",
+      "dependencies": [],
+      "recovery_parent": "IL-P3-CHAT",
+      "recovery_depth": 1,
+      "base_commit": "467e3ba74b80c8eb205ea457760244a35b1af35e",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 2,
+      "assigned_agent": "none; architect accepted design",
+      "acceptance_criteria": [
+        "Persist a monotonically increasing claim generation/version or opaque token on chat turns; rotate it atomically on each new claim/reclaim and return it to the worker.",
+        "Every success/failure finalizer conditionally updates by turn/workspace/status/current claim token; only a matching claim may persist answer/status/events in that same transaction.",
+        "A stale worker whose token was replaced makes no row changes and emits no delta or terminal events after reclaim.",
+        "Real-PostgreSQL barrier race: claimant A blocks, B reclaims and finalizes, A resumes; B result remains and no stale or duplicate event stream exists. Cover A finishing after B claims but before B finalizes.",
+        "Current claim finalizes exactly once with ordered buffered delta events and one terminal event; preserve validation-before-publication.",
+        "Migration lifecycle upgrade/downgrade/backfill for new fencing field is verified.",
+        "Existing HTTP replay, workspace isolation, idempotency, stale crash recovery, and citation buffering tests remain passing.",
+        "Fresh independent tester/reviewer pass exact recovery SHA; final integration candidate is reconstructed onto accepted integration base with no rejected candidate ancestry and reruns full chat gate."
+      ],
+      "verification_commands": [
+        "PYTHONPATH=backend uv run pytest tests/integration/test_chat_http.py -q",
+        "PYTHONPATH=backend uv run pytest tests/integration/test_migration_lifecycle.py -q",
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "uv run pytest",
+        "make test-integration",
+        "timeout 1200 ./scripts/verify.sh (isolated Compose project/ports)"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "disposable real PostgreSQL",
+        "isolated Compose project, ports, database and test fixtures"
+      ],
+      "expected_artifacts": [
+        "durable claim fencing field/token",
+        "conditional ownership finalizers",
+        "deterministic real-PostgreSQL concurrent reclaim race tests",
+        "migration lifecycle coverage",
+        "fresh independent evidence",
+        "clean lineage reconstruction"
+      ],
+      "execution_budget_seconds": 1800,
+      "next_action": "After active verification jobs free capacity, implement durable claim-token fencing and real-PostgreSQL stale-claimant race tests in an isolated recovery worktree; do not merge rejected 467e3ba ancestry."
     }
   ]
 }
