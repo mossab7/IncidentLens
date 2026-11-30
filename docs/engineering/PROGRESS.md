@@ -1030,3 +1030,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0 of 2 child budget; parent 3/3 exhausted
 NEXT ACTION: Run PostgreSQL reclaim/finalizer race, migration upgrade/backfill/downgrade, chat integration and unit tests; commit once passing.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:12 UTC static checks completed and isolated database ready.
+
+TASK: ORCH-STATE-CANDIDATE-HISTORY-VALIDATION
+AGENT: orchestrator_state_migration_implementer (COMPLETED, candidate committed); independent tester/reviewer dispatched
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: a5b5bebd496e4c08c82953a5625a018df8d0e946 (direct parent clean base 5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00; no rejected ancestry)
+VERIFICATION: Implementer: focused suite 27 passed; Ruff check/format, diff check, and disposable repository snapshot import passed. Required `sha`, semantic `base`, all `*_sha` and `*_commit` fields recursively resolve as full direct Git commits; PROGRESS-derived short IDs resolve before history persistence; invalid entries do not create backup or mutate existing database authority/task rows. Only `scripts/engineering_state.py` and `tests/test_engineering_state.py` changed. Fresh exact-SHA independent gates pending.
+FAILURE CATEGORY: none
+ATTEMPTS: 0 of 2 recovery-child budget; snapshot recovery sibling remains BLOCKED at 2/2
+NEXT ACTION: Collect fresh tester and reviewer results; no integration until both approve.
+LAST MEANINGFUL PROGRESS: 2026-11-30 23:14 UTC exact candidate committed cleanly.
