@@ -15,6 +15,14 @@ class Settings(BaseSettings):
     investigation_poll_seconds: float = 1.0
     max_investigation_seconds: int = 60
     max_tool_calls: int = 8
+    prometheus_url: str = ""
+    prometheus_allowed_cidrs: str = ""
+    loki_url: str = ""
+    loki_allowed_cidrs: str = ""
+
+    @staticmethod
+    def cidr_list(value: str) -> tuple[str, ...]:
+        return tuple(item.strip() for item in value.split(",") if item.strip())
 
     @staticmethod
     def token_map(value: str) -> dict[str, str]:

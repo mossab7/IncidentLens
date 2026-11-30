@@ -1,13 +1,7 @@
 from datetime import UTC, datetime
-from typing import Any, Protocol
+from typing import Any
 
-
-class TelemetryProvider(Protocol):
-    """Authorized telemetry capability used by the investigation service."""
-
-    name: str
-
-    async def query_metrics(self, labels: dict[str, str]) -> dict[str, Any]: ...
+from app.providers.contracts import TelemetryProvider
 
 
 class FakeTelemetryProvider:

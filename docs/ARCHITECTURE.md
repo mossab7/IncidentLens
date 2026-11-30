@@ -31,3 +31,19 @@ replayable server-sent events.
 Validation rules: all evidence references must resolve in `evidence`; conclusions without
 evidence are marked `insufficient_evidence`; recommendations are advisory; untrusted text
 is evidence only and cannot alter tool policy or instructions.
+
+## Telemetry provider security boundary
+
+Prometheus and Loki endpoints are deployment configuration, never alert labels or user input.
+Providers accept only HTTP(S) base URLs without embedded credentials, query strings, fragments,
+or traversal segments. DNS is resolved for every request and every returned address must be
+globally routable or fall within an explicitly configured CIDR. The validated address is pinned
+for the socket connection while preserving the configured hostname for HTTP Host and TLS SNI,
+preventing a second DNS lookup from bypassing validation. Internal Compose endpoints therefore
+require an explicit private-network CIDR allowlist. Redirects are disabled. GET timeouts, retries,
+response bytes, label counts, log range, and result counts are bounded. Errors are normalized and
+do not include upstream response bodies or transport internals.
+
+Set `PROMETHEUS_URL` / `LOKI_URL` and, for intentionally private networks,
+`PROMETHEUS_ALLOWED_CIDRS` / `LOKI_ALLOWED_CIDRS` as comma-separated CIDRs. Empty CIDR settings
+allow only globally routable provider addresses. TLS certificate verification cannot be disabled.
