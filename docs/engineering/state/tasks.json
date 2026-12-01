@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:15:00Z",
+  "updated_at": "2026-12-01T00:19:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -590,7 +590,7 @@
       "id": "IL-P3-GRAFANA",
       "title": "Safe Grafana discovery and links",
       "priority": "P2",
-      "state": "INTEGRATING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P3-LLM"
       ],
@@ -598,7 +598,7 @@
       "candidate_commit": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
       "repair_count": 2,
       "blockers": [],
-      "next_action": "Exact candidate is now a parent of integration commit 8dd4bd3f6bd6ff6d76b12e9f31f305547e791079; run post-integration scripts/verify.sh and dedicated Grafana E2E against this integrated tree, then record outcome.",
+      "next_action": "Select dependency-ready Phase 4 task IL-P4-SECURITY; delegate architect to refine acceptance criteria, then implement in isolated worktree.",
       "assigned_agent": "supervisor",
       "acceptance_criteria": [
         "Server-only GRAFANA_URL, browser-only trusted GRAFANA_PUBLIC_URL, explicit allowed CIDRs, SecretStr API key, workspace-slug-to-dashboard-UID allowlist, and explicit variable-label allowlist are validated; missing/invalid config returns stable unavailable response and no links.",
@@ -658,11 +658,15 @@
         }
       ],
       "verification": {
-        "status": "PASS_TESTER_AND_REVIEWER",
+        "status": "PASS_POST_INTEGRATION",
         "candidate_sha": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
         "tester": "PASS exact SHA in fresh detached worktree. timeout 1200 ./scripts/verify.sh exit 0 with 93 unit, 33 PostgreSQL integration, 2 generic browser journeys, frontend/Compose/workflow gates. Dedicated pinned Grafana `GRAFANA_TEST_CIDR=10.254.128.0/24 timeout 900 ./scripts/test-grafana-e2e.sh` exit 0, 3 Playwright journeys including real Grafana discovery. Logs include infrastructure retries and final successful wrapper-isolated command.",
         "reviewer": "APPROVED exact SHA; no findings; exact parent a43191ec243bbc77cb9de94e57f910987b17859e; diff check passed; generic excludes tagged Grafana spec and dedicated fixture runs it.",
-        "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/baadce5a0819921fd5f0dc3fc8dee96c17c359a7/"
+        "evidence": [
+          "docs/engineering/evidence/IL-P3-GRAFANA/baadce5a0819921fd5f0dc3fc8dee96c17c359a7/",
+          "docs/engineering/evidence/IL-P3-GRAFANA/8dd4bd3-post-integration/"
+        ],
+        "post_integration": "PASS at integrated tree 371ff00: timeout 1200 ./scripts/verify.sh exit 0 (93 unit, 33 PostgreSQL integration, 2 generic browser journeys, full code quality/frontend/Compose/docs gates); dedicated pinned Grafana fixture on unused 10.240.254.0/24 exit 0 (3 Playwright journeys incl Grafana discovery)."
       },
       "candidate_history": [
         {
@@ -681,7 +685,8 @@
           "base": "a43191ec243bbc77cb9de94e57f910987b17859e"
         }
       ],
-      "integration_commit": "8dd4bd3f6bd6ff6d76b12e9f31f305547e791079"
+      "integration_commit": "8dd4bd3f6bd6ff6d76b12e9f31f305547e791079",
+      "post_integration_verification_commit": "371ff00"
     },
     {
       "id": "IL-P4-ROLES-DASHBOARD",
