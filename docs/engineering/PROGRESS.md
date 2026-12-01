@@ -1371,3 +1371,14 @@ FAILURE CATEGORY: previous implementation findings resolved; no remaining findin
 ATTEMPTS: 2 of 3 repair cycles consumed, preserved.
 NEXT ACTION: Merge exact approved candidate into phase2 integration branch and run post-integration `scripts/verify.sh`; then complete AUTH and enable ISOLATION child.
 LAST MEANINGFUL PROGRESS: 2026-12-01 00:56 UTC independent gates passed for clean candidate c3ab51f.
+
+TASK: IL-P4-SEC-AUTH
+AGENT: supervisor
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: c3ab51fc3cefa574940754036639d9d823755a3a; integration merge 72667d18bb583e6a821c68c842b7bdf5f2c9a458
+VERIFICATION: Post-integration `timeout 1200 ./scripts/verify.sh` PASS exit 0 on tree 72667d1: 111 unit tests, 35 PostgreSQL integration tests, frontend lint/type/build, Compose, workflow docs and 2 generic Playwright journeys. Evidence under `docs/engineering/evidence/IL-P4-SEC-AUTH/72667d1-post-integration/`. Scoped DB/container/network cleanup; volume retained.
+FAILURE CATEGORY: previous credential defects resolved; no remaining blocker
+ATTEMPTS: 2 of 3 repair cycles consumed.
+NEXT ACTION: `IL-P4-SEC-ISOLATION` is READY; implement cross-workspace HTTP/PostgreSQL regression suite and composite constraints where needed, then independent tester/reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 00:59 UTC production auth child passed post-integration gate.

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:56:00Z",
+  "updated_at": "2026-12-01T00:59:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -971,7 +971,7 @@
       "id": "IL-P4-SEC-AUTH",
       "title": "Fail-closed production authentication and secret handling",
       "priority": "P1",
-      "state": "INTEGRATING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -1006,13 +1006,17 @@
         "distinct user/webhook credential mapping",
         "HTTP auth regression tests"
       ],
-      "next_action": "Integrate exact candidate c3ab51f into feat/phase2-planning without rejected ancestors; then run post-integration verify.sh and mark child complete only after it passes.",
+      "next_action": "IL-P4-SEC-ISOLATION is now dependency-ready; dispatch its scoped implementation in an isolated worktree.",
       "verification": {
-        "status": "PASS_TESTER_AND_REVIEWER",
+        "status": "PASS_POST_INTEGRATION",
         "candidate_sha": "c3ab51fc3cefa574940754036639d9d823755a3a",
         "tester": "PASS exact SHA in fresh detached worktree. Focused auth unit 18, PostgreSQL auth/lifecycle integration 10, Ruff/format/mypy; full verify.sh exit 0 with 111 unit, 35 PG integration, frontend/Compose/docs checks and 2 Playwright journeys. Isolated subnets/ports documented in tester report.",
         "reviewer": "APPROVED exact SHA; no rejected candidate ancestry; review of filter, production startup, secret handling, map separation, tenant binding, dev compatibility.",
-        "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/c3ab51fc3cefa574940754036639d9d823755a3a/"
+        "evidence": [
+          "docs/engineering/evidence/IL-P4-SEC-AUTH/c3ab51fc3cefa574940754036639d9d823755a3a/",
+          "docs/engineering/evidence/IL-P4-SEC-AUTH/72667d1-post-integration/"
+        ],
+        "post_integration": "PASS on integrated tree 72667d1: timeout 1200 ./scripts/verify.sh exit 0; 111 unit, 35 PostgreSQL integration, frontend, Compose, workflow, and 2 E2E journeys."
       },
       "candidate_history": [
         {
@@ -1059,13 +1063,15 @@
           "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/8514506ad943939e09a43e37c590ce7148ebbc0a/reviewer.md",
           "summary": "Add pattern/entropy checks that reject repeated-block and structured credentials; explicitly test."
         }
-      ]
+      ],
+      "integration_commit": "72667d18bb583e6a821c68c842b7bdf5f2c9a458",
+      "post_integration_verification_commit": "72667d1"
     },
     {
       "id": "IL-P4-SEC-ISOLATION",
       "title": "Workspace isolation regression coverage and database constraints",
       "priority": "P1",
-      "state": "PENDING",
+      "state": "READY",
       "dependencies": [
         "IL-P4-SEC-AUTH"
       ],
@@ -1096,7 +1102,7 @@
         "workspace isolation HTTP regression suite",
         "composite workspace constraints and migration where needed"
       ],
-      "next_action": "Wait for IL-P4-SEC-AUTH approval; then implement isolation tests/constraints in an isolated worktree."
+      "next_action": "Implement HTTP/PostgreSQL workspace isolation regressions and composite workspace constraints from current integration HEAD; freeze candidate for independent gates."
     },
     {
       "id": "IL-P4-SEC-LIMITS",
