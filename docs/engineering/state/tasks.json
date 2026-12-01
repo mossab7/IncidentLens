@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T16:07:00Z",
+  "updated_at": "2026-12-01T16:26:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1101,7 +1101,7 @@
         "workspace isolation HTTP regression suite",
         "composite workspace constraints and migration where needed"
       ],
-      "next_action": "none",
+      "next_action": "Complete; do not reopen absent a new reproducible product defect.",
       "verification": {
         "status": "PASS",
         "candidate_sha": "5c6d92fea837057dfdbd23fae9cb28bf4c1bf480",
@@ -1174,14 +1174,14 @@
       "id": "IL-P3-CHAT-CANCEL-RACE",
       "title": "Persist cancellation after chat worker claim",
       "priority": "P1",
-      "state": "IMPLEMENTING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P3-CHAT"
       ],
       "parent": "IL-P4-SEC-ISOLATION",
-      "base_commit": "91f70cdedad0c3934a8e74024dc561ae80a1291c",
-      "candidate_commit": null,
-      "repair_count": 0,
+      "base_commit": "cd381f01ab978cb56a4db58cf30e77254871b294",
+      "candidate_commit": "cd381f01ab978cb56a4db58cf30e77254871b294",
+      "repair_count": 1,
       "repair_budget": 3,
       "blockers": [],
       "acceptance_criteria": [
@@ -1207,8 +1207,29 @@
           "evidence": "/tmp/il-p4-repair1-chat-timeout.log"
         }
       ],
-      "next_action": "Reproduce the standalone failure, move cancellation handling to cover all awaits after durable claim, add deterministic synchronization for cancellation before responder setup, run focused PostgreSQL test and full gate, then freeze candidate.",
-      "assigned_agent": "p3_chat_cancel_race_implementer"
+      "next_action": "Repair reviewer finding: cancellation during terminal database update/commit must be safely finalized or retried; add deterministic PostgreSQL barrier test at the finalization boundary asserting exactly one failed event and no assistant text/evidence. Freeze a new SHA, then fresh independent exact-SHA testing/review.",
+      "assigned_agent": "p3_chat_cancel_race_repair1_implementer",
+      "verification": {
+        "status": "REJECTED_NEEDS_REPAIR",
+        "candidate_sha": "cd381f01ab978cb56a4db58cf30e77254871b294",
+        "tester": "Focused cancellation 3/3, chat HTTP 11/11 and static gates passed; full gate not run after review rejection. First tester DB setup failed due TEST_DATABASE_URL port 5554 versus actual Compose host port 5433; corrected within one infra recovery attempt and rerun passed.",
+        "reviewer": "CHANGES_REQUIRED: final turn/event persistence outside cancellation handler; cancellation during database awaits can leave a claimed turn running. Requires deterministic finalization-boundary regression.",
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/cd381f01ab978cb56a4db58cf30e77254871b294/",
+        "implementation_patch": "/tmp/incidentlens-p3-chat-cancel-finalization-experiment.patch",
+        "infra_recovery_attempts": 1
+      },
+      "candidate_history": [
+        {
+          "sha": "cd381f01ab978cb56a4db58cf30e77254871b294",
+          "base": "91f70cdedad0c3934a8e74024dc561ae80a1291c",
+          "status": "REJECTED: reviewer CHANGES_REQUIRED; tester BLOCKED after focused tests; full gate not run independently"
+        },
+        {
+          "sha": null,
+          "base": "cd381f01ab978cb56a4db58cf30e77254871b294",
+          "status": "repair cycle 1 active in isolated worktree fix/p3-chat-cancel-persistence-r1"
+        }
+      ]
     }
   ]
 }

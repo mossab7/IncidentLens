@@ -1504,3 +1504,25 @@ FAILURE CATEGORY: intermittent product cancellation persistence defect
 ATTEMPTS: 0 of 3; distinct follow-up task, not a reset of IL-P3-CHAT historical repairs.
 NEXT ACTION: Isolated implementer fixes cancellation handling across all post-claim awaits and adds deterministic race coverage; then tester/reviewer and full gate.
 LAST MEANINGFUL PROGRESS: 2026-12-01 16:07 UTC; repair work dispatched.
+
+TASK: IL-P3-CHAT-CANCEL-RACE
+AGENT: p3_chat_cancel_race_implementer COMPLETED; independent p3_chat_cancel_race_tester/reviewer dispatched
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: cd381f01ab978cb56a4db58cf30e77254871b294; base 91f70cdedad0c3934a8e74024dc561ae80a1291c
+VERIFICATION: Implementer focused cancellation tests 3 passed and full chat HTTP suite 11 passed; Ruff/format/mypy passed; full timeout 1200 ./scripts/verify.sh exit 0 at 16:16:44–16:18:55 UTC (111 unit, 42 PostgreSQL integration, frontend/Compose, 2 E2E). Fresh independent tester/reviewer are pending. The candidate handles cancellation across claim session exit and post-claim context loading, finalizing only the matching workspace/status/claim token. Deterministic PostgreSQL tests cover cancellation at setup-session exit and before claim; old responder cancellation test now synchronizes via an Event instead of polling. Implementer logs remain under /tmp/il-p3-chat-cancel-*.log; preserve/copy exact outputs after independent acceptance.
+FAILURE CATEGORY: prior intermittent cancellation persistence defect addressed in candidate; acceptance pending
+ATTEMPTS: 0 of 3; first implementation complete, not a repair cycle against already completed chat.
+NEXT ACTION: Fresh exact-SHA independent test and review, including full gate and focused deterministic cancellation boundary cases. Do not integrate until both approve.
+LAST MEANINGFUL PROGRESS: 2026-12-01 16:21 UTC; candidate frozen.
+
+TASK: IL-P3-CHAT-CANCEL-RACE
+AGENT: p3_chat_cancel_race_reviewer COMPLETED CHANGES_REQUIRED; tester COMPLETED BLOCKED/not accepted; p3_chat_cancel_race_repair1_implementer dispatched
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING (cycle 1/3)
+CANDIDATE SHA: rejected cd381f01ab978cb56a4db58cf30e77254871b294 preserved; repair branch fix/p3-chat-cancel-persistence-r1 starts from this candidate
+VERIFICATION: Reviewer found a MEDIUM gap: the final turn update and terminal event transaction remain outside cancellation handling, so cancellation during execute/commit may leave a claimed turn running. Tester focused cancellation tests 3/3 and chat HTTP 11/11 passed; Ruff/format/mypy passed; full gate was not run after the reviewer rejection. Its first DB setup used a mismatched host port and failed fixtures, then one scoped infra correction to port 5554 succeeded. Reports/logs under docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/cd381f01ab978cb56a4db58cf30e77254871b294/. The untested finalization retry helper was preserved at /tmp/incidentlens-p3-chat-cancel-finalization-experiment.patch and applied as a starting point in the repair worktree; no candidate SHA was altered.
+FAILURE CATEGORY: missing mandatory cancellation boundary coverage / implementation gap; one recoverable infrastructure setup failure
+ATTEMPTS: product repair 1/3 consumed; 2 remain. Infrastructure recovery 1/3, no change to product repair count.
+NEXT ACTION: Complete cancellation-safe fenced finalization and add a deterministic database barrier test during the final update/commit, then focused PostgreSQL and full gate. Fresh tester/reviewer follow.
+LAST MEANINGFUL PROGRESS: 2026-12-01 16:26 UTC; repair cycle 1 active in isolated worktree.
