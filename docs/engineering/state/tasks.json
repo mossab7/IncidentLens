@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T16:26:00Z",
+  "updated_at": "2026-12-01T16:39:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1174,13 +1174,13 @@
       "id": "IL-P3-CHAT-CANCEL-RACE",
       "title": "Persist cancellation after chat worker claim",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P3-CHAT"
       ],
       "parent": "IL-P4-SEC-ISOLATION",
-      "base_commit": "cd381f01ab978cb56a4db58cf30e77254871b294",
-      "candidate_commit": "cd381f01ab978cb56a4db58cf30e77254871b294",
+      "base_commit": "d4d5de08001e0ced790a098f440eddc8a2f329a7",
+      "candidate_commit": "76732da3598e4394edae0bf5abac0df7c5115f1a",
       "repair_count": 1,
       "repair_budget": 3,
       "blockers": [],
@@ -1207,16 +1207,17 @@
           "evidence": "/tmp/il-p4-repair1-chat-timeout.log"
         }
       ],
-      "next_action": "Repair reviewer finding: cancellation during terminal database update/commit must be safely finalized or retried; add deterministic PostgreSQL barrier test at the finalization boundary asserting exactly one failed event and no assistant text/evidence. Freeze a new SHA, then fresh independent exact-SHA testing/review.",
-      "assigned_agent": "p3_chat_cancel_race_repair1_implementer",
+      "next_action": "Fresh independent exact-SHA tester runs focused PostgreSQL cancellation boundary tests, chat HTTP suite, static gates and timeout 1200 ./scripts/verify.sh; fresh reviewer checks cancellation during setup/generation/final commit, no duplicate events/output, and stale-token fencing.",
+      "assigned_agent": "p3_chat_cancel_race_repair1_tester and p3_chat_cancel_race_repair1_reviewer",
       "verification": {
-        "status": "REJECTED_NEEDS_REPAIR",
-        "candidate_sha": "cd381f01ab978cb56a4db58cf30e77254871b294",
-        "tester": "Focused cancellation 3/3, chat HTTP 11/11 and static gates passed; full gate not run after review rejection. First tester DB setup failed due TEST_DATABASE_URL port 5554 versus actual Compose host port 5433; corrected within one infra recovery attempt and rerun passed.",
-        "reviewer": "CHANGES_REQUIRED: final turn/event persistence outside cancellation handler; cancellation during database awaits can leave a claimed turn running. Requires deterministic finalization-boundary regression.",
-        "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/cd381f01ab978cb56a4db58cf30e77254871b294/",
-        "implementation_patch": "/tmp/incidentlens-p3-chat-cancel-finalization-experiment.patch",
-        "infra_recovery_attempts": 1
+        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
+        "candidate_sha": "76732da3598e4394edae0bf5abac0df7c5115f1a",
+        "base_commit": "d4d5de08001e0ced790a098f440eddc8a2f329a7",
+        "implementer": "Code tree reconstructed from repair implementation 0565747 without rejected ancestor; implementer on that identical product diff reported focused cancellation 4 passed, chat HTTP 12 passed, static pass, full verify exit 0 (111 unit, 43 PG integration, 2 E2E). Fresh exact-SHA tester must independently repeat.",
+        "tester": "Pending fresh detached exact-SHA run.",
+        "reviewer": "Pending fresh read-only exact-SHA review.",
+        "reconstruction": "Source diff matches 0565747663e26d4d0b1ceca3fbef6a198355f523; candidate parent is d4d5de0. Rejected cd381f0 is not an ancestor.",
+        "infra_recovery_attempts": 2
       },
       "candidate_history": [
         {
@@ -1228,6 +1229,12 @@
           "sha": null,
           "base": "cd381f01ab978cb56a4db58cf30e77254871b294",
           "status": "repair cycle 1 active in isolated worktree fix/p3-chat-cancel-persistence-r1"
+        },
+        {
+          "sha": "76732da3598e4394edae0bf5abac0df7c5115f1a",
+          "base": "d4d5de08001e0ced790a098f440eddc8a2f329a7",
+          "status": "FROZEN clean reconstruction; independent tester/reviewer pending",
+          "repair_cycle": 1
         }
       ]
     }

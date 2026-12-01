@@ -1526,3 +1526,25 @@ FAILURE CATEGORY: missing mandatory cancellation boundary coverage / implementat
 ATTEMPTS: product repair 1/3 consumed; 2 remain. Infrastructure recovery 1/3, no change to product repair count.
 NEXT ACTION: Complete cancellation-safe fenced finalization and add a deterministic database barrier test during the final update/commit, then focused PostgreSQL and full gate. Fresh tester/reviewer follow.
 LAST MEANINGFUL PROGRESS: 2026-12-01 16:26 UTC; repair cycle 1 active in isolated worktree.
+
+TASK: IL-P3-CHAT-CANCEL-RACE repair cycle 1
+AGENT: p3_chat_cancel_race_repair1_implementer active
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (focused regression passed; full verification running)
+CANDIDATE SHA: working tree based on rejected cd381f01ab978cb56a4db58cf30e77254871b294; no new frozen SHA yet
+VERIFICATION: Corrected task-owned DB project port to 5555 on subnet 10.242.26.0/24 after the repair tester found the port mismatch; this is infrastructure recovery attempt 2/3 and did not consume product repairs. Full tests/integration/test_chat_http.py then passed 12/12 at 16:33:21–16:33:35 UTC, including deterministic cancellation during final commit. The test blocks after terminal UPDATE/event staging, cancels the worker, and verifies exactly one failed/cancelled event with no assistant/evidence output. Full verification is running under a bounded timeout, using DB subnet 10.242.26.0/24 and E2E 10.242.27.0/24. Infra evidence and final exact candidate details pending.
+FAILURE CATEGORY: reviewer finalization finding addressed in active worktree; infrastructure setup had one additional corrected port mismatch
+ATTEMPTS: product repair 1/3 active; infrastructure recovery 2/3; one infrastructure attempt remains.
+NEXT ACTION: Collect full verification/static results, freeze clean candidate, then dispatch fresh exact-SHA reviewer and tester.
+LAST MEANINGFUL PROGRESS: 2026-12-01 16:35 UTC; focused finalization regression and complete chat HTTP suite passed.
+
+TASK: IL-P3-CHAT-CANCEL-RACE
+AGENT: repair1 implementer COMPLETED on source candidate 0565747; supervisor reconstructed a clean candidate; fresh tester/reviewer dispatched
+PREVIOUS STATE: REPAIRING (cycle 1/3)
+NEW STATE: TESTING
+CANDIDATE SHA: 76732da3598e4394edae0bf5abac0df7c5115f1a; parent/base d4d5de08001e0ced790a098f440eddc8a2f329a7 on feat/phase2-planning. Rejected cd381f0 and its ancestry are not included. Source diff matches implementer-tested repair candidate 0565747.
+VERIFICATION: Source reconstruction applied the exact diff from accepted base 91f70cd to 0565747 onto current integration/doc state d4d5de0; candidate diff and tree source content match the implementation. Because 0565747 descended from rejected cd381f0, it is superseded and cannot be merged. Implementer on the same code diff reported focused cancellation 4 passed, chat HTTP 12 passed, Ruff/format/mypy passed, full verify exit 0 (111 unit, 43 PostgreSQL integrations, 2 Playwright E2E). These are implementation evidence, not exact-SHA independent acceptance. Fresh independent tester and reviewer are dispatched for clean SHA 76732da.
+FAILURE CATEGORY: rejected ancestry hygiene; clean reconstruction performed without changing source content or consuming another product repair attempt
+ATTEMPTS: product repair 1/3 consumed; 2 remain. Infrastructure recovery 2/3; one remains.
+NEXT ACTION: Fresh exact-SHA independent testing and review of 76732da, including focused real PostgreSQL cancellation tests and complete timeout 1200 ./scripts/verify.sh.
+LAST MEANINGFUL PROGRESS: 2026-12-01 16:39 UTC; clean candidate frozen without rejected ancestry.
