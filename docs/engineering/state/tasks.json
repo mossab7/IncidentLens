@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:14:00Z",
+  "updated_at": "2026-12-01T00:15:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -598,7 +598,7 @@
       "candidate_commit": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
       "repair_count": 2,
       "blockers": [],
-      "next_action": "Merge the exact approved candidate commit into feat/phase2-planning while preserving state/evidence commits; then run post-integration verification and persist result.",
+      "next_action": "Exact candidate is now a parent of integration commit 8dd4bd3f6bd6ff6d76b12e9f31f305547e791079; run post-integration scripts/verify.sh and dedicated Grafana E2E against this integrated tree, then record outcome.",
       "assigned_agent": "supervisor",
       "acceptance_criteria": [
         "Server-only GRAFANA_URL, browser-only trusted GRAFANA_PUBLIC_URL, explicit allowed CIDRs, SecretStr API key, workspace-slug-to-dashboard-UID allowlist, and explicit variable-label allowlist are validated; missing/invalid config returns stable unavailable response and no links.",
@@ -680,7 +680,8 @@
           "status": "APPROVED by independent tester and reviewer; exact candidate SHA to integrate",
           "base": "a43191ec243bbc77cb9de94e57f910987b17859e"
         }
-      ]
+      ],
+      "integration_commit": "8dd4bd3f6bd6ff6d76b12e9f31f305547e791079"
     },
     {
       "id": "IL-P4-ROLES-DASHBOARD",
