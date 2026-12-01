@@ -1702,3 +1702,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0/3
 NEXT ACTION: Implement endpoint/schema/tests; freeze candidate; then exact-SHA independent tester and reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 17:56 UTC; implementer dispatched.
+
+TASK: IL-P4-UI-HISTORY-API
+AGENT: implementer completed; exact-SHA independent tester and reviewer active
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING_REVIEWING
+CANDIDATE SHA: d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7; base 6cf5730a2cfebf43c4762dfc8f8df0a1904e501f
+VERIFICATION: Implementer reports focused real PostgreSQL HTTP tests (4/4) and full `timeout 1200 ./scripts/verify.sh` exit 0 on pre-commit identical tree (111 unit, 49 PostgreSQL integration, 3 Playwright, static/frontend/Compose/workflow). This is implementer evidence only. Exact-SHA tester is running focused tests and full gate; reviewer is independently reviewing the same SHA. Candidate changes API schemas/route and PostgreSQL HTTP tests, has no migration. Logs from implementation are at `/tmp/incidentlens-p4-ui-history-api-evidence/`.
+FAILURE CATEGORY: none reported; independent results pending
+ATTEMPTS: product repair 0/3
+NEXT ACTION: Collect tester and reviewer results, validate exact SHA/evidence, then integrate only if both approve and post-integration full verification passes. Follow with IL-P4-UI-INVESTIGATIONS.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:09 UTC; frozen candidate independently dispatched and state reconciled.

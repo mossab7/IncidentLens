@@ -4,10 +4,11 @@
 
 - Authoritative integration branch: `feat/phase2-planning`.
 - Latest accepted product SHA: 6cf5730a2cfebf43c4762dfc8f8df0a1904e501f on `feat/phase2-planning`; later progress commits are documentation/state only.
+- Current candidate: d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7 (`feat/p4-ui-history-api`), awaiting independent exact-SHA testing and review.
 - Current candidate: none. Latest integrated product change is the incident workspace at `6cf5730`.
 - Current phase: Phase 4 operational UI and remaining security hardening.
-- Active task: IL-P4-UI-HISTORY-API, READY on base `6cf5730` with architecture criteria approved.
-- Next executable action: implement the paginated workspace-scoped investigation history API and real PostgreSQL HTTP isolation/pagination tests.
+- Active task: IL-P4-UI-HISTORY-API, TESTING_REVIEWING on base `6cf5730`; tester and reviewer are independently active.
+- Next executable action: collect exact-SHA full-gate testing and independent review; integrate only if both approve, then begin investigation history/detail/live evidence UI.
 - Open blockers: operational UI, security limits, demo, investigation evaluation, and release documentation remain incomplete.
 - Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation repair budget fully consumed (task complete); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
 - Evidence: `docs/engineering/evidence/IL-P4-SECURITY/`; rejected-candidate tester log at `/tmp/incidentlens-p4-isolation-tester-b4a5c07/.../run.log`; reviewer report in the preserved shared-checkout evidence directory noted in PROGRESS.md.
@@ -30,7 +31,7 @@ Implementation completion: **68.8% (11/16 mandatory requirements fully implement
 | R-09 | Workspace-scoped lexical, vector and hybrid retrieval with reproducible evaluation | Mandatory | ACCEPTED_INTEGRATED | Phase 2 `a799902`; retrieval report/evidence `165fc04` |
 | R-10 | Bounded schema-validated tools and evidence-backed findings | Mandatory | ACCEPTED_INTEGRATED | `e2ef0f4`; independent review and integrated gate |
 | R-11 | OpenAI-compatible/Ollama decision providers with deterministic mode and bounded deadlines | Mandatory | ACCEPTED_INTEGRATED | `2a13c74`; independent review and full gate |
-| R-12 | Complete operational UI, responsive/accessibility states and replay/reconnect | Mandatory | PARTIALLY_IMPLEMENTED | Incident workspace slice candidate `703d2cff` is under independent verification; remaining investigation/history, knowledge, theme, and final UI tasks are pending. |
+| R-12 | Complete operational UI, responsive/accessibility states and replay/reconnect | Mandatory | PARTIALLY_IMPLEMENTED | Incident workspace slice accepted at `6cf5730`; investigation/history, knowledge, theme, and final UI tasks remain pending. |
 | R-13 | Production auth, tenant isolation, limits and security regressions | Mandatory | PARTIALLY_IMPLEMENTED | Auth accepted at `72667d1`; isolation candidate rejected at `b4a5c07`; limits pending |
 | R-14 | Reproducible instrumented demo with scenarios and reset | Mandatory | NOT_STARTED | `IL-P5-DEMO` pending |
 | R-15 | Retrieval and deterministic investigation-quality evaluation with limitations | Mandatory | PARTIALLY_IMPLEMENTED | Retrieval accepted; investigation finding/citation evaluation remains |
