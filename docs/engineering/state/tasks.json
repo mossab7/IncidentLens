@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:17:00Z",
+  "updated_at": "2026-12-01T18:18:30Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -333,7 +333,7 @@
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "IL-P4-SEC-AUTH and IL-P4-SEC-ISOLATION are integrated. Resolve the separately discovered chat cancellation persistence defect, then implement IL-P4-SEC-LIMITS and run the parent security gate.",
+      "next_action": "Auth and isolation children are accepted; complete IL-P4-SEC-LIMITS after architecture planning, then run integrated security gate.",
       "assigned_agent": "supervisor",
       "acceptance_criteria": [
         "Production startup fails closed unless production user credentials and separate Alertmanager credentials are explicitly configured, non-placeholder, and mapped to valid workspaces; development token auth is impossible in production and secrets are redacted.",
@@ -1138,17 +1138,17 @@
       "id": "IL-P4-SEC-LIMITS",
       "title": "Bounded request admission and shared per-workspace limits",
       "priority": "P1",
-      "state": "PENDING",
+      "state": "PLANNING",
       "dependencies": [
         "IL-P4-SEC-ISOLATION"
       ],
       "parent": "IL-P4-SECURITY",
-      "base_commit": null,
+      "base_commit": "e2561025287789aa9237af1334f121689dbce552",
       "candidate_commit": null,
       "repair_count": 0,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": null,
+      "assigned_agent": "p4_security_limits_architect",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "ASGI request-body cap rejects over 1 MiB before JSON parsing, including chunked bodies.",
@@ -1175,7 +1175,15 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Wait until IL-P3-CHAT-CANCEL-RACE is resolved and IL-P4-SEC-ISOLATION is completed; then implement body, payload, concurrency and rate limits."
+      "next_action": "Architect to pin implementation plan and measurable acceptance/verification; schedule isolated implementation after criteria are finalized.",
+      "verification": {
+        "status": "PLANNING",
+        "candidate_sha": null,
+        "architect": "RUNNING: p4_security_limits_architect",
+        "tester": null,
+        "reviewer": null,
+        "evidence": null
+      }
     },
     {
       "id": "IL-P3-CHAT-CANCEL-RACE",
