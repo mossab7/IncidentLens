@@ -1658,3 +1658,25 @@ FAILURE CATEGORY: none for final candidate
 ATTEMPTS: product repair 0/3; infrastructure recovery 0/3
 NEXT ACTION: Verify ancestry and clean integration worktree, merge exact candidate 703d2cff, run post-integration full gate. Then mark child complete and start architect planning for `IL-P4-UI-HISTORY-API`.
 LAST MEANINGFUL PROGRESS: 2026-12-01 17:50 UTC; both independent gates passed.
+
+TASK: IL-P4-UI-INCIDENTS
+AGENT: implementer completed; tester PASS; reviewer APPROVED; supervisor integrated
+PREVIOUS STATE: APPROVED / INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: 703d2cff8c5ca8de2ddb980efa8337ff87382872
+VERIFICATION: Independent exact-SHA tester full gate exit 0, 111 unit, 45 PostgreSQL integration, 3 actual Compose Playwright, frontend, Compose and workflow checks; reviewer APPROVED. Merged exact candidate into `feat/phase2-planning` integration SHA `6cf5730a2cfebf43c4762dfc8f8df0a1904e501f`. Post-integration `timeout 1200 ./scripts/verify.sh` exit 0 at 2026-12-01 17:54:06 UTC, 111 unit, 45 PostgreSQL integration, 3 Playwright, frontend/Compose/workflow checks. Evidence candidate: `docs/engineering/evidence/IL-P4-UI-INCIDENTS/703d2cff8c5ca8de2ddb980efa8337ff87382872/`; integration: `docs/engineering/evidence/IL-P4-UI-INCIDENTS/6cf5730a2cfebf43c4762dfc8f8df0a1904e501f/`.
+FAILURE CATEGORY: none
+ATTEMPTS: 0/3 repairs; task complete
+NEXT ACTION: Architect `IL-P4-UI-HISTORY-API` from accepted base 6cf5730; then implement workspace-scoped history endpoint before adding dependent history UI. Parent IL-P4-UI remains decomposing/incomplete.
+LAST MEANINGFUL PROGRESS: 2026-12-01 17:54 UTC; post-integration gate passed.
+
+TASK: IL-P4-UI-HISTORY-API
+AGENT: supervisor dispatched p4_ui_history_architect
+PREVIOUS STATE: PENDING
+NEW STATE: PLANNING
+CANDIDATE SHA: none; base accepted product SHA 6cf5730a2cfebf43c4762dfc8f8df0a1904e501f
+VERIFICATION: Product current API can create and fetch a single investigation but has no incident investigation-history endpoint. Architect to define a minimal workspace-scoped, paginated history route/schema and real PostgreSQL HTTP acceptance before implementation.
+FAILURE CATEGORY: none
+ATTEMPTS: 0/3
+NEXT ACTION: Architect finalizes route/schema and regression criteria; dispatch implementer in isolated worktree from 6cf5730.
+LAST MEANINGFUL PROGRESS: 2026-12-01 17:54 UTC; next dependent API task entered planning.

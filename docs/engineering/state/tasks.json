@@ -382,7 +382,7 @@
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Decomposed into sequential UI/API tasks. First ready child IL-P4-UI-INCIDENTS; complete then advance through history APIs, investigation details, knowledge, chat/Grafana polish, accessibility/theme audit, and final E2E.",
+      "next_action": "First child IL-P4-UI-INCIDENTS completed. Architect scope and criteria for workspace-scoped investigation history API; then implement it before investigation history UI.",
       "assigned_agent": "supervisor",
       "acceptance_criteria": [
         "Users can operate the mandatory incident and investigation workflow through the real frontend and backend without developer-only API commands.",
@@ -1282,7 +1282,7 @@
       "id": "IL-P4-UI-INCIDENTS",
       "title": "Accessible real-backend incident workspace",
       "priority": "P1",
-      "state": "INTEGRATING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -1328,24 +1328,75 @@
           "evidence": "docs/KNOWN_ISSUES.md"
         }
       ],
-      "next_action": "Verify exact candidate ancestry and merge only 703d2cff into feat/phase2-planning. Run post-integration timeout 1200 ./scripts/verify.sh. Then mark child complete and begin architect planning for IL-P4-UI-HISTORY-API.",
+      "next_action": "Completed and integrated; proceed with IL-P4-UI-HISTORY-API architecture and acceptance criteria.",
       "assigned_agent": "supervisor",
       "verification": {
-        "status": "PASS_INDEPENDENT_TESTER_AND_REVIEWER",
+        "status": "PASS_INDEPENDENT_AND_POST_INTEGRATION",
         "candidate_sha": "703d2cff8c5ca8de2ddb980efa8337ff87382872",
         "implementer": "Frontend lint/type/build and actual Compose E2E 3/3 passed; full gate reported exit 0 on identical precommit source tree. Evidence in implementer/.",
         "tester": "PASS exact SHA in fresh detached worktree. Frontend lint/TypeScript/build, actual Compose E2E 3/3, exact timeout 1200 ./scripts/verify.sh exit 0 at 2026-12-01 17:50:15 UTC: 111 unit, 45 PostgreSQL integration, 3 E2E plus full frontend/Compose/workflow checks. Logs in tester/.",
         "reviewer": "APPROVED exact SHA with no findings; reviewed real API behavior, accessibility/responsive, error/empty states, demo identity, preserved existing flows and no mocked E2E.",
-        "evidence": "docs/engineering/evidence/IL-P4-UI-INCIDENTS/703d2cff8c5ca8de2ddb980efa8337ff87382872/"
+        "evidence": "docs/engineering/evidence/IL-P4-UI-INCIDENTS/703d2cff8c5ca8de2ddb980efa8337ff87382872/",
+        "post_integration": "Integration SHA 6cf5730a2cfebf43c4762dfc8f8df0a1904e501f: exact timeout 1200 ./scripts/verify.sh exit 0 at 2026-12-01 17:54:06 UTC; 111 unit, 45 PostgreSQL integration, 3 Playwright E2E, frontend, Compose, workflow checks. Evidence docs/engineering/evidence/IL-P4-UI-INCIDENTS/6cf5730a2cfebf43c4762dfc8f8df0a1904e501f/."
       },
       "candidate_history": [
         {
           "sha": "703d2cff8c5ca8de2ddb980efa8337ff87382872",
           "base": "454fee76642aa4e90fbd8eeb455344c3fe03ef6b",
-          "status": "APPROVED: independent tester PASS exact SHA; independent reviewer APPROVED; ready to integrate exact candidate",
+          "status": "COMPLETED: exact approved candidate merged into integration commit 6cf5730; post-integration full gate exit 0",
           "repair_cycle": 0
         }
-      ]
+      ],
+      "integration_commit": "6cf5730a2cfebf43c4762dfc8f8df0a1904e501f"
+    },
+    {
+      "id": "IL-P4-UI-HISTORY-API",
+      "title": "Workspace-scoped incident investigation history API",
+      "priority": "P1",
+      "state": "PLANNING",
+      "dependencies": [
+        "IL-P4-UI-INCIDENTS",
+        "IL-P3-CHAT"
+      ],
+      "parent": "IL-P4-UI",
+      "base_commit": "6cf5730a2cfebf43c4762dfc8f8df0a1904e501f",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 3,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Provide an authenticated, workspace-scoped API to list persisted investigations for an incident, with bounded pagination and deterministic newest-first ordering.",
+        "Validate incident membership in the authenticated workspace; missing or foreign-workspace incident IDs return 404 without exposing data.",
+        "Return investigation status, IDs, timestamps, tool-call count, and structured finding fields required by the UI history/detail view.",
+        "Real PostgreSQL HTTP tests cover empty/multiple histories, ordering, pagination bounds, status fields, and cross-workspace isolation."
+      ],
+      "verification_commands": [
+        "PYTHONPATH=backend uv run pytest tests/integration -q",
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "disposable real PostgreSQL database",
+        "HTTP API integration test client"
+      ],
+      "expected_artifacts": [
+        "workspace-scoped investigation history endpoint and schema",
+        "PostgreSQL HTTP integration regressions"
+      ],
+      "failure_history": [],
+      "next_action": "Architect confirms route/schema/pagination contracts and exact criteria; then dispatch isolated implementer from accepted base 6cf5730.",
+      "assigned_agent": "p4_ui_history_architect",
+      "verification": {
+        "status": "PLANNING",
+        "candidate_sha": null,
+        "implementer": null,
+        "tester": null,
+        "reviewer": null,
+        "evidence": null
+      }
     }
   ]
 }
