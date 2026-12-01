@@ -2296,3 +2296,25 @@ FAILURE CATEGORY: infrastructure / fresh PostgreSQL Compose readiness; product r
 ATTEMPTS: product repair 2/3; infrastructure recovery 1/3
 NEXT ACTION: Fix the fresh-database readiness race in Compose, independently verify startup and the full gate, then retest the preserved UI candidate at an exact clean SHA.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:39 UTC; independent failure evidence collected and diagnosed as fresh-stack schema readiness.
+
+TASK: IL-INFRA-DB-READINESS
+AGENT: supervisor implemented; independent full-gate tester and reviewer running
+PREVIOUS STATE: DIAGNOSING fresh-stack schema readiness failure
+NEW STATE: TESTING_REVIEWING
+CANDIDATE SHA: 421274eeab05878f0c8064612420cbf73eb3810b; base d55f89e7431b34c3ae69eb31596c53032e0e504e
+VERIFICATION: Corrected the PostgreSQL healthcheck to require loopback TCP readiness (`pg_isready -h 127.0.0.1 -p 5432`) rather than allowing the image's temporary Unix-socket initialization server to satisfy readiness. Supervisor-owned fresh Compose run `timeout 600 ./scripts/run-e2e.sh` exited 0, 3/3 browser tests; no missing-schema errors. Evidence `docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/implementer/`. Independent exact-SHA full gate and review are pending.
+FAILURE CATEGORY: prior infrastructure startup race; recovery attempt 1/3
+ATTEMPTS: product repairs on UI task unchanged at 2/3; infra recovery 1/3
+NEXT ACTION: Collect independent tester/reviewer. If approved, integrate Compose fix, rerun full gate on integration, then reconstruct/retest UI candidate atop corrected integration state.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:48 UTC; fresh E2E passed after TCP readiness correction.
+
+TASK: IL-INFRA-DB-READINESS
+AGENT: independent reviewer completed and APPROVED; independent tester running
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: TESTING
+CANDIDATE SHA: 421274eeab05878f0c8064612420cbf73eb3810b
+VERIFICATION: Reviewer APPROVED exact SHA with no blocking findings; reasoned that explicit loopback TCP avoids PostgreSQL's temporary socket-only init server. Report `docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/reviewer/REVIEW.md`. Supervisor fresh Compose E2E remains 3/3 exit 0; independent full gate pending.
+FAILURE CATEGORY: none in review
+ATTEMPTS: infrastructure recovery 1/3; UI product repairs unchanged at 2/3
+NEXT ACTION: Collect independent exact-SHA full gate result; if it passes, integrate Compose readiness fix and run post-integration full verification.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:49 UTC; independent review approved.

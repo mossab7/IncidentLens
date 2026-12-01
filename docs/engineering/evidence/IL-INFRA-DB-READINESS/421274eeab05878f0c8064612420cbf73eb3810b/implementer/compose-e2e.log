@@ -1,0 +1,248 @@
+ Image incidentlens-compose-ready-e2e-worker Building
+ Image incidentlens-compose-ready-e2e-frontend Building
+ Image incidentlens-compose-ready-e2e-e2e Building
+ Image incidentlens-compose-ready-e2e-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.06kB done
+#1 DONE 0.0s
+
+#2 [worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.2s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B done
+#3 DONE 0.3s
+
+#4 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#4 ...
+
+#5 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [e2e internal] load build definition from e2e.Dockerfile
+#6 transferring dockerfile: 480B done
+#6 DONE 0.3s
+
+#7 [frontend internal] load .dockerignore
+#7 transferring context: 232B done
+#7 DONE 0.1s
+
+#8 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#8 DONE 0.0s
+
+#9 [frontend internal] load build context
+#9 transferring context: 80.91kB done
+#9 DONE 0.0s
+
+#10 [frontend 3/6] RUN corepack enable
+#10 CACHED
+
+#11 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#11 CACHED
+
+#12 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#12 CACHED
+
+#13 [frontend 2/6] WORKDIR /app
+#13 CACHED
+
+#14 [frontend 6/6] COPY frontend ./
+#14 CACHED
+
+#15 [frontend] exporting to image
+#15 exporting layers done
+#15 writing image sha256:b3e825a33dc1d0e1765f275e394744978c058a8bcd9f643310f4d3a812bba44a done
+#15 naming to docker.io/library/incidentlens-compose-ready-e2e-frontend done
+#15 DONE 0.0s
+
+#16 [frontend] resolving provenance for metadata file
+#16 DONE 0.0s
+
+#17 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#17 DONE 0.5s
+
+#4 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#4 DONE 0.7s
+
+#7 [api internal] load .dockerignore
+#7 CACHED
+
+#18 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#18 DONE 0.0s
+
+#19 [e2e internal] load build context
+#19 transferring context: 800B done
+#19 DONE 0.0s
+
+#20 [e2e 2/5] WORKDIR /app/frontend
+#20 CACHED
+
+#21 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#21 CACHED
+
+#22 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#22 CACHED
+
+#23 [api 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#23 DONE 0.0s
+
+#24 [api internal] load build context
+#24 DONE 0.0s
+
+#25 [e2e 5/5] COPY frontend ./
+#25 CACHED
+
+#24 [worker internal] load build context
+#24 transferring context: 305.44kB 0.0s done
+#24 DONE 0.1s
+
+#26 [e2e] exporting to image
+#26 exporting layers done
+#26 writing image sha256:a595f487dcc1a5361cca45dedb65679ac8fbbb161f299f6b0e66fa7b9e0088b8
+#26 ...
+
+#27 [api 2/7] WORKDIR /app
+#27 CACHED
+
+#28 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#28 CACHED
+
+#29 [api 4/7] COPY pyproject.toml uv.lock* ./
+#29 CACHED
+
+#30 [api 6/7] COPY backend ./backend
+#30 CACHED
+
+#31 [api 5/7] RUN uv sync --no-dev --no-install-project
+#31 CACHED
+
+#32 [api 7/7] WORKDIR /app/backend
+#32 CACHED
+
+#27 [worker 2/7] WORKDIR /app
+#27 CACHED
+
+#28 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#28 CACHED
+
+#29 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#29 CACHED
+
+#31 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#31 CACHED
+
+#30 [worker 6/7] COPY backend ./backend
+#30 CACHED
+
+#32 [worker 7/7] WORKDIR /app/backend
+#32 CACHED
+
+#33 [worker] exporting to image
+#33 exporting layers done
+#33 writing image sha256:9b8f716d7d2737dc5389cca0d32678d4a6453eb92208e8174a6757e328c7c2e5
+#33 writing image sha256:9b8f716d7d2737dc5389cca0d32678d4a6453eb92208e8174a6757e328c7c2e5 0.4s done
+#33 naming to docker.io/library/incidentlens-compose-ready-e2e-worker 0.0s done
+#33 DONE 0.4s
+
+#34 [api] exporting to image
+#34 exporting layers done
+#34 writing image sha256:2593bd1af1f4492cb07b9ccdd3e8ce8533332578aac039f7e3b38a25b4801c8d 0.4s done
+#34 naming to docker.io/library/incidentlens-compose-ready-e2e-api done
+#34 DONE 0.4s
+
+#26 [e2e] exporting to image
+#26 writing image sha256:a595f487dcc1a5361cca45dedb65679ac8fbbb161f299f6b0e66fa7b9e0088b8 0.7s done
+#26 naming to docker.io/library/incidentlens-compose-ready-e2e-e2e 0.0s done
+#26 DONE 0.7s
+
+#35 [api] resolving provenance for metadata file
+#35 DONE 0.3s
+
+#36 [e2e] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [worker] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image incidentlens-compose-ready-e2e-api Built
+ Image incidentlens-compose-ready-e2e-frontend Built
+ Image incidentlens-compose-ready-e2e-e2e Built
+ Image incidentlens-compose-ready-e2e-worker Built
+ Volume incidentlens-compose-ready-e2e_postgres_data Creating
+ Volume incidentlens-compose-ready-e2e_postgres_data Creating
+ Volume incidentlens-compose-ready-e2e_postgres_data Created
+ Volume incidentlens-compose-ready-e2e_postgres_data Created
+ Container incidentlens-compose-ready-e2e-db-1 Creating
+ Container incidentlens-compose-ready-e2e-db-1 Created
+ Container incidentlens-compose-ready-e2e-api-1 Creating
+ Container incidentlens-compose-ready-e2e-worker-1 Creating
+ Container incidentlens-compose-ready-e2e-worker-1 Created
+ Container incidentlens-compose-ready-e2e-api-1 Created
+ Container incidentlens-compose-ready-e2e-frontend-1 Creating
+ Container incidentlens-compose-ready-e2e-frontend-1 Created
+ Container incidentlens-compose-ready-e2e-e2e-1 Creating
+ Container incidentlens-compose-ready-e2e-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-compose-ready-e2e-db-1 Starting
+ Container incidentlens-compose-ready-e2e-db-1 Started
+ Container incidentlens-compose-ready-e2e-db-1 Waiting
+ Container incidentlens-compose-ready-e2e-db-1 Waiting
+ Container incidentlens-compose-ready-e2e-db-1 Healthy
+ Container incidentlens-compose-ready-e2e-api-1 Starting
+ Container incidentlens-compose-ready-e2e-db-1 Healthy
+ Container incidentlens-compose-ready-e2e-worker-1 Starting
+ Container incidentlens-compose-ready-e2e-worker-1 Started
+ Container incidentlens-compose-ready-e2e-api-1 Started
+ Container incidentlens-compose-ready-e2e-frontend-1 Starting
+ Container incidentlens-compose-ready-e2e-frontend-1 Started
+ Container incidentlens-compose-ready-e2e-e2e-1 Starting
+ Container incidentlens-compose-ready-e2e-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test "--grep-invert" "@grafana"
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 3 tests using 1 worker
+e2e-1  |
+e2e-1  | [1A[2K[1/3] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K[2/3] e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1  | [1A[2K[3/3] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K  3 passed (13.5s)
+
+[Ke2e-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-compose-ready-e2e-e2e-1 Stopping
+ Container incidentlens-compose-ready-e2e-e2e-1 Stopped
+ Container incidentlens-compose-ready-e2e-e2e-1 Stopping
+ Container incidentlens-compose-ready-e2e-e2e-1 Stopped
+ Container incidentlens-compose-ready-e2e-e2e-1 Removing
+ Container incidentlens-compose-ready-e2e-e2e-1 Removed
+ Container incidentlens-compose-ready-e2e-frontend-1 Stopping
+ Container incidentlens-compose-ready-e2e-worker-1 Stopping
+ Container incidentlens-compose-ready-e2e-frontend-1 Stopped
+ Container incidentlens-compose-ready-e2e-frontend-1 Removing
+ Container incidentlens-compose-ready-e2e-frontend-1 Removed
+ Container incidentlens-compose-ready-e2e-api-1 Stopping
+ Container incidentlens-compose-ready-e2e-worker-1 Stopped
+ Container incidentlens-compose-ready-e2e-worker-1 Removing
+ Container incidentlens-compose-ready-e2e-worker-1 Removed
+ Container incidentlens-compose-ready-e2e-api-1 Stopped
+ Container incidentlens-compose-ready-e2e-api-1 Removing
+ Container incidentlens-compose-ready-e2e-api-1 Removed
+ Container incidentlens-compose-ready-e2e-db-1 Stopping
+ Container incidentlens-compose-ready-e2e-db-1 Stopped
+ Container incidentlens-compose-ready-e2e-db-1 Removing
+ Container incidentlens-compose-ready-e2e-db-1 Removed
+ Volume incidentlens-compose-ready-e2e_postgres_data Removing
+ Volume incidentlens-compose-ready-e2e_postgres_data Removed

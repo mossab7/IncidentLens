@@ -1537,7 +1537,7 @@
           "summary": "Candidate not accepted. Failure is not attributed to UI code; Compose API/worker became ready while fresh PostgreSQL was still in Docker image initialization. Diagnose healthcheck readiness before retest. Infrastructure recovery counter remains within 3-attempt limit; product repair counter unchanged at 2/3."
         }
       ],
-      "next_action": "Diagnose and correct fresh Compose database readiness discovered in independent gate; retain the UI candidate and rerun exact-SHA acceptance only after readiness is repaired.",
+      "next_action": "After Compose readiness recovery is independently accepted and integrated, reconstruct the UI candidate from the corrected accepted base, then obtain fresh exact-SHA tester and reviewer acceptance.",
       "assigned_agent": "supervisor (Compose readiness diagnosis)",
       "verification": {
         "status": "TESTER_FAIL_REVIEW_APPROVED",
@@ -1585,6 +1585,59 @@
           "repair_cycle": 2
         }
       ]
+    },
+    {
+      "id": "IL-INFRA-DB-READINESS",
+      "title": "Fresh Compose PostgreSQL TCP readiness",
+      "priority": "P1",
+      "state": "TESTING",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "parent": "IL-INFRA-SETUP",
+      "base_commit": "d55f89e7431b34c3ae69eb31596c53032e0e504e",
+      "candidate_commit": "421274eeab05878f0c8064612420cbf73eb3810b",
+      "repair_count": 0,
+      "repair_budget": 3,
+      "blockers": [],
+      "acceptance_criteria": [
+        "A fresh PostgreSQL container is not reported healthy solely because its temporary initialization server accepts Unix-socket connections.",
+        "API migrations complete against the stable TCP PostgreSQL server before API readiness; worker and API do not report missing-schema errors.",
+        "The real Compose frontend/backend browser smoke passes on a disposable database.",
+        "The complete timeout 1200 ./scripts/verify.sh gate exits 0 on the exact candidate SHA."
+      ],
+      "verification_commands": [
+        "timeout 600 ./scripts/run-e2e.sh",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Docker Compose",
+        "fresh disposable PostgreSQL volume",
+        "isolated project/network/host ports"
+      ],
+      "expected_artifacts": [
+        "Compose PostgreSQL healthcheck using loopback TCP readiness"
+      ],
+      "failure_history": [],
+      "next_action": "Collect independent full-gate tester and independent review results for exact candidate SHA; integrate only if both pass.",
+      "assigned_agent": "independent tester running; reviewer approved",
+      "verification": {
+        "status": "REVIEW_APPROVED_TESTING_PENDING",
+        "candidate_sha": "421274eeab05878f0c8064612420cbf73eb3810b",
+        "implementer": "Fresh isolated Compose browser run exited 0, 3/3 tests, on candidate SHA; no missing-schema errors. Evidence docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/implementer/.",
+        "tester": "RUNNING; full verify.sh required on exact SHA.",
+        "reviewer": "APPROVED exact candidate 421274eeab05878f0c8064612420cbf73eb3810b; loopback TCP readiness prevents temporary socket-only init server from satisfying health; report docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/reviewer/REVIEW.md",
+        "evidence": "docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/"
+      },
+      "candidate_history": [
+        {
+          "sha": "421274eeab05878f0c8064612420cbf73eb3810b",
+          "base": "d55f89e7431b34c3ae69eb31596c53032e0e504e",
+          "status": "CANDIDATE; independent full gate and review running"
+        }
+      ],
+      "infrastructure_recovery_count": 1,
+      "failure_signature_origin": "Fresh Compose E2E on UI candidate: worker/API requests reported absent schema while PostgreSQL image initialization transient server was still the healthcheck target."
     }
   ]
 }
