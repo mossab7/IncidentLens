@@ -1999,3 +1999,14 @@ FAILURE CATEGORY: missing mandatory verification coverage
 ATTEMPTS: product repair 1/3; infra recovery 2/3
 NEXT ACTION: Add one alert with 33 individually valid label pairs (128-byte key + 384-byte value) exceeding 16KiB total; assert HTTP rejection and zero partial incident/receipt writes; create new SHA and fresh test/review.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:49 UTC; tester independently confirmed review finding.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: tester completed FAIL/CHANGES_REQUIRED; implementer is repairing
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (independent test finding collected)
+CANDIDATE SHA: 32cb38babe795ad9b0c5469e2c402d2063f9dd8b (rejected, preserved)
+VERIFICATION: Independent tester exact-SHA result: security-limit unit 2/2 and focused PostgreSQL/migration 11/11 passed; full gate intentionally not run after the reviewer rejection. Tester independently confirms the mandatory aggregate 16KiB per-alert label-byte HTTP regression is absent. Redacted results/logs are under candidate `tester/`. Tester-owned DB container/networks were stopped/removed; disposable volume retained.
+FAILURE CATEGORY: missing mandatory test coverage
+ATTEMPTS: product repair 1/3; infrastructure 2/3
+NEXT ACTION: Finish the narrow test-only repair and produce a new SHA, then fresh full independent acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:50 UTC; exact-SHA tester completed and report preserved.

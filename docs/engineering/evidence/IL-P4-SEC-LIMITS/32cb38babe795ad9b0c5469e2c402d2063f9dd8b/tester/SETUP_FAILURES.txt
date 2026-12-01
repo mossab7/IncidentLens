@@ -1,0 +1,4 @@
+Tester setup notes for exact candidate 32cb38babe795ad9b0c5469e2c402d2063f9dd8b:
+1. First unit invocation omitted PYTHONPATH=backend and failed collection with ModuleNotFoundError for app. Corrected command passed 2 tests.
+2. First PostgreSQL test invocation targeted an empty DB without applying migrations and failed fixture setup (chat_events table absent). Ran the candidate migration upgrade, then corrected focused command passed 11 tests including lifecycle.
+These failures were tester preflight errors, not candidate failures, and are retained for transparency.
