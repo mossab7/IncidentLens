@@ -1305,7 +1305,7 @@
       ],
       "verification_commands": [
         "pnpm --dir frontend lint",
-        "pnpm --dir frontend test --run",
+        "pnpm --dir frontend test",
         "pnpm --dir frontend build",
         "./scripts/run-e2e.sh",
         "timeout 1200 ./scripts/verify.sh"
@@ -1321,7 +1321,13 @@
         "real Compose Playwright journey covering create, filter/search/status, detail, resolve, refresh persistence",
         "frontend regression tests"
       ],
-      "failure_history": [],
+      "failure_history": [
+        {
+          "category": "verification command mismatch",
+          "signature": "AGENTS.md example test --run is unsupported by frontend package script test=tsc -b --pretty false; package test without --run is the repository check, with actual Playwright E2E for browser behavior",
+          "evidence": "docs/KNOWN_ISSUES.md"
+        }
+      ],
       "next_action": "Implement in /tmp/incidentlens-p4-ui-incidents from base 454fee76642aa4e90fbd8eeb455344c3fe03ef6b; add actual Compose browser journey and frontend tests; then freeze SHA.",
       "assigned_agent": "p4_ui_incidents_implementer",
       "verification": {
