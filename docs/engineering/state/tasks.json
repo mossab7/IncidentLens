@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:59:00Z",
+  "updated_at": "2026-12-01T01:00:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1071,17 +1071,17 @@
       "id": "IL-P4-SEC-ISOLATION",
       "title": "Workspace isolation regression coverage and database constraints",
       "priority": "P1",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [
         "IL-P4-SEC-AUTH"
       ],
       "parent": "IL-P4-SECURITY",
-      "base_commit": null,
+      "base_commit": "fa7a60e58ab2d61e88678913ce34989126dcbe24",
       "candidate_commit": null,
       "repair_count": 0,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": null,
+      "assigned_agent": "p4_security_isolation_implementer",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "Real PostgreSQL HTTP tests cover incidents, investigations/events/SSE, chat turns/events/citations, knowledge ingestion/search, and Grafana discovery across two workspaces.",
@@ -1102,7 +1102,7 @@
         "workspace isolation HTTP regression suite",
         "composite workspace constraints and migration where needed"
       ],
-      "next_action": "Implement HTTP/PostgreSQL workspace isolation regressions and composite workspace constraints from current integration HEAD; freeze candidate for independent gates."
+      "next_action": "Inspect all workspace-owned records and routes; add real PostgreSQL HTTP isolation coverage and composite workspace constraints/migration for incident-linked records; commit a focused candidate."
     },
     {
       "id": "IL-P4-SEC-LIMITS",

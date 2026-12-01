@@ -1382,3 +1382,14 @@ FAILURE CATEGORY: previous credential defects resolved; no remaining blocker
 ATTEMPTS: 2 of 3 repair cycles consumed.
 NEXT ACTION: `IL-P4-SEC-ISOLATION` is READY; implement cross-workspace HTTP/PostgreSQL regression suite and composite constraints where needed, then independent tester/reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 00:59 UTC production auth child passed post-integration gate.
+
+TASK: IL-P4-SEC-ISOLATION
+AGENT: p4_security_isolation_implementer (DISPATCHED)
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base current phase2 integration head
+VERIFICATION: IL-P4-SEC-AUTH completed with post-integration full gate. Architect-defined criteria cover incidents, investigations/events/SSE, chat turns/events/citations, knowledge, Grafana, forged webhook tenant data, and composite DB constraints.
+FAILURE CATEGORY: none
+ATTEMPTS: 0 of 3
+NEXT ACTION: Build focused real-PostgreSQL HTTP isolation tests and DB constraints/migration; then freeze and independently verify exact candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 01:00 UTC isolation child entered implementation.
