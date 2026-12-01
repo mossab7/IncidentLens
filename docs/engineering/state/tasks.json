@@ -1282,7 +1282,7 @@
       "id": "IL-P4-UI-INCIDENTS",
       "title": "Accessible real-backend incident workspace",
       "priority": "P1",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -1322,10 +1322,10 @@
         "frontend regression tests"
       ],
       "failure_history": [],
-      "next_action": "Assign implementer in isolated worktree from accepted SHA 454fee76642aa4e90fbd8eeb455344c3fe03ef6b; commit a clean focused candidate; dispatch exact-SHA tester and reviewer.",
-      "assigned_agent": "supervisor",
+      "next_action": "Implement in /tmp/incidentlens-p4-ui-incidents from base 454fee76642aa4e90fbd8eeb455344c3fe03ef6b; add actual Compose browser journey and frontend tests; then freeze SHA.",
+      "assigned_agent": "p4_ui_incidents_implementer",
       "verification": {
-        "status": "NOT_STARTED",
+        "status": "IMPLEMENTING",
         "candidate_sha": null,
         "implementer": null,
         "tester": null,
