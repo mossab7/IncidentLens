@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: incidentlens
       POSTGRES_PASSWORD: incidentlens
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U incidentlens -d incidentlens"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U incidentlens -d incidentlens"]
       interval: 5s
       timeout: 3s
       retries: 20
