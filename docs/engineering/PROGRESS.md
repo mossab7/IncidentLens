@@ -1834,3 +1834,14 @@ FAILURE CATEGORY: verification failure; possible UI selector regression and stat
 ATTEMPTS: product repair 0/3; first diagnosis in progress
 NEXT ACTION: Determine whether queue/status disagreement is product defect or test synchronization and verify durable persisted state; update selector narrowly; rerun real E2E after cause is addressed.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:27 UTC; first actual browser regression exposed two actionable failures.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING targeted repair
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (root cause narrowed; primary new flow passes)
+CANDIDATE SHA: none; uncommitted isolated branch
+VERIFICATION: Real Compose Playwright run currently 2/4: new investigation history/detail and HTTP Last-Event-ID replay test PASSED. The stale queued history observation was traced to terminal SSE not refreshing persisted history; implementer added a persisted-history refetch on terminal events. Two preserved chat/Phase1 tests still fail only because `/^Investigation /` matches History and Chat panel headings; narrowing selectors to the generated investigation ID heading is planned. Overall run remains failed until all 4 pass.
+FAILURE CATEGORY: UI state synchronization defect (fixed, rerun pending) plus test locator ambiguity (repair in progress)
+ATTEMPTS: product repair 0/3; first corrected iteration has not yet passed all tests
+NEXT ACTION: Narrow selectors without reducing assertions, rerun full actual Compose Playwright suite, then full verify and freeze candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:29 UTC; new UI/replay browser test passed and stale-state cause identified.

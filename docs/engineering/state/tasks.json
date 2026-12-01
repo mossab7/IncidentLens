@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:28:00Z",
+  "updated_at": "2026-12-01T18:30:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1453,15 +1453,15 @@
         {
           "category": "verification failure / suspected UI-state or test synchronization defect",
           "signature": "Playwright history status remains queued | replay HTTP reports completed; chat heading locator now resolves multiple headings",
-          "summary": "First actual Compose E2E run failed. Preserve failure and diagnose real state/synchronization before repair; do not weaken assertions."
+          "summary": "Initial history status race traced to missing persisted-history refetch on terminal SSE; implemented refetch. New history/replay Playwright passes. Existing chat/Phase1 locators still ambiguous because regex matches history/chat heading; narrowing to exact generated ID, then rerun."
         }
       ],
-      "next_action": "Diagnose first real Compose E2E failure: scope chat heading locator to the intended region and investigate why history row remained queued while replay HTTP showed completed; repair behavior/test cause, then rerun E2E.",
+      "next_action": "Narrow existing chat/Phase1 locators to generated investigation ID heading without weakening journey assertions; rerun all 4 real Compose tests, then full verify and freeze.",
       "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
         "status": "IMPLEMENTING",
         "candidate_sha": null,
-        "implementer": "First real Compose Playwright run FAIL (exit 1): chat heading locator ambiguous after adding headings; new history test saw queued/0 calls while direct replay HTTP reported completed. Implementer diagnosing queue/worker/status discrepancy; no fix or pass yet.",
+        "implementer": "Real Compose Playwright 2/4 currently pass; new history/detail/HTTP Last-Event-ID replay test passes. Two preserved existing journeys still fail on ambiguous heading locator. Terminal SSE now triggers persisted-history refetch to correct stale queued status. Narrowing locators to generated investigation ID heading; rerun pending.",
         "tester": null,
         "reviewer": null,
         "evidence": null
