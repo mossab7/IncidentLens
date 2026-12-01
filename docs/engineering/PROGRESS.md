@@ -1636,3 +1636,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0/3
 NEXT ACTION: Implement and verify scoped UI slice; freeze clean SHA, then independent tester/reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 17:26 UTC; isolated implementer dispatched.
+
+TASK: IL-P4-UI-INCIDENTS
+AGENT: implementer COMPLETED; exact-SHA tester and reviewer RUNNING
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING / REVIEWING
+CANDIDATE SHA: 703d2cff8c5ca8de2ddb980efa8337ff87382872; clean base 454fee76642aa4e90fbd8eeb455344c3fe03ef6b
+VERIFICATION: Implementer real Compose Playwright 3/3 passed; journey includes create, text/status/severity filtering, clear, detail GET, resolve, refresh/reload persisted state, and 320/768/1280 viewport overflow. Existing chat and Phase 1 E2E also passed. Docker frontend lint/TypeScript/build passed. Implementer reports full `timeout 1200 ./scripts/verify.sh` exit 0 on identical precommit tree: 111 unit, 45 PostgreSQL integration, 3 E2E, static/frontend/Compose/workflow. Evidence `docs/engineering/evidence/IL-P4-UI-INCIDENTS/703d2cff8c5ca8de2ddb980efa8337ff87382872/implementer/`. Fresh exact-SHA tester/reviewer results pending. `pnpm test --run` was invalid for the existing package script and is documented; not counted as a test pass.
+FAILURE CATEGORY: none for frozen candidate; prior E2E locator errors were corrected before freeze
+ATTEMPTS: 0/3 repair cycles; no rejected candidate
+NEXT ACTION: Collect independent exact-SHA test/review with full verification. Integrate only if both approve, then post-integration full gate; proceed to workspace-scoped investigation history API task.
+LAST MEANINGFUL PROGRESS: 2026-12-01 17:44 UTC; candidate frozen and independent acceptance dispatched.

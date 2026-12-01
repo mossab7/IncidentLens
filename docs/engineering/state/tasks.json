@@ -1282,7 +1282,7 @@
       "id": "IL-P4-UI-INCIDENTS",
       "title": "Accessible real-backend incident workspace",
       "priority": "P1",
-      "state": "IMPLEMENTING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -1290,7 +1290,7 @@
       ],
       "parent": "IL-P4-UI",
       "base_commit": "454fee76642aa4e90fbd8eeb455344c3fe03ef6b",
-      "candidate_commit": null,
+      "candidate_commit": "703d2cff8c5ca8de2ddb980efa8337ff87382872",
       "repair_count": 0,
       "repair_budget": 3,
       "blockers": [],
@@ -1328,16 +1328,24 @@
           "evidence": "docs/KNOWN_ISSUES.md"
         }
       ],
-      "next_action": "Implement in /tmp/incidentlens-p4-ui-incidents from base 454fee76642aa4e90fbd8eeb455344c3fe03ef6b; add actual Compose browser journey and frontend tests; then freeze SHA.",
-      "assigned_agent": "p4_ui_incidents_implementer",
+      "next_action": "Collect independent exact-SHA tester and reviewer. If both approve and full gate exits 0, integrate and run post-integration full gate. Then select IL-P4-UI-HISTORY-API.",
+      "assigned_agent": "supervisor (fresh tester and reviewer running)",
       "verification": {
-        "status": "IMPLEMENTING",
-        "candidate_sha": null,
-        "implementer": null,
-        "tester": null,
-        "reviewer": null,
-        "evidence": null
-      }
+        "status": "INDEPENDENT_VERIFICATION_RUNNING",
+        "candidate_sha": "703d2cff8c5ca8de2ddb980efa8337ff87382872",
+        "implementer": "Frontend lint/type/build and actual Compose E2E passed; implementer full gate reported exit 0 on identical precommit tree. Evidence in implementer/.",
+        "tester": "RUNNING fresh exact-SHA full gate; no result yet.",
+        "reviewer": "RUNNING exact-SHA read-only review; no result yet.",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-INCIDENTS/703d2cff8c5ca8de2ddb980efa8337ff87382872/"
+      },
+      "candidate_history": [
+        {
+          "sha": "703d2cff8c5ca8de2ddb980efa8337ff87382872",
+          "base": "454fee76642aa4e90fbd8eeb455344c3fe03ef6b",
+          "status": "candidate frozen; independent tester and reviewer running",
+          "repair_cycle": 0
+        }
+      ]
     }
   ]
 }
