@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:26:00Z",
+  "updated_at": "2026-12-01T18:28:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1415,7 +1415,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "IMPLEMENTING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API"
@@ -1449,13 +1449,19 @@
         "persisted investigation history/detail UI",
         "real SSE replay/reconnect browser regression"
       ],
-      "failure_history": [],
-      "next_action": "Complete real Compose browser regression for history/detail and SSE Last-Event-ID replay; then run full verify, commit exact candidate, and dispatch independent tester/reviewer.",
+      "failure_history": [
+        {
+          "category": "verification failure / suspected UI-state or test synchronization defect",
+          "signature": "Playwright history status remains queued | replay HTTP reports completed; chat heading locator now resolves multiple headings",
+          "summary": "First actual Compose E2E run failed. Preserve failure and diagnose real state/synchronization before repair; do not weaken assertions."
+        }
+      ],
+      "next_action": "Diagnose first real Compose E2E failure: scope chat heading locator to the intended region and investigate why history row remained queued while replay HTTP showed completed; repair behavior/test cause, then rerun E2E.",
       "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
         "status": "IMPLEMENTING",
         "candidate_sha": null,
-        "implementer": "RUNNING: frontend Docker build, pnpm lint, pnpm test/typecheck, pnpm build passed; real Compose Playwright history/detail/SSE replay pending.",
+        "implementer": "First real Compose Playwright run FAIL (exit 1): chat heading locator ambiguous after adding headings; new history test saw queued/0 calls while direct replay HTTP reported completed. Implementer diagnosing queue/worker/status discrepancy; no fix or pass yet.",
         "tester": null,
         "reviewer": null,
         "evidence": null

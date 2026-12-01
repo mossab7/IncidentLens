@@ -1823,3 +1823,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: product 0/3; infrastructure 0/3
 NEXT ACTION: Collect actual Compose Playwright result; run full gate; freeze candidate and obtain independent tester/reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:25 UTC; front-end checks passed, browser E2E started.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING diagnosis/repair
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: none; current uncommitted changes remain isolated in /tmp/incidentlens-p4-ui-investigations
+VERIFICATION: First actual `./scripts/run-e2e.sh` failed (exit 1; not accepted). Existing chat browser test's `getByRole('heading', {name:'Investigation'})` became ambiguous after new panels added headings. New history test observed queued status/0 calls while direct HTTP replay returned completed events. Implementer is checking worker/status timing and route flow; no repair has been verified. E2E cleanup trap reported its own stack/volume removed; process/container cleanup is being reconciled.
+FAILURE CATEGORY: verification failure; possible UI selector regression and state synchronization/worker observation defect (root cause not yet established)
+ATTEMPTS: product repair 0/3; first diagnosis in progress
+NEXT ACTION: Determine whether queue/status disagreement is product defect or test synchronization and verify durable persisted state; update selector narrowly; rerun real E2E after cause is addressed.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:27 UTC; first actual browser regression exposed two actionable failures.
