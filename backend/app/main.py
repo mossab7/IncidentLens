@@ -41,6 +41,7 @@ LATENCY = Histogram("incidentlens_api_request_duration_seconds", "API request la
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    get_settings().validate_security_configuration()
     yield
 
 
@@ -306,7 +307,7 @@ async def alertmanager_webhook(
 ) -> dict[str, object]:
     settings = get_settings()
     workspace_slug = (
-        settings.token_map(settings.webhook_workspace_tokens).get(x_alertmanager_token)
+        settings.alertmanager_workspace_tokens().get(x_alertmanager_token)
         if x_alertmanager_token is not None
         else None
     )

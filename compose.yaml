@@ -17,7 +17,10 @@ services:
     command: sh -c "../.venv/bin/alembic upgrade head && ../.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000"
     environment:
       DATABASE_URL: postgresql+asyncpg://incidentlens:incidentlens@db:5432/incidentlens
-      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:-change-me-in-production}
+      SECURITY_MODE: ${SECURITY_MODE-development}
+      WORKSPACE_TOKENS: ${WORKSPACE_TOKENS-}
+      DEV_WORKSPACE_TOKENS: ${DEV_WORKSPACE_TOKENS-dev-owner-token:demo,dev-secondary-token:secondary}
+      WEBHOOK_WORKSPACE_TOKENS: ${WEBHOOK_WORKSPACE_TOKENS-change-me-in-production:demo}
     depends_on: {db: {condition: service_healthy}}
     ports: ["${INCIDENTLENS_API_PORT:-8000}:8000"]
   worker:

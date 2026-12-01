@@ -20,7 +20,7 @@ async def workspace_for_request(
     settings = get_settings()
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=401, detail="valid bearer token required")
-    workspace_slug = settings.token_map(settings.dev_workspace_tokens).get(credentials.credentials)
+    workspace_slug = settings.user_workspace_tokens().get(credentials.credentials)
     if workspace_slug is None:
         raise HTTPException(status_code=401, detail="valid bearer token required")
     workspace = await session.scalar(select(Workspace).where(Workspace.slug == workspace_slug))
