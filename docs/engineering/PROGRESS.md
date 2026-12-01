@@ -2054,3 +2054,14 @@ FAILURE CATEGORY: test harness synchronization (not yet repaired/verified)
 ATTEMPTS: product repair 1/3; infra 1/3
 NEXT ACTION: Correct race test synchronization without reducing assertions; rerun all five actual browser tests; then full verify.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:55 UTC; static checks pass and only new test harness timing remains.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING full gate on repaired tree
+PREVIOUS STATE: REPAIRING
+NEW STATE: IMPLEMENTING (stale-response regression passes)
+CANDIDATE SHA: rejected original `8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb`; repaired SHA pending
+VERIFICATION: Focused real Compose Playwright exit 0, 5/5. New deterministic test delays actual backend detail GET, chat POST 202 and authorized evidence GET, changes selected investigation, then asserts no stale finding/chat/citation/event IDs. Frontend lint/typecheck/build also exit 0 on repaired tree. Full `timeout 1200 ./scripts/verify.sh` on repaired exact tree remains pending; no candidate accepted.
+FAILURE CATEGORY: async stale-response correctness addressed; test harness synchronization now passes
+ATTEMPTS: product repair 1/3; infra 1/3
+NEXT ACTION: Run full gate in isolated resources; freeze new SHA and obtain independent exact-SHA tester/reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:59 UTC; five real browser tests passed.
