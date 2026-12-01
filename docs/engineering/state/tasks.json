@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:32:00Z",
+  "updated_at": "2026-12-01T18:34:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1456,12 +1456,12 @@
           "summary": "Terminal event history refetch corrected stale queued state; new history/replay flow passes. Heading selectors narrowed and 3/4 browser tests pass. Legacy chat citation href contract restored after image build; rerun must use rebuilt image."
         }
       ],
-      "next_action": "Run Compose browser suite against rebuilt frontend image after restoring chat citation anchor; then full verify and candidate freeze.",
+      "next_action": "Run full timeout 1200 ./scripts/verify.sh with scoped Compose resources; commit clean candidate; then dispatch independent exact-SHA tester/reviewer.",
       "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
         "status": "IMPLEMENTING",
         "candidate_sha": null,
-        "implementer": "Second Compose Playwright run 3/4; new investigation history/finding/replay flow passes. Remaining legacy chat citation anchor `#evidence-*` was restored after image build, so failure was against stale image; updated-image rerun pending.",
+        "implementer": "Focused actual Compose `timeout 600 ./scripts/run-e2e.sh` exit 0, 4/4 Playwright including history/detail/real HTTP SSE replay and preserved chat/incidents/Phase1. Frontend lint/typecheck/build exit 0. Full verify and candidate commit pending; focused E2E log at /tmp/incidentlens-p4-ui-investigations-e2e-final.log.",
         "tester": null,
         "reviewer": null,
         "evidence": null

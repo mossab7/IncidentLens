@@ -1867,3 +1867,14 @@ FAILURE CATEGORY: infrastructure (subnet overlap, recovered; 1 attempt)
 ATTEMPTS: product 0/3; infra 1/3
 NEXT ACTION: Run disposable real PostgreSQL HTTP/boundary/concurrency and migration lifecycle tests, then full verification.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:31 UTC; scoped test infrastructure healthy and static/unit gates passed.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING
+PREVIOUS STATE: REPAIRING
+NEW STATE: IMPLEMENTING (focused real-browser acceptance passed)
+CANDIDATE SHA: none; implementation uncommitted in isolated branch
+VERIFICATION: Actual Compose `timeout 600 ./scripts/run-e2e.sh` exit 0 with 4/4 Playwright tests, including investigation history/detail and real HTTP SSE replay, plus preserved chat/incidents/Phase 1. Containerized frontend lint/typecheck/build passed. Evidence log `/tmp/incidentlens-p4-ui-investigations-e2e-final.log`. Full `timeout 1200 ./scripts/verify.sh` and commit are pending; therefore task is not accepted.
+FAILURE CATEGORY: previous UI/test compatibility defects repaired; focused gate now passes
+ATTEMPTS: product repair 0/3; initial failed runs were diagnostic iterations before candidate freeze
+NEXT ACTION: Run full gate on current tree, commit exact candidate, and obtain independent testing/review.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:33 UTC; all four real browser journeys pass.
