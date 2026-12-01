@@ -2241,3 +2241,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: child repair histories preserved; no counters reset
 NEXT ACTION: Continue remaining P4 UI task; security parent complete.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:23 UTC; all security child criteria independently accepted and integrated.
+
+TASK: PRODUCT_STATUS reconciliation (R-15)
+AGENT: supervisor
+PREVIOUS STATE: R-15 PARTIALLY_IMPLEMENTED in PRODUCT_STATUS.md
+NEW STATE: R-15 ACCEPTED_INTEGRATED based on existing completed task/evidence
+CANDIDATE SHA: integrated evaluation SHA f453feee8237da08ec916a6990611876be52bf60
+VERIFICATION: Durable task state `IL-P5-INVESTIGATION-EVAL` is COMPLETED; its exact integrated tester report records `timeout 1200 ./scripts/verify.sh` exit 0, strict offline evaluator exit 0, targeted evaluator tests 18 passed, and reviewer APPROVED at f453feee. Updated requirement-count denominator from 12/16 to 13/16; no implementation or task criteria changed.
+FAILURE CATEGORY: stale status documentation
+ATTEMPTS: not applicable
+NEXT ACTION: Continue IL-P4-UI-INVESTIGATIONS late-SSE test, then demo and release work after dependencies.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:25 UTC; status corrected to match accepted evidence.
