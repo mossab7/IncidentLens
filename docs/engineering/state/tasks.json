@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:44:00Z",
+  "updated_at": "2026-12-01T18:45:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1416,7 +1416,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "TESTING_REVIEWING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API"
@@ -1424,7 +1424,7 @@
       "parent": "IL-P4-UI",
       "base_commit": "e2561025287789aa9237af1334f121689dbce552",
       "candidate_commit": "8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb",
-      "repair_count": 0,
+      "repair_count": 1,
       "repair_budget": 3,
       "blockers": [],
       "acceptance_criteria": [
@@ -1455,18 +1455,32 @@
           "category": "verification failure / suspected UI-state or test synchronization defect",
           "signature": "Playwright history status remains queued | replay HTTP reports completed; chat heading locator now resolves multiple headings",
           "summary": "Terminal event history refetch corrected stale queued state; new history/replay flow passes. Heading selectors narrowed and 3/4 browser tests pass. Legacy chat citation href contract restored after image build; rerun must use rebuilt image."
+        },
+        {
+          "category": "implementation correctness / async state race",
+          "signature": "stale async response after investigation navigation | previous citation/detail callback writes into current selection",
+          "reviewer": "CHANGES_REQUIRED P1",
+          "summary": "Abort prior chat stream on selection change and guard all event/detail/citation callbacks by active selection/generation; add deterministic regression."
         }
       ],
-      "next_action": "Collect independent review and exact-SHA tester full gate. Integrate only after both pass; then complete UI child and proceed to remaining knowledge/theme/accessibility UI.",
-      "assigned_agent": "supervisor coordinating exact-SHA acceptance",
+      "next_action": "Repair CHANGES_REQUIRED finding only: abort chat/event/detail requests and guard late callbacks by selected investigation/generation; add deterministic real-backend regression switching selection during delayed response; commit new SHA for fresh full gate and acceptance.",
+      "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
-        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "status": "CHANGES_REQUIRED",
         "candidate_sha": "8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb",
         "implementer": "completed; full precommit identical-tree gate exit 0; evidence in implementer/",
-        "tester": "PENDING; exact-SHA full gate required after the concurrent security gate releases shared Compose resources",
-        "reviewer": "RUNNING: p4_ui_investigations_reviewer",
+        "tester": "NOT_DISPATCHED; candidate rejected at review before tester stage",
+        "reviewer": "CHANGES_REQUIRED: async stale event/detail/chat citation callbacks can overwrite current selection; report reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb/"
-      }
+      },
+      "candidate_history": [
+        {
+          "sha": "8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb",
+          "status": "REJECTED: independent reviewer CHANGES_REQUIRED; preserve unmerged",
+          "base": "e2561025287789aa9237af1334f121689dbce552",
+          "repair_cycle": 1
+        }
+      ]
     }
   ]
 }

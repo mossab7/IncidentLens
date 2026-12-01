@@ -1944,3 +1944,14 @@ FAILURE CATEGORY: prior infra conflicts resolved; current run healthy
 ATTEMPTS: product 0/3; infrastructure 2/3
 NEXT ACTION: Collect full-gate exit, clean-diff review and candidate SHA; then exact-SHA independent review/test.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:43 UTC; isolated full gate progressing.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: independent reviewer completed CHANGES_REQUIRED; implementer assigned targeted repair
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb (REJECTED, preserved unmerged); base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Independent reviewer found P1 async selection race: previous chat stream is not aborted on incident/investigation changes; late chat citation and event-detail fetch callbacks can write old content into current selection. Required: abort old chat/event requests and guard callbacks with active selection/generation; deterministic regression switches selections during pending old response and verifies no stale finding/chat/citation/event. Full finding at `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb/reviewer/REVIEW.md`. Candidate not sent to tester because reviewer rejected it; no merge.
+FAILURE CATEGORY: implementation correctness (asynchronous UI state race)
+ATTEMPTS: product repairs 1/3; infrastructure 1/3. Rejected candidate SHA preserved in candidate history.
+NEXT ACTION: Targeted repair in isolated candidate worktree, add regression, run full gate, freeze new SHA, obtain fresh independent tester and reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:44 UTC; independent P1 review finding received.
