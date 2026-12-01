@@ -1353,7 +1353,7 @@
       "id": "IL-P4-UI-HISTORY-API",
       "title": "Workspace-scoped incident investigation history API",
       "priority": "P1",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P3-CHAT"
@@ -1389,10 +1389,10 @@
         "real PostgreSQL HTTP regression tests"
       ],
       "failure_history": [],
-      "next_action": "Implement on accepted base 6cf5730 in isolated worktree; preserve workspace/incident predicates on every cursor page; then independent exact-SHA test/review and full gate.",
-      "assigned_agent": "supervisor",
+      "next_action": "Implement from /tmp/incidentlens-p4-ui-history-api on accepted base 6cf5730; add real PostgreSQL HTTP pagination/auth/isolation tests, run focused and complete gates, freeze exact SHA.",
+      "assigned_agent": "p4_ui_history_api_implementer",
       "verification": {
-        "status": "NOT_STARTED",
+        "status": "IMPLEMENTING",
         "candidate_sha": null,
         "implementer": null,
         "tester": null,
