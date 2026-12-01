@@ -1327,3 +1327,14 @@ FAILURE CATEGORY: previous implementation security defect addressed; no current 
 ATTEMPTS: 1 of 3 repairs consumed; counters unchanged by clean reconstruction.
 NEXT ACTION: Fresh tester runs focused auth/PostgreSQL tests and complete verification gate on exact SHA; fresh reviewer audits credential format, startup, HTTP mapping and diff.
 LAST MEANINGFUL PROGRESS: 2026-12-01 00:40 UTC corrected candidate frozen clean at 8514506.
+
+TASK: IL-P4-SEC-AUTH candidate 8514506
+AGENT: p4_security_auth_reviewer_clean (COMPLETED CHANGES_REQUIRED); p4_security_auth_tester_clean (STOPPING after focused evidence); p4_security_auth_implementer (REPAIR attempt 2/3)
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 8514506ad943939e09a43e37c590ce7148ebbc0a (preserved, unmerged, clean ancestry)
+VERIFICATION: Reviewer reproduced a structured low-entropy production credential: `0123456789abcdef` repeated four times passes the exact 64-hex/12-distinct rule. Focused unit tests passed (13); reviewer could not run DB integration due missing TEST_DATABASE_URL. Full gate not run. Reviewer report persisted under candidate evidence.
+FAILURE CATEGORY: implementation security defect (structured token entropy)
+ATTEMPTS: 2 of 3 repair cycles consumed; no reset.
+NEXT ACTION: Reject repeated blocks/patterned low-entropy credentials with regression tests; preserve generated secrets.token_hex(32) acceptance; create a new clean candidate and fresh independent verification.
+LAST MEANINGFUL PROGRESS: 2026-12-01 00:43 UTC second auth reviewer finding recorded.

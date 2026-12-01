@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:40:00Z",
+  "updated_at": "2026-12-01T00:43:33Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -971,7 +971,7 @@
       "id": "IL-P4-SEC-AUTH",
       "title": "Fail-closed production authentication and secret handling",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -980,10 +980,10 @@
       "parent": "IL-P4-SECURITY",
       "base_commit": "f69b5ec4daf036afef744faecdee807f6d9620d6",
       "candidate_commit": "8514506ad943939e09a43e37c590ce7148ebbc0a",
-      "repair_count": 1,
+      "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "p4_security_auth_tester_clean and p4_security_auth_reviewer_clean",
+      "assigned_agent": "p4_security_auth_implementer (repair attempt 2/3); p4_security_auth_tester_clean collecting partial report",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "Explicit development/production security mode; dev credentials accepted only in development.",
@@ -1006,13 +1006,13 @@
         "distinct user/webhook credential mapping",
         "HTTP auth regression tests"
       ],
-      "next_action": "Independently verify frozen clean candidate exact SHA; full timeout 1200 ./scripts/verify.sh and focused HTTP/PostgreSQL auth tests; obtain reviewer approval.",
+      "next_action": "Strengthen production token validation to reject repeated-block/structured low-entropy strings, including 0123456789abcdef repeated four times; add direct regression and valid random-token tests, then freeze a corrected exact SHA.",
       "verification": {
-        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
+        "status": "REPAIR_REQUIRED_REVIEW_REJECTED",
         "candidate_sha": "8514506ad943939e09a43e37c590ce7148ebbc0a",
-        "implementer": "Repair attempt 1 passed focused auth 13, PostgreSQL auth/lifecycle 10, Ruff/format/mypy; clean candidate was reconstructed as one commit from f69 with tree identical to repaired source and no rejected ancestry.",
-        "tester": "Not started",
-        "reviewer": "Not started"
+        "reviewer": "CHANGES_REQUIRED: 64 lowercase hex and >=12 distinct chars still accepts a structured repeated-block token; exact example 0123456789abcdef repeated four times.",
+        "tester": "Partial focused testing in progress; instructed to stop before full gate due review rejection.",
+        "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/8514506ad943939e09a43e37c590ce7148ebbc0a/"
       },
       "candidate_history": [
         {
@@ -1023,6 +1023,11 @@
         {
           "sha": "8514506ad943939e09a43e37c590ce7148ebbc0a",
           "status": "CLEAN RECONSTRUCTION; awaiting fresh exact-SHA tester/reviewer; source tree equals corrected repair tree",
+          "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
+        },
+        {
+          "sha": "8514506ad943939e09a43e37c590ce7148ebbc0a",
+          "status": "REJECTED by reviewer; preserved and unmerged",
           "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
         }
       ],
@@ -1035,6 +1040,14 @@
           "tester": "FAIL/not approved; focused checks passed; full gate stopped before completion by supervisor instruction after candidate review failure.",
           "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/366e0c3154af520f2ea70693e4bb1b0232d026aa/",
           "summary": "Replace denylist with strong machine-generated credential format; update docs/tests."
+        },
+        {
+          "candidate_sha": "8514506ad943939e09a43e37c590ce7148ebbc0a",
+          "category": "implementation security defect",
+          "signature": "implementation defect | production credential entropy validation | repeated structured hex token accepted",
+          "reviewer": "CHANGES_REQUIRED: repeated block 0123456789abcdef four times passes current format/uniqueness check.",
+          "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/8514506ad943939e09a43e37c590ce7148ebbc0a/reviewer.md",
+          "summary": "Add pattern/entropy checks that reject repeated-block and structured credentials; explicitly test."
         }
       ]
     },
