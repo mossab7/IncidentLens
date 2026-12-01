@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:05:00Z",
+  "updated_at": "2026-12-01T00:14:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -590,7 +590,7 @@
       "id": "IL-P3-GRAFANA",
       "title": "Safe Grafana discovery and links",
       "priority": "P2",
-      "state": "TESTING",
+      "state": "INTEGRATING",
       "dependencies": [
         "IL-P3-LLM"
       ],
@@ -598,8 +598,8 @@
       "candidate_commit": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
       "repair_count": 2,
       "blockers": [],
-      "next_action": "Run full verify.sh and dedicated real-Grafana E2E on exact candidate SHA in fresh tester worktree; independently review exact diff/SHA; persist reports/logs before integration.",
-      "assigned_agent": "grafana_selection_tester and grafana_selection_reviewer (independent exact-SHA verification); implementer completed",
+      "next_action": "Merge the exact approved candidate commit into feat/phase2-planning while preserving state/evidence commits; then run post-integration verification and persist result.",
+      "assigned_agent": "supervisor",
       "acceptance_criteria": [
         "Server-only GRAFANA_URL, browser-only trusted GRAFANA_PUBLIC_URL, explicit allowed CIDRs, SecretStr API key, workspace-slug-to-dashboard-UID allowlist, and explicit variable-label allowlist are validated; missing/invalid config returns stable unavailable response and no links.",
         "GET /api/v1/incidents/{incident_id}/grafana/dashboards authenticates via workspace scope and fetches the incident by id plus workspace; cross-workspace access returns 404.",
@@ -658,11 +658,10 @@
         }
       ],
       "verification": {
-        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
+        "status": "PASS_TESTER_AND_REVIEWER",
         "candidate_sha": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
-        "implementer": "Compose configs and git diff checks passed; Playwright selection verified (generic mode lists 2 non-Grafana tests; dedicated real-Grafana mode lists all 3); frontend lint, tsc, and build passed.",
-        "tester": "Not started",
-        "reviewer": "Not started",
+        "tester": "PASS exact SHA in fresh detached worktree. timeout 1200 ./scripts/verify.sh exit 0 with 93 unit, 33 PostgreSQL integration, 2 generic browser journeys, frontend/Compose/workflow gates. Dedicated pinned Grafana `GRAFANA_TEST_CIDR=10.254.128.0/24 timeout 900 ./scripts/test-grafana-e2e.sh` exit 0, 3 Playwright journeys including real Grafana discovery. Logs include infrastructure retries and final successful wrapper-isolated command.",
+        "reviewer": "APPROVED exact SHA; no findings; exact parent a43191ec243bbc77cb9de94e57f910987b17859e; diff check passed; generic excludes tagged Grafana spec and dedicated fixture runs it.",
         "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/baadce5a0819921fd5f0dc3fc8dee96c17c359a7/"
       },
       "candidate_history": [
@@ -678,7 +677,7 @@
         },
         {
           "sha": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
-          "status": "IMPLEMENTED; awaiting independent tester/reviewer; unmerged",
+          "status": "APPROVED by independent tester and reviewer; exact candidate SHA to integrate",
           "base": "a43191ec243bbc77cb9de94e57f910987b17859e"
         }
       ]

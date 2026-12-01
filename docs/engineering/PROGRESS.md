@@ -1217,3 +1217,14 @@ FAILURE CATEGORY: recovering verification harness integration failure
 ATTEMPTS: 2 of 3 repair cycles consumed; this candidate addresses the second failure.
 NEXT ACTION: Run `timeout 1200 ./scripts/verify.sh` and `timeout 900 ./scripts/test-grafana-e2e.sh` on exact SHA; obtain independent reviewer approval; integrate only if both pass.
 LAST MEANINGFUL PROGRESS: 2026-12-01 00:05 UTC candidate baadce5 frozen; independent gates dispatched.
+
+TASK: IL-P3-GRAFANA
+AGENT: grafana_selection_tester (COMPLETED PASS); grafana_selection_reviewer (COMPLETED APPROVED); supervisor integrating
+PREVIOUS STATE: TESTING
+NEW STATE: INTEGRATING
+CANDIDATE SHA: baadce5a0819921fd5f0dc3fc8dee96c17c359a7 (base a43191ec243bbc77cb9de94e57f910987b17859e)
+VERIFICATION: Independent fresh-worktree tester: `timeout 1200 ./scripts/verify.sh` exit 0 (93 unit, 33 PostgreSQL integration, two generic Playwright journeys, frontend/Compose/workflow gates); dedicated pinned Grafana fixture `GRAFANA_TEST_CIDR=10.254.128.0/24 timeout 900 ./scripts/test-grafana-e2e.sh` exit 0 (3 Playwright journeys incl real Grafana discovery). The full gate required explicit isolated Docker subnets and a temporary CLI wrapper because host default pools were exhausted; all failed infra attempts and final logs are recorded. Independent reviewer APPROVED exact SHA with no findings. Evidence committed under `docs/engineering/evidence/IL-P3-GRAFANA/baadce5a0819921fd5f0dc3fc8dee96c17c359a7/`.
+FAILURE CATEGORY: prior infrastructure failures resolved; no candidate defect remains.
+ATTEMPTS: 2 of 3 repair attempts consumed; no counter reset.
+NEXT ACTION: Integrate the exact approved candidate commit (preserve existing state/evidence commits), then rerun the full post-integration gate on the resulting tree and proceed to the next dependency-ready roadmap task.
+LAST MEANINGFUL PROGRESS: 2026-12-01 00:14 UTC exact-SHA tester and reviewer approvals collected.
