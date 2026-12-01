@@ -5,11 +5,12 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import re
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import and_, func, or_, select, update
+from sqlalchemy import and_, func, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +21,7 @@ from app.models import ChatEvent, ChatTurn, Evidence, Investigation
 from app.providers.http import ProviderError
 
 _CITATION = re.compile(r"\[evidence:([^\]]+)\]")
+_LOGGER = logging.getLogger(__name__)
 _INSUFFICIENCY_ANSWERS = (
     re.compile(
         r"^(?:the )?(?:available )?(?:evidence|data) (?:is|are) insufficient"
@@ -156,130 +158,24 @@ async def queue_turn(
     return turn, True
 
 
-async def process_chat_one() -> bool:
-    """Claim and generate one durable turn, independent of any HTTP subscriber."""
-    settings = get_settings()
-    # A lease exceeds the maximum permitted generation deadline with room for
-    # database finalization. A worker restarted after a crash can reclaim turns
-    # only after the previous bounded generation must have expired.
-    lease_seconds = min(max(settings.chat_timeout_seconds, 0.1), 120) + 30
-    stale_before_dt = datetime.now(UTC) - timedelta(seconds=lease_seconds)
+async def _finalize_chat_turn(
+    turn_id: UUID,
+    workspace_id: UUID,
+    claim_token: UUID,
+    terminal: str,
+    failure_code: str | None,
+    answer: str,
+    chunks: list[str],
+    cited_ids: list[str],
+    *,
+    cancellation: bool = False,
+) -> bool:
     async with SessionLocal() as session:
-        turn = await session.scalar(
-            select(ChatTurn)
-            .where(
-                or_(
-                    ChatTurn.status == "queued",
-                    and_(
-                        ChatTurn.status == "running",
-                        or_(
-                            ChatTurn.started_at.is_(None),
-                            ChatTurn.started_at < stale_before_dt,
-                        ),
-                    ),
-                )
-            )
-            .order_by(ChatTurn.created_at, ChatTurn.id)
-            .with_for_update(skip_locked=True)
-            .limit(1)
-        )
-        if turn is None:
-            return False
-        turn_id, workspace_id, investigation_id = turn.id, turn.workspace_id, turn.investigation_id
-        claim_token = uuid4()
-        turn.claim_generation += 1
-        turn.claim_token = claim_token
-        turn.status = "running"
-        turn.started_at = datetime.now(UTC)
-        await session.commit()
-
-    async with SessionLocal() as session:
-        investigation = await session.scalar(
-            select(Investigation).where(
-                Investigation.id == investigation_id,
-                Investigation.workspace_id == workspace_id,
-            )
-        )
-        evidence = list(
-            (
-                await session.scalars(
-                    select(Evidence)
-                    .where(
-                        Evidence.investigation_id == investigation_id,
-                        Evidence.workspace_id == workspace_id,
-                    )
-                    .order_by(Evidence.captured_at, Evidence.id)
-                )
-            ).all()
-        )
-        active_turn = await session.scalar(
-            select(ChatTurn).where(
-                ChatTurn.id == turn_id,
-                ChatTurn.workspace_id == workspace_id,
-                ChatTurn.status == "running",
-                ChatTurn.claim_token == claim_token,
-            )
-        )
-        if active_turn is None or investigation is None:
-            return True
-        message = active_turn.user_text
-        finding = investigation.finding or {}
-        evidence_context = [
-            {
-                "id": str(item.id),
-                "tool": item.tool,
-                "provenance": item.provenance,
-                "captured_at": item.captured_at.isoformat() if item.captured_at else "",
-                "content": item.content,
-            }
-            for item in evidence
-        ]
-        allowed_ids = {str(item.id) for item in evidence}
-    context = json.dumps(
-        {"finding": finding, "evidence": evidence_context},
-        ensure_ascii=False,
-        separators=(",", ":"),
-    )
-    answer = ""
-    terminal = "completed"
-    failure_code: str | None = None
-    chunks: list[str] = []
-    try:
-        if not 0.1 <= settings.chat_timeout_seconds <= 120:
-            raise ProviderError("invalid_configuration", "Chat timeout is outside safe bounds")
-        if not 1 <= settings.chat_max_output_bytes <= 16_000:
-            raise ProviderError("invalid_configuration", "Chat output limit is outside safe bounds")
-        if not 0 <= settings.chat_deterministic_chunk_delay_seconds <= 1:
-            raise ProviderError("invalid_configuration", "Deterministic chat pacing is invalid")
-        if len(context.encode("utf-8")) > settings.decision_max_context_bytes:
-            raise ProviderError("context_too_large", "Chat evidence context exceeded limit")
-        responder = (
-            DeterministicChatResponder(settings.chat_deterministic_chunk_delay_seconds)
-            if settings.chat_provider_mode == "deterministic"
-            else ConfiguredChatResponder(settings)
-        )
-        async with asyncio.timeout(settings.chat_timeout_seconds):
-            async for delta in responder.stream(context, message):
-                answer += delta
-                if len(answer.encode("utf-8")) > min(settings.chat_max_output_bytes, 16_000):
-                    raise ProviderError("output_too_large", "Chat answer exceeded output limit")
-                chunks.append(delta)
-        cited_ids = validate_citations(answer, allowed_ids)
-    except TimeoutError:
-        terminal, failure_code = "failed", "timeout"
-    except asyncio.CancelledError:
-        terminal, failure_code = "failed", "cancelled"
-    except ProviderError as exc:
-        terminal, failure_code = "failed", exc.code
-    except CitationValidationError:
-        terminal, failure_code = "failed", "invalid_citation"
-    except ValueError:
-        terminal, failure_code = "failed", "invalid_configuration"
-    except Exception:
-        terminal, failure_code = "failed", "generation_failed"
-    else:
-        pass
-    async with SessionLocal() as session:
+        if cancellation:
+            # Client cancellation alone does not guarantee the driver has
+            # unwound a blocked PostgreSQL operation. Bound server-side waits.
+            await session.execute(text("SET LOCAL lock_timeout = '750ms'"))
+            await session.execute(text("SET LOCAL statement_timeout = '2500ms'"))
         result = await session.execute(
             update(ChatTurn)
             .where(
@@ -329,3 +225,199 @@ async def process_chat_one() -> bool:
         )
         await session.commit()
     return True
+
+
+async def _finalize_cancelled_chat_turn(
+    turn_id: UUID,
+    workspace_id: UUID,
+    claim_token: UUID,
+) -> bool:
+    """Retry persistence in this task so session cleanup is never detached."""
+    deadline = asyncio.get_running_loop().time() + 5.0
+    caller = asyncio.current_task()
+    while True:
+        if asyncio.get_running_loop().time() >= deadline:
+            return False
+        try:
+            return await _finalize_chat_turn(
+                turn_id,
+                workspace_id,
+                claim_token,
+                "failed",
+                "cancelled",
+                "",
+                [],
+                [],
+                cancellation=True,
+            )
+        except asyncio.CancelledError:
+            if caller is None:
+                raise
+            caller.uncancel()
+        except Exception:
+            # A server-side lock/statement timeout rolls back the transaction.
+            # Do not claim success; lease-based recovery can reclaim the turn.
+            _LOGGER.warning("Chat cancellation finalization failed; claim remains reclaimable")
+            return False
+
+
+async def process_chat_one() -> bool:
+    """Claim and generate one durable turn, independent of any HTTP subscriber."""
+    settings = get_settings()
+    # A lease exceeds the maximum permitted generation deadline with room for
+    # database finalization. A worker restarted after a crash can reclaim turns
+    # only after the previous bounded generation must have expired.
+    lease_seconds = min(max(settings.chat_timeout_seconds, 0.1), 120) + 30
+    stale_before_dt = datetime.now(UTC) - timedelta(seconds=lease_seconds)
+    turn_id: UUID | None = None
+    workspace_id: UUID | None = None
+    investigation_id: UUID | None = None
+    claim_token: UUID | None = None
+    answer = ""
+    terminal = "completed"
+    failure_code: str | None = None
+    chunks: list[str] = []
+    cited_ids: list[str] = []
+
+    try:
+        async with SessionLocal() as session:
+            turn = await session.scalar(
+                select(ChatTurn)
+                .where(
+                    or_(
+                        ChatTurn.status == "queued",
+                        and_(
+                            ChatTurn.status == "running",
+                            or_(
+                                ChatTurn.started_at.is_(None),
+                                ChatTurn.started_at < stale_before_dt,
+                            ),
+                        ),
+                    )
+                )
+                .order_by(ChatTurn.created_at, ChatTurn.id)
+                .with_for_update(skip_locked=True)
+                .limit(1)
+            )
+            if turn is None:
+                return False
+            turn_id = turn.id
+            workspace_id = turn.workspace_id
+            investigation_id = turn.investigation_id
+            claim_token = uuid4()
+            turn.claim_generation += 1
+            turn.claim_token = claim_token
+            turn.status = "running"
+            turn.started_at = datetime.now(UTC)
+            await session.commit()
+
+        async with SessionLocal() as session:
+            investigation = await session.scalar(
+                select(Investigation).where(
+                    Investigation.id == investigation_id,
+                    Investigation.workspace_id == workspace_id,
+                )
+            )
+            evidence = list(
+                (
+                    await session.scalars(
+                        select(Evidence)
+                        .where(
+                            Evidence.investigation_id == investigation_id,
+                            Evidence.workspace_id == workspace_id,
+                        )
+                        .order_by(Evidence.captured_at, Evidence.id)
+                    )
+                ).all()
+            )
+            active_turn = await session.scalar(
+                select(ChatTurn).where(
+                    ChatTurn.id == turn_id,
+                    ChatTurn.workspace_id == workspace_id,
+                    ChatTurn.status == "running",
+                    ChatTurn.claim_token == claim_token,
+                )
+            )
+            if active_turn is None or investigation is None:
+                return True
+            message = active_turn.user_text
+            finding = investigation.finding or {}
+            evidence_context = [
+                {
+                    "id": str(item.id),
+                    "tool": item.tool,
+                    "provenance": item.provenance,
+                    "captured_at": item.captured_at.isoformat() if item.captured_at else "",
+                    "content": item.content,
+                }
+                for item in evidence
+            ]
+            allowed_ids = {str(item.id) for item in evidence}
+        context = json.dumps(
+            {"finding": finding, "evidence": evidence_context},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+
+        try:
+            if not 0.1 <= settings.chat_timeout_seconds <= 120:
+                raise ProviderError("invalid_configuration", "Chat timeout is outside safe bounds")
+            if not 1 <= settings.chat_max_output_bytes <= 16_000:
+                raise ProviderError(
+                    "invalid_configuration", "Chat output limit is outside safe bounds"
+                )
+            if not 0 <= settings.chat_deterministic_chunk_delay_seconds <= 1:
+                raise ProviderError("invalid_configuration", "Deterministic chat pacing is invalid")
+            if len(context.encode("utf-8")) > settings.decision_max_context_bytes:
+                raise ProviderError("context_too_large", "Chat evidence context exceeded limit")
+            responder = (
+                DeterministicChatResponder(settings.chat_deterministic_chunk_delay_seconds)
+                if settings.chat_provider_mode == "deterministic"
+                else ConfiguredChatResponder(settings)
+            )
+            async with asyncio.timeout(settings.chat_timeout_seconds):
+                async for delta in responder.stream(context, message):
+                    answer += delta
+                    if len(answer.encode("utf-8")) > min(settings.chat_max_output_bytes, 16_000):
+                        raise ProviderError("output_too_large", "Chat answer exceeded output limit")
+                    chunks.append(delta)
+            cited_ids = validate_citations(answer, allowed_ids)
+        except TimeoutError:
+            terminal, failure_code = "failed", "timeout"
+        except ProviderError as exc:
+            terminal, failure_code = "failed", exc.code
+        except CitationValidationError:
+            terminal, failure_code = "failed", "invalid_citation"
+        except ValueError:
+            terminal, failure_code = "failed", "invalid_configuration"
+        except Exception:
+            terminal, failure_code = "failed", "generation_failed"
+    except asyncio.CancelledError:
+        # Cancellation can arrive at any await after the claim commit, including
+        # session context-manager exit before responder setup. Finalize only this
+        # exact claim; if commit did not persist or a newer worker reclaimed it,
+        # the fenced update below matches no row.
+        if turn_id is None or workspace_id is None or claim_token is None:
+            raise
+        terminal, failure_code = "failed", "cancelled"
+        answer, chunks, cited_ids = "", [], []
+
+    if turn_id is None or workspace_id is None or claim_token is None:
+        return False
+
+    try:
+        return await _finalize_chat_turn(
+            turn_id,
+            workspace_id,
+            claim_token,
+            terminal,
+            failure_code,
+            answer,
+            chunks,
+            cited_ids,
+            cancellation=terminal == "failed" and failure_code == "cancelled",
+        )
+    except asyncio.CancelledError:
+        # If cancellation interrupted finalization, retry the conditional update
+        # as a failed turn. A completed or newer claim will not match the fence.
+        return await _finalize_cancelled_chat_turn(turn_id, workspace_id, claim_token)
