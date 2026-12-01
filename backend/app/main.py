@@ -3,12 +3,13 @@ import json
 import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import datetime
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import RequestResponseEndpoint
@@ -27,6 +28,8 @@ from app.providers.http import ProviderError
 from app.schemas import (
     IncidentCreate,
     IncidentOut,
+    InvestigationHistoryItem,
+    InvestigationHistoryPage,
     InvestigationOut,
     KnowledgeChunkOut,
     KnowledgeIngest,
@@ -120,6 +123,59 @@ async def get_incident(
     session: AsyncSession = Depends(get_session),
 ) -> Incident:
     return await get_workspace_incident(session, workspace.id, incident_id)
+
+
+@app.get(
+    "/api/v1/incidents/{incident_id}/investigations",
+    response_model=InvestigationHistoryPage,
+)
+async def list_incident_investigations(
+    incident_id: UUID,
+    limit: int = Query(default=50, ge=1, le=100),
+    before_created_at: datetime | None = None,
+    before_id: UUID | None = None,
+    workspace: Workspace = Depends(workspace_for_request),
+    session: AsyncSession = Depends(get_session),
+) -> InvestigationHistoryPage:
+    await get_workspace_incident(session, workspace.id, incident_id)
+    if (before_created_at is None) != (before_id is None):
+        raise HTTPException(status_code=422, detail="both cursor fields are required")
+
+    statement = select(Investigation).where(
+        Investigation.incident_id == incident_id,
+        Investigation.workspace_id == workspace.id,
+    )
+    if before_created_at is not None and before_id is not None:
+        statement = statement.where(
+            or_(
+                Investigation.created_at < before_created_at,
+                and_(
+                    Investigation.created_at == before_created_at,
+                    Investigation.id < before_id,
+                ),
+            )
+        )
+    rows = list(
+        (
+            await session.scalars(
+                statement.order_by(Investigation.created_at.desc(), Investigation.id.desc()).limit(
+                    limit + 1
+                )
+            )
+        ).all()
+    )
+    has_more = len(rows) > limit
+    page_rows = rows[:limit]
+    next_before_created_at: datetime | None = None
+    next_before_id: UUID | None = None
+    if has_more and page_rows:
+        next_before_created_at = page_rows[-1].created_at
+        next_before_id = page_rows[-1].id
+    return InvestigationHistoryPage(
+        items=[InvestigationHistoryItem.model_validate(row) for row in page_rows],
+        next_before_created_at=next_before_created_at,
+        next_before_id=next_before_id,
+    )
 
 
 @app.get("/api/v1/incidents/{incident_id}/grafana/dashboards")

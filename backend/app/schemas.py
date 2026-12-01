@@ -32,6 +32,24 @@ class InvestigationOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class InvestigationHistoryItem(BaseModel):
+    id: UUID
+    incident_id: UUID
+    status: str
+    tool_calls: int
+    finding: dict[str, object] | None
+    created_at: datetime
+    completed_at: datetime | None
+
+    model_config = {"from_attributes": True}
+
+
+class InvestigationHistoryPage(BaseModel):
+    items: list[InvestigationHistoryItem]
+    next_before_created_at: datetime | None
+    next_before_id: UUID | None
+
+
 class KnowledgeIngest(BaseModel):
     title: str = Field(min_length=1, max_length=240)
     content: str = Field(min_length=1, max_length=500_000)
