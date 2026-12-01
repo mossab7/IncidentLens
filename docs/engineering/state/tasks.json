@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:18:00Z",
+  "updated_at": "2026-12-01T19:24:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -323,7 +323,7 @@
       "id": "IL-P4-SECURITY",
       "title": "Production security and resource limits",
       "priority": "P1",
-      "state": "DECOMPOSING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -333,8 +333,8 @@
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Auth and isolation children are accepted; complete IL-P4-SEC-LIMITS after architecture planning, then run integrated security gate.",
-      "assigned_agent": "supervisor",
+      "next_action": "Completed; auth, workspace isolation and limits children independently accepted and integrated, full parent gate passed.",
+      "assigned_agent": null,
       "acceptance_criteria": [
         "Production startup fails closed unless production user credentials and separate Alertmanager credentials are explicitly configured, non-placeholder, and mapped to valid workspaces; development token auth is impossible in production and secrets are redacted.",
         "Authenticated HTTP APIs cannot select another workspace via request fields or headers; real PostgreSQL tests prove cross-workspace incidents, investigations/events/SSE, chat/citations, knowledge, and Grafana access is 404 with no data leakage.",
@@ -366,7 +366,18 @@
           "architect": "Recommended sequential children; PostgreSQL shared atomic rate limiter; concrete numeric input/concurrency/rate limits.",
           "summary": "Decomposed original approved security scope into three sequential children without reducing acceptance."
         }
-      ]
+      ],
+      "integration_commit": "bb201f9e828e5a6f57910f526aac3d061621d727",
+      "post_integration_verification_commit": "083dc05abeb8d81d5afe476d7f9fcdf742c21506",
+      "verification": {
+        "status": "ACCEPTED_INTEGRATED",
+        "children": {
+          "IL-P4-SEC-AUTH": "COMPLETED; independent gates and integrated at 72667d1",
+          "IL-P4-SEC-ISOLATION": "COMPLETED; independent gates and integrated at 91f70cd",
+          "IL-P4-SEC-LIMITS": "COMPLETED; exact candidate 2672 independent tester PASS/reviewer APPROVED, integrated at bb201f9"
+        },
+        "integrated_full_gate": "PASS exact integration HEAD 083dc05; timeout 1200 ./scripts/verify.sh exit 0; 113 unit, 59 PostgreSQL integration, 3 Compose Playwright, frontend/static/Compose/workflow"
+      }
     },
     {
       "id": "IL-P4-UI",
@@ -1138,7 +1149,7 @@
       "id": "IL-P4-SEC-LIMITS",
       "title": "Bounded request admission and shared per-workspace limits",
       "priority": "P1",
-      "state": "INTEGRATING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P4-SEC-ISOLATION"
       ],
@@ -1148,7 +1159,7 @@
       "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "supervisor",
+      "assigned_agent": null,
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "ASGI request-body cap rejects over 1 MiB before JSON parsing, including chunked bodies.",
@@ -1175,15 +1186,15 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Collect post-integration gate exit and evidence; then mark completed and unblock remaining Phase 4 tasks.",
+      "next_action": "Completed; do not reopen without a reproducible security defect.",
       "verification": {
-        "status": "APPROVED",
+        "status": "ACCEPTED_INTEGRATED",
         "candidate_sha": "2672c174833b8de9e221bc2c68552ebc632198a8",
         "implementer": "PASS exact SHA full gate exit 0: 113 unit, 59 PostgreSQL integration, 3 Compose Playwright, frontend/static/Compose/workflow.",
         "tester": "PASS fresh exact-SHA focused security unit 2/2, real PostgreSQL integration 59/59, full timeout 1200 verify exit 0 including 3 Playwright and migration lifecycle.",
         "reviewer": "APPROVED exact SHA 2672c174; no blocking findings; confirmed no rejected ancestry.",
         "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/2672c174833b8de9e221bc2c68552ebc632198a8/",
-        "post_integration": "RUNNING: timeout 1200 ./scripts/verify.sh on integration SHA bb201f9e828e5a6f57910f526aac3d061621d727; isolated projects incidentlens-sec-post / incidentlens-sec-post-e2e, ports 55468 and 15468/18068/15168, networks 10.31.220.0/24 and 10.31.221.0/24. Result pending."
+        "post_integration": "PASS: exact integration HEAD 083dc05; timeout 1200 ./scripts/verify.sh exit 0; 113 unit, 59 PostgreSQL integration, frontend/static/Compose, 3 Playwright, workflow validation."
       },
       "infrastructure_recovery_count": 2,
       "candidate_history": [
@@ -1233,7 +1244,9 @@
           "reviewer": "CHANGES_REQUIRED P1",
           "summary": "Authenticate and charge token-mapped workspace Alertmanager quota before payload validation, while retaining validation before any writes. Add HTTP test for quota consumption and no partial writes; invalid credentials must not create counters."
         }
-      ]
+      ],
+      "integration_commit": "bb201f9e828e5a6f57910f526aac3d061621d727",
+      "post_integration_verification_commit": "083dc05abeb8d81d5afe476d7f9fcdf742c21506"
     },
     {
       "id": "IL-P3-CHAT-CANCEL-RACE",

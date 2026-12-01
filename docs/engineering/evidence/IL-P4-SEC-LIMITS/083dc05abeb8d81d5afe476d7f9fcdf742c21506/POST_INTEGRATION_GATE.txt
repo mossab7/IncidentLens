@@ -1,0 +1,17 @@
+# Security limits post-integration gate
+
+Integration branch: `feat/phase2-planning`
+Exact integration verification SHA: `083dc05abeb8d81d5afe476d7f9fcdf742c21506`
+Product integration commit: `bb201f9e828e5a6f57910f526aac3d061621d727`
+Approved source candidate: `2672c174833b8de9e221bc2c68552ebc632198a8`
+Source candidate base: `e2561025287789aa9237af1334f121689dbce552`
+Executed: 2026-12-01 UTC.
+
+Command: `timeout 1200 ./scripts/verify.sh`
+Exit code: **0** (actual command session result).
+
+Results: Ruff/format/mypy passed; 113 unit tests and 59 PostgreSQL integration tests passed; frontend lint/typecheck/build passed; Compose config and service image builds passed; 3 actual Compose Playwright E2E tests passed; agent workflow validation passed.
+
+The command used task-owned Compose networks `incidentlens-sec-post-net` (10.31.220.0/24) and `incidentlens-sec-post-e2e-net` (10.31.221.0/24), projects `incidentlens-sec-post` and `incidentlens-sec-post-e2e`, and ports 55468 and 15468/18068/15168. Verification containers were stopped and owned networks removed; the disposable base DB volume was retained. The log was sanitized; no credential-pattern matches remained.
+
+The independent exact-candidate tester PASS and reviewer APPROVED evidence are alongside candidate `2672c174...`.

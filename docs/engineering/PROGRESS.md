@@ -2219,3 +2219,25 @@ FAILURE CATEGORY: none in candidate gates; post-integration gate in progress
 ATTEMPTS: product repairs 2/3; infrastructure 2/3
 NEXT ACTION: Record exact post-gate exit/evidence; complete task only after exit 0 and then resume UI candidate repair and remaining roadmap.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:17 UTC; exact approved security candidate integrated.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: supervisor integrated; implementer PASS; independent tester PASS; independent reviewer APPROVED
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: 2672c174833b8de9e221bc2c68552ebc632198a8
+VERIFICATION: Clean candidate independently tested/reviewed, integrated into `feat/phase2-planning` as `bb201f9e828e5a6f57910f526aac3d061621d727` without rejected ancestry. Exact integration HEAD `083dc05abeb8d81d5afe476d7f9fcdf742c21506` passed `timeout 1200 ./scripts/verify.sh` exit 0: 113 unit, 59 PostgreSQL integration, frontend/static/Compose, 3 Playwright E2E, workflow. Evidence under candidate path and `docs/engineering/evidence/IL-P4-SEC-LIMITS/083dc05.../`. Owned verification containers/networks removed; base disposable DB volume retained.
+FAILURE CATEGORY: review findings repaired; final gates pass
+ATTEMPTS: product repairs 2/3; infrastructure 2/3
+NEXT ACTION: Resume IL-P4-UI-INVESTIGATIONS late-SSE regression verification; after its acceptance continue remaining UI, demo, and release tasks.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:23 UTC; exact integrated full gate exit 0 and security parent completed.
+
+TASK: IL-P4-SECURITY
+AGENT: supervisor
+PREVIOUS STATE: DECOMPOSING
+NEW STATE: COMPLETED
+CANDIDATE SHA: security child clean candidate 2672c174833b8de9e221bc2c68552ebc632198a8; integrated product commit bb201f9
+VERIFICATION: Auth and workspace isolation children had prior independent approvals and integration gates; limits child exact-SHA tester PASS/reviewer APPROVED; integrated parent security gate exit 0 at 083dc05 with 113 unit, 59 PostgreSQL integration, 3 real Playwright plus static/frontend/Compose/workflow.
+FAILURE CATEGORY: none
+ATTEMPTS: child repair histories preserved; no counters reset
+NEXT ACTION: Continue remaining P4 UI task; security parent complete.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:23 UTC; all security child criteria independently accepted and integrated.
