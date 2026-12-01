@@ -4,9 +4,9 @@
 
 - Authoritative integration branch: `feat/phase2-planning`.
 - Latest accepted product SHA: e2561025287789aa9237af1334f121689dbce552 on `feat/phase2-planning` (history API integration; post-integration full gate passed).
-- Current candidates: UI `8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb` was rejected by review (unmerged); security limits `32cb38babe795ad9b0c5469e2c402d2063f9dd8b` awaits independent acceptance. History API candidate `d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7` is accepted at integration SHA `e2561025287789aa9237af1334f121689dbce552`.
+- Current candidates: none approved. UI `8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb` and security `32cb38babe795ad9b0c5469e2c402d2063f9dd8b` are rejected by independent review and preserved unmerged; both are in targeted repair. History API candidate `d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7` is accepted at integration SHA `e2561025287789aa9237af1334f121689dbce552`.
 - Current phase: Phase 4 operational UI and remaining security hardening.
-- Active tasks: IL-P4-UI-INVESTIGATIONS repair after review rejection; IL-P4-SEC-LIMITS candidate `32cb38babe795ad9b0c5469e2c402d2063f9dd8b` awaiting independent acceptance.
+- Active tasks: IL-P4-UI-INVESTIGATIONS and IL-P4-SEC-LIMITS targeted repairs after independent review findings.
 - Next executable action: freeze each candidate and obtain independent exact-SHA testing and review; integrate only accepted candidates.
 - Open blockers: operational UI, security limits, demo, investigation evaluation, and release documentation remain incomplete.
 - Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation repair budget fully consumed (task complete); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
