@@ -1790,3 +1790,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: product 0/3; infrastructure 0/3
 NEXT ACTION: Dispatch isolated implementation from accepted base; require focused real PostgreSQL concurrency/HTTP and migration upgrade/downgrade/re-upgrade tests, static checks and full verification.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:20 UTC; implementation design resolved.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: p4_security_limits_implementer RUNNING
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; explicit accepted base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Bounded security requirements and architect plan are pinned; implementer has isolated branch/worktree assignment. Real HTTP/PostgreSQL concurrency, fixed counter row bound, migration lifecycle, static checks and full gate required. No candidate/evidence yet.
+FAILURE CATEGORY: none
+ATTEMPTS: product 0/3; infrastructure 0/3
+NEXT ACTION: Complete implementation and commit; then exact-SHA independent tester and reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:22 UTC; security limits implementation dispatched.
