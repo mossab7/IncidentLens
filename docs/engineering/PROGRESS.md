@@ -1735,3 +1735,14 @@ FAILURE CATEGORY: infrastructure (resolved; 1 recovery attempt, zero product rep
 ATTEMPTS: product 0/3; infrastructure recovery 1/3
 NEXT ACTION: collect the bounded full verification result, preserve logs under integration evidence, and integrate only if exit 0.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:14 UTC; focused independent HTTP/PostgreSQL acceptance passed.
+
+TASK: IL-P4-UI-HISTORY-API
+AGENT: implementer completed; independent tester PASS; independent reviewer APPROVED; supervisor integrating
+PREVIOUS STATE: TESTING / REVIEW_APPROVED
+NEW STATE: APPROVED -> INTEGRATING
+CANDIDATE SHA: d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7; base 6cf5730a2cfebf43c4762dfc8f8df0a1904e501f
+VERIFICATION: Exact-SHA independent tester PASS: dedicated real PostgreSQL HTTP tests 4/4 exit 0 at 18:11:59 UTC; PostgreSQL integration 49/49 exit 0 at 18:11:43 UTC; `timeout 1200 ./scripts/verify.sh` exit 0 at 18:14:52 UTC with 111 unit, 49 integration, frontend checks, Compose checks, 3 real Playwright E2E. Independent reviewer APPROVED same candidate with no blocking findings. Logs/result and review are committed in this evidence directory. Tester-owned networks/containers cleaned; no unrelated resources changed. Candidate descends from accepted base and contains no known rejected candidate.
+FAILURE CATEGORY: infrastructure collision (resolved with scoped owned subnets; 1/3 infra recoveries); no product failure
+ATTEMPTS: product 0/3
+NEXT ACTION: Merge candidate with current docs-only integration commits preserved; run exact post-integration full gate, then complete task and start IL-P4-UI-INVESTIGATIONS.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:14 UTC; independent full gate and review both passed.

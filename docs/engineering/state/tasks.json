@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:14:00Z",
+  "updated_at": "2026-12-01T18:15:10Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1353,7 +1353,7 @@
       "id": "IL-P4-UI-HISTORY-API",
       "title": "Workspace-scoped incident investigation history API",
       "priority": "P1",
-      "state": "TESTING_REVIEWING",
+      "state": "INTEGRATING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P3-CHAT"
@@ -1389,16 +1389,15 @@
         "real PostgreSQL HTTP regression tests"
       ],
       "failure_history": [],
-      "next_action": "Collect exact-SHA tester full gate and independent review; integrate only after both approve.",
-      "assigned_agent": "supervisor coordinating independent acceptance",
+      "next_action": "Merge approved candidate into feat/phase2-planning, run full post-integration gate, then start IL-P4-UI-INVESTIGATIONS.",
+      "assigned_agent": "supervisor",
       "verification": {
-        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "status": "APPROVED",
         "candidate_sha": "d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7",
-        "implementer": "completed; full verify exit 0 reported, pre-commit tree",
-        "tester": "RUNNING: focused PostgreSQL 49/49 and history HTTP 4/4 passed; full verify in real Compose Playwright stage. Initial isolated Docker subnet collision recovered with an owned explicit subnet (one infrastructure recovery; no product repair). Logs accumulating in tester worktree.",
-        "reviewer": "APPROVED: independent read-only review; report in candidate evidence reviewer/REVIEW.md",
-        "evidence": "implementer logs /tmp/incidentlens-p4-ui-history-api-evidence/; independent evidence to docs/engineering/evidence/IL-P4-UI-HISTORY-API/d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7/",
-        "criteria_source": "approved architect criteria in this task record"
+        "implementer": "completed; focused tests and precommit full gate reported exit 0",
+        "tester": "PASS; independent exact-SHA dedicated HTTP 4/4, PostgreSQL integration 49/49, full verify exit 0; report/logs in tester/",
+        "reviewer": "APPROVED; independent exact-SHA review report in reviewer/",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-HISTORY-API/d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7/"
       }
     },
     {

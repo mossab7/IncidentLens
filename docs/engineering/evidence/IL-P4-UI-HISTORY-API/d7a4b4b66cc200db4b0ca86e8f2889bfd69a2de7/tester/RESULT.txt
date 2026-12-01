@@ -1,0 +1,13 @@
+Independent tester result: PASS
+Candidate SHA: d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7
+Checkout: fresh detached worktree /tmp/incidentlens-p4-ui-history-api-tester
+Acceptance criteria source: docs/engineering/state/tasks.json, task IL-P4-UI-HISTORY-API.
+
+Commands and results (UTC, 2026-12-01):
+- `COMPOSE_FILE=compose.yaml:/tmp/incidentlens-history-tester-compose.yaml COMPOSE_PROJECT_NAME=incidentlens-history-tester INCIDENTLENS_DB_PORT=55457 make test-integration` — exit 0 at 18:11:43; 49 passed against real PostgreSQL.
+- `COMPOSE_FILE=compose.yaml:/tmp/incidentlens-history-tester-compose.yaml COMPOSE_PROJECT_NAME=incidentlens-history-tester INCIDENTLENS_DB_PORT=55457 TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:<redacted>@localhost:55457/incidentlens PYTHONPATH=backend uv run pytest tests/integration/test_investigation_history.py -q` — exit 0 at 18:11:59; 4 passed against the same isolated real PostgreSQL instance.
+- `COMPOSE_FILE=compose.yaml:/tmp/incidentlens-history-tester-compose.yaml COMPOSE_PROJECT_NAME=incidentlens-history-tester INCIDENTLENS_DB_PORT=55457 timeout 1200 ./scripts/verify.sh` — exit 0 at 18:14:52. Evidence shows 111 unit tests, 49 PostgreSQL integration tests, frontend lint/typecheck/build, Compose config/build, 3 actual Compose Playwright E2E tests, and agent workflow validation.
+
+Infrastructure recovery: default Docker subnet pools were exhausted. The first attempt failed before tests (recorded in focused-postgres-http.log, exit 2). Retried with two tester-owned, explicitly allocated non-overlapping networks: 10.31.210.0/24 for integration and 10.31.211.0/24 for E2E. No global Docker configuration or unrelated containers/networks were changed. E2E script removed only its own stack and volume. Candidate tree remained unchanged.
+
+Logs: focused-postgres-http.log, focused-history-tests.log, full-verify.log. Database URL credentials were redacted in preserved copies.
