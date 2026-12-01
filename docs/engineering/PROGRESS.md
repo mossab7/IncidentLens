@@ -1768,3 +1768,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: product repair 0/3; infrastructure 0/3
 NEXT ACTION: Implement and commit candidate in isolated worktree; then fresh exact-SHA tester and reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:17 UTC; dependency completed and implementation dispatched.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: p4_security_limits_architect RUNNING (read-only)
+PREVIOUS STATE: PENDING
+NEW STATE: PLANNING
+CANDIDATE SHA: none; accepted architecture base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Auth (`IL-P4-SEC-AUTH`) and workspace isolation (`IL-P4-SEC-ISOLATION`) are accepted/integrated per state and evidence. Remaining security child is bounded admission/rate limiting, with exact numeric and concurrency criteria recorded in tasks.json. Architect is analyzing current middleware/services/migrations for an implementation design; no verification claims.
+FAILURE CATEGORY: none
+ATTEMPTS: product 0/3; infrastructure 0/3
+NEXT ACTION: Collect architect plan, then dispatch isolated implementer with real PostgreSQL concurrency, HTTP body/payload boundary, migration, and full-gate requirements.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:18 UTC; remaining mandatory security work entered planning.
