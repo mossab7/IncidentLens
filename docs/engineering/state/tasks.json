@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:24:00Z",
+  "updated_at": "2026-12-01T18:26:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1450,12 +1450,12 @@
         "real SSE replay/reconnect browser regression"
       ],
       "failure_history": [],
-      "next_action": "Structured frontend rewrite is in place; finish TypeScript/lint, then add real Compose Playwright history/detail and SSE reconnect/replay flow, run full gate and freeze candidate.",
+      "next_action": "Complete real Compose browser regression for history/detail and SSE Last-Event-ID replay; then run full verify, commit exact candidate, and dispatch independent tester/reviewer.",
       "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
         "status": "IMPLEMENTING",
         "candidate_sha": null,
-        "implementer": "RUNNING; main.tsx recreated in structured rewrite; implementation in progress; tests not yet reported.",
+        "implementer": "RUNNING: frontend Docker build, pnpm lint, pnpm test/typecheck, pnpm build passed; real Compose Playwright history/detail/SSE replay pending.",
         "tester": null,
         "reviewer": null,
         "evidence": null

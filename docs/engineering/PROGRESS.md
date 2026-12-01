@@ -1812,3 +1812,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: product 0/3; infrastructure 0/3
 NEXT ACTION: Complete frontend static checks and actual Compose E2E; freeze exact candidate and dispatch independent acceptance.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:23 UTC; implementation file recreated and extended.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (frontend static checks passed)
+CANDIDATE SHA: none; worktree /tmp/incidentlens-p4-ui-investigations, branch feat/p4-ui-investigations, base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Implementer reports Docker frontend build, containerized pnpm lint, pnpm test/typecheck and pnpm build exit 0. Implementation includes history pagination, investigation detail with structured findings/evidence/citations, and HTTP SSE event replay using Last-Event-ID with ordered dedup/reconnect. New actual Compose Playwright test is being run; no browser/full gate result claimed yet.
+FAILURE CATEGORY: none
+ATTEMPTS: product 0/3; infrastructure 0/3
+NEXT ACTION: Collect actual Compose Playwright result; run full gate; freeze candidate and obtain independent tester/reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:25 UTC; front-end checks passed, browser E2E started.
