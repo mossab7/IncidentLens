@@ -1174,7 +1174,7 @@
       "id": "IL-P3-CHAT-CANCEL-RACE",
       "title": "Persist cancellation after chat worker claim",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "INTEGRATING",
       "dependencies": [
         "IL-P3-CHAT"
       ],
@@ -1217,14 +1217,14 @@
           "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/52ccc9276ceb0aedbdd159308281656f7aa4de3b/reviewer.md"
         }
       ],
-      "next_action": "Collect independent exact-SHA tester and reviewer results for fe0af1c075057fa1b9b64b289bc08dcc91ad9f34. If both approve and exact full gate exits 0, integrate into feat/phase2-planning and run post-integration full gate. If rejected, mark BLOCKED because product repair budget is exhausted, preserve evidence, and proceed with independent product tasks if safe.",
+      "next_action": "Fast-forward/merge exact approved candidate fe0af1c into feat/phase2-planning after verifying ancestry and clean integration worktree; run exact post-integration timeout 1200 ./scripts/verify.sh, then mark complete and select IL-P4-UI.",
       "assigned_agent": "supervisor (tester and reviewer dispatched)",
       "verification": {
-        "status": "INDEPENDENT_VERIFICATION_RUNNING",
+        "status": "PASS_INDEPENDENT_TESTER_AND_REVIEWER",
         "candidate_sha": "fe0af1c075057fa1b9b64b289bc08dcc91ad9f34",
-        "implementer": "Focused PostgreSQL test_chat_http.py: 14 passed; Ruff/format/mypy passed. Full timeout 1200 ./scripts/verify.sh on identical precommit tree reported direct session exit 0, 111 unit, 45 integration, 2 Playwright E2E, static/frontend/Compose/workflow checks. Full direct-run output was not saved; independent tester is running full gate on the frozen SHA and must save exact log/exit evidence.",
-        "tester": "RUNNING exact-SHA fresh detached worktree; no result yet.",
-        "reviewer": "RUNNING exact-SHA fresh read-only review; no result yet.",
+        "implementer": "Focused real PostgreSQL chat HTTP 14 passed; Ruff/format/mypy passed. Same-tree full gate rerun returned actual exit 0; raw output streamed without a durable log. Supporting same-tree log from an earlier identical run is preserved, clearly distinguished.",
+        "tester": "PASS exact SHA in fresh detached worktree. Focused PostgreSQL 14 passed; exact timeout 1200 ./scripts/verify.sh exit 0 at 2026-12-01 17:20 UTC: 111 unit, 45 PostgreSQL integration, frontend lint/type/test/build, Compose config/build, 2 Playwright E2E, workflow docs. Logs and command record in tester/.",
+        "reviewer": "APPROVED exact SHA, no findings; verified retained retry ownership, server lock/statement timeout, cleanup, lease reclaim, double cancellation, stale claim fencing, and rejected candidates excluded from ancestry.",
         "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/fe0af1c075057fa1b9b64b289bc08dcc91ad9f34/",
         "infra_recovery_attempts": 3
       },
@@ -1264,7 +1264,7 @@
         {
           "sha": "fe0af1c075057fa1b9b64b289bc08dcc91ad9f34",
           "base": "ced918d4ac58964576b2197c52c8321babfe36fd",
-          "status": "repair cycle 3/3 candidate; independent exact-SHA tester and reviewer running; implementer focused and full-gate report available, full direct output log not saved",
+          "status": "APPROVED: independent tester PASS exact SHA; independent reviewer APPROVED; integrate this exact commit only",
           "repair_cycle": 3
         }
       ]
