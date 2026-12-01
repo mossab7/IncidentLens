@@ -2010,3 +2010,14 @@ FAILURE CATEGORY: missing mandatory test coverage
 ATTEMPTS: product repair 1/3; infrastructure 2/3
 NEXT ACTION: Finish the narrow test-only repair and produce a new SHA, then fresh full independent acceptance.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:50 UTC; exact-SHA tester completed and report preserved.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING repair cycle 1
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (review finding addressed in source; verification pending)
+CANDIDATE SHA: prior 8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb remains rejected; new SHA pending
+VERIFICATION: Implementer reports selection-generation guards for incident/detail/history/investigation GET/SSE/chat/citation callbacks and aborts old streams on incident/investigation/close selection changes. New `selection-races.spec.ts` uses Playwright `route.fetch()` to get actual backend responses, delays delivery, switches selection during detail GET/chat 202, and asserts current selection/finding/chat/evidence/event IDs stay current. No mock backend payload. Static/diff checks pending; Compose held until security tester releases resources.
+FAILURE CATEGORY: asynchronous UI state race (targeted implementation correction)
+ATTEMPTS: product repair 1/3; infra 1/3
+NEXT ACTION: Run focused frontend checks and commit new candidate; then sequence fresh full gate and independent exact-SHA test/review after security resources release.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:51 UTC; selection guards and deterministic real-response race test added.
