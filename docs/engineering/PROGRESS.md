@@ -1966,3 +1966,14 @@ FAILURE CATEGORY: prior infrastructure pool conflicts recovered; no product gate
 ATTEMPTS: product 0/3; infra 2/3
 NEXT ACTION: Dispatch independent reviewer and exact-SHA tester. Because this is security/migration work, tester must repeat full gate and migration lifecycle; integrate only if both approve.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:45 UTC; clean candidate frozen after full gate.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: independent exact-SHA tester and reviewer RUNNING
+PREVIOUS STATE: TESTING_REVIEWING (pending agents)
+NEW STATE: TESTING_REVIEWING
+CANDIDATE SHA: 32cb38babe795ad9b0c5469e2c402d2063f9dd8b
+VERIFICATION: Fresh tester dispatched for focused real PostgreSQL/migration and full gate with owned isolated resources; reviewer dispatched read-only for same SHA. Candidate implementer is complete. No independent result yet; candidate remains unapproved and unmerged.
+FAILURE CATEGORY: none pending independent results
+ATTEMPTS: product 0/3; infrastructure 2/3
+NEXT ACTION: Collect independent exact-SHA reports and repair if required; integrate only after tester PASS and reviewer APPROVED.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:47 UTC; both independent acceptance roles started.

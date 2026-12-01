@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:46:00Z",
+  "updated_at": "2026-12-01T18:48:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1175,13 +1175,13 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Collect independent tester and reviewer on exact candidate SHA; integrate only after both approve and post-integration full gate passes.",
+      "next_action": "Collect independent test/review results; repair any rejected criterion; integrate exact candidate only after both approve.",
       "verification": {
         "status": "PENDING_INDEPENDENT_ACCEPTANCE",
         "candidate_sha": "32cb38babe795ad9b0c5469e2c402d2063f9dd8b",
         "implementer": "completed; full gate exit 0 (113 unit, 58 PostgreSQL integration, 3 Playwright); logs in implementer/",
-        "tester": "PENDING exact-SHA full gate",
-        "reviewer": "PENDING exact-SHA independent review",
+        "tester": "RUNNING: p4_security_limits_tester; exact-SHA fresh detached checkout; full gate and migration required",
+        "reviewer": "RUNNING: p4_security_limits_reviewer; exact-SHA independent review",
         "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/32cb38babe795ad9b0c5469e2c402d2063f9dd8b/"
       },
       "infrastructure_recovery_count": 2
