@@ -499,21 +499,27 @@ async def test_chat_provider_timeout_and_cancellation_are_persisted_failures(
         )
     assert invalid_citation is not None and invalid_citation.failure_code == "invalid_citation"
 
-    monkeypatch.setattr(chat_service, "DeterministicChatResponder", SlowResponder)
+    responder_started = asyncio.Event()
+    responder_release = asyncio.Event()
+
+    class BlockingResponder:
+        def __init__(self, chunk_delay_seconds: float = 0.2) -> None:
+            del chunk_delay_seconds
+
+        async def stream(self, context: str, message: str) -> AsyncIterator[str]:
+            del context, message
+            responder_started.set()
+            await responder_release.wait()
+            yield "late"
+
+    monkeypatch.setattr(chat_service, "DeterministicChatResponder", BlockingResponder)
     accepted = await api_client.post(
         f"/api/v1/investigations/{investigation_id}/chat/turns",
         headers=PRIMARY,
         json={"client_turn_id": "cancel-turn", "message": "cancel"},
     )
     task = asyncio.create_task(chat_service.process_chat_one())
-    for _ in range(40):
-        await asyncio.sleep(0.01)
-        async with session_factory() as session:
-            current = await session.scalar(
-                select(ChatTurn).where(ChatTurn.id == accepted.json()["id"])
-            )
-            if current is not None and current.status == "running":
-                break
+    await asyncio.wait_for(responder_started.wait(), timeout=3)
     task.cancel()
     assert await asyncio.wait_for(task, timeout=2) is True
     async with session_factory() as session:
@@ -521,6 +527,446 @@ async def test_chat_provider_timeout_and_cancellation_are_persisted_failures(
             select(ChatTurn).where(ChatTurn.id == accepted.json()["id"])
         )
     assert cancelled is not None and cancelled.failure_code == "cancelled"
+
+
+@pytest.mark.integration
+async def test_chat_cancellation_during_setup_session_exit_is_persisted(
+    api_client: httpx.AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, investigation_id = await setup_investigation(api_client)
+    accepted = await api_client.post(
+        f"/api/v1/investigations/{investigation_id}/chat/turns",
+        headers=PRIMARY,
+        json={"client_turn_id": "cancel-during-setup", "message": "cancel before responder"},
+    )
+    assert accepted.status_code == 202
+    turn_id = accepted.json()["id"]
+
+    setup_exit_started = asyncio.Event()
+    release_setup_exit = asyncio.Event()
+    session_count = 0
+
+    class GatedSessionContext:
+        def __init__(self, gate_exit: bool) -> None:
+            self._context = session_factory()
+            self._gate_exit = gate_exit
+
+        async def __aenter__(self) -> "GatedSessionContext":
+            return await self._context.__aenter__()
+
+        async def __aexit__(self, exc_type, exc, traceback) -> bool | None:
+            if self._gate_exit:
+                setup_exit_started.set()
+                try:
+                    await release_setup_exit.wait()
+                except asyncio.CancelledError as cancelled:
+                    await self._context.__aexit__(
+                        type(cancelled), cancelled, cancelled.__traceback__
+                    )
+                    raise
+            return await self._context.__aexit__(exc_type, exc, traceback)
+
+    def controlled_session_local() -> GatedSessionContext:
+        nonlocal session_count
+        session_count += 1
+        return GatedSessionContext(gate_exit=session_count == 2)
+
+    monkeypatch.setattr(chat_service, "SessionLocal", controlled_session_local)
+    worker = asyncio.create_task(chat_service.process_chat_one())
+    await asyncio.wait_for(setup_exit_started.wait(), timeout=3)
+    async with session_factory() as session:
+        running = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+    assert running is not None and running.status == "running"
+
+    worker.cancel()
+    assert await asyncio.wait_for(worker, timeout=3) is True
+    async with session_factory() as session:
+        cancelled = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+        events = list(
+            (
+                await session.scalars(
+                    select(ChatEvent).where(ChatEvent.turn_id == turn_id).order_by(ChatEvent.id)
+                )
+            ).all()
+        )
+    assert cancelled is not None
+    assert cancelled.status == "failed"
+    assert cancelled.failure_code == "cancelled"
+    assert cancelled.assistant_text is None
+    assert cancelled.evidence_ids == []
+    assert [event.kind for event in events] == ["queued", "failed"]
+    assert events[-1].data == {"code": "cancelled"}
+    assert session_count == 3
+
+
+@pytest.mark.integration
+async def test_chat_cancellation_during_terminal_commit_retries_as_failed(
+    api_client: httpx.AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, investigation_id = await setup_investigation(api_client)
+    accepted = await api_client.post(
+        f"/api/v1/investigations/{investigation_id}/chat/turns",
+        headers=PRIMARY,
+        json={"client_turn_id": "cancel-during-finalize", "message": "summarize"},
+    )
+    assert accepted.status_code == 202
+    turn_id = accepted.json()["id"]
+
+    first_final_commit_started = asyncio.Event()
+    release_first_final_commit = asyncio.Event()
+    retry_final_commit_started = asyncio.Event()
+    release_retry_final_commit = asyncio.Event()
+    session_count = 0
+
+    class GatedSessionContext:
+        def __init__(self, gate_commit: int) -> None:
+            self._context = session_factory()
+            self._gate_commit = gate_commit
+
+        async def __aenter__(self) -> "GatedSessionContext":
+            await self._context.__aenter__()
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback) -> bool | None:
+            return await self._context.__aexit__(exc_type, exc, traceback)
+
+        async def commit(self) -> None:
+            if self._gate_commit == 3:
+                first_final_commit_started.set()
+                await release_first_final_commit.wait()
+            elif self._gate_commit >= 4:
+                retry_final_commit_started.set()
+                await release_retry_final_commit.wait()
+            await self._context.commit()
+
+        def __getattr__(self, name: str) -> object:
+            return getattr(self._context, name)
+
+    def controlled_session_local() -> GatedSessionContext:
+        nonlocal session_count
+        session_count += 1
+        # Pause the interrupted commit and every retry until the test releases
+        # the durable finalization path.
+        return GatedSessionContext(gate_commit=session_count if session_count >= 3 else 0)
+
+    monkeypatch.setattr(chat_service, "SessionLocal", controlled_session_local)
+    worker = asyncio.create_task(chat_service.process_chat_one())
+    try:
+        await asyncio.wait_for(first_final_commit_started.wait(), timeout=3)
+    except TimeoutError:
+        pytest.fail(f"worker did not reach gated final commit; session count={session_count}")
+    async with session_factory() as session:
+        before_cancel = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+    assert before_cancel is not None and before_cancel.status == "running"
+
+    worker.cancel()
+    await asyncio.wait_for(retry_final_commit_started.wait(), timeout=3)
+    worker.cancel()
+    assert not worker.done()
+    # The retry runs in this worker task. A second cancellation unwinds that
+    # SQLAlchemy session, then the worker retries and remains the owner.
+    retry_final_commit_started.clear()
+    await asyncio.wait_for(retry_final_commit_started.wait(), timeout=3)
+    assert not worker.done()
+    release_retry_final_commit.set()
+    assert await asyncio.wait_for(worker, timeout=3) is True
+    async with session_factory() as session:
+        cancelled = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+        events = list(
+            (
+                await session.scalars(
+                    select(ChatEvent).where(ChatEvent.turn_id == turn_id).order_by(ChatEvent.id)
+                )
+            ).all()
+        )
+
+    assert cancelled is not None
+    assert cancelled.status == "failed"
+    assert cancelled.failure_code == "cancelled"
+    assert cancelled.assistant_text is None
+    assert cancelled.evidence_ids == []
+    assert [event.kind for event in events] == ["queued", "failed"]
+    assert events[-1].data == {"code": "cancelled"}
+    assert session_count >= 5
+
+
+@pytest.mark.integration
+async def test_cancelled_chat_retry_cannot_overwrite_a_new_claim(
+    api_client: httpx.AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, investigation_id = await setup_investigation(api_client)
+    accepted = await api_client.post(
+        f"/api/v1/investigations/{investigation_id}/chat/turns",
+        headers=PRIMARY,
+        json={"client_turn_id": "cancel-reclaim-race", "message": "summarize"},
+    )
+    assert accepted.status_code == 202
+    turn_id = accepted.json()["id"]
+
+    first_commit_started = asyncio.Event()
+    release_first_commit = asyncio.Event()
+    retry_session_started = asyncio.Event()
+    release_retry_session = asyncio.Event()
+    newer_responder_started = asyncio.Event()
+    release_newer_responder = asyncio.Event()
+    session_count = 0
+    responder_count = 0
+
+    class BlockingResponder:
+        def __init__(self, chunk_delay_seconds: float = 0.2) -> None:
+            del chunk_delay_seconds
+
+        async def stream(self, context: str, message: str) -> AsyncIterator[str]:
+            del context, message
+            nonlocal responder_count
+            responder_count += 1
+            if responder_count == 1:
+                yield "Evidence is insufficient to support a conclusion."
+                return
+            newer_responder_started.set()
+            await release_newer_responder.wait()
+            yield "Evidence is insufficient to support a conclusion."
+
+    class GatedSessionContext:
+        def __init__(self, ordinal: int) -> None:
+            self._context = session_factory()
+            self._ordinal = ordinal
+
+        async def __aenter__(self) -> AsyncSession:
+            if self._ordinal == 4:
+                retry_session_started.set()
+                await release_retry_session.wait()
+            await self._context.__aenter__()
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback) -> bool | None:
+            return await self._context.__aexit__(exc_type, exc, traceback)
+
+        async def commit(self) -> None:
+            if self._ordinal == 3:
+                first_commit_started.set()
+                await release_first_commit.wait()
+            await self._context.commit()
+
+        def __getattr__(self, name: str) -> object:
+            return getattr(self._context, name)
+
+    def controlled_session_local() -> GatedSessionContext:
+        nonlocal session_count
+        session_count += 1
+        return GatedSessionContext(session_count)
+
+    monkeypatch.setattr(chat_service, "SessionLocal", controlled_session_local)
+    monkeypatch.setattr(chat_service, "DeterministicChatResponder", BlockingResponder)
+    old_worker = asyncio.create_task(chat_service.process_chat_one())
+    try:
+        await asyncio.wait_for(first_commit_started.wait(), timeout=3)
+    except TimeoutError:
+        async with session_factory() as session:
+            observed_turn = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+        observed = (
+            (
+                observed_turn.status,
+                observed_turn.claim_generation,
+            )
+            if observed_turn
+            else None
+        )
+        worker_result = (
+            old_worker.result() if old_worker.done() and old_worker.exception() is None else None
+        )
+        pytest.fail(
+            f"old worker missed first commit; sessions={session_count}, "
+            f"responders={responder_count}, done={old_worker.done()}, "
+            f"turn={observed!r}, result={worker_result!r}, "
+            f"error={old_worker.exception() if old_worker.done() else None!r}"
+        )
+    old_worker.cancel()
+    await asyncio.wait_for(retry_session_started.wait(), timeout=3)
+
+    async with session_factory() as session:
+        turn = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+        assert turn is not None and turn.status == "running"
+        old_generation = turn.claim_generation
+        old_token = turn.claim_token
+        turn.started_at = datetime.now(UTC) - timedelta(hours=1)
+        await session.commit()
+
+    new_worker = asyncio.create_task(chat_service.process_chat_one())
+    await asyncio.wait_for(newer_responder_started.wait(), timeout=3)
+    async with session_factory() as session:
+        new_claim = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+        assert new_claim is not None
+        assert new_claim.claim_generation == old_generation + 1
+        assert new_claim.claim_token is not None and new_claim.claim_token != old_token
+        new_token = new_claim.claim_token
+
+    release_retry_session.set()
+    assert await asyncio.wait_for(old_worker, timeout=3) is True
+    async with session_factory() as session:
+        after_old_finalizer = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+        events = list(
+            (
+                await session.scalars(
+                    select(ChatEvent).where(ChatEvent.turn_id == turn_id).order_by(ChatEvent.id)
+                )
+            ).all()
+        )
+    assert after_old_finalizer is not None
+    assert after_old_finalizer.status == "running"
+    assert after_old_finalizer.claim_token == new_token
+    assert [event.kind for event in events] == ["queued"]
+
+    release_newer_responder.set()
+    assert await asyncio.wait_for(new_worker, timeout=3) is True
+    async with session_factory() as session:
+        completed = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+        terminal_events = list(
+            (
+                await session.scalars(
+                    select(ChatEvent)
+                    .where(
+                        ChatEvent.turn_id == turn_id,
+                        ChatEvent.kind.in_(["completed", "failed"]),
+                    )
+                    .order_by(ChatEvent.id)
+                )
+            ).all()
+        )
+    assert completed is not None and completed.status == "completed"
+    assert completed.claim_token == new_token
+    assert [event.kind for event in terminal_events] == ["completed"]
+
+
+@pytest.mark.integration
+async def test_cancelled_chat_database_lock_timeout_leaves_lease_reclaimable(
+    api_client: httpx.AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, investigation_id = await setup_investigation(api_client)
+    accepted = await api_client.post(
+        f"/api/v1/investigations/{investigation_id}/chat/turns",
+        headers=PRIMARY,
+        json={"client_turn_id": "cancel-db-lock-timeout", "message": "summarize"},
+    )
+    assert accepted.status_code == 202
+    turn_id = accepted.json()["id"]
+    claim_token = uuid4()
+    monkeypatch.setattr(chat_service, "SessionLocal", session_factory)
+
+    async with session_factory() as session:
+        turn = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+        assert turn is not None
+        workspace_id = turn.workspace_id
+        turn.status = "running"
+        turn.started_at = datetime.now(UTC) - timedelta(hours=1)
+        turn.claim_generation = 1
+        turn.claim_token = claim_token
+        await session.commit()
+
+    lock_holder = session_factory()
+    await lock_holder.begin()
+    await lock_holder.scalar(select(ChatTurn).where(ChatTurn.id == turn_id).with_for_update())
+    current = asyncio.current_task()
+    tasks_before = asyncio.all_tasks() - ({current} if current is not None else set())
+    started = asyncio.get_running_loop().time()
+    persisted = await asyncio.wait_for(
+        chat_service._finalize_cancelled_chat_turn(turn_id, workspace_id, claim_token),
+        timeout=3,
+    )
+    elapsed = asyncio.get_running_loop().time() - started
+    assert persisted is False
+    assert 0.5 <= elapsed < 2.5
+
+    async with session_factory() as session:
+        blocked = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+    assert blocked is not None
+    assert blocked.status == "running"
+    assert blocked.claim_token == claim_token
+    await lock_holder.rollback()
+    await lock_holder.close()
+
+    tasks_after = asyncio.all_tasks() - ({current} if current is not None else set())
+    assert tasks_after <= tasks_before
+
+    class QuickResponder:
+        def __init__(self, chunk_delay_seconds: float = 0.2) -> None:
+            del chunk_delay_seconds
+
+        async def stream(self, context: str, message: str) -> AsyncIterator[str]:
+            del context, message
+            yield "Evidence is insufficient to support a conclusion."
+
+    monkeypatch.setattr(chat_service, "DeterministicChatResponder", QuickResponder)
+    assert await asyncio.wait_for(chat_service.process_chat_one(), timeout=3) is True
+    async with session_factory() as session:
+        reclaimed = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
+    assert reclaimed is not None
+    assert reclaimed.status == "completed"
+    assert reclaimed.claim_generation == 2
+    assert reclaimed.claim_token != claim_token
+
+
+@pytest.mark.integration
+async def test_chat_cancellation_before_claim_does_not_mutate_queued_turns(
+    api_client: httpx.AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, investigation_id = await setup_investigation(api_client)
+    accepted = await asyncio.gather(
+        *[
+            api_client.post(
+                f"/api/v1/investigations/{investigation_id}/chat/turns",
+                headers=PRIMARY,
+                json={"client_turn_id": f"pre-claim-{index}", "message": "wait"},
+            )
+            for index in range(2)
+        ]
+    )
+    assert all(response.status_code == 202 for response in accepted)
+    turn_ids = {response.json()["id"] for response in accepted}
+    session_entry_started = asyncio.Event()
+    release_session_entry = asyncio.Event()
+
+    class GatedSessionContext:
+        def __init__(self) -> None:
+            self._context = session_factory()
+
+        async def __aenter__(self) -> AsyncSession:
+            session_entry_started.set()
+            await release_session_entry.wait()
+            return await self._context.__aenter__()
+
+        async def __aexit__(self, exc_type, exc, traceback) -> bool | None:
+            return await self._context.__aexit__(exc_type, exc, traceback)
+
+    monkeypatch.setattr(chat_service, "SessionLocal", GatedSessionContext)
+    worker = asyncio.create_task(chat_service.process_chat_one())
+    await asyncio.wait_for(session_entry_started.wait(), timeout=3)
+    worker.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await worker
+
+    async with session_factory() as session:
+        turns = list(
+            (await session.scalars(select(ChatTurn).where(ChatTurn.id.in_(turn_ids)))).all()
+        )
+        events = list(
+            (await session.scalars(select(ChatEvent).where(ChatEvent.turn_id.in_(turn_ids)))).all()
+        )
+    assert {str(turn.id) for turn in turns} == turn_ids
+    assert all(turn.status == "queued" for turn in turns)
+    assert all(turn.claim_token is None and turn.claim_generation == 0 for turn in turns)
+    assert {str(event.turn_id) for event in events} == turn_ids
+    assert all(event.kind == "queued" for event in events)
 
 
 @pytest.mark.parametrize("reclaim_before_old_finishes", [False, True])
@@ -577,6 +1023,11 @@ async def test_reclaimed_chat_claim_fences_stale_worker_finalization(
 
     worker_b = asyncio.create_task(chat_service.process_chat_one())
     await asyncio.wait_for(new_started.wait(), timeout=3)
+    if not reclaim_before_old_finishes:
+        # The responder barrier establishes the new claim, but the event is
+        # signalled before the worker's terminal database commit. Join it
+        # before asserting the persisted terminal state.
+        assert await asyncio.wait_for(worker_b, timeout=3) is True
     async with session_factory() as session:
         turn = await session.scalar(select(ChatTurn).where(ChatTurn.id == turn_id))
         assert turn is not None
@@ -602,7 +1053,6 @@ async def test_reclaimed_chat_claim_fences_stale_worker_finalization(
         new_release.set()
         assert await asyncio.wait_for(worker_b, timeout=3) is True
     else:
-        assert await asyncio.wait_for(worker_b, timeout=3) is True
         old_release.set()
         assert await asyncio.wait_for(worker_a, timeout=3) is True
 
