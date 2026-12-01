@@ -2208,3 +2208,14 @@ FAILURE CATEGORY: prior missing regression and quota bypass repaired; no candida
 ATTEMPTS: product repairs 2/3; infra recovery 2/3; separate tester subnet recovery 1/3
 NEXT ACTION: Integrate exact approved clean candidate into `feat/phase2-planning` while preserving docs, then run full post-integration gate before completing task.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:16 UTC; exact-SHA tester and reviewer both approved.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: supervisor running post-integration gate
+PREVIOUS STATE: APPROVED -> INTEGRATING
+NEW STATE: INTEGRATING (post-gate running)
+CANDIDATE SHA: 2672c174833b8de9e221bc2c68552ebc632198a8; integrated SHA bb201f9e828e5a6f57910f526aac3d061621d727
+VERIFICATION: Clean candidate passed independent reviewer/tester. Cherry-picked exact candidate into `feat/phase2-planning` as bb201f9 (no rejected ancestry). Running `timeout 1200 ./scripts/verify.sh` on integrated tree. Resources: project incidentlens-sec-post DB port 55468/network 10.31.220.0/24; E2E project incidentlens-sec-post-e2e ports 15468/18068/15168/network 10.31.221.0/24. Output is captured and sanitized to `/tmp/incidentlens-sec-post-verify.log`; exit pending.
+FAILURE CATEGORY: none in candidate gates; post-integration gate in progress
+ATTEMPTS: product repairs 2/3; infrastructure 2/3
+NEXT ACTION: Record exact post-gate exit/evidence; complete task only after exit 0 and then resume UI candidate repair and remaining roadmap.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:17 UTC; exact approved security candidate integrated.

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:17:00Z",
+  "updated_at": "2026-12-01T19:18:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1175,14 +1175,15 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Cherry-pick only clean approved candidate 2672c174 onto feat/phase2-planning; run complete post-integration verify gate before completing task.",
+      "next_action": "Collect post-integration gate exit and evidence; then mark completed and unblock remaining Phase 4 tasks.",
       "verification": {
         "status": "APPROVED",
         "candidate_sha": "2672c174833b8de9e221bc2c68552ebc632198a8",
         "implementer": "PASS exact SHA full gate exit 0: 113 unit, 59 PostgreSQL integration, 3 Compose Playwright, frontend/static/Compose/workflow.",
         "tester": "PASS fresh exact-SHA focused security unit 2/2, real PostgreSQL integration 59/59, full timeout 1200 verify exit 0 including 3 Playwright and migration lifecycle.",
         "reviewer": "APPROVED exact SHA 2672c174; no blocking findings; confirmed no rejected ancestry.",
-        "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/2672c174833b8de9e221bc2c68552ebc632198a8/"
+        "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/2672c174833b8de9e221bc2c68552ebc632198a8/",
+        "post_integration": "RUNNING: timeout 1200 ./scripts/verify.sh on integration SHA bb201f9e828e5a6f57910f526aac3d061621d727; isolated projects incidentlens-sec-post / incidentlens-sec-post-e2e, ports 55468 and 15468/18068/15168, networks 10.31.220.0/24 and 10.31.221.0/24. Result pending."
       },
       "infrastructure_recovery_count": 2,
       "candidate_history": [
