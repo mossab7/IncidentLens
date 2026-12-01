@@ -1618,14 +1618,22 @@
       "expected_artifacts": [
         "Compose PostgreSQL healthcheck using loopback TCP readiness"
       ],
-      "failure_history": [],
-      "next_action": "Collect independent full-gate tester and independent review results for exact candidate SHA; integrate only if both pass.",
-      "assigned_agent": "independent tester running; reviewer approved",
+      "failure_history": [
+        {
+          "category": "infrastructure / test network isolation",
+          "signature": "Compose Playwright exact candidate | duplicate db DNS aliases on one external network caused workspace FK and SSE replay failures",
+          "tester": "Fresh exact-SHA full gate exited 1 (113 unit, 59 PG passed; all 3 E2E failed). Log showed base and E2E projects attached to same external network override, giving both services alias db; subsequent requests reached inconsistent databases. The original absent-schema signature was no longer present.",
+          "evidence": "docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/tester-r1/RESULT.md",
+          "recovery": "Fresh independent rerun dispatched with distinct per-project external networks and verified effective Compose configurations; no product retry consumed."
+        }
+      ],
+      "next_action": "Collect R2 full gate with separate base/E2E networks. If PASS, integrate the readiness fix and run the post-integration full gate.",
+      "assigned_agent": "independent tester R2 running; reviewer approved",
       "verification": {
-        "status": "REVIEW_APPROVED_TESTING_PENDING",
+        "status": "RETESTING_AFTER_INFRA_ISOLATION_FIX",
         "candidate_sha": "421274eeab05878f0c8064612420cbf73eb3810b",
         "implementer": "Fresh isolated Compose browser run exited 0, 3/3 tests, on candidate SHA; no missing-schema errors. Evidence docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/implementer/.",
-        "tester": "RUNNING; full verify.sh required on exact SHA.",
+        "tester": "R1 FAIL exit 1 due shared external Compose network with duplicate db aliases; R2 fresh exact-SHA full gate running with separate networks.",
         "reviewer": "APPROVED exact candidate 421274eeab05878f0c8064612420cbf73eb3810b; loopback TCP readiness prevents temporary socket-only init server from satisfying health; report docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/"
       },
@@ -1636,7 +1644,7 @@
           "status": "CANDIDATE; independent full gate and review running"
         }
       ],
-      "infrastructure_recovery_count": 1,
+      "infrastructure_recovery_count": 2,
       "failure_signature_origin": "Fresh Compose E2E on UI candidate: worker/API requests reported absent schema while PostgreSQL image initialization transient server was still the healthcheck target."
     }
   ]

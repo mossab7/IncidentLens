@@ -2318,3 +2318,14 @@ FAILURE CATEGORY: none in review
 ATTEMPTS: infrastructure recovery 1/3; UI product repairs unchanged at 2/3
 NEXT ACTION: Collect independent exact-SHA full gate result; if it passes, integrate Compose readiness fix and run post-integration full verification.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:49 UTC; independent review approved.
+
+TASK: IL-INFRA-DB-READINESS
+AGENT: first independent tester completed FAIL; fresh tester R2 running; independent reviewer APPROVED
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (retest after verified isolation correction)
+CANDIDATE SHA: 421274eeab05878f0c8064612420cbf73eb3810b
+VERIFICATION: R1 timeout 1200 ./scripts/verify.sh exited 1: 113 unit and 59 PostgreSQL tests passed, all 3 Playwright failed. The prior missing-schema signature is absent; logs show subsequent E2E calls hit a workspace FK error and chat replay timeout. Diagnosis: the tester override attached base and E2E projects to the same external network, so both db services had a duplicate DNS alias. This invalidated isolation. Result/log: docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/tester-r1/. Fresh R2 exact-SHA run is using distinct per-project external networks; candidate unchanged.
+FAILURE CATEGORY: infrastructure / shared-network alias collision; no product repair consumed
+ATTEMPTS: this infra recovery path 2/3; UI product repairs remain 2/3
+NEXT ACTION: Collect R2 independent result. On PASS integrate the Compose fix and verify the integration candidate with distinct networks; then reconstruct/retest the UI candidate from the corrected accepted base.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:52 UTC; network collision classified and fresh isolated retest dispatched.
