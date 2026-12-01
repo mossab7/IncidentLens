@@ -7,7 +7,7 @@ import socket
 import ssl
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal, overload
 from urllib.parse import unquote, urlsplit, urlunsplit
 
 import httpcore
@@ -272,7 +272,37 @@ class SafeHttpProvider:
             )
         return {(host, port): str(parsed[0])}
 
-    async def _get_json(self, path: str, params: dict[str, str | int]) -> dict[str, Any]:
+    @overload
+    async def _get_json(
+        self,
+        path: str,
+        params: dict[str, str | int],
+        *,
+        headers: dict[str, str] | None = None,
+        allow_array: Literal[False] = False,
+        require_json_content_type: bool = False,
+    ) -> dict[str, Any]: ...
+
+    @overload
+    async def _get_json(
+        self,
+        path: str,
+        params: dict[str, str | int],
+        *,
+        headers: dict[str, str] | None = None,
+        allow_array: Literal[True],
+        require_json_content_type: bool = False,
+    ) -> dict[str, Any] | list[Any]: ...
+
+    async def _get_json(
+        self,
+        path: str,
+        params: dict[str, str | int],
+        *,
+        headers: dict[str, str] | None = None,
+        allow_array: bool = False,
+        require_json_content_type: bool = False,
+    ) -> dict[str, Any] | list[Any]:
         if path.startswith("/") or ".." in path.split("/"):
             raise ProviderError("invalid_path", "Provider request path is invalid")
         url = f"{self.base_url}/{self.service_path}/{path}"
@@ -294,7 +324,9 @@ class SafeHttpProvider:
                     trust_env=False,
                     max_redirects=0,
                 ) as client:
-                    async with client.stream("GET", url, params=params) as response:
+                    async with client.stream(
+                        "GET", url, params=params, headers=headers
+                    ) as response:
                         if response.status_code in {429, 500, 502, 503, 504}:
                             raise ProviderError(
                                 "upstream_unavailable",
@@ -306,6 +338,12 @@ class SafeHttpProvider:
                                 "upstream_error",
                                 f"Telemetry provider returned HTTP {response.status_code}",
                             )
+                        if require_json_content_type:
+                            content_type = response.headers.get("content-type", "")
+                            if content_type.split(";", 1)[0].strip().lower() != "application/json":
+                                raise ProviderError(
+                                    "invalid_response", "Telemetry provider returned non-JSON data"
+                                )
                         body = bytearray()
                         async for chunk in response.aiter_bytes():
                             body.extend(chunk)
@@ -320,7 +358,9 @@ class SafeHttpProvider:
                     raise ProviderError(
                         "invalid_response", "Telemetry provider returned invalid JSON"
                     ) from exc
-                if not isinstance(decoded, dict):
+                if not isinstance(decoded, dict) and not (
+                    allow_array and isinstance(decoded, list)
+                ):
                     raise ProviderError(
                         "invalid_response", "Telemetry provider returned an invalid document"
                     )

@@ -22,6 +22,7 @@ from app.knowledge.embeddings import configured_embedding
 from app.knowledge.ingestion import ingest_document
 from app.knowledge.retrieval import MAX_QUERY_CHARS, MAX_TOP_K, hybrid_search
 from app.models import Incident, Investigation, InvestigationEvent, KnowledgeSource, Workspace
+from app.providers.grafana import configured_grafana
 from app.providers.http import ProviderError
 from app.schemas import (
     IncidentCreate,
@@ -118,6 +119,24 @@ async def get_incident(
     session: AsyncSession = Depends(get_session),
 ) -> Incident:
     return await get_workspace_incident(session, workspace.id, incident_id)
+
+
+@app.get("/api/v1/incidents/{incident_id}/grafana/dashboards")
+async def grafana_dashboards(
+    incident_id: UUID,
+    q: str | None = Query(default=None, max_length=100),
+    workspace: Workspace = Depends(workspace_for_request),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    incident = await get_workspace_incident(session, workspace.id, incident_id)
+    provider = configured_grafana(get_settings())
+    if provider is None:
+        raise HTTPException(status_code=503, detail="Grafana is unavailable")
+    try:
+        dashboards = await provider.search(workspace.slug, q or "", incident.labels)
+    except ProviderError as exc:
+        raise HTTPException(status_code=503, detail="Grafana is unavailable") from exc
+    return {"dashboards": dashboards}
 
 
 @app.post("/api/v1/knowledge/sources", response_model=KnowledgeSourceOut, status_code=201)

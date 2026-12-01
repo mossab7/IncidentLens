@@ -1,0 +1,95 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: incidentlens
+      POSTGRES_USER: incidentlens
+      POSTGRES_PASSWORD: incidentlens
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidentlens -d incidentlens"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    networks: [test]
+    volumes: [db_data:/var/lib/postgresql/data]
+
+  grafana:
+    image: grafana/grafana@sha256:62d2b9d20a19714ebfe48d1bb405086081bc602aa053e28cf6d73c7537640dfb
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: grafana-test-only
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/api/health"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    ports:
+      - "127.0.0.1:${GRAFANA_HOST_PORT:-13000}:3000"
+    networks: [test]
+
+  api:
+    build:
+      context: ../../..
+      dockerfile: backend/Dockerfile
+    command: sh -c "../.venv/bin/alembic upgrade head && ../.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "../.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+    environment:
+      DATABASE_URL: postgresql+asyncpg://incidentlens:incidentlens@db:5432/incidentlens
+      GRAFANA_URL: http://grafana:3000
+      GRAFANA_PUBLIC_URL: https://grafana.example.test
+      GRAFANA_ALLOWED_CIDRS: ${GRAFANA_TEST_CIDR:-10.240.0.0/24}
+      GRAFANA_API_KEY: ${GRAFANA_TEST_TOKEN:?run_grafana_e2e.sh to generate a token}
+      GRAFANA_WORKSPACE_DASHBOARDS: '{"demo":["payments_42"]}'
+      GRAFANA_VARIABLE_LABELS: service
+    depends_on:
+      db: {condition: service_healthy}
+      grafana: {condition: service_healthy}
+    networks: [test]
+
+  worker:
+    build:
+      context: ../../..
+      dockerfile: backend/Dockerfile
+    command: ../.venv/bin/python -m app.worker
+    environment:
+      DATABASE_URL: postgresql+asyncpg://incidentlens:incidentlens@db:5432/incidentlens
+    depends_on: [db, api]
+    networks: [test]
+
+  frontend:
+    build:
+      context: ../../..
+      dockerfile: frontend/Dockerfile
+    environment:
+      VITE_API_BASE_URL: http://api:8000
+    depends_on: [api]
+    networks: [test]
+
+  e2e:
+    build:
+      context: ../../..
+      dockerfile: frontend/e2e.Dockerfile
+    environment:
+      E2E_BASE_URL: http://frontend:5173
+      TEST_API_URL: http://api:8000
+      RUN_GRAFANA_E2E: "1"
+    depends_on: [frontend, api, grafana, worker]
+    networks: [test]
+
+networks:
+  test:
+    ipam:
+      config:
+        - subnet: ${GRAFANA_TEST_CIDR:-10.240.0.0/24}
+
+volumes:
+  db_data:
