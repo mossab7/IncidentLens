@@ -2175,3 +2175,14 @@ FAILURE CATEGORY: tester infrastructure preflight
 ATTEMPTS: product repair 2/3; task infra recoveries 2/3 (tester's separate preflight recovery now 1)
 NEXT ACTION: Collect PostgreSQL/migration and full exact-SHA tester gates; preserve logs.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:08 UTC; independent unit suite passed and infra failure diagnosed before service creation.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: independent exact-SHA tester RUNNING full gate
+PREVIOUS STATE: TESTING_REVIEWING (implementer full gate passed)
+NEW STATE: TESTING_REVIEWING (focused independent tests passed)
+CANDIDATE SHA: 2672c174833b8de9e221bc2c68552ebc632198a8
+VERIFICATION: Fresh tester security unit 2/2 passed. `make test-integration` exit 0 on exact SHA; all 59 PostgreSQL integration tests passed in 53.53s, including new quota-order/aggregate cap and migration lifecycle cases. Full `timeout 1200 ./scripts/verify.sh` started next; tester evidence is accumulating under `tester/`. First default subnet attempt failed before container startup; recovered with unique owned subnet 10.31.210.0/24 and DB port 55457 without touching unrelated resources.
+FAILURE CATEGORY: infrastructure preflight recovered; product gates passing so far
+ATTEMPTS: product repairs 2/3; infra 2/3 plus tester-local subnet recovery 1/3
+NEXT ACTION: Collect exact-SHA full gate, preserve redacted logs, then integrate only if tester PASS and reviewer APPROVED.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:11 UTC; independent PostgreSQL suite passed.
