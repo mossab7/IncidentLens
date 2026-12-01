@@ -372,17 +372,18 @@
       "id": "IL-P4-UI",
       "title": "Accessible responsive operations UI",
       "priority": "P1",
-      "state": "PENDING",
+      "state": "PLANNING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
         "IL-P3-GRAFANA"
       ],
-      "base_commit": null,
+      "base_commit": "454fee76642aa4e90fbd8eeb455344c3fe03ef6b",
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Add required incident/investigation/knowledge pages, persisted themes, accessibility and real-stack SSE replay E2E."
+      "next_action": "Architect maps original UI requirements and existing frontend/API contracts into a narrow phased plan with measurable acceptance criteria; do not rewrite frontend wholesale.",
+      "assigned_agent": "p4_ui_architect"
     },
     {
       "id": "IL-P5-DEMO",
@@ -1174,7 +1175,7 @@
       "id": "IL-P3-CHAT-CANCEL-RACE",
       "title": "Persist cancellation after chat worker claim",
       "priority": "P1",
-      "state": "INTEGRATING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P3-CHAT"
       ],
@@ -1217,16 +1218,17 @@
           "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/52ccc9276ceb0aedbdd159308281656f7aa4de3b/reviewer.md"
         }
       ],
-      "next_action": "Fast-forward/merge exact approved candidate fe0af1c into feat/phase2-planning after verifying ancestry and clean integration worktree; run exact post-integration timeout 1200 ./scripts/verify.sh, then mark complete and select IL-P4-UI.",
+      "next_action": "Completed and integrated; next product task is IL-P4-UI after architect acceptance criteria.",
       "assigned_agent": "supervisor (tester and reviewer dispatched)",
       "verification": {
-        "status": "PASS_INDEPENDENT_TESTER_AND_REVIEWER",
+        "status": "PASS_INDEPENDENT_AND_POST_INTEGRATION",
         "candidate_sha": "fe0af1c075057fa1b9b64b289bc08dcc91ad9f34",
         "implementer": "Focused real PostgreSQL chat HTTP 14 passed; Ruff/format/mypy passed. Same-tree full gate rerun returned actual exit 0; raw output streamed without a durable log. Supporting same-tree log from an earlier identical run is preserved, clearly distinguished.",
         "tester": "PASS exact SHA in fresh detached worktree. Focused PostgreSQL 14 passed; exact timeout 1200 ./scripts/verify.sh exit 0 at 2026-12-01 17:20 UTC: 111 unit, 45 PostgreSQL integration, frontend lint/type/test/build, Compose config/build, 2 Playwright E2E, workflow docs. Logs and command record in tester/.",
         "reviewer": "APPROVED exact SHA, no findings; verified retained retry ownership, server lock/statement timeout, cleanup, lease reclaim, double cancellation, stale claim fencing, and rejected candidates excluded from ancestry.",
         "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/fe0af1c075057fa1b9b64b289bc08dcc91ad9f34/",
-        "infra_recovery_attempts": 3
+        "infra_recovery_attempts": 3,
+        "post_integration": "Exact integration SHA 454fee76642aa4e90fbd8eeb455344c3fe03ef6b: timeout 1200 ./scripts/verify.sh exit 0 at 2026-12-01 17:23:56 UTC; 111 unit, 45 PostgreSQL integration, 2 Playwright E2E, static/frontend/Compose/workflow checks passed. Evidence docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/454fee76642aa4e90fbd8eeb455344c3fe03ef6b/."
       },
       "candidate_history": [
         {
@@ -1264,10 +1266,11 @@
         {
           "sha": "fe0af1c075057fa1b9b64b289bc08dcc91ad9f34",
           "base": "ced918d4ac58964576b2197c52c8321babfe36fd",
-          "status": "APPROVED: independent tester PASS exact SHA; independent reviewer APPROVED; integrate this exact commit only",
+          "status": "COMPLETED: exact candidate merged as parent into integration commit 454fee76642aa4e90fbd8eeb455344c3fe03ef6b; post-integration full gate exit 0",
           "repair_cycle": 3
         }
-      ]
+      ],
+      "integration_commit": "454fee76642aa4e90fbd8eeb455344c3fe03ef6b"
     }
   ]
 }

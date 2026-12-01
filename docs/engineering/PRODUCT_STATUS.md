@@ -3,12 +3,12 @@
 ## RESUME
 
 - Authoritative integration branch: `feat/phase2-planning`.
-- Latest accepted product SHA: 91f70cdedad0c3934a8e74024dc561ae80a1291c; integration branch HEAD is ced918d4ac58964576b2197c52c8321babfe36fd (documentation/state only since that product merge).
-- Current candidate: `fe0af1c075057fa1b9b64b289bc08dcc91ad9f34`, under independent test/review; clean base ced918d, rejected ancestors excluded.
-- Current phase: Phase 4 security and UI delivery, with a narrow Phase 3 chat cancellation defect fix in verification.
-- Active task: IL-P3-CHAT-CANCEL-RACE, final repair cycle 3/3 in independent verification.
-- Next executable action: collect tester/reviewer results for fe0af1c; integrate only if approved and exact-SHA full gate exits 0.
-- Open blockers: no repair budget remains for chat cancellation if fe0af1c is rejected. UI and security limits remain pending.
+- Latest accepted product SHA: 454fee76642aa4e90fbd8eeb455344c3fe03ef6b on `feat/phase2-planning`; later progress commits are documentation/state only.
+- Current candidate: none. Latest integrated product change is the accepted chat cancellation fix `fe0af1c` at integration SHA `454fee7`.
+- Current phase: Phase 4 operational UI and remaining security hardening.
+- Active task: IL-P4-UI, architect planning on base `454fee7`.
+- Next executable action: define phased UI acceptance criteria from the roadmap and existing app contracts, then implement a vertical slice in an isolated worktree.
+- Open blockers: operational UI, security limits, demo, investigation evaluation, and release documentation remain incomplete.
 - Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation 0/3 remaining (approved candidate integrating); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
 - Evidence: `docs/engineering/evidence/IL-P4-SECURITY/`; rejected-candidate tester log at `/tmp/incidentlens-p4-isolation-tester-b4a5c07/.../run.log`; reviewer report in the preserved shared-checkout evidence directory noted in PROGRESS.md.
 - Baseline: no `docs/requirements/` directory exists in the recovered repository. The fixed inventory below maps the original mandatory and recommended rows in `docs/ROADMAP.md` and `docs/engineering/ROADMAP.md`; no scope has been promoted or downgraded.
@@ -35,5 +35,5 @@ Implementation completion: **68.8% (11/16 mandatory requirements fully implement
 | R-14 | Reproducible instrumented demo with scenarios and reset | Mandatory | NOT_STARTED | `IL-P5-DEMO` pending |
 | R-15 | Retrieval and deterministic investigation-quality evaluation with limitations | Mandatory | PARTIALLY_IMPLEMENTED | Retrieval accepted; investigation finding/citation evaluation remains |
 | R-16 | Clean-clone README, deployment, troubleshooting and final release documentation | Mandatory | NOT_STARTED | `IL-P5-RELEASE-DOCS` pending; intentionally deleted README remains untouched |
-| R-17 | Persisted chat and safe Grafana discovery | Recommended | PARTIALLY_IMPLEMENTED | Chat/Grafana were accepted; a reproducible chat worker cancellation race is tracked as `IL-P3-CHAT-CANCEL-RACE` pending repair. |
+| R-17 | Persisted chat and safe Grafana discovery | Recommended | ACCEPTED_INTEGRATED | Chat/Grafana and the cancellation persistence regression are integrated at `454fee7`. |
 | R-18 | Expanded roles and self-monitoring dashboard | Recommended | NOT_STARTED | `IL-P4-ROLES-DASHBOARD` pending; not a mandatory release blocker |
