@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:53:00Z",
+  "updated_at": "2026-12-01T18:54:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1138,17 +1138,17 @@
       "id": "IL-P4-SEC-LIMITS",
       "title": "Bounded request admission and shared per-workspace limits",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING_REVIEWING",
       "dependencies": [
         "IL-P4-SEC-ISOLATION"
       ],
       "parent": "IL-P4-SECURITY",
       "base_commit": "e2561025287789aa9237af1334f121689dbce552",
-      "candidate_commit": "32cb38babe795ad9b0c5469e2c402d2063f9dd8b",
+      "candidate_commit": "302b8de3d3728b83abd4aa60cbea7080302b1b83",
       "repair_count": 1,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "p4_security_limits_implementer",
+      "assigned_agent": "supervisor coordinating reconstructed clean candidate acceptance",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "ASGI request-body cap rejects over 1 MiB before JSON parsing, including chunked bodies.",
@@ -1175,14 +1175,14 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Confirm corrected aggregate case reaches HTTP and asserts no partial writes; run static/full gates and commit new candidate.",
+      "next_action": "Independent review of 302b8de; full verify after UI Docker gate; exact-SHA fresh tester after implementer full gate.",
       "verification": {
-        "status": "CHANGES_REQUIRED",
-        "candidate_sha": "32cb38babe795ad9b0c5469e2c402d2063f9dd8b",
-        "implementer": "Repair cycle 1: aggregate HTTP test added but first focused run stopped at fixture key-length assertion (generated 129-byte keys for indexes 10\u201331 before request). Corrected generator to exact 128-byte keys; rerunning PostgreSQL/migration suite. No product request was made in failed assertion.",
-        "tester": "FAIL/CHANGES_REQUIRED exact SHA: 2 unit, 11 PostgreSQL/migration passed; missing aggregate HTTP coverage independently confirmed. Full gate intentionally not run on rejected SHA. Redacted evidence committed at tester/.",
-        "reviewer": "CHANGES_REQUIRED: missing aggregate 16KiB per-alert UTF-8 label-byte HTTP regression and no-partial-write assertion; report reviewer/REVIEW.md",
-        "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/32cb38babe795ad9b0c5469e2c402d2063f9dd8b/"
+        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "candidate_sha": "302b8de3d3728b83abd4aa60cbea7080302b1b83",
+        "tree_matches": "ccdf1b3b28989a65d4543598cc8b4f5aafc697d0 (tree d3f4a2c9d722310906f8332f287c56e36b2ec82e); cleanly reconstructed from accepted base, no rejected candidate in ancestry",
+        "implementer": "Focused unit 2/2, PostgreSQL/migration 11/11, Ruff/format/mypy pass on identical tree; full gate after correction was interrupted before completion, so full gate on clean candidate pending.",
+        "tester": "PENDING until clean candidate full gate passes",
+        "reviewer": "PENDING exact SHA"
       },
       "infrastructure_recovery_count": 2,
       "candidate_history": [
@@ -1191,6 +1191,16 @@
           "status": "REJECTED: independent reviewer CHANGES_REQUIRED; preserve unmerged",
           "base": "e2561025287789aa9237af1334f121689dbce552",
           "repair_cycle": 1
+        },
+        {
+          "sha": "ccdf1b3b28989a65d4543598cc8b4f5aafc697d0",
+          "status": "RECOVERY ARTIFACT ONLY; parent is rejected 32cb38b; not eligible for integration; same tree reconstructed cleanly at 302b8de",
+          "base": "32cb38babe795ad9b0c5469e2c402d2063f9dd8b"
+        },
+        {
+          "sha": "302b8de3d3728b83abd4aa60cbea7080302b1b83",
+          "status": "CANDIDATE; clean tree reconstructed from accepted base with no rejected candidate ancestry; full gate and independent acceptance pending",
+          "base": "e2561025287789aa9237af1334f121689dbce552"
         }
       ],
       "failure_history": [

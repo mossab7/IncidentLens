@@ -2032,3 +2032,14 @@ FAILURE CATEGORY: test-fixture construction defect within missing-coverage repai
 ATTEMPTS: product repair 1/3; infra 2/3
 NEXT ACTION: Collect corrected real HTTP/PostgreSQL suite, then static and full gate on new candidate.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:52 UTC; aggregate test corrected to cross only aggregate bound.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: implementer completed test repair; supervisor reconstructed clean candidate; reviewer to be dispatched; tester awaits full gate
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING_REVIEWING (clean recovery candidate; full gate pending)
+CANDIDATE SHA: 302b8de3d3728b83abd4aa60cbea7080302b1b83; base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Added aggregate per-alert 16KiB HTTP test with valid individual 128-byte keys and 512-byte values; focused PostgreSQL/migration 11/11, unit 2/2, Ruff/format/mypy passed on tree `d3f4a2c9...`. Implementer’s subsequent full-gate attempt was interrupted and does not count as a pass. Their repair commit `ccdf1b3` has rejected candidate `32cb38b` in its ancestry and is preserved as an ineligible recovery artifact. Supervisor reconstructed the exact same tree (tree ID d3f4a2c9...) on clean accepted base e256; new candidate `302b8de` has no rejected candidate ancestor. Full gate must be run on this clean candidate; tester awaits it; independent review pending.
+FAILURE CATEGORY: missing mandatory coverage corrected; Git ancestry hygiene recovered without dropping changes
+ATTEMPTS: product repair 1/3; infrastructure 2/3
+NEXT ACTION: Review 302b8de; after UI Docker gate, run full verify, then fresh tester exact SHA; integrate only after all approvals and integration gate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:53 UTC; clean candidate with identical repaired tree created from accepted base.
