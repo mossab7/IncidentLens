@@ -2164,3 +2164,14 @@ FAILURE CATEGORY: mandatory late-SSE coverage gap, repair in progress
 ATTEMPTS: product repair 2/3; infra 1/3
 NEXT ACTION: After security tester releases Compose resources, run focused/full actual browser gate, freeze clean-base new candidate, obtain fresh independent acceptance.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:06 UTC; real backend late-SSE regression added.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: independent tester RUNNING exact SHA
+PREVIOUS STATE: TESTING_REVIEWING (implementer gate passed)
+NEW STATE: TESTING_REVIEWING (tester focused gate underway)
+CANDIDATE SHA: 2672c174833b8de9e221bc2c68552ebc632198a8
+VERIFICATION: Fresh detached tester confirmed exact SHA/clean checkout; security unit suite passed 2/2. First PostgreSQL preflight failed before container creation because Docker default subnet pools are exhausted; infra-only. Tester is checking pool allocations and retrying with owned explicit subnet 10.31.210.0/24 and port 55457. No unrelated network/container touched. Independent review APPROVED; implementer full gate exit 0.
+FAILURE CATEGORY: tester infrastructure preflight
+ATTEMPTS: product repair 2/3; task infra recoveries 2/3 (tester's separate preflight recovery now 1)
+NEXT ACTION: Collect PostgreSQL/migration and full exact-SHA tester gates; preserve logs.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:08 UTC; independent unit suite passed and infra failure diagnosed before service creation.
