@@ -2197,3 +2197,14 @@ FAILURE CATEGORY: none in completed gates; E2E pending
 ATTEMPTS: product repairs 2/3; infra recovery 2/3 plus tester pool recovery 1/3
 NEXT ACTION: Collect actual E2E count and verify.sh exit code; then integrate only if independent PASS, reviewer APPROVED, and all acceptance criteria satisfied.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:13 UTC; independent unit/integration/frontend/static gates passed.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: implementer PASS; independent tester PASS; independent reviewer APPROVED; supervisor integrating
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: APPROVED -> INTEGRATING
+CANDIDATE SHA: 2672c174833b8de9e221bc2c68552ebc632198a8; clean base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Exact-SHA independent tester PASS: security unit 2/2; PostgreSQL integration 59/59 including security/migration; `timeout 1200 ./scripts/verify.sh` exit 0 with 113 unit, 59 integration, 3 actual Compose Playwright, frontend/static/Compose/workflow. Independent reviewer APPROVED same SHA with no blocking findings; no rejected ancestry. Implementer gate also exit 0. Tester report and sanitized logs at candidate `tester/`; reviewer report in `reviewer/`. Tester-owned containers/networks removed; two unrelated existing DB containers left untouched.
+FAILURE CATEGORY: prior missing regression and quota bypass repaired; no candidate failure remains
+ATTEMPTS: product repairs 2/3; infra recovery 2/3; separate tester subnet recovery 1/3
+NEXT ACTION: Integrate exact approved clean candidate into `feat/phase2-planning` while preserving docs, then run full post-integration gate before completing task.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:16 UTC; exact-SHA tester and reviewer both approved.

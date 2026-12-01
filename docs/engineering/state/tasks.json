@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:14:00Z",
+  "updated_at": "2026-12-01T19:17:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1138,7 +1138,7 @@
       "id": "IL-P4-SEC-LIMITS",
       "title": "Bounded request admission and shared per-workspace limits",
       "priority": "P1",
-      "state": "TESTING_REVIEWING",
+      "state": "INTEGRATING",
       "dependencies": [
         "IL-P4-SEC-ISOLATION"
       ],
@@ -1148,7 +1148,7 @@
       "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "supervisor coordinating clean candidate acceptance",
+      "assigned_agent": "supervisor",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "ASGI request-body cap rejects over 1 MiB before JSON parsing, including chunked bodies.",
@@ -1175,15 +1175,14 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Collect final full-gate exit and 3/3 E2E result; inspect sanitized evidence, then integrate only after all acceptance gates pass.",
+      "next_action": "Cherry-pick only clean approved candidate 2672c174 onto feat/phase2-planning; run complete post-integration verify gate before completing task.",
       "verification": {
-        "status": "PENDING_FULL_AND_INDEPENDENT_GATES",
+        "status": "APPROVED",
         "candidate_sha": "2672c174833b8de9e221bc2c68552ebc632198a8",
-        "tree_sha": "50344241f1e46e07c678312d8dedb39c5ac47a66",
-        "implementer": "PASS full `timeout 1200 ./scripts/verify.sh` on exact clean SHA 2672c174833b8de9e221bc2c68552ebc632198a8: 113 unit, 59 PostgreSQL integration, 3 Compose Playwright, static/frontend/Compose/workflow. Sanitized log in implementer/. Independent reviewer APPROVED; exact-SHA tester to be dispatched.",
-        "tester": "Fresh exact-SHA tester: security unit 2/2; make test-integration 59/59 exit 0; full gate passed formatting/Ruff/mypy, 113 unit, 59 PostgreSQL integration, frontend lint/typecheck/build, Compose config/service builds. Actual Compose Playwright E2E is running now. One existing asyncio pending-task shutdown warning appeared after provider timeout test although pytest exited 0. Evidence tester/full-verify.log.",
-        "reviewer": "APPROVED exact clean SHA 2672c174833b8de9e221bc2c68552ebc632198a8; read-only review found no blockers and confirmed no rejected ancestry. Report reviewer/REVIEW.md.",
-        "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/"
+        "implementer": "PASS exact SHA full gate exit 0: 113 unit, 59 PostgreSQL integration, 3 Compose Playwright, frontend/static/Compose/workflow.",
+        "tester": "PASS fresh exact-SHA focused security unit 2/2, real PostgreSQL integration 59/59, full timeout 1200 verify exit 0 including 3 Playwright and migration lifecycle.",
+        "reviewer": "APPROVED exact SHA 2672c174; no blocking findings; confirmed no rejected ancestry.",
+        "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/2672c174833b8de9e221bc2c68552ebc632198a8/"
       },
       "infrastructure_recovery_count": 2,
       "candidate_history": [
@@ -1216,7 +1215,7 @@
         },
         {
           "sha": "2672c174833b8de9e221bc2c68552ebc632198a8",
-          "status": "CANDIDATE; clean tree from accepted base, no rejected ancestry; full gate and fresh independent acceptance pending",
+          "status": "APPROVED: exact-SHA tester PASS and reviewer APPROVED; clean accepted-base ancestry; integration pending",
           "base": "e2561025287789aa9237af1334f121689dbce552"
         }
       ],
