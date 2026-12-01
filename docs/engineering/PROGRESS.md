@@ -2109,3 +2109,25 @@ FAILURE CATEGORY: prior missing coverage and quota bypass corrected
 ATTEMPTS: product repairs 2/3; infra 2/3
 NEXT ACTION: After UI exact-SHA full gate releases resources, run full verify on 2672; then fresh independent tester/reviewer and integrate only on approval.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:02 UTC; clean candidate with quota-order fix reconstructed from accepted base.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: independent reviewer CHANGES_REQUIRED; exact-SHA tester did not start; implementer assigned second repair
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 364b22d05d1bae40573bf139dc3da727136663b6 (REJECTED, preserve unmerged); base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Reviewer found P2 missing coverage: repaired source guards SSE callbacks by selection generation, but Playwright does not hold/release a real event from investigation A after navigating to B. Required regression establishes actual SSE stream for A, holds real response/event, selects B, releases A response, asserts A IDs/content never render under B and old stream is cancelled/fenced. Report `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/364b22d05d1bae40573bf139dc3da727136663b6/reviewer/REVIEW.md`. Tester preflight only; no tests started because review rejected this SHA. No integration.
+FAILURE CATEGORY: missing mandatory regression coverage
+ATTEMPTS: product repair 2/3; infra 1/3
+NEXT ACTION: Add real-stream late-event race test, produce clean candidate without rejected ancestry, run full exact-SHA gates and fresh independent acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:03 UTC; independent review finding received.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: independent reviewer APPROVED exact clean candidate; implementer full gate pending; tester pending
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: TESTING_REVIEWING (review approved)
+CANDIDATE SHA: 2672c174833b8de9e221bc2c68552ebc632198a8; base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Fresh read-only reviewer APPROVED exact SHA; no blocking findings and no rejected candidate ancestry. Report `docs/engineering/evidence/IL-P4-SEC-LIMITS/2672c174833b8de9e221bc2c68552ebc632198a8/reviewer/REVIEW.md`. Full gate on this clean candidate remains pending; exact tester is not dispatched until full gate is complete. Focused PostgreSQL/migration 12/12 and unit 2/2 passed on identical tree; no full gate after quota-order correction.
+FAILURE CATEGORY: none outstanding in review
+ATTEMPTS: product repair 2/3; infra 2/3
+NEXT ACTION: Run complete gate on clean candidate with isolated resources; then fresh exact-SHA independent tester.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:03 UTC; clean candidate review approved.

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:03:00Z",
+  "updated_at": "2026-12-01T19:04:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1175,14 +1175,14 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Run full verify on this clean candidate after UI exact-SHA full test completes, then dispatch fresh exact-SHA tester and reviewer.",
+      "next_action": "Run full gate on clean candidate tree with isolated resources; then fresh independent tester full gate and integrate only after approval.",
       "verification": {
         "status": "PENDING_FULL_AND_INDEPENDENT_GATES",
         "candidate_sha": "2672c174833b8de9e221bc2c68552ebc632198a8",
         "tree_sha": "50344241f1e46e07c678312d8dedb39c5ac47a66",
         "implementer": "Focused unit 2/2, real PostgreSQL/migration 12/12, Ruff/format/mypy passed on identical tree at recovery artifact c0fdd874; full gate after quota-order change did not run. Exact clean SHA full gate pending.",
-        "tester": "PENDING until implementer full gate; earlier tester FAIL only applies to rejected 32cb38b.",
-        "reviewer": "PENDING fresh review for quota-order correction; prior clean candidate 302b rejected on this issue.",
+        "tester": "PENDING fresh exact-SHA full gate",
+        "reviewer": "APPROVED exact clean SHA 2672c174833b8de9e221bc2c68552ebc632198a8; read-only review found no blockers and confirmed no rejected ancestry. Report reviewer/REVIEW.md.",
         "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/"
       },
       "infrastructure_recovery_count": 2,
@@ -1464,7 +1464,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "TESTING_REVIEWING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API"
@@ -1472,7 +1472,7 @@
       "parent": "IL-P4-UI",
       "base_commit": "e2561025287789aa9237af1334f121689dbce552",
       "candidate_commit": "364b22d05d1bae40573bf139dc3da727136663b6",
-      "repair_count": 1,
+      "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
       "acceptance_criteria": [
@@ -1509,17 +1509,23 @@
           "signature": "stale async response after investigation navigation | previous citation/detail callback writes into current selection",
           "reviewer": "CHANGES_REQUIRED P1",
           "summary": "Targeted repair in progress: selection generations across detail/history/investigation/chat/citations and abort old streams; deterministic Playwright test delays genuine backend detail/chat responses while switching selection, then asserts no stale content."
+        },
+        {
+          "category": "missing mandatory verification coverage",
+          "signature": "late SSE event after selection changes | no regression proves previous stream cancelled/fenced",
+          "reviewer": "CHANGES_REQUIRED P2",
+          "summary": "Add deterministic real-backend stream regression for investigation A; switch to B while A event response is held; release and assert no stale A event content/IDs in B and old stream is cancelled or fenced."
         }
       ],
-      "next_action": "Collect independent exact-SHA review and full-gate tester; integrate only after both approve and post-integration gate passes.",
-      "assigned_agent": "supervisor coordinating clean candidate acceptance",
+      "next_action": "Add deterministic real-backend late SSE event regression: establish stream for investigation A, hold a real event response, switch to B, release A response and assert A event IDs/content never appear in B and old stream is cancelled/fenced. Preserve no fabricated SSE data. Then clean reconstruction/new candidate and fresh gates.",
+      "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
-        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "status": "CHANGES_REQUIRED",
         "candidate_sha": "364b22d05d1bae40573bf139dc3da727136663b6",
         "tree_sha": "0b50b9450ed1b60577326fb33b2c93891c63aa69",
         "implementer": "Full gate exit 0 on identical tree at recovery artifact 2661bf2; 111 unit, 49 PostgreSQL integration, 5 real Compose Playwright, frontend/static/Compose/workflow. Exact clean-SHA gate remains pending. Evidence in implementer/.",
-        "tester": "RUNNING: ui_clean_tester; exact-SHA full gate",
-        "reviewer": "RUNNING: ui_clean_reviewer; exact-SHA read-only review",
+        "tester": "NOT_RUN; tester preflight only; reviewer rejected candidate before expensive gate.",
+        "reviewer": "CHANGES_REQUIRED P2: existing delayed detail/chat/evidence tests do not exercise late SSE event after selection changes; report reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/364b22d05d1bae40573bf139dc3da727136663b6/"
       },
       "candidate_history": [
@@ -1538,6 +1544,12 @@
           "sha": "364b22d05d1bae40573bf139dc3da727136663b6",
           "status": "CANDIDATE; clean tree from accepted base, no rejected ancestry; independent acceptance pending",
           "base": "e2561025287789aa9237af1334f121689dbce552"
+        },
+        {
+          "sha": "364b22d05d1bae40573bf139dc3da727136663b6",
+          "status": "REJECTED: reviewer CHANGES_REQUIRED for missing late-SSE-after-selection regression; tester did not start; preserve unmerged",
+          "base": "e2561025287789aa9237af1334f121689dbce552",
+          "repair_cycle": 2
         }
       ]
     }
