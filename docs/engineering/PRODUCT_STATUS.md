@@ -6,8 +6,8 @@
 - Latest accepted product SHA: 6cf5730a2cfebf43c4762dfc8f8df0a1904e501f on `feat/phase2-planning`; later progress commits are documentation/state only.
 - Current candidate: none. Latest integrated product change is the incident workspace at `6cf5730`.
 - Current phase: Phase 4 operational UI and remaining security hardening.
-- Active task: IL-P4-UI-HISTORY-API, in architecture planning on base `6cf5730`.
-- Next executable action: define workspace-scoped investigation history API acceptance criteria and add real PostgreSQL HTTP coverage.
+- Active task: IL-P4-UI-HISTORY-API, READY on base `6cf5730` with architecture criteria approved.
+- Next executable action: implement the paginated workspace-scoped investigation history API and real PostgreSQL HTTP isolation/pagination tests.
 - Open blockers: operational UI, security limits, demo, investigation evaluation, and release documentation remain incomplete.
 - Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation repair budget fully consumed (task complete); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
 - Evidence: `docs/engineering/evidence/IL-P4-SECURITY/`; rejected-candidate tester log at `/tmp/incidentlens-p4-isolation-tester-b4a5c07/.../run.log`; reviewer report in the preserved shared-checkout evidence directory noted in PROGRESS.md.

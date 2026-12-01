@@ -1680,3 +1680,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0/3
 NEXT ACTION: Architect finalizes route/schema and regression criteria; dispatch implementer in isolated worktree from 6cf5730.
 LAST MEANINGFUL PROGRESS: 2026-12-01 17:54 UTC; next dependent API task entered planning.
+
+TASK: IL-P4-UI-HISTORY-API
+AGENT: p4_ui_history_architect COMPLETED; supervisor preparing implementer worktree
+PREVIOUS STATE: PLANNING
+NEW STATE: READY
+CANDIDATE SHA: none; base accepted product SHA 6cf5730a2cfebf43c4762dfc8f8df0a1904e501f
+VERIFICATION: Architect defined GET `/api/v1/incidents/{incident_id}/investigations`, dedicated response schemas, limit 1–100/default 50, keyset cursor pair `(created_at,id)`, deterministic newest-first order, workspace and incident predicates on every page, same 404 for missing/foreign incident, and no migration. Acceptance includes real PostgreSQL HTTP pagination/tie/auth/isolation tests; exact criteria in tasks.json.
+FAILURE CATEGORY: none
+ATTEMPTS: 0/3
+NEXT ACTION: Dispatch implementer in isolated branch/worktree from 6cf5730; add real PostgreSQL HTTP regressions and exact-SHA verification.
+LAST MEANINGFUL PROGRESS: 2026-12-01 17:55 UTC; API task criteria finalized.

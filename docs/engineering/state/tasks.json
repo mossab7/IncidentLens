@@ -382,7 +382,7 @@
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "First child IL-P4-UI-INCIDENTS completed. Architect scope and criteria for workspace-scoped investigation history API; then implement it before investigation history UI.",
+      "next_action": "First UI incident workspace slice is complete; proceed through history API, then investigation history/detail/live evidence UI, knowledge management, chat/Grafana polish, accessibility/theme audit, and final E2E.",
       "assigned_agent": "supervisor",
       "acceptance_criteria": [
         "Users can operate the mandatory incident and investigation workflow through the real frontend and backend without developer-only API commands.",
@@ -1353,7 +1353,7 @@
       "id": "IL-P4-UI-HISTORY-API",
       "title": "Workspace-scoped incident investigation history API",
       "priority": "P1",
-      "state": "PLANNING",
+      "state": "READY",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P3-CHAT"
@@ -1365,13 +1365,14 @@
       "repair_budget": 3,
       "blockers": [],
       "acceptance_criteria": [
-        "Provide an authenticated, workspace-scoped API to list persisted investigations for an incident, with bounded pagination and deterministic newest-first ordering.",
-        "Validate incident membership in the authenticated workspace; missing or foreign-workspace incident IDs return 404 without exposing data.",
-        "Return investigation status, IDs, timestamps, tool-call count, and structured finding fields required by the UI history/detail view.",
-        "Real PostgreSQL HTTP tests cover empty/multiple histories, ordering, pagination bounds, status fields, and cross-workspace isolation."
+        "Add authenticated GET /api/v1/incidents/{incident_id}/investigations using existing bearer workspace authentication and get_workspace_incident; missing and foreign-workspace incidents both return 404.",
+        "Query investigations with both incident_id and workspace_id predicates and return only summary fields: id, incident_id, status, tool_calls, finding, created_at, completed_at; do not include event or evidence content.",
+        "Use dedicated history item/page schemas so existing POST and single-investigation GET response contracts remain unchanged; no migration is required.",
+        "Bound pagination: limit defaults to 50 and accepts 1\u2013100; deterministic newest-first sort on (created_at, id); paired before_created_at and before_id keyset cursor; partially supplied cursor returns 422; return next cursor only if another page exists.",
+        "Real PostgreSQL HTTP tests cover empty/multi-page histories, timestamp ties, no duplicate/missing rows across pages, fields, invalid limits/cursors, unauthenticated 401, and indistinguishable missing/foreign-workspace 404."
       ],
       "verification_commands": [
-        "PYTHONPATH=backend uv run pytest tests/integration -q",
+        "PYTHONPATH=backend uv run pytest tests/integration/test_investigation_history.py -q",
         "uv run ruff check backend tests",
         "uv run ruff format --check backend tests",
         "uv run mypy backend",
@@ -1380,17 +1381,69 @@
       "required_infrastructure": [
         "Python 3.11",
         "disposable real PostgreSQL database",
-        "HTTP API integration test client"
+        "FastAPI HTTP integration test client"
       ],
       "expected_artifacts": [
-        "workspace-scoped investigation history endpoint and schema",
-        "PostgreSQL HTTP integration regressions"
+        "workspace-scoped paginated investigation history endpoint",
+        "dedicated history item/page schemas",
+        "real PostgreSQL HTTP regression tests"
       ],
       "failure_history": [],
-      "next_action": "Architect confirms route/schema/pagination contracts and exact criteria; then dispatch isolated implementer from accepted base 6cf5730.",
-      "assigned_agent": "p4_ui_history_architect",
+      "next_action": "Implement on accepted base 6cf5730 in isolated worktree; preserve workspace/incident predicates on every cursor page; then independent exact-SHA test/review and full gate.",
+      "assigned_agent": "supervisor",
       "verification": {
-        "status": "PLANNING",
+        "status": "NOT_STARTED",
+        "candidate_sha": null,
+        "implementer": null,
+        "tester": null,
+        "reviewer": null,
+        "evidence": null,
+        "criteria_source": "p4_ui_history_architect completed read-only architecture review"
+      }
+    },
+    {
+      "id": "IL-P4-UI-INVESTIGATIONS",
+      "title": "Investigation history, findings and live evidence UI",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P4-UI-INCIDENTS",
+        "IL-P4-UI-HISTORY-API"
+      ],
+      "parent": "IL-P4-UI",
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 3,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Render persisted incident investigation history from the workspace-scoped history API, with pagination, status, and creation/completion times.",
+        "Open an investigation using real backend GET and show structured finding, supporting evidence, provenance, citations, recommendations, unknowns/uncertainty, and explicit insufficient-evidence state.",
+        "Show actual live investigation progress over HTTP SSE and support reconnect/Last-Event-ID replay, ordering, and deduplication.",
+        "Use real API behavior with workspace checks and accessible loading/empty/error/disconnected states; never hardcode investigation results or mock the required backend journey.",
+        "Add Playwright coverage against real Compose API/frontend for history to detail and SSE reconnect/replay; preserve chat and Grafana flows."
+      ],
+      "verification_commands": [
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test",
+        "pnpm --dir frontend build",
+        "./scripts/run-e2e.sh",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Node 22 / pnpm 9 in Docker",
+        "Docker Compose",
+        "real frontend/backend/PostgreSQL stack"
+      ],
+      "expected_artifacts": [
+        "persisted investigation history/detail UI",
+        "real SSE replay/reconnect browser regression"
+      ],
+      "failure_history": [],
+      "next_action": "Wait for IL-P4-UI-HISTORY-API completion; then implement from its accepted integration base.",
+      "assigned_agent": null,
+      "verification": {
+        "status": "PENDING_DEPENDENCY",
         "candidate_sha": null,
         "implementer": null,
         "tester": null,
