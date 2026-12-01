@@ -1305,3 +1305,14 @@ FAILURE CATEGORY: implementation security defect
 ATTEMPTS: 1 of 3 repairs
 NEXT ACTION: Require production credentials to follow an explicit secure format (e.g. 64 lowercase hex chars from 32 random bytes with a minimum distinct-character count), reject documentation/example strings and low-entropy fixtures, add tests; then fresh tester/reviewer exact-SHA gates.
 LAST MEANINGFUL PROGRESS: 2026-12-01 00:37 UTC reviewer finding processed; narrow repair assigned.
+
+TASK: IL-P4-SEC-AUTH candidate 366e0c3
+AGENT: p4_security_auth_tester (COMPLETED FAIL); p4_security_auth_reviewer (COMPLETED CHANGES_REQUIRED); p4_security_auth_implementer (REPAIRING attempt 1/3)
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (independent results collected)
+CANDIDATE SHA: 366e0c3154af520f2ea70693e4bb1b0232d026aa, preserved and unmerged
+VERIFICATION: 13 focused auth tests, 2 PostgreSQL auth integration tests, Ruff/format/mypy passed. Full gate was intentionally stopped after the reviewer rejection; partial run reached 106 unit tests but is not a gate pass. Tester/reviewer reports and logs now reside under the SHA evidence directory.
+FAILURE CATEGORY: implementation security defect (placeholder validation)
+ATTEMPTS: 1 of 3
+NEXT ACTION: Repair credential format validation; require machine-generated 64-char hex tokens with low-entropy rejection and make documentation examples non-acceptable; then freeze a new SHA and rerun independent exact-SHA checks.
+LAST MEANINGFUL PROGRESS: 2026-12-01 00:38 UTC exact candidate failure and focused evidence persisted.
