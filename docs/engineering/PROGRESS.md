@@ -1206,3 +1206,14 @@ FAILURE CATEGORY: verification harness integration failure
 ATTEMPTS: 2 of 3 repair cycles (first fixed loopback exposure; second repairs generic/dedicated E2E selection)
 NEXT ACTION: Implement explicit Grafana E2E tag/filter so generic gate skips only this service-dependent spec and dedicated real-Grafana runner executes it; freeze new SHA; fresh exact-SHA tester/reviewer and complete verification.
 LAST MEANINGFUL PROGRESS: 2026-12-01 00:02 UTC dedicated Grafana E2E passed 3/3; full gate failure classified and narrow repair dispatched.
+
+TASK: IL-P3-GRAFANA
+AGENT: grafana_harness_implementer (COMPLETED); grafana_selection_tester (DISPATCHED); grafana_selection_reviewer (DISPATCHED)
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: baadce5a0819921fd5f0dc3fc8dee96c17c359a7; base a43191ec243bbc77cb9de94e57f910987b17859e
+VERIFICATION: Implementer committed focused E2E selection repair. Generic Playwright mode excludes only `@grafana`; dedicated fixture sets RUN_GRAFANA_E2E=1 and runs all 3 specs. Both Compose configs, selection behavior, frontend lint/type/build, and diff checks passed. Independent exact-SHA tester and reviewer are now dispatched.
+FAILURE CATEGORY: recovering verification harness integration failure
+ATTEMPTS: 2 of 3 repair cycles consumed; this candidate addresses the second failure.
+NEXT ACTION: Run `timeout 1200 ./scripts/verify.sh` and `timeout 900 ./scripts/test-grafana-e2e.sh` on exact SHA; obtain independent reviewer approval; integrate only if both pass.
+LAST MEANINGFUL PROGRESS: 2026-12-01 00:05 UTC candidate baadce5 frozen; independent gates dispatched.

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:03:00Z",
+  "updated_at": "2026-12-01T00:05:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -590,16 +590,16 @@
       "id": "IL-P3-GRAFANA",
       "title": "Safe Grafana discovery and links",
       "priority": "P2",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P3-LLM"
       ],
-      "base_commit": "c0a596d",
-      "candidate_commit": "a43191ec243bbc77cb9de94e57f910987b17859e",
+      "base_commit": "a43191ec243bbc77cb9de94e57f910987b17859e",
+      "candidate_commit": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
       "repair_count": 2,
       "blockers": [],
-      "next_action": "Implement a narrow E2E selection fix: generic verification excludes the Grafana-tagged browser test; dedicated pinned Grafana runner still executes it against real Grafana. Then freeze a new SHA for fresh tester and reviewer.",
-      "assigned_agent": "grafana_harness_implementer (repair attempt 2/3); prior exact-SHA tester/reviewer results collected",
+      "next_action": "Run full verify.sh and dedicated real-Grafana E2E on exact candidate SHA in fresh tester worktree; independently review exact diff/SHA; persist reports/logs before integration.",
+      "assigned_agent": "grafana_selection_tester and grafana_selection_reviewer (independent exact-SHA verification); implementer completed",
       "acceptance_criteria": [
         "Server-only GRAFANA_URL, browser-only trusted GRAFANA_PUBLIC_URL, explicit allowed CIDRs, SecretStr API key, workspace-slug-to-dashboard-UID allowlist, and explicit variable-label allowlist are validated; missing/invalid config returns stable unavailable response and no links.",
         "GET /api/v1/incidents/{incident_id}/grafana/dashboards authenticates via workspace scope and fetches the incident by id plus workspace; cross-workspace access returns 404.",
@@ -658,11 +658,12 @@
         }
       ],
       "verification": {
-        "status": "REPAIR_REQUIRED_FULL_GATE_FAILURE",
-        "candidate_sha": "a43191ec243bbc77cb9de94e57f910987b17859e",
-        "reviewer": "APPROVED reviewed code; not integrable until fresh complete gate passes after repair.",
-        "tester": "Focused Grafana tests 31 PASS; full unit 93 PASS; PostgreSQL integration 33 PASS; Ruff/format/mypy/frontend checks PASS; dedicated real Grafana E2E 3/3 PASS. Full verify.sh FAILED because generic Phase 1 E2E ran Grafana spec without Grafana config and got 503; other two specs passed.",
-        "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/a43191ec243bbc77cb9de94e57f910987b17859e/"
+        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
+        "candidate_sha": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
+        "implementer": "Compose configs and git diff checks passed; Playwright selection verified (generic mode lists 2 non-Grafana tests; dedicated real-Grafana mode lists all 3); frontend lint, tsc, and build passed.",
+        "tester": "Not started",
+        "reviewer": "Not started",
+        "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/baadce5a0819921fd5f0dc3fc8dee96c17c359a7/"
       },
       "candidate_history": [
         {
@@ -674,6 +675,11 @@
           "sha": "a43191ec243bbc77cb9de94e57f910987b17859e",
           "status": "TESTER FULL-GATE FAILURE; dedicated Grafana E2E passed; reviewer approved source; preserved and unmerged",
           "base": "bb271d598f47813fea298430cdcb0e7c06c35076"
+        },
+        {
+          "sha": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
+          "status": "IMPLEMENTED; awaiting independent tester/reviewer; unmerged",
+          "base": "a43191ec243bbc77cb9de94e57f910987b17859e"
         }
       ]
     },
