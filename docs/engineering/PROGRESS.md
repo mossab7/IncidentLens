@@ -1360,3 +1360,14 @@ FAILURE CATEGORY: prior credential-pattern finding addressed; no current reviewe
 ATTEMPTS: 2 of 3 repair attempts consumed; not reset by reconstruction.
 NEXT ACTION: Fresh tester runs full `timeout 1200 ./scripts/verify.sh` plus focused HTTP/DB tests; fresh reviewer rechecks credential-pattern acceptance and production startup.
 LAST MEANINGFUL PROGRESS: 2026-12-01 00:47 UTC clean candidate c3ab51f frozen.
+
+TASK: IL-P4-SEC-AUTH
+AGENT: p4_security_auth_tester_attempt2 (COMPLETED PASS); reviewer_attempt2 (COMPLETED APPROVED); supervisor integrating
+PREVIOUS STATE: TESTING
+NEW STATE: INTEGRATING
+CANDIDATE SHA: c3ab51fc3cefa574940754036639d9d823755a3a; direct parent f69b5ec4daf036afef744faecdee807f6d9620d6
+VERIFICATION: Tester PASS exact SHA: focused auth 18, PG lifecycle/auth 10, Ruff/format/mypy; complete `timeout 1200 ./scripts/verify.sh` exit 0 (111 unit, 35 PG integrations, frontend, Compose, workflow docs, 2 E2E). Reviewer APPROVED; rejected 366e0c3 and 8514506 are not ancestors. Logs/reports under the exact-SHA evidence directory.
+FAILURE CATEGORY: previous implementation findings resolved; no remaining finding
+ATTEMPTS: 2 of 3 repair cycles consumed, preserved.
+NEXT ACTION: Merge exact approved candidate into phase2 integration branch and run post-integration `scripts/verify.sh`; then complete AUTH and enable ISOLATION child.
+LAST MEANINGFUL PROGRESS: 2026-12-01 00:56 UTC independent gates passed for clean candidate c3ab51f.

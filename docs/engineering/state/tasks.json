@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:47:00Z",
+  "updated_at": "2026-12-01T00:56:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -971,7 +971,7 @@
       "id": "IL-P4-SEC-AUTH",
       "title": "Fail-closed production authentication and secret handling",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "INTEGRATING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -983,7 +983,7 @@
       "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "p4_security_auth_tester_attempt2 and p4_security_auth_reviewer_attempt2",
+      "assigned_agent": "supervisor",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "Explicit development/production security mode; dev credentials accepted only in development.",
@@ -1006,13 +1006,13 @@
         "distinct user/webhook credential mapping",
         "HTTP auth regression tests"
       ],
-      "next_action": "Run fresh exact-SHA focused, PostgreSQL, and complete verification; independently review credential-pattern protections and production startup. Integrate only if both approve.",
+      "next_action": "Integrate exact candidate c3ab51f into feat/phase2-planning without rejected ancestors; then run post-integration verify.sh and mark child complete only after it passes.",
       "verification": {
-        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
+        "status": "PASS_TESTER_AND_REVIEWER",
         "candidate_sha": "c3ab51fc3cefa574940754036639d9d823755a3a",
-        "implementer": "Repair attempt 2 clean candidate: unit 18, PG lifecycle+auth integration 10, Ruff/format/mypy and staged diff hygiene PASS. Both rejected candidates excluded from ancestry.",
-        "tester": "Not started",
-        "reviewer": "Not started"
+        "tester": "PASS exact SHA in fresh detached worktree. Focused auth unit 18, PostgreSQL auth/lifecycle integration 10, Ruff/format/mypy; full verify.sh exit 0 with 111 unit, 35 PG integration, frontend/Compose/docs checks and 2 Playwright journeys. Isolated subnets/ports documented in tester report.",
+        "reviewer": "APPROVED exact SHA; no rejected candidate ancestry; review of filter, production startup, secret handling, map separation, tenant binding, dev compatibility.",
+        "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/c3ab51fc3cefa574940754036639d9d823755a3a/"
       },
       "candidate_history": [
         {
@@ -1033,6 +1033,11 @@
         {
           "sha": "c3ab51fc3cefa574940754036639d9d823755a3a",
           "status": "CLEAN corrected candidate; awaiting independent exact-SHA tester/reviewer; rejected ancestors excluded",
+          "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
+        },
+        {
+          "sha": "c3ab51fc3cefa574940754036639d9d823755a3a",
+          "status": "APPROVED by independent tester and reviewer; exact SHA ready to integrate",
           "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
         }
       ],
