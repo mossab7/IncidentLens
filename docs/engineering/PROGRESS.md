@@ -2021,3 +2021,14 @@ FAILURE CATEGORY: asynchronous UI state race (targeted implementation correction
 ATTEMPTS: product repair 1/3; infra 1/3
 NEXT ACTION: Run focused frontend checks and commit new candidate; then sequence fresh full gate and independent exact-SHA test/review after security resources release.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:51 UTC; selection guards and deterministic real-response race test added.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: p4_security_limits_implementer RUNNING repair cycle 1
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (test fixture corrected)
+CANDIDATE SHA: rejected `32cb38babe795ad9b0c5469e2c402d2063f9dd8b`; new candidate pending
+VERIFICATION: Aggregate label test was first run but its test-data key builder produced 129-byte keys for indices 10–31; the pre-request length assertion failed before sending HTTP, so no behavior is inferred. Builder corrected to exact 128-byte keys and valid 512-byte values, aggregate 20,480 bytes; PostgreSQL/migration suite is rerunning.
+FAILURE CATEGORY: test-fixture construction defect within missing-coverage repair
+ATTEMPTS: product repair 1/3; infra 2/3
+NEXT ACTION: Collect corrected real HTTP/PostgreSQL suite, then static and full gate on new candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:52 UTC; aggregate test corrected to cross only aggregate bound.
