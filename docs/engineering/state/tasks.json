@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:54:00Z",
+  "updated_at": "2026-12-01T18:56:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1488,12 +1488,12 @@
           "summary": "Targeted repair in progress: selection generations across detail/history/investigation/chat/citations and abort old streams; deterministic Playwright test delays genuine backend detail/chat responses while switching selection, then asserts no stale content."
         }
       ],
-      "next_action": "Finish selection-generation guards and deterministic real-backend delayed-response regression; run focused static tests, then full gates after security tester releases Compose resources; commit a new SHA.",
+      "next_action": "Correct only browser test synchronization, rerun all 5 actual Compose browser tests, then full verify after pass.",
       "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
         "status": "REPAIRING",
         "candidate_sha": "8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb (rejected; repair candidate pending)",
-        "implementer": "RUNNING repair cycle 1: selection generation guards cover incident/detail/history/investigation GET/SSE/chat/citations; Playwright regression delays genuine route.fetch responses while switching selection, no mock data. Static/browser checks pending.",
+        "implementer": "Repair-cycle static check passed: containerized pnpm lint/test(TypeScript)/build exit 0. First repaired-tree actual Compose browser run 4/5; all existing flows pass, new race test harness timed out because it awaited the detail heading while intentionally holding the real detail response. Product guards behaved as designed. Correcting synchronization to wait for intercepted request, switch selection, release genuine response, then assert no stale writes. Full gate pending.",
         "tester": "Not run on rejected SHA; fresh exact-SHA testing required after repair.",
         "reviewer": "CHANGES_REQUIRED P1; previous report committed at reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb/"

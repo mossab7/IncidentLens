@@ -2043,3 +2043,14 @@ FAILURE CATEGORY: missing mandatory coverage corrected; Git ancestry hygiene rec
 ATTEMPTS: product repair 1/3; infrastructure 2/3
 NEXT ACTION: Review 302b8de; after UI Docker gate, run full verify, then fresh tester exact SHA; integrate only after all approvals and integration gate.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:53 UTC; clean candidate with identical repaired tree created from accepted base.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING targeted race-test repair
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (static checks pass; browser harness synchronization pending)
+CANDIDATE SHA: rejected original 8d6de44; repaired candidate pending
+VERIFICATION: Repaired-tree frontend lint, TypeScript test, and build all exit 0. First actual Compose browser run passed 4/5; existing four workflows passed. New stale-response race test timed out because its harness awaited the detail heading while intentionally withholding that genuine response; product generation guards behaved as expected. Test is being synchronized via the actual intercepted request latch, then it will switch selection, release the backend response and assert no old state/citations/events appear. E2E cleanup completed; Docker idle.
+FAILURE CATEGORY: test harness synchronization (not yet repaired/verified)
+ATTEMPTS: product repair 1/3; infra 1/3
+NEXT ACTION: Correct race test synchronization without reducing assertions; rerun all five actual browser tests; then full verify.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:55 UTC; static checks pass and only new test harness timing remains.
