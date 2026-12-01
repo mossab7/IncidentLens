@@ -1801,3 +1801,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: product 0/3; infrastructure 0/3
 NEXT ACTION: Complete implementation and commit; then exact-SHA independent tester and reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:22 UTC; security limits implementation dispatched.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (meaningful implementation checkpoint)
+CANDIDATE SHA: none; base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Implementer confirms structured rewrite recreated `frontend/src/main.tsx` and added corresponding styles in isolated worktree; diff currently covers investigation history/detail and SSE handling. TypeScript/lint and real Compose Playwright coverage are next; no tests claimed yet.
+FAILURE CATEGORY: none
+ATTEMPTS: product 0/3; infrastructure 0/3
+NEXT ACTION: Complete frontend static checks and actual Compose E2E; freeze exact candidate and dispatch independent acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:23 UTC; implementation file recreated and extended.
