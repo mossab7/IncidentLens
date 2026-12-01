@@ -1570,3 +1570,14 @@ FAILURE CATEGORY: implementation defect
 ATTEMPTS: product repair 2/3 consumed, final cycle 3/3 active. Infrastructure recovery 3/3 used; final gate resources now work using isolated per-project external networks 10.31.201.0/24 and 10.31.202.0/24; do not consume another infra attempt without materially new recovery basis.
 NEXT ACTION: Implement final repair on clean `ced918d` base: preserve strong ownership across repeated cancellation, add server-side PostgreSQL statement/lock timeout and real lock-timeout cleanup/reclaim test; preserve stale-claim fencing. Then freeze SHA, obtain independent exact-SHA tests and review, and run required full gate. Do not integrate any rejected candidate.
 LAST MEANINGFUL PROGRESS: 2026-12-01 17:04 UTC; review finding reconciled and final repair dispatched.
+
+TASK: IL-P3-CHAT-CANCEL-RACE
+AGENT: repair cycle 3 implementer COMPLETED; fresh exact-SHA tester and reviewer RUNNING
+PREVIOUS STATE: REPAIRING (cycle 3/3)
+NEW STATE: TESTING / REVIEWING (final repair candidate frozen)
+CANDIDATE SHA: fe0af1c075057fa1b9b64b289bc08dcc91ad9f34; clean base ced918d4ac58964576b2197c52c8321babfe36fd; branch fix/p3-chat-cancel-persistence-r3
+VERIFICATION: Implementer focused real-PostgreSQL chat HTTP suite 14 passed; Ruff, format, mypy passed. Implementer reported direct full-gate session exit 0 on identical precommit source tree: 111 unit, 45 PostgreSQL integration, frontend lint/type/test/build, Compose config/build, 2 Playwright E2E, workflow validation. Full direct-run output was not saved; exact-SHA independent tester is now running `timeout 1200 ./scripts/verify.sh` and must save the complete log and exit code. Reviewer independent review is running. Candidate excludes rejected candidates cd381f0, 0565747, 76732da, 52ccc92 from ancestry. No integration yet.
+FAILURE CATEGORY: previous candidate implementation defect; current candidate under independent verification
+ATTEMPTS: repair 3/3 active/final; no product repair budget remains if rejected. Infrastructure recovery 3/3 used; known per-project external network solution is available and must be reused without extra infra retries.
+NEXT ACTION: Collect independent exact-SHA full gate and reviewer. Integrate only if both approve, then run post-integration full gate. If rejected, record BLOCKED and continue unrelated dependency-ready product tasks; do not exceed the repair budget.
+LAST MEANINGFUL PROGRESS: 2026-12-01 17:17 UTC; frozen candidate and independent gates dispatched.

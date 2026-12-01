@@ -4,12 +4,12 @@
 
 - Authoritative integration branch: `feat/phase2-planning`.
 - Latest accepted product SHA: 91f70cdedad0c3934a8e74024dc561ae80a1291c; integration branch HEAD is ced918d4ac58964576b2197c52c8321babfe36fd (documentation/state only since that product merge).
-- Current candidate: rejected 52ccc9276ceb0aedbdd159308281656f7aa4de3b. Repair cycle 3/3 is active on clean base ced918d; rejected ancestors are excluded.
+- Current candidate: `fe0af1c075057fa1b9b64b289bc08dcc91ad9f34`, under independent test/review; clean base ced918d, rejected ancestors excluded.
 - Current phase: Phase 4 security and UI delivery, with a narrow Phase 3 chat cancellation defect fix in verification.
-- Active task: IL-P3-CHAT-CANCEL-RACE, final repair cycle 3/3 addressing finalizer ownership and database-side timeout cleanup.
-- Next executable action: add real PostgreSQL lock-timeout cleanup/reclaim coverage and preserve finalizer ownership under repeated cancellation, then obtain fresh exact-SHA independent test/review and full gate.
-- Open blockers: reviewer found the rejected 52ccc92 finalizer can outlive its caller deadline and lose its only task handle. UI and security limits remain pending.
-- Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation 1/3; chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
+- Active task: IL-P3-CHAT-CANCEL-RACE, final repair cycle 3/3 in independent verification.
+- Next executable action: collect tester/reviewer results for fe0af1c; integrate only if approved and exact-SHA full gate exits 0.
+- Open blockers: no repair budget remains for chat cancellation if fe0af1c is rejected. UI and security limits remain pending.
+- Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation 0/3 (final candidate under independent gates); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
 - Evidence: `docs/engineering/evidence/IL-P4-SECURITY/`; rejected-candidate tester log at `/tmp/incidentlens-p4-isolation-tester-b4a5c07/.../run.log`; reviewer report in the preserved shared-checkout evidence directory noted in PROGRESS.md.
 - Baseline: no `docs/requirements/` directory exists in the recovered repository. The fixed inventory below maps the original mandatory and recommended rows in `docs/ROADMAP.md` and `docs/engineering/ROADMAP.md`; no scope has been promoted or downgraded.
 

@@ -1174,14 +1174,14 @@
       "id": "IL-P3-CHAT-CANCEL-RACE",
       "title": "Persist cancellation after chat worker claim",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P3-CHAT"
       ],
       "parent": "IL-P4-SEC-ISOLATION",
       "base_commit": "ced918d4ac58964576b2197c52c8321babfe36fd",
-      "candidate_commit": "52ccc9276ceb0aedbdd159308281656f7aa4de3b",
-      "repair_count": 2,
+      "candidate_commit": "fe0af1c075057fa1b9b64b289bc08dcc91ad9f34",
+      "repair_count": 3,
       "repair_budget": 3,
       "blockers": [],
       "acceptance_criteria": [
@@ -1217,15 +1217,15 @@
           "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/52ccc9276ceb0aedbdd159308281656f7aa4de3b/reviewer.md"
         }
       ],
-      "next_action": "Complete final repair cycle 3/3 from clean accepted integration base ced918d; retain ownership across repeated cancellation and add PostgreSQL lock/statement timeout with cleanup/reclaim coverage. Freeze new SHA; dispatch fresh exact-SHA independent tester and reviewer. Do not merge rejected candidate 52ccc92.",
-      "assigned_agent": "p3_chat_cancel_repair3_implementer",
+      "next_action": "Collect independent exact-SHA tester and reviewer results for fe0af1c075057fa1b9b64b289bc08dcc91ad9f34. If both approve and exact full gate exits 0, integrate into feat/phase2-planning and run post-integration full gate. If rejected, mark BLOCKED because product repair budget is exhausted, preserve evidence, and proceed with independent product tasks if safe.",
+      "assigned_agent": "supervisor (tester and reviewer dispatched)",
       "verification": {
-        "status": "REJECTED_NEEDS_REPAIR",
-        "candidate_sha": "52ccc9276ceb0aedbdd159308281656f7aa4de3b",
-        "implementer": "Exact frozen-SHA timeout 1200 ./scripts/verify.sh exited 0: static checks, 111 unit, 44 integration, 2 Playwright E2E, workflow validation. Evidence at /tmp/incidentlens-p3-chat-cancel-r2-evidence/52ccc9276ceb0aedbdd159308281656f7aa4de3b/; first infrastructure runs failed and were diagnosed, final run used isolated per-project networks.",
-        "tester": "BLOCKED/not accepted after reviewer rejection; no tests executed. Fresh preflight only. Worktree /tmp/incidentlens-p3-chat-cancel-r2-tester.",
-        "reviewer": "CHANGES_REQUIRED: finalizer can remain pending after 0.5s join timeout and caller returns after dropping the task handle; Python asyncio timeout does not guarantee driver/session unwind.",
-        "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/52ccc9276ceb0aedbdd159308281656f7aa4de3b/",
+        "status": "INDEPENDENT_VERIFICATION_RUNNING",
+        "candidate_sha": "fe0af1c075057fa1b9b64b289bc08dcc91ad9f34",
+        "implementer": "Focused PostgreSQL test_chat_http.py: 14 passed; Ruff/format/mypy passed. Full timeout 1200 ./scripts/verify.sh on identical precommit tree reported direct session exit 0, 111 unit, 45 integration, 2 Playwright E2E, static/frontend/Compose/workflow checks. Full direct-run output was not saved; independent tester is running full gate on the frozen SHA and must save exact log/exit evidence.",
+        "tester": "RUNNING exact-SHA fresh detached worktree; no result yet.",
+        "reviewer": "RUNNING exact-SHA fresh read-only review; no result yet.",
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/fe0af1c075057fa1b9b64b289bc08dcc91ad9f34/",
         "infra_recovery_attempts": 3
       },
       "candidate_history": [
@@ -1260,6 +1260,12 @@
           "sha": null,
           "base": "ced918d4ac58964576b2197c52c8321babfe36fd",
           "status": "repair cycle 3 active in isolated branch fix/p3-chat-cancel-persistence-r3; excludes all rejected candidate ancestry"
+        },
+        {
+          "sha": "fe0af1c075057fa1b9b64b289bc08dcc91ad9f34",
+          "base": "ced918d4ac58964576b2197c52c8321babfe36fd",
+          "status": "repair cycle 3/3 candidate; independent exact-SHA tester and reviewer running; implementer focused and full-gate report available, full direct output log not saved",
+          "repair_cycle": 3
         }
       ]
     }
