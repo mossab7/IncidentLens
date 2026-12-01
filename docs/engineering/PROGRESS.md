@@ -1977,3 +1977,14 @@ FAILURE CATEGORY: none pending independent results
 ATTEMPTS: product 0/3; infrastructure 2/3
 NEXT ACTION: Collect independent exact-SHA reports and repair if required; integrate only after tester PASS and reviewer APPROVED.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:47 UTC; both independent acceptance roles started.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: independent reviewer completed CHANGES_REQUIRED; tester running exact rejected SHA; implementer assigned narrow regression repair
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 32cb38babe795ad9b0c5469e2c402d2063f9dd8b (REJECTED, preserved unmerged); base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Independent review found missing HTTP test for one alert whose individual key/value label byte limits pass but combined UTF-8 labels exceed 16 KiB. Review confirms the code appears to reject aggregate bytes, but mandatory coverage is absent. Required test must assert 422 and no partial incident/receipt writes. Report `docs/engineering/evidence/IL-P4-SEC-LIMITS/32cb38babe795ad9b0c5469e2c402d2063f9dd8b/reviewer/REVIEW.md`. Exact-SHA tester was running; asked to preserve completed focused results and avoid starting an expensive full gate if not started. Candidate is not approved or merged.
+FAILURE CATEGORY: missing mandatory verification coverage
+ATTEMPTS: product repair 1/3; infrastructure 2/3. Rejected candidate SHA recorded in history.
+NEXT ACTION: Add targeted real PostgreSQL HTTP aggregate-label regression/no-partial-write test; make a new candidate, run required gates, then obtain fresh independent tester/reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:48 UTC; independent review finding received.
