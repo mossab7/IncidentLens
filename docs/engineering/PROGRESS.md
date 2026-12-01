@@ -1878,3 +1878,14 @@ FAILURE CATEGORY: previous UI/test compatibility defects repaired; focused gate 
 ATTEMPTS: product repair 0/3; initial failed runs were diagnostic iterations before candidate freeze
 NEXT ACTION: Run full gate on current tree, commit exact candidate, and obtain independent testing/review.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:33 UTC; all four real browser journeys pass.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: p4_security_limits_implementer RUNNING
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (focused PostgreSQL and migration acceptance passed)
+CANDIDATE SHA: none; uncommitted implementation in isolated worktree /tmp/incidentlens-p4-security-limits
+VERIFICATION: `TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:incidentlens@localhost:55459/incidentlens PYTHONPATH=backend timeout 600 uv run pytest tests/integration/test_security_limits.py tests/integration/test_migration_lifecycle.py -q` exit 0, 11 passed in 22.24s. Covers HTTP body/chunk limits, Alertmanager UTF-8/payload bounds/no partial writes, concurrent workspace investigation cap, fixed-window counters/quota reset, PostgreSQL migration empty->head->base->head and schema. `PYTHONPATH=backend uv run pytest tests/test_security_limits.py -q` exit 0, 2 passed. Ruff/format/mypy passed. Full verify remains pending. Docker subnet overlap was recovered with owned 10.31.215.0/24, unique project/port.
+FAILURE CATEGORY: infrastructure overlap recovered (1 attempt); no product failure reported
+ATTEMPTS: product 0/3; infra 1/3
+NEXT ACTION: Run full verify on current tree, then clean-diff commit candidate; independently test/review exact SHA.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:35 UTC; focused real PostgreSQL/concurrency/migration tests passed.

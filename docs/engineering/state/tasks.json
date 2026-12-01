@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:34:00Z",
+  "updated_at": "2026-12-01T18:36:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1175,7 +1175,7 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Run real PostgreSQL HTTP, concurrency and migration lifecycle tests, then full quality gate.",
+      "next_action": "Run full timeout 1200 ./scripts/verify.sh in scoped Compose project with unique external networks/ports; inspect diff and commit candidate.",
       "verification": {
         "status": "IMPLEMENTING",
         "candidate_sha": null,
@@ -1183,7 +1183,7 @@
         "tester": null,
         "reviewer": null,
         "evidence": null,
-        "implementer": "RUNNING: ASGI request-body cap unit tests 2/2 passed; Ruff/format/mypy pass. Docker network pool overlap on initial owned subnet recovered by choosing unique task-owned subnet 10.31.215.0/24 and isolated project/port. PostgreSQL HTTP/concurrency and migration lifecycle tests pending."
+        "implementer": "Focused real PostgreSQL HTTP/migration suite PASS (11) exit 0; security-limits unit tests 2 exit 0; Ruff/format/mypy pass. Full verify pending. Logs/results to be placed in candidate evidence."
       }
     },
     {
