@@ -1393,3 +1393,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: 0 of 3
 NEXT ACTION: Build focused real-PostgreSQL HTTP isolation tests and DB constraints/migration; then freeze and independently verify exact candidate.
 LAST MEANINGFUL PROGRESS: 2026-12-01 01:00 UTC isolation child entered implementation.
+
+TASK: IL-P4-SEC-ISOLATION
+AGENT: p4_security_isolation_implementer (COMPLETED); independent tester/reviewer (DISPATCHED)
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: b4a5c078a4a07eae69affcc011a7c88d869d891c; exact base fa7a60e58ab2d61e88678913ce34989126dcbe24
+VERIFICATION: Full PostgreSQL integration 37 passed; migration lifecycle 2 passed; Ruff/format/mypy and diff hygiene passed. Added HTTP coverage for incidents, investigation SSE, chat turns/events/citations, knowledge and Grafana, plus composite incident workspace FKs and negative DB insert tests. A too-long Alembic revision ID was corrected before candidate freeze; migration cycle now passes.
+FAILURE CATEGORY: transient implementation migration-ID/setup failure corrected before candidate freeze; no rejected candidate
+ATTEMPTS: 0 of 3
+NEXT ACTION: Fresh exact-SHA tester repeats focused PostgreSQL/isolation and migration lifecycle plus complete `timeout 1200 ./scripts/verify.sh`; independent reviewer checks candidate and migration.
+LAST MEANINGFUL PROGRESS: 2026-12-01 01:04 UTC clean candidate b4a5c07 frozen.

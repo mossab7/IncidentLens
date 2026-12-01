@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T01:00:00Z",
+  "updated_at": "2026-12-01T01:04:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1071,17 +1071,17 @@
       "id": "IL-P4-SEC-ISOLATION",
       "title": "Workspace isolation regression coverage and database constraints",
       "priority": "P1",
-      "state": "IMPLEMENTING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P4-SEC-AUTH"
       ],
       "parent": "IL-P4-SECURITY",
       "base_commit": "fa7a60e58ab2d61e88678913ce34989126dcbe24",
-      "candidate_commit": null,
+      "candidate_commit": "b4a5c078a4a07eae69affcc011a7c88d869d891c",
       "repair_count": 0,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "p4_security_isolation_implementer",
+      "assigned_agent": "p4_security_isolation_tester and p4_security_isolation_reviewer",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "Real PostgreSQL HTTP tests cover incidents, investigations/events/SSE, chat turns/events/citations, knowledge ingestion/search, and Grafana discovery across two workspaces.",
@@ -1102,7 +1102,21 @@
         "workspace isolation HTTP regression suite",
         "composite workspace constraints and migration where needed"
       ],
-      "next_action": "Inspect all workspace-owned records and routes; add real PostgreSQL HTTP isolation coverage and composite workspace constraints/migration for incident-linked records; commit a focused candidate."
+      "next_action": "Fresh exact-SHA tester runs focused HTTP/PG, migration lifecycle and full verify; independent reviewer audits workspace filters and composite constraints/migration.",
+      "verification": {
+        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
+        "candidate_sha": "b4a5c078a4a07eae69affcc011a7c88d869d891c",
+        "implementer": "Full PG integration 37 passed; migration lifecycle 2 passed; Ruff/format/mypy and staged diff passed. Added composite ownership FKs + cross-resource tests; candidate clean.",
+        "tester": "Not started",
+        "reviewer": "Not started"
+      },
+      "candidate_history": [
+        {
+          "sha": "b4a5c078a4a07eae69affcc011a7c88d869d891c",
+          "status": "IMPLEMENTER COMPLETE; frozen; awaiting independent exact-SHA gates",
+          "base": "fa7a60e58ab2d61e88678913ce34989126dcbe24"
+        }
+      ]
     },
     {
       "id": "IL-P4-SEC-LIMITS",
