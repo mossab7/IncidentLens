@@ -1724,3 +1724,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: product repair 0/3
 NEXT ACTION: Collect exact-SHA tester results; integrate only if all required commands exit 0, then run post-integration full gate.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:11 UTC; independent review approved.
+
+TASK: IL-P4-UI-HISTORY-API
+AGENT: independent tester active on exact detached SHA
+PREVIOUS STATE: REVIEW_APPROVED_TESTING
+NEW STATE: TESTING (focused acceptance passed; full integration gate in progress)
+CANDIDATE SHA: d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7
+VERIFICATION: Independent tester focused real PostgreSQL suite 49/49 and dedicated history HTTP cases 4/4 passed (exit 0). Full `timeout 1200 ./scripts/verify.sh` is in real Compose browser E2E stage. Initial Docker subnet-pool exhaustion was recovered with an owned explicit subnet, no unrelated resources modified. Incremental evidence is in `/tmp/incidentlens-p4-ui-history-api-tester/docs/engineering/evidence/IL-P4-UI-HISTORY-API/d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7/tester/` pending final copy to integration evidence.
+FAILURE CATEGORY: infrastructure (resolved; 1 recovery attempt, zero product repair attempts)
+ATTEMPTS: product 0/3; infrastructure recovery 1/3
+NEXT ACTION: collect the bounded full verification result, preserve logs under integration evidence, and integrate only if exit 0.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:14 UTC; focused independent HTTP/PostgreSQL acceptance passed.

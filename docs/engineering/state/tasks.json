@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:11:00Z",
+  "updated_at": "2026-12-01T18:14:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1395,7 +1395,7 @@
         "status": "PENDING_INDEPENDENT_ACCEPTANCE",
         "candidate_sha": "d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7",
         "implementer": "completed; full verify exit 0 reported, pre-commit tree",
-        "tester": "RUNNING: history_api_tester",
+        "tester": "RUNNING: focused PostgreSQL 49/49 and history HTTP 4/4 passed; full verify in real Compose Playwright stage. Initial isolated Docker subnet collision recovered with an owned explicit subnet (one infrastructure recovery; no product repair). Logs accumulating in tester worktree.",
         "reviewer": "APPROVED: independent read-only review; report in candidate evidence reviewer/REVIEW.md",
         "evidence": "implementer logs /tmp/incidentlens-p4-ui-history-api-evidence/; independent evidence to docs/engineering/evidence/IL-P4-UI-HISTORY-API/d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7/",
         "criteria_source": "approved architect criteria in this task record"
