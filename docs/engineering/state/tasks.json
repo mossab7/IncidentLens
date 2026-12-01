@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T16:02:00Z",
+  "updated_at": "2026-12-01T16:07:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -333,7 +333,7 @@
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Execute children sequentially: AUTH, ISOLATION, then LIMITS; integrate all approved children and run the parent full security gate before marking complete.",
+      "next_action": "IL-P4-SEC-AUTH and IL-P4-SEC-ISOLATION are integrated. Resolve the separately discovered chat cancellation persistence defect, then implement IL-P4-SEC-LIMITS and run the parent security gate.",
       "assigned_agent": "supervisor",
       "acceptance_criteria": [
         "Production startup fails closed unless production user credentials and separate Alertmanager credentials are explicitly configured, non-placeholder, and mapped to valid workspaces; development token auth is impossible in production and secrets are redacted.",
@@ -1070,7 +1070,7 @@
       "id": "IL-P4-SEC-ISOLATION",
       "title": "Workspace isolation regression coverage and database constraints",
       "priority": "P1",
-      "state": "INTEGRATING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P4-SEC-AUTH"
       ],
@@ -1101,15 +1101,15 @@
         "workspace isolation HTTP regression suite",
         "composite workspace constraints and migration where needed"
       ],
-      "next_action": "Integrate only exact approved candidate 5c6d92fea837057dfdbd23fae9cb28bf4c1bf480 into feat/phase2-planning, then run post-integration timeout 1200 ./scripts/verify.sh and persist its evidence.",
+      "next_action": "none",
       "verification": {
-        "status": "TEST_PASS_REVIEW_APPROVED",
+        "status": "PASS",
         "candidate_sha": "5c6d92fea837057dfdbd23fae9cb28bf4c1bf480",
         "implementer": "Focused PostgreSQL/HTTP 17 passed; Ruff/format/mypy pass; full verify exit 0 (111 unit, 40 PG integration, frontend/Compose, 2 E2E).",
         "tester": "PASS exact SHA in fresh detached worktree; focused 17 passed, static pass, full timeout 1200 ./scripts/verify.sh exit 0 at 16:00:18 UTC (111 unit, 40 PG integrations, frontend/Compose, agent setup, 2 Playwright E2E).",
         "reviewer": "APPROVED exact SHA; composite constraints/migration coherent; all four additional isolation regressions verified by inspection; no weakened tests.",
         "evidence": "docs/engineering/evidence/IL-P4-SEC-ISOLATION/5c6d92fea837057dfdbd23fae9cb28bf4c1bf480/",
-        "post_integration_gate": "pending",
+        "post_integration_gate": "PASS exit 0: timeout 1200 ./scripts/verify.sh on 91f70cd; 111 unit, 40 PostgreSQL integration, frontend/Compose, 2 Playwright E2E, workflow check.",
         "separate_product_issue": "IL-P3-CHAT-CANCEL-RACE: one standalone existing cancellation test failure; later focused and full suites passed unchanged; distinct follow-up remains open."
       },
       "candidate_history": [
@@ -1124,7 +1124,8 @@
           "status": "FROZEN; implementer gates pass; independent tester/reviewer pending",
           "repair_cycle": 1
         }
-      ]
+      ],
+      "integrated_commit": "91f70cdedad0c3934a8e74024dc561ae80a1291c"
     },
     {
       "id": "IL-P4-SEC-LIMITS",
@@ -1167,18 +1168,18 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Wait until IL-P4-SEC-ISOLATION is accepted and integrated; then implement approved request, payload, concurrency, and rate limits."
+      "next_action": "Wait until IL-P3-CHAT-CANCEL-RACE is resolved and IL-P4-SEC-ISOLATION is completed; then implement body, payload, concurrency and rate limits."
     },
     {
       "id": "IL-P3-CHAT-CANCEL-RACE",
       "title": "Persist cancellation after chat worker claim",
       "priority": "P1",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [
         "IL-P3-CHAT"
       ],
       "parent": "IL-P4-SEC-ISOLATION",
-      "base_commit": "1fe4348fa8f438b6a1a5e964fcd27490293f0e39",
+      "base_commit": "91f70cdedad0c3934a8e74024dc561ae80a1291c",
       "candidate_commit": null,
       "repair_count": 0,
       "repair_budget": 3,
@@ -1206,7 +1207,8 @@
           "evidence": "/tmp/il-p4-repair1-chat-timeout.log"
         }
       ],
-      "next_action": "After candidate 5c6d92fea837057dfdbd23fae9cb28bf4c1bf480 receives independent gates, implement this in a separate isolated worktree; then rerun the full integration gate before accepting the combined product state."
+      "next_action": "Reproduce the standalone failure, move cancellation handling to cover all awaits after durable claim, add deterministic synchronization for cancellation before responder setup, run focused PostgreSQL test and full gate, then freeze candidate.",
+      "assigned_agent": "p3_chat_cancel_race_implementer"
     }
   ]
 }

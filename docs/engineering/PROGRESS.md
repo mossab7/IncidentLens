@@ -1482,3 +1482,25 @@ FAILURE CATEGORY: previous missing isolation coverage resolved; no candidate fin
 ATTEMPTS: isolation repair 1/3 consumed; 2 remain.
 NEXT ACTION: Commit the reconciled progress/product status/task state/evidence snapshot; merge exact approved candidate SHA into `feat/phase2-planning`; run and record the post-integration full gate before marking isolation complete.
 LAST MEANINGFUL PROGRESS: 2026-12-01 16:02 UTC; independent test and review gates passed for the same frozen SHA.
+
+TASK: IL-P4-SEC-ISOLATION
+AGENT: supervisor integrated exact approved candidate
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: 5c6d92fea837057dfdbd23fae9cb28bf4c1bf480; integration commit 91f70cdedad0c3934a8e74024dc561ae80a1291c on feat/phase2-planning
+VERIFICATION: Independent tester PASS and independent reviewer APPROVED exact candidate. Post-integration timeout 1200 ./scripts/verify.sh exited 0 at 16:04:16–16:06:44 UTC on the integrated tree: Ruff/format/mypy, 111 unit tests, 40 PostgreSQL integration tests, frontend lint/type/build, Compose config/build, 2 Playwright E2E, and agent setup check. Evidence: docs/engineering/evidence/IL-P4-SEC-ISOLATION/91f70cd-post-integration/ and exact candidate evidence under docs/engineering/evidence/IL-P4-SEC-ISOLATION/5c6d92fea837057dfdbd23fae9cb28bf4c1bf480/. b4a5c07 remains rejected and is not an ancestor.
+FAILURE CATEGORY: none for isolation; separate chat cancellation defect recorded below
+ATTEMPTS: repair 1/3 consumed; 2 remain.
+NEXT ACTION: Execute distinct READY defect task IL-P3-CHAT-CANCEL-RACE before Phase 4 limits; do not reopen completed chat work broadly.
+LAST MEANINGFUL PROGRESS: 2026-12-01 16:07 UTC; post-integration full gate passed and owned DB container/network cleaned with scoped down.
+
+TASK: IL-P3-CHAT-CANCEL-RACE
+AGENT: p3_chat_cancel_race_implementer dispatched after isolation completion
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base/integration SHA 91f70cdedad0c3934a8e74024dc561ae80a1291c
+VERIFICATION: Standalone existing cancellation test has one exact PostgreSQL failure record (/tmp/il-p4-repair1-chat-timeout.log) where cancellation after persisted running status escapes at session setup before responder handling; focused suite and full gate later passed unchanged. This task will make that timing deterministic and verify persistence. No change is counted as accepted until fresh independent exact-SHA gates pass.
+FAILURE CATEGORY: intermittent product cancellation persistence defect
+ATTEMPTS: 0 of 3; distinct follow-up task, not a reset of IL-P3-CHAT historical repairs.
+NEXT ACTION: Isolated implementer fixes cancellation handling across all post-claim awaits and adds deterministic race coverage; then tester/reviewer and full gate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 16:07 UTC; repair work dispatched.

@@ -1,0 +1,3 @@
+COMMAND: PATH=/tmp/incidentlens-p4-postintegration-docker/bin:$PATH POSTINTEGRATION_REAL_DOCKER=/usr/bin/docker POSTINTEGRATION_REPO=/tmp/incidentlens-phase2 COMPOSE_PROJECT_NAME=ilp4-sec-postintegration INCIDENTLENS_DB_PORT=5552 docker compose down --remove-orphans
+EXIT_CODE: 0
+RESULT: removed only ilp4-sec-postintegration-db-1 and ilp4-sec-postintegration_default; retained volume and images.
