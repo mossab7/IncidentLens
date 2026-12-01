@@ -2252,3 +2252,14 @@ FAILURE CATEGORY: stale status documentation
 ATTEMPTS: not applicable
 NEXT ACTION: Continue IL-P4-UI-INVESTIGATIONS late-SSE test, then demo and release work after dependencies.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:25 UTC; status corrected to match accepted evidence.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING full verification
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (late-SSE regression passes; full gate running)
+CANDIDATE SHA: rejected 364b22d remains preserved; new repair candidate pending
+VERIFICATION: Focused frontend lint/typecheck/build exit 0. Actual `timeout 600 ./scripts/run-e2e.sh` exit 0, 6/6 Playwright. New late-SSE test establishes a real stream for A, buffers an actual backend event frame, switches to B, observes the old client stream cancel, releases the bytes, and asserts B timeline contains only B IDs. Full gate started on repaired tree with unique project/network/ports; result pending. This branch descends from rejected 364b and must be reconstructed from accepted base before candidate acceptance.
+FAILURE CATEGORY: prior missing late-SSE coverage corrected; full gate in progress
+ATTEMPTS: product repair 2/3; infra 1/3
+NEXT ACTION: Collect full gate, commit source tree, reconstruct clean candidate from e256, then exact-SHA tester/reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:26 UTC; six actual browser flows including late SSE cancellation passed.

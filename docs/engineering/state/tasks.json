@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:24:00Z",
+  "updated_at": "2026-12-01T19:27:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1530,13 +1530,13 @@
           "summary": "Add deterministic real-backend stream regression for investigation A; switch to B while A event response is held; release and assert no stale A event content/IDs in B and old stream is cancelled or fenced."
         }
       ],
-      "next_action": "Run full Compose browser/verify after security tester completes; commit repaired candidate, reconstruct clean from accepted base, then fresh exact-SHA review/test.",
+      "next_action": "Collect full gate result, commit repair artifact, reconstruct new exact tree from accepted base e256 without rejected 364b ancestor, then fresh exact-SHA tester/reviewer.",
       "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
         "status": "CHANGES_REQUIRED",
         "candidate_sha": "364b22d05d1bae40573bf139dc3da727136663b6",
         "tree_sha": "0b50b9450ed1b60577326fb33b2c93891c63aa69",
-        "implementer": "Second repair-cycle late-SSE regression added on top of rejected 364b source: real UI opens A, Node proxy buffers first actual backend SSE event frame (forwards auth/cursor), user opens B, old client response closes/cancels, then real frame is released; asserts no A IDs/content enter B. `git diff --check` passes. Docker full gate held for security tester; host Node/pnpm unavailable.",
+        "implementer": "Repair-cycle actual frontend lint/typecheck/build passed; `timeout 600 ./scripts/run-e2e.sh` exit 0, 6/6 Playwright. New late-SSE test opens real stream A, captures/holds actual backend event frame, switches to B, observes cancellation, releases bytes, and verifies B timeline contains only B event IDs. Full gate on repaired tree is now running; candidate commit/reconstruction pending.",
         "tester": "NOT_RUN; tester preflight only; reviewer rejected candidate before expensive gate.",
         "reviewer": "CHANGES_REQUIRED P2: existing delayed detail/chat/evidence tests do not exercise late SSE event after selection changes; report reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/364b22d05d1bae40573bf139dc3da727136663b6/"
