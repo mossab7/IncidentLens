@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T01:04:00Z",
+  "updated_at": "2026-12-01T16:02:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -161,7 +161,7 @@
       "id": "ORCH-STATE-DB-MIGRATION",
       "title": "SQLite task state import/export",
       "priority": "P0",
-      "state": "DECOMPOSING",
+      "state": "CANCELLED_OUT_OF_SCOPE",
       "dependencies": [],
       "base_commit": "05ab8d28ccfb1b97d5398c7536231a64f04fbd45",
       "candidate_commit": "cff325b9c62c3c8f88c9a88cca910710b4e8f071",
@@ -176,11 +176,9 @@
         "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
       ],
       "blockers": [
-        "Parent local repair budget exhausted at 2/2; do not reset.",
-        "Independent reviewer found TOCTOU mismatch between imported source bytes and reopened backup bytes.",
-        "candidate_history SHA-bearing fields are not Git-object validated."
+        "Explicitly excluded by the product delivery mission; prior history and evidence are preserved."
       ],
-      "next_action": "Candidate-history child 42998f5 is independently approved and preserved. Snapshot child remains blocked by strict direct-writer atomicity requirement. Continue other product work; do not integrate parent until snapshot requirement has an authorized enforceable resolution and combined gate passes.",
+      "next_action": "none",
       "execution_budget_seconds": 3600,
       "repair_budget": 2,
       "assigned_agent": "orch_state_db_final_reviewer",
@@ -245,7 +243,8 @@
         "ORCH-STATE-SNAPSHOT-RECOVERY",
         "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION"
       ],
-      "recovery_depth": 1
+      "recovery_depth": 1,
+      "out_of_scope_rationale": "Orchestration state migration is internal supervisor infrastructure, not an IncidentLens product requirement."
     },
     {
       "id": "IL-P2-PROVIDERS",
@@ -1071,17 +1070,17 @@
       "id": "IL-P4-SEC-ISOLATION",
       "title": "Workspace isolation regression coverage and database constraints",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "INTEGRATING",
       "dependencies": [
         "IL-P4-SEC-AUTH"
       ],
       "parent": "IL-P4-SECURITY",
-      "base_commit": "fa7a60e58ab2d61e88678913ce34989126dcbe24",
-      "candidate_commit": "b4a5c078a4a07eae69affcc011a7c88d869d891c",
-      "repair_count": 0,
+      "base_commit": "1fe4348fa8f438b6a1a5e964fcd27490293f0e39",
+      "candidate_commit": "5c6d92fea837057dfdbd23fae9cb28bf4c1bf480",
+      "repair_count": 1,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "p4_security_isolation_tester and p4_security_isolation_reviewer",
+      "assigned_agent": "supervisor",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "Real PostgreSQL HTTP tests cover incidents, investigations/events/SSE, chat turns/events/citations, knowledge ingestion/search, and Grafana discovery across two workspaces.",
@@ -1102,19 +1101,28 @@
         "workspace isolation HTTP regression suite",
         "composite workspace constraints and migration where needed"
       ],
-      "next_action": "Fresh exact-SHA tester runs focused HTTP/PG, migration lifecycle and full verify; independent reviewer audits workspace filters and composite constraints/migration.",
+      "next_action": "Integrate only exact approved candidate 5c6d92fea837057dfdbd23fae9cb28bf4c1bf480 into feat/phase2-planning, then run post-integration timeout 1200 ./scripts/verify.sh and persist its evidence.",
       "verification": {
-        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
-        "candidate_sha": "b4a5c078a4a07eae69affcc011a7c88d869d891c",
-        "implementer": "Full PG integration 37 passed; migration lifecycle 2 passed; Ruff/format/mypy and staged diff passed. Added composite ownership FKs + cross-resource tests; candidate clean.",
-        "tester": "Not started",
-        "reviewer": "Not started"
+        "status": "TEST_PASS_REVIEW_APPROVED",
+        "candidate_sha": "5c6d92fea837057dfdbd23fae9cb28bf4c1bf480",
+        "implementer": "Focused PostgreSQL/HTTP 17 passed; Ruff/format/mypy pass; full verify exit 0 (111 unit, 40 PG integration, frontend/Compose, 2 E2E).",
+        "tester": "PASS exact SHA in fresh detached worktree; focused 17 passed, static pass, full timeout 1200 ./scripts/verify.sh exit 0 at 16:00:18 UTC (111 unit, 40 PG integrations, frontend/Compose, agent setup, 2 Playwright E2E).",
+        "reviewer": "APPROVED exact SHA; composite constraints/migration coherent; all four additional isolation regressions verified by inspection; no weakened tests.",
+        "evidence": "docs/engineering/evidence/IL-P4-SEC-ISOLATION/5c6d92fea837057dfdbd23fae9cb28bf4c1bf480/",
+        "post_integration_gate": "pending",
+        "separate_product_issue": "IL-P3-CHAT-CANCEL-RACE: one standalone existing cancellation test failure; later focused and full suites passed unchanged; distinct follow-up remains open."
       },
       "candidate_history": [
         {
           "sha": "b4a5c078a4a07eae69affcc011a7c88d869d891c",
-          "status": "IMPLEMENTER COMPLETE; frozen; awaiting independent exact-SHA gates",
+          "status": "REJECTED: independent tester FAIL and reviewer CHANGES_REQUIRED; preserved unmerged",
           "base": "fa7a60e58ab2d61e88678913ce34989126dcbe24"
+        },
+        {
+          "sha": "5c6d92fea837057dfdbd23fae9cb28bf4c1bf480",
+          "base": "1fe4348fa8f438b6a1a5e964fcd27490293f0e39",
+          "status": "FROZEN; implementer gates pass; independent tester/reviewer pending",
+          "repair_cycle": 1
         }
       ]
     },
@@ -1159,7 +1167,46 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Wait for IL-P4-SEC-ISOLATION approval; then implement body, payload, concurrency, and shared rate limits."
+      "next_action": "Wait until IL-P4-SEC-ISOLATION is accepted and integrated; then implement approved request, payload, concurrency, and rate limits."
+    },
+    {
+      "id": "IL-P3-CHAT-CANCEL-RACE",
+      "title": "Persist cancellation after chat worker claim",
+      "priority": "P1",
+      "state": "READY",
+      "dependencies": [
+        "IL-P3-CHAT"
+      ],
+      "parent": "IL-P4-SEC-ISOLATION",
+      "base_commit": "1fe4348fa8f438b6a1a5e964fcd27490293f0e39",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 3,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Cancellation delivered after a chat turn is durably marked running, including before responder setup, is persisted as a terminal cancelled failure.",
+        "No private chat content or invalid citation is emitted after cancellation; no running turn is left solely because cancellation crossed setup awaits.",
+        "The existing deterministic cancellation regression passes repeatedly without timing-dependent sleeps or weakened assertions."
+      ],
+      "verification_commands": [
+        "TEST_DATABASE_URL=<isolated PostgreSQL> PYTHONPATH=backend uv run pytest tests/integration/test_chat_http.py::test_chat_provider_timeout_and_cancellation_are_persisted_failures -q",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "disposable PostgreSQL"
+      ],
+      "expected_artifacts": [
+        "narrow worker cancellation fix and deterministic regression evidence"
+      ],
+      "failure_history": [
+        {
+          "category": "implementation defect",
+          "signature": "chat worker cancellation escapes during AsyncSession setup after status transitions to running",
+          "evidence": "/tmp/il-p4-repair1-chat-timeout.log"
+        }
+      ],
+      "next_action": "After candidate 5c6d92fea837057dfdbd23fae9cb28bf4c1bf480 receives independent gates, implement this in a separate isolated worktree; then rerun the full integration gate before accepting the combined product state."
     }
   ]
 }

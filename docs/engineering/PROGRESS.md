@@ -1404,3 +1404,81 @@ FAILURE CATEGORY: transient implementation migration-ID/setup failure corrected 
 ATTEMPTS: 0 of 3
 NEXT ACTION: Fresh exact-SHA tester repeats focused PostgreSQL/isolation and migration lifecycle plus complete `timeout 1200 ./scripts/verify.sh`; independent reviewer checks candidate and migration.
 LAST MEANINGFUL PROGRESS: 2026-12-01 01:04 UTC clean candidate b4a5c07 frozen.
+
+## Shutdown checkpoint — 2026-12-01 01:12 UTC
+
+TASK: IL-P4-SEC-ISOLATION
+AGENT: implementer completed; independent tester completed (FAIL); independent reviewer completed (CHANGES_REQUIRED); no active agents remain
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING on resume; candidate rejected and preserved, not integrated
+CANDIDATE SHA: b4a5c078a4a07eae69affcc011a7c88d869d891c (base fa7a60e58ab2d61e88678913ce34989126dcbe24)
+VERIFICATION: Implementer: PostgreSQL integration 37 passed, migration lifecycle 2 passed, Ruff/format/mypy/staged diff passed. Independent tester exact SHA: unit/integration 111/37 passed, backend gates and frontend lint/test/build passed; focused test command could not initialize six DB fixtures because TEST_DATABASE_URL was unset; complete `timeout 1200 ./scripts/verify.sh` failed in run-e2e because Docker rejected `incidentlens-e2e_default` with an overlapping address pool. Tester log: `/tmp/incidentlens-p4-isolation-tester-b4a5c07/docs/engineering/evidence/IL-P4-SEC-ISOLATION/b4a5c078a4a07eae69affcc011a7c88d869d891c/run.log`. Independent reviewer result CHANGES_REQUIRED: add actual SSE stream content/replay assertions, chat citation event access coverage, webhook token-to-workspace mapping when payload has workspace-like fields, and attempts to select a workspace through headers/body. Reviewer report: `/home/blackstar/work/IncidentLens/docs/engineering/evidence/IL-P4-SEC-ISOLATION/b4a5c078a4a07eae69affcc011a7c88d869d891c/reviewer.md`. Reviewer confirmed composite constraints and migration; reviewer focused DB run lacked TEST_DATABASE_URL. No candidate approval; do not merge.
+FAILURE CATEGORY: missing acceptance coverage; verification infrastructure failure (Docker address-pool overlap and focused tester DB environment)
+ATTEMPTS: 0 of 3 repair cycles consumed; first scoped repair has not started. Do not reset or increment until a repair execution begins.
+NEXT ACTION: On resume, preserve both independent reports in the active integration worktree's exact-SHA evidence folder; reconcile the stale generated `tasks.json` TESTING fields with these results. Diagnose isolated Docker subnet configuration and the tester's TEST_DATABASE_URL setup without changing candidate code. Then start repair cycle 1 in an isolated worktree, addressing only the four reviewer gaps, freeze a new SHA, and dispatch fresh exact-SHA tester and reviewer. Run the complete Phase 1/Phase 4 applicable gate only after required isolated infrastructure is ready.
+LAST MEANINGFUL PROGRESS: 2026-12-01 01:12 UTC; tester and reviewer results collected, tester-owned Compose container/network stopped with scoped `down`; volume/images retained.
+
+Shutdown audit:
+- Agents: `p4_security_isolation_implementer`, `p4_security_isolation_tester`, and `p4_security_isolation_reviewer` all returned terminal results; none remains active, so no agent was marked LOST or left running. No other active task agents were present.
+- Git: working branch is `feat/phase2-planning` at `1fe4348fa8f438b6a1a5e964fcd27490293f0e39`; working tree was clean before this checkpoint. No merge, rebase, cherry-pick, or index lock was found. No commit or stash was made.
+- Candidate preservation: `quarantine/f481396` points to `f481396db5e791dd82dfa074a6481cd9896e307c`; it is not merged into the integration branch. Rejected candidates `e3f2c88167699b3ea32f1fe11c40d1faa5a94138` and `244edba5a55263bc9e0a82dfdfdc4795693afbf6` are preserved on their task branches and are not ancestors of the integration branch. Phase 1 verification candidate `b2d14dcc559a1ce929a84d560cbfd7a57754ab3f` remains on `fix/phase-1-verification`, unmerged.
+- Processes/containers: tester confirmed its scoped Compose cleanup completed, removing only its DB container and network while retaining the named volume and built images. Final process/container inspection found no running IncidentLens task subprocesses or containers. No prune was run.
+- Persistent state note: the checked-in/exported `tasks.json` still says IL-P4-SEC-ISOLATION TESTING with tester/reviewer not started; that record is stale relative to the collected results above and must be reconciled before any new dispatch. Its repair counter remains 0/3.
+
+Exact resume order:
+1. Reconcile IL-P4-SEC-ISOLATION state and archive tester/reviewer reports and logs under the integration worktree's candidate evidence directory.
+2. Fix test infrastructure only: provide disposable PostgreSQL `TEST_DATABASE_URL`; choose and record a non-overlapping isolated Docker subnet/project setup for run-e2e. Do not alter acceptance criteria.
+3. Start IL-P4-SEC-ISOLATION repair cycle 1 from the preserved candidate, adding the four missing regressions without weakening current tests; freeze a new candidate SHA.
+4. Fresh independent tester and reviewer verify the exact new SHA. Repair only identified failures, respecting the 3-cycle child budget.
+5. Integrate only after both approve and the complete applicable verification gate passes; run post-integration verification and then mark the child complete.
+6. Execute `IL-P4-SEC-LIMITS`, then the complete `IL-P4-SECURITY` integration gate. Continue with `IL-P4-UI`, `IL-P4-ROLES-DASHBOARD`, then Phase 5 demo and release documentation according to dependencies.
+7. Continue independent ORCH work without unblocking or merging `ORCH-STATE-DB-MIGRATION` / `ORCH-STATE-SNAPSHOT-RECOVERY` until their recorded atomicity blocker is resolved; preserve `ORCH-STATE-CANDIDATE-HISTORY-VALIDATION` approval without integrating it alone.
+8. Finish the project final acceptance gate only after all required roadmap tasks and documented blockers are reconciled.
+
+TASK: IL-P4-SEC-ISOLATION
+AGENT: supervisor reconciled exact tester/reviewer reports; p4_isolation_repair1_implementer active
+PREVIOUS STATE: TESTING (stale export)
+NEW STATE: REPAIRING (cycle 1/3)
+CANDIDATE SHA: rejected candidate b4a5c078a4a07eae69affcc011a7c88d869d891c preserved; repair candidate not yet frozen
+VERIFICATION: Confirmed rejected candidate's own PostgreSQL 37/integration and static gates passed; tester full gate failed only at E2E network creation after backend/frontend gates; reviewer specified missing tenant-content/citation/workspace-selection coverage. Previous task state was snapshotted to `docs/engineering/state/archive/tasks-2026-12-01-pre-product-reconciliation.json`; current task record reconciled. `ORCH-STATE-DB-MIGRATION` marked `CANCELLED_OUT_OF_SCOPE` as required, with its prior record retained in snapshot. Created `PRODUCT_STATUS.md` from the original roadmap inventory; current mandatory implementation/verified integration counts are 11/16 each.
+FAILURE CATEGORY: missing mandatory regression coverage plus prior infrastructure failure
+ATTEMPTS: repair 1/3 active; candidate b4a5c07 not accepted. Infra recovery budget 0/3 and under 30 minutes.
+NEXT ACTION: Implementer completes the four focused isolation regressions and uses scoped Postgres/E2E resources; then freeze exact SHA and dispatch fresh tester and reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 01:20 UTC; state reconciled, product requirements inventory recorded, repair implementation active.
+
+TASK: IL-P3-CHAT-CANCEL-RACE (newly discovered product defect)
+AGENT: supervisor classified from exact standalone failure log; implementation queued behind isolation candidate freeze
+PREVIOUS STATE: historically accepted within IL-P3-CHAT; no follow-up defect task recorded
+NEW STATE: READY (distinct defect task; no prior repair attempts)
+CANDIDATE SHA: none
+VERIFICATION: Exact PostgreSQL command `TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:incidentlens@127.0.0.1:5549/incidentlens PYTHONPATH=backend timeout 120 uv run pytest tests/integration/test_chat_http.py::test_chat_provider_timeout_and_cancellation_are_persisted_failures -vv -x` failed at `tests/integration/test_chat_http.py:513`; `CancelledError` escaped from `backend/app/chat_service.py:196` while closing the session after the DB status had transitioned to `running`. A later focused suite of 17 tests passed without changing the product code or cancellation test, so the race remains intermittent and unresolved. First failure log: `/tmp/il-p4-repair1-chat-timeout.log`; follow-up focused pass: `/tmp/il-p4-isolation-repair1-focused.log`.
+FAILURE CATEGORY: reproducible intermittent product defect in chat cancellation persistence
+ATTEMPTS: 0 of 3; distinct defect budget, not a reset of the completed `IL-P3-CHAT` repair history
+NEXT ACTION: Once isolation repair source is committed, dispatch a fresh implementer in an isolated worktree to fix only the cancellation race; then run exact-SHA independent test/review for the combined candidate and complete full gate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 01:25 UTC; defect and evidence persisted.
+
+Correction to shutdown checkpoint: `scripts/run-e2e.sh` did remove its own just-created disposable `incidentlens-e2e_postgres_data` volume when its `EXIT` cleanup ran after network creation failed; the earlier statement that every volume was retained was incomplete. The tester's later scoped DB Compose down retained that separate DB volume; no image or unrelated volume was pruned. The old shutdown resume order is superseded by this active checkpoint and current task records.
+
+LAST CHECKPOINT CLOCK CORRECTION: The active environment clock now reports 2026-12-01 15:50 UTC; the earlier 01:20/01:25 timestamps reflect the prior session clock. Future task transitions use the current UTC clock.
+
+TASK: IL-P4-SEC-ISOLATION
+AGENT: p4_isolation_repair1_implementer COMPLETED; p4_isolation_repair1_tester and p4_isolation_repair1_reviewer dispatched
+PREVIOUS STATE: REPAIRING (cycle 1/3)
+NEW STATE: TESTING
+CANDIDATE SHA: 5c6d92fea837057dfdbd23fae9cb28bf4c1bf480; parent/base 1fe4348fa8f438b6a1a5e964fcd27490293f0e39. Rejected `b4a5c07` remains preserved and is not an ancestor.
+VERIFICATION: Implementer focused PostgreSQL/HTTP suite exit 0, 17 passed; Ruff, format, mypy exit 0; `timeout 1200 ./scripts/verify.sh` exit 0 at 15:49:05–15:51:27 UTC: 111 unit, 40 PostgreSQL integration, frontend, Compose, workflow check, 2 Playwright E2E. Logs and implementation report are in `docs/engineering/evidence/IL-P4-SEC-ISOLATION/5c6d92fea837057dfdbd23fae9cb28bf4c1bf480/`. Independent exact-SHA testing and review are pending. The separate chat cancellation race remains unresolved; it failed once standalone and passed in the later focused/full runs without source changes, so it is not counted as fixed.
+FAILURE CATEGORY: prior missing coverage addressed in this candidate; independent acceptance pending
+ATTEMPTS: isolation repair 1/3 consumed; 2 repair cycles remain. No separate chat defect repair started.
+NEXT ACTION: Independent tester runs focused and full exact-SHA gates in a fresh worktree; independent reviewer assesses all isolation criteria. Then process both results and either integrate, repair, or diagnose. Do not merge while either result is pending.
+LAST MEANINGFUL PROGRESS: 2026-12-01 15:52 UTC; exact candidate frozen and independent acceptance dispatched.
+
+TASK: IL-P4-SEC-ISOLATION
+AGENT: p4_isolation_repair1_tester COMPLETED PASS; p4_isolation_repair1_reviewer COMPLETED APPROVED; supervisor integrating
+PREVIOUS STATE: TESTING
+NEW STATE: INTEGRATING
+CANDIDATE SHA: 5c6d92fea837057dfdbd23fae9cb28bf4c1bf480
+VERIFICATION: Independent tester fresh detached worktree exact SHA: focused real-Postgres HTTP/SSE/chat/auth suite 17 passed; Ruff/format/mypy passed; `timeout 1200 ./scripts/verify.sh` exit 0 at 16:00:18 UTC (111 unit, 40 PG integration, frontend lint/type/build, Compose, agent setup and 2 Playwright E2E). Reviewer APPROVED exact SHA; report confirms the four repair coverage items, composite constraints and migration. Complete independent evidence is in `docs/engineering/evidence/IL-P4-SEC-ISOLATION/5c6d92fea837057dfdbd23fae9cb28bf4c1bf480/`. The prior candidate b4a5c07 remains rejected and unmerged. The intermittent chat cancellation failure remains a separate tracked product defect and is not part of this candidate.
+FAILURE CATEGORY: previous missing isolation coverage resolved; no candidate finding remains
+ATTEMPTS: isolation repair 1/3 consumed; 2 remain.
+NEXT ACTION: Commit the reconciled progress/product status/task state/evidence snapshot; merge exact approved candidate SHA into `feat/phase2-planning`; run and record the post-integration full gate before marking isolation complete.
+LAST MEANINGFUL PROGRESS: 2026-12-01 16:02 UTC; independent test and review gates passed for the same frozen SHA.

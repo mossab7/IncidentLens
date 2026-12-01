@@ -1,0 +1,1165 @@
+{
+  "schema_version": 2,
+  "updated_at": "2026-12-01T01:04:00Z",
+  "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
+  "tasks": [
+    {
+      "id": "IL-INFRA-SETUP",
+      "title": "Engineering workflow foundation",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [],
+      "base_commit": "897c694",
+      "candidate_commit": "7cd8e85",
+      "repair_count": 3,
+      "blockers": [],
+      "next_action": "Continue product work sequentially; do not claim restart-safe native-agent execution.",
+      "limitation": "Native durable execution handles remain external and are tracked as ORCH-STATE; safe sequential supervisor-owned execution continues."
+    },
+    {
+      "id": "IL-P1-R1-BROWSER",
+      "title": "Compose-backed project-pinned browser E2E",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "base_commit": "b2d14dcc559a1ce929a84d560cbfd7a57754ab3",
+      "candidate_commit": "863c9100da22a4e7ce95ca256d37679377361336",
+      "rejected_candidates": [
+        "f481396db5e791dd82dfa074a6481cd9896e307c"
+      ],
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "independent browser/E2E gate at Phase 1 integration cf394aff"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P1-R2-MIGRATIONS",
+      "title": "Alembic upgrade/downgrade lifecycle",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "base_commit": "b2d14dcc559a1ce929a84d560cbfd7a57754ab3",
+      "candidate_commit": "e688e1379ae25ee7aeecbd03f8af66bbd9d174f3",
+      "rejected_candidates": [
+        "e3f2c88167699b3ea32f1fe11c40d1faa5a94138"
+      ],
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "real PostgreSQL migration lifecycle in Phase 1 full gate cf394aff"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P1-R3-SSE",
+      "title": "HTTP SSE reconnect and Last-Event-ID replay",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "base_commit": "b2d14dcc559a1ce929a84d560cbfd7a57754ab3",
+      "candidate_commit": "08777467968a194aca48239ad7ca42e90ef5b4f9",
+      "repair_count": 0,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "real HTTP stream replay in Phase 1 full gate cf394aff"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P1-VERIFY",
+      "title": "Phase 1 recovery integration",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-INFRA-SETUP",
+        "IL-P1-R1-BROWSER",
+        "IL-P1-R2-MIGRATIONS",
+        "IL-P1-R3-SSE"
+      ],
+      "base_commit": "2c6f0198ddd7ebfb1f4bca75493a428321f9750a",
+      "candidate_commit": "cf394aff893b64e9a841060d24424c703f1303ac",
+      "repair_count": 3,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "docs/engineering/PROGRESS.md; independent full gate and review; real PostgreSQL, SSE, Compose browser E2E"
+      },
+      "next_action": "none",
+      "rejected_candidates": [
+        "b2d14dcc559a1ce929a84d560cbfd7a57754ab3",
+        "e3f2c88167699b3ea32f1fe11c40d1faa5a94138"
+      ]
+    },
+    {
+      "id": "ORCH-EXEC-LIFECYCLE",
+      "title": "Agent execution lifecycle and heartbeat semantics",
+      "priority": "P0",
+      "state": "APPROVED",
+      "dependencies": [
+        "ORCH-STATE"
+      ],
+      "base_commit": "673681cf740bdb2f3cfa778babefa4f74afa901c",
+      "candidate_commit": "673681cf740bdb2f3cfa778babefa4f74afa901c",
+      "repair_count": 2,
+      "blockers": [
+        "Not integrated because its history includes unapproved ORCH-STATE ancestors."
+      ],
+      "verification": {
+        "status": "PASS",
+        "evidence": "independent reviewer/tester; 11 orchestrator tests; must reconstruct cleanly after ORCH blocker"
+      },
+      "next_action": "Preserve approval; do not cherry-pick unapproved ancestors."
+    },
+    {
+      "id": "ORCH-NATIVE-CAPABILITY-SMOKE",
+      "title": "Durable host-native agent capability experiment",
+      "priority": "P0",
+      "state": "BLOCKED",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "base_commit": "673681cf740bdb2f3cfa778babefa4f74afa901c",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [
+        "Host runtime exposes no persistent native-agent handle API; synthetic capability test reports native_handles_persistent=false."
+      ],
+      "next_action": "Requires an external driver/worker API or independently managed durable process adapter."
+    },
+    {
+      "id": "ORCH-STATE",
+      "title": "Deterministic task/agent orchestration",
+      "priority": "P0",
+      "state": "BLOCKED",
+      "dependencies": [
+        "IL-INFRA-SETUP"
+      ],
+      "base_commit": "897c694",
+      "candidate_commit": "ceb7cbcf2f6991c89ae7deeaf8cc76623436aaf2",
+      "rejected_candidates": [
+        "244edba5a55263bc9e0a82dfdfdc4795693afbf6",
+        "ceb7cbcf2f6991c89ae7deeaf8cc76623436aaf2"
+      ],
+      "repair_count": 3,
+      "blockers": [
+        "Tier 1 safeguards incomplete; native-agent persistence capability is external to repository runtime."
+      ],
+      "next_action": "Do not reset repair budget. Complete only distinct SQLite migration/lifecycle subtasks; continue product tasks safely."
+    },
+    {
+      "id": "ORCH-STATE-DB-MIGRATION",
+      "title": "SQLite task state import/export",
+      "priority": "P0",
+      "state": "DECOMPOSING",
+      "dependencies": [],
+      "base_commit": "05ab8d28ccfb1b97d5398c7536231a64f04fbd45",
+      "candidate_commit": "cff325b9c62c3c8f88c9a88cca910710b4e8f071",
+      "repair_count": 2,
+      "acceptance_criteria": [
+        "Back up tasks.json and PROGRESS.md byte-for-byte and record SHA-256 in a migration manifest.",
+        "Idempotently import task states, dependencies, candidate/rejected SHAs, repair counters, blockers, next actions and evidence references.",
+        "Validate references, state names, budgets, Git objects, evidence paths and dependency acyclicity before switching authority.",
+        "Store tasks, dependencies, candidate history, failure signatures, verification evidence, transitions and integration decisions in SQLite with transactional writes.",
+        "Validate state transitions/cycle changes atomically; export JSON and readable PROGRESS snapshots recoverably after crashes.",
+        "Provide import/export/validate/graph CLI and backup/restore/database-path documentation; keep live DB untracked.",
+        "Test idempotent import, preservation, cycle/transition rejection, failed-import rollback, roundtrip and crash/restart export regeneration."
+      ],
+      "blockers": [
+        "Parent local repair budget exhausted at 2/2; do not reset.",
+        "Independent reviewer found TOCTOU mismatch between imported source bytes and reopened backup bytes.",
+        "candidate_history SHA-bearing fields are not Git-object validated."
+      ],
+      "next_action": "Candidate-history child 42998f5 is independently approved and preserved. Snapshot child remains blocked by strict direct-writer atomicity requirement. Continue other product work; do not integrate parent until snapshot requirement has an authorized enforceable resolution and combined gate passes.",
+      "execution_budget_seconds": 3600,
+      "repair_budget": 2,
+      "assigned_agent": "orch_state_db_final_reviewer",
+      "rejected_candidates": [
+        "4f75ca43aebd9903700b2ec80e0406c4445b5c6b",
+        "c9ecee7d96f24ad65859cdb959982e8df808d686",
+        "cff325b9c62c3c8f88c9a88cca910710b4e8f071"
+      ],
+      "failure_history": [
+        {
+          "candidate_sha": "4f75ca43aebd9903700b2ec80e0406c4445b5c6b",
+          "category": "architecture defect",
+          "signature": "architecture defect + concurrent state import | authority digest checked outside serialized transaction",
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/4f75ca43aebd9903700b2ec80e0406c4445b5c6b/"
+        },
+        {
+          "candidate_sha": "c9ecee7d96f24ad65859cdb959982e8df808d686",
+          "category": "path validation defect",
+          "signature": "path validation + absolute evidence location | absolute path suffix accepted after regex extraction",
+          "tester": "FAIL",
+          "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/c9ecee7d96f24ad65859cdb959982e8df808d686/tester.log",
+          "summary": "Absolute evidence path outside repository accepted when its suffix matches an existing internal docs/engineering/evidence path. Traversal and symlink probes rejected; concurrent import and restore fixes pass."
+        },
+        {
+          "candidate_sha": "cff325b9c62c3c8f88c9a88cca910710b4e8f071",
+          "category": "data integrity; Git reference validation",
+          "signatures": [
+            "data integrity race | manifest backup bytes differ from source snapshot imported to SQLite",
+            "Git reference validation | candidate_history SHA not resolved as Git commit"
+          ],
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/cff325b9c62c3c8f88c9a88cca910710b4e8f071",
+          "summary": "Reviewer found TOCTOU between reading source bytes/digest and backup_sources reopening files; candidate_history SHAs preserved but unvalidated. Prior POSIX/Windows absolute path bypass was closed."
+        }
+      ],
+      "verification": {
+        "status": "REJECTED",
+        "evidence": "docs/engineering/evidence/ORCH-STATE-DB-MIGRATION/cff325b9c62c3c8f88c9a88cca910710b4e8f071",
+        "summary": "Independent tester PASS, reviewer rejected snapshot/backup race and unvalidated candidate_history commit SHAs."
+      },
+      "current_base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
+      "candidate_history": [
+        {
+          "sha": "c9ecee7d96f24ad65859cdb959982e8df808d686",
+          "status": "candidate awaiting independent verification"
+        },
+        {
+          "sha": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
+          "status": "clean ancestry candidate; final portability audit pending",
+          "source_repair_sha": "42926f59bed016ad6ad232e2f40c68b4c85363a2"
+        },
+        {
+          "sha": "cff325b9c62c3c8f88c9a88cca910710b4e8f071",
+          "status": "independent tester PASS; reviewer pending",
+          "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
+        }
+      ],
+      "recovery_children": [
+        "ORCH-STATE-SNAPSHOT-RECOVERY",
+        "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION"
+      ],
+      "recovery_depth": 1
+    },
+    {
+      "id": "IL-P2-PROVIDERS",
+      "title": "Prometheus/Loki adapters",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P1-VERIFY"
+      ],
+      "base_commit": "cf394aff893b64e9a841060d24424c703f1303ac",
+      "candidate_commit": "a799902d89f9e61b8ff91b2f0cdc2f71033f8977",
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "full integrated gate and independent review"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P2-RAG",
+      "title": "Workspace knowledge ingestion and hybrid retrieval",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P1-VERIFY"
+      ],
+      "base_commit": "cf394aff893b64e9a841060d24424c703f1303ac",
+      "candidate_commit": "a799902d89f9e61b8ff91b2f0cdc2f71033f8977",
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "18 real PostgreSQL/pgvector integration tests; measured retrieval regression corpus; independent integrated gate/review"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P3-LLM",
+      "title": "OpenAI-compatible/Ollama decision providers and overall deadline",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P3-TOOLS"
+      ],
+      "base_commit": "e2ef0f4b7ce9412826846f84506fe35b99d636a1",
+      "candidate_commit": "2a13c746f1629b80844c6e39026f1585dae1d1e0",
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "59 unit, 22 PostgreSQL integration, Playwright E2E; independent full gate and review; cumulative multi-round deadline test"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P3-TOOLS",
+      "title": "Bounded tools and evidence-backed findings",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P2-PROVIDERS",
+        "IL-P2-RAG"
+      ],
+      "base_commit": "a799902d89f9e61b8ff91b2f0cdc2f71033f8977",
+      "candidate_commit": "e2ef0f4b7ce9412826846f84506fe35b99d636a1",
+      "repair_count": 1,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "independent tests/review and integrated full gate"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P4-SECURITY",
+      "title": "Production security and resource limits",
+      "priority": "P1",
+      "state": "DECOMPOSING",
+      "dependencies": [
+        "IL-P3-LLM",
+        "IL-P3-CHAT",
+        "IL-P3-GRAFANA"
+      ],
+      "base_commit": "7e3c24211a96b5bb147a01305de3dd5d1a9c1e9a",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Execute children sequentially: AUTH, ISOLATION, then LIMITS; integrate all approved children and run the parent full security gate before marking complete.",
+      "assigned_agent": "supervisor",
+      "acceptance_criteria": [
+        "Production startup fails closed unless production user credentials and separate Alertmanager credentials are explicitly configured, non-placeholder, and mapped to valid workspaces; development token auth is impossible in production and secrets are redacted.",
+        "Authenticated HTTP APIs cannot select another workspace via request fields or headers; real PostgreSQL tests prove cross-workspace incidents, investigations/events/SSE, chat/citations, knowledge, and Grafana access is 404 with no data leakage.",
+        "Requests are bounded before body parsing to 1 MiB; Alertmanager accepts at most 100 alerts, 64 labels/alert, 128 UTF-8 bytes/key, 512 UTF-8 bytes/value and 16 KiB total label bytes; each workspace has at most 8 queued/running investigations.",
+        "Shared PostgreSQL fixed-window counters atomically enforce 120 authenticated requests/minute/workspace, 20/minute for expensive operations, and 60/minute for Alertmanager across API replicas; limit responses include 429 and Retry-After.",
+        "Security regressions preserve SSRF, redirect, provider size/time bounds, prompt injection rejection, strict tool schema validation, and no arbitrary LLM database/shell/filesystem/network capability.",
+        "All child tasks independently pass their focused PostgreSQL/HTTP tests and independent tester/reviewer; the integrated parent candidate passes timeout 1200 ./scripts/verify.sh and applicable real Compose/E2E security journeys."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_auth_security.py tests/integration/test_security_auth.py -q",
+        "uv run pytest tests/integration/test_workspace_isolation.py -q",
+        "uv run pytest tests/test_security_limits.py tests/integration/test_security_limits.py -q",
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "execution_budget_seconds": 1800,
+      "repair_budget": 3,
+      "children": [
+        "IL-P4-SEC-AUTH",
+        "IL-P4-SEC-ISOLATION",
+        "IL-P4-SEC-LIMITS"
+      ],
+      "failure_history": [
+        {
+          "category": "specification decomposition",
+          "signature": "architecture scope too broad | auth, isolation, and shared admission control need independently verifiable candidates",
+          "architect": "Recommended sequential children; PostgreSQL shared atomic rate limiter; concrete numeric input/concurrency/rate limits.",
+          "summary": "Decomposed original approved security scope into three sequential children without reducing acceptance."
+        }
+      ]
+    },
+    {
+      "id": "IL-P4-UI",
+      "title": "Accessible responsive operations UI",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P3-LLM",
+        "IL-P3-CHAT",
+        "IL-P3-GRAFANA"
+      ],
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Add required incident/investigation/knowledge pages, persisted themes, accessibility and real-stack SSE replay E2E."
+    },
+    {
+      "id": "IL-P5-DEMO",
+      "title": "Reproducible instrumented seven-scenario demo",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P4-UI",
+        "IL-P4-SECURITY"
+      ],
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Implement service instrumentation, documented scenario seeds/reset and deterministic end-to-end flow after Phase 4."
+    },
+    {
+      "id": "IL-P5-INVESTIGATION-EVAL",
+      "title": "Deterministic finding and evidence-quality evaluation",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P2-RAG",
+        "IL-P3-TOOLS"
+      ],
+      "base_commit": "165fc04be7ddfdcf058e3ce190378c0094c194be",
+      "candidate_commit": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
+      "repair_count": 2,
+      "blockers": [],
+      "next_action": "Continue remaining Phase 3 work; this task is complete.",
+      "rejected_candidates": [
+        "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
+        "546b794892e4797a58a689183a2d9791b3e27788"
+      ],
+      "failure_history": [
+        {
+          "candidate_sha": "f3e6e43f3aae7d4b989e2b11678fad6232c47a91",
+          "category": "missing test coverage",
+          "signature": "missing test coverage + hypothesis/recommendation text validation | unsupported causal claim passed evaluator",
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/f3e6e43f3aae7d4b989e2b11678fad6232c47a91/"
+        },
+        {
+          "candidate_sha": "546b794892e4797a58a689183a2d9791b3e27788",
+          "category": "implementation defect; missing evaluation coverage",
+          "signatures": [
+            "evaluator evidence-integrity failure | valid evidence id accepted with fabricated content",
+            "missing evaluation coverage | unsupported unknowns prose is not scored"
+          ],
+          "tester": "FAIL",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/546b794892e4797a58a689183a2d9791b3e27788",
+          "summary": "Reviewer reproduced fabricated/contradictory embedded Evidence content with valid IDs scoring perfectly and arbitrary unsupported unknowns text scoring zero. Tester additionally found documented focused pytest command fails without PYTHONPATH=backend (clean-checkout ModuleNotFoundError); corrected invocation passes."
+        }
+      ],
+      "verification": {
+        "status": "PASS",
+        "candidate_sha": "322cb37b696a4f6859646c3a6d044a8c729044d2",
+        "source_candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
+        "integration_sha": "f453feee8237da08ec916a6990611876be52bf60",
+        "tester": "PASS: CI=1 timeout 1200 ./scripts/verify.sh exit 0 at 2026-11-30T22:49:22Z; strict offline evaluator exit 0 (10/10 corpus cases, all metrics 1.0, zero unsupported claims); focused tests 13 passed.",
+        "reviewer": "APPROVED exact checkpoint 322cb37; read-only agent result recorded under evidence.",
+        "evidence": "docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/322cb37b696a4f6859646c3a6d044a8c729044d2/"
+      },
+      "assigned_agent": "supervisor; independent exact-checkpoint tester and reviewer completed",
+      "current_base_commit": "4919a4d0fe5cf88695e4a73e64fd58ba42d071ce",
+      "candidate_history": [
+        {
+          "sha": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d",
+          "status": "independently approved; clean ancestry transplant and integration gate pending"
+        },
+        {
+          "sha": "546b794892e4797a58a689183a2d9791b3e27788",
+          "status": "clean integration candidate; independent gates pending",
+          "source_approved_sha": "aa608c2d84b000f0ddc320e1017a9a094bb62a7d"
+        },
+        {
+          "sha": "8d769669312f2862f629e7229e3e6d8c037f3882",
+          "status": "implementation source patch for final clean candidate"
+        },
+        {
+          "sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b",
+          "status": "independently approved; integration gate pending",
+          "base": "4919a4d0fe5cf88695e4a73e64fd58ba42d071ce"
+        },
+        {
+          "sha": "f453feee8237da08ec916a6990611876be52bf60",
+          "status": "integrated; full gate and fresh review passed at verified checkpoint 3b7f630",
+          "source_candidate_sha": "9b0cc9bddac60916f7d0b92cc2389446ee812a7b"
+        }
+      ],
+      "integration_commit": "f453feee8237da08ec916a6990611876be52bf60"
+    },
+    {
+      "id": "IL-P5-RELEASE-DOCS",
+      "title": "Clean-clone release and verified/unverified report",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P5-DEMO",
+        "IL-P5-RETRIEVAL-EVAL",
+        "IL-P5-INVESTIGATION-EVAL"
+      ],
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Write and independently verify deployment/troubleshooting/final acceptance docs after feature completion."
+    },
+    {
+      "id": "IL-P5-RETRIEVAL-EVAL",
+      "title": "Reproducible retrieval benchmark",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P2-RAG",
+        "IL-P3-TOOLS"
+      ],
+      "base_commit": "2a13c746f1629b80844c6e39026f1585dae1d1e0",
+      "candidate_commit": "165fc04be7ddfdcf058e3ce190378c0094c194be",
+      "repair_count": 0,
+      "blockers": [],
+      "verification": {
+        "status": "PASS",
+        "evidence": "64 unit, 22 PostgreSQL integrations, Playwright E2E, independent full gate/review and real-DB benchmark at docs/engineering/evidence/IL-P5-RETRIEVAL-INTEGRATION/165fc04be7ddfdcf058e3ce190378c0094c194be/"
+      },
+      "next_action": "none"
+    },
+    {
+      "id": "IL-P3-CHAT",
+      "title": "Workspace-safe streaming investigation chat",
+      "priority": "P2",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P3-LLM"
+      ],
+      "base_commit": "7e6a6539d23ac904934f51031d12618c926bf5fb",
+      "candidate_commit": "fc2025d72868464f81feb1ed8e1937e835af5349",
+      "repair_count": 3,
+      "blockers": [],
+      "next_action": "none",
+      "assigned_agent": "supervisor integration; independent tester and reviewer completed",
+      "execution_budget_seconds": 1800,
+      "repair_budget": 3,
+      "current_base_commit": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
+      "failure_history": [
+        {
+          "category": "implementation defect",
+          "signatures": [
+            "verification failure + Compose Playwright chat stream | chat turn remains queued because E2E stack omits worker",
+            "implementation defect + concurrent demo auth | duplicate workspace insert violates unique constraint"
+          ],
+          "candidate_sha": null,
+          "repair_attempt": 1,
+          "summary": "First actual Compose Playwright attempt exposed missing worker startup in E2E profile and concurrent initial token-auth workspace insert race; PostgreSQL chat integration passed 4/4 after schema correction."
+        },
+        {
+          "candidate_sha": "40a252052c4f5126afa85b1a1f83d166796e0f7b",
+          "category": "architecture defect; evidence validation defect",
+          "signatures": [
+            "stream protocol defect | EOF without terminal marker persisted as completed",
+            "evidence validation defect | uncited substantive answer accepted"
+          ],
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P3-CHAT/40a252052c4f5126afa85b1a1f83d166796e0f7b/reviewer.md",
+          "summary": "Reviewer reproduced truncated configured streams marked complete and substantive answer with no citations accepted. Citation hrefs target absent evidence anchors."
+        },
+        {
+          "candidate_sha": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
+          "category": "evidence exposure defect; worker crash recovery gap",
+          "signatures": [
+            "evidence exposure | unvalidated answer deltas persisted and streamed before citation validation",
+            "worker recovery failure | crash after running transition strands turn indefinitely"
+          ],
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P3-CHAT/bb1e8a177928390ccbad9e8ef362026b34b03d30/reviewer.md",
+          "summary": "Reviewer reproduced unsupported text exposure before terminal citation validation and running-turn lease/recovery gap; no tests run by reviewer."
+        },
+        {
+          "candidate_sha": "467e3ba74b80c8eb205ea457760244a35b1af35e",
+          "category": "worker lease ownership race",
+          "signature": "worker ownership race + reclaim while old worker active | finalizer lacks claim token/fencing predicate",
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P3-CHAT/467e3ba74b80c8eb205ea457760244a35b1af35e/",
+          "summary": "Lease starts before database/evidence loading; old claimant can be reclaimed and later unconditionally overwrite replacement result and emit duplicate events."
+        }
+      ],
+      "verification": {
+        "status": "PASS",
+        "candidate_sha": "fc2025d72868464f81feb1ed8e1937e835af5349",
+        "source_child_sha": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
+        "tester": "PASS exact SHA: timeout 1200 ./scripts/verify.sh exit 0; 86 unit, 32 PostgreSQL integration, frontend install/lint/type/build, Compose builds, 2 Playwright E2E, workflow docs.",
+        "reviewer": "APPROVED exact SHA: no high issues; claim fencing, stale-worker races, migrations, validation-before-publication, workspace scope and replay verified.",
+        "integration_commit": "fc2025d72868464f81feb1ed8e1937e835af5349",
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT-INTEGRATION/fc2025d72868464f81feb1ed8e1937e835af5349/"
+      },
+      "candidate_history": [
+        {
+          "sha": "40a252052c4f5126afa85b1a1f83d166796e0f7b",
+          "status": "independent tester PASS; reviewer pending"
+        },
+        {
+          "sha": "b4a4732c45549b6e620dda5d73be566f100aac22",
+          "status": "repair source patch; parent rejected chat candidate"
+        },
+        {
+          "sha": "bb1e8a177928390ccbad9e8ef362026b34b03d30",
+          "status": "clean candidate; fresh tester/reviewer pending",
+          "base": "5f43349025c15322dd67ec523314412c07c2665b"
+        },
+        {
+          "sha": "9a0b9ff4ca1b007b20eb9e51666d6a95fa8cffd1",
+          "status": "implementer checks passed; rejected ancestor bb1e8a1 retained and unmerged",
+          "base": "bb1e8a177928390ccbad9e8ef362026b34b03d30"
+        },
+        {
+          "sha": "467e3ba74b80c8eb205ea457760244a35b1af35e",
+          "status": "REJECTED by independent reviewer; preserved, not integrated",
+          "base": "b1d26f0"
+        }
+      ],
+      "rejected_candidates": [
+        "40a252052c4f5126afa85b1a1f83d166796e0f7b",
+        "bb1e8a177928390ccbad9e8ef362026b34b03d30",
+        "467e3ba74b80c8eb205ea457760244a35b1af35e"
+      ],
+      "recovery_children": [
+        "IL-P3-CHAT-LEASE-FENCING"
+      ],
+      "recovery_depth": 1
+    },
+    {
+      "id": "IL-P3-GRAFANA",
+      "title": "Safe Grafana discovery and links",
+      "priority": "P2",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P3-LLM"
+      ],
+      "base_commit": "a43191ec243bbc77cb9de94e57f910987b17859e",
+      "candidate_commit": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
+      "repair_count": 2,
+      "blockers": [],
+      "next_action": "Select dependency-ready Phase 4 task IL-P4-SECURITY; delegate architect to refine acceptance criteria, then implement in isolated worktree.",
+      "assigned_agent": "supervisor",
+      "acceptance_criteria": [
+        "Server-only GRAFANA_URL, browser-only trusted GRAFANA_PUBLIC_URL, explicit allowed CIDRs, SecretStr API key, workspace-slug-to-dashboard-UID allowlist, and explicit variable-label allowlist are validated; missing/invalid config returns stable unavailable response and no links.",
+        "GET /api/v1/incidents/{incident_id}/grafana/dashboards authenticates via workspace scope and fetches the incident by id plus workspace; cross-workspace access returns 404.",
+        "Search query is bounded to 100 characters and encoded as a query parameter to a fixed API path; no caller-controlled target URL, host, path, or redirect.",
+        "Use existing SafeHttpProvider DNS-pinned transport with redirects disabled, trust_env false, explicit private CIDRs, timeout <=5s, response <=1MB, <=20 results, and bounded retry policy.",
+        "Validate dashboard UID to [A-Za-z0-9_-]{1,40}; intersect upstream search results with configured workspace UID allowlist; ignore upstream URL/slug; construct href only from trusted public URL and validated UID.",
+        "Only configured allowlisted incident labels with bounded values may become encoded Grafana variables; secrets never persist or appear in links/logs.",
+        "Unit/API tests cover fail-closed config, auth/workspace isolation, malformed query/UID, upstream URL ignored, redirect/SSRF controls, private/mixed DNS, bounds, redaction, and encoded allowlisted variables.",
+        "Real HTTP tests against optional pinned Grafana Compose fixture verify API auth/search/normalization, with isolated Compose project/ports/fixtures; Playwright confirms only permitted link appears.",
+        "Ruff, mypy, focused backend/frontend checks, complete applicable verification gate, and fresh independent exact-SHA tester/reviewer pass before integration."
+      ],
+      "execution_budget_seconds": 1800,
+      "required_infrastructure": [
+        "Python 3.11",
+        "Node 22/pnpm 9",
+        "isolated local HTTP test fixture",
+        "optional pinned Grafana Compose fixture with test dashboard and token; isolated project, DB, ports and explicit service CIDR"
+      ],
+      "verification_commands": [
+        "uv run pytest <Grafana unit/API/HTTP tests>",
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "pnpm --dir frontend lint && pnpm --dir frontend test --run && pnpm --dir frontend build",
+        "timeout 1200 ./scripts/verify.sh",
+        "isolated Grafana Compose HTTP + Playwright E2E commands"
+      ],
+      "expected_artifacts": [
+        "workspace-scoped Grafana search API",
+        "SSRF-safe configured provider boundary",
+        "bounded UID allowlist/link normalization",
+        "HTTP and Compose browser tests",
+        "deployment configuration documentation"
+      ],
+      "rejected_candidates": [
+        "056efb1091c5764c20992eb04e0b924fd2518bdd"
+      ],
+      "failure_history": [
+        {
+          "candidate_sha": "056efb1091c5764c20992eb04e0b924fd2518bdd",
+          "category": "test-harness security exposure",
+          "signature": "test harness security + Grafana port binding | admin service published on all host interfaces with known fixture password",
+          "tester": "FAIL/NOT APPROVED: candidate rejected; Ruff/mypy/45 focused tests/frontend lint/type/build passed; API integration had no TEST_DATABASE_URL; no full gate/E2E run on rejected candidate.",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/",
+          "summary": "Grafana fixture binds host port on all interfaces while using known admin password; bind to loopback."
+        },
+        {
+          "candidate_sha": "a43191ec243bbc77cb9de94e57f910987b17859e",
+          "category": "verification harness integration failure",
+          "signature": "verification failure | generic run-e2e Grafana spec receives HTTP 503 because Phase 1 fixture has no Grafana service/config",
+          "tester": "Full verify.sh failed in generic Playwright suite: Grafana spec expected 200, received 503; 2 other Playwright specs passed. Dedicated pinned Grafana fixture: 3/3 passed.",
+          "reviewer": "APPROVED reviewed code; reviewer did not execute Docker E2E.",
+          "evidence": "docs/engineering/evidence/IL-P3-GRAFANA/a43191ec243bbc77cb9de94e57f910987b17859e/",
+          "summary": "Isolate Grafana browser spec from generic fixture while retaining real Grafana fixture execution."
+        }
+      ],
+      "verification": {
+        "status": "PASS_POST_INTEGRATION",
+        "candidate_sha": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
+        "tester": "PASS exact SHA in fresh detached worktree. timeout 1200 ./scripts/verify.sh exit 0 with 93 unit, 33 PostgreSQL integration, 2 generic browser journeys, frontend/Compose/workflow gates. Dedicated pinned Grafana `GRAFANA_TEST_CIDR=10.254.128.0/24 timeout 900 ./scripts/test-grafana-e2e.sh` exit 0, 3 Playwright journeys including real Grafana discovery. Logs include infrastructure retries and final successful wrapper-isolated command.",
+        "reviewer": "APPROVED exact SHA; no findings; exact parent a43191ec243bbc77cb9de94e57f910987b17859e; diff check passed; generic excludes tagged Grafana spec and dedicated fixture runs it.",
+        "evidence": [
+          "docs/engineering/evidence/IL-P3-GRAFANA/baadce5a0819921fd5f0dc3fc8dee96c17c359a7/",
+          "docs/engineering/evidence/IL-P3-GRAFANA/8dd4bd3-post-integration/"
+        ],
+        "post_integration": "PASS at integrated tree 371ff00: timeout 1200 ./scripts/verify.sh exit 0 (93 unit, 33 PostgreSQL integration, 2 generic browser journeys, full code quality/frontend/Compose/docs gates); dedicated pinned Grafana fixture on unused 10.240.254.0/24 exit 0 (3 Playwright journeys incl Grafana discovery)."
+      },
+      "candidate_history": [
+        {
+          "sha": "056efb1091c5764c20992eb04e0b924fd2518bdd",
+          "status": "REJECTED by reviewer; preserved, not integrated",
+          "base": "c627b465c05dcf9e73f5b35ba492e3856189a382"
+        },
+        {
+          "sha": "a43191ec243bbc77cb9de94e57f910987b17859e",
+          "status": "TESTER FULL-GATE FAILURE; dedicated Grafana E2E passed; reviewer approved source; preserved and unmerged",
+          "base": "bb271d598f47813fea298430cdcb0e7c06c35076"
+        },
+        {
+          "sha": "baadce5a0819921fd5f0dc3fc8dee96c17c359a7",
+          "status": "APPROVED by independent tester and reviewer; exact candidate SHA to integrate",
+          "base": "a43191ec243bbc77cb9de94e57f910987b17859e"
+        }
+      ],
+      "integration_commit": "8dd4bd3f6bd6ff6d76b12e9f31f305547e791079",
+      "post_integration_verification_commit": "371ff00"
+    },
+    {
+      "id": "IL-P4-ROLES-DASHBOARD",
+      "title": "Expanded roles and self-monitoring dashboard",
+      "priority": "P2",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P4-UI",
+        "IL-P4-SECURITY",
+        "IL-P3-GRAFANA"
+      ],
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "blockers": [],
+      "next_action": "Implement approved SHOULD scope after Phase 4 core."
+    },
+    {
+      "id": "ORCH-STATE-SNAPSHOT-RECOVERY",
+      "title": "Use one immutable source snapshot for SQLite import and backup",
+      "priority": "P0",
+      "state": "BLOCKED",
+      "dependencies": [],
+      "recovery_parent": "ORCH-STATE-DB-MIGRATION",
+      "recovery_depth": 1,
+      "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
+      "candidate_commit": "93cce9e5b76797308dbafc783ac9e9692d5eabf0",
+      "repair_count": 2,
+      "repair_budget": 2,
+      "acceptance_criteria": [
+        "Capture tasks.json and PROGRESS.md bytes once into immutable variables; parse, validate, compute source digest, and write backup files/manifest from exactly those bytes without reopening source paths.",
+        "If either source changes between capture and authority switch, fail closed with no SQLite authority/task-row change; backup still represents exactly the captured bytes.",
+        "Restore validates the manifest and both file checksums before replacing either source file.",
+        "Preserve previously verified state transitions, CLI, concurrency/stale import, Git/evidence path (including Windows absolute path), repair budgets and candidate history behavior through clean reconstruction."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_engineering_state.py -q",
+        "uv run ruff check scripts/engineering_state.py tests/test_engineering_state.py",
+        "uv run ruff format --check scripts/engineering_state.py tests/test_engineering_state.py",
+        "git diff --check"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "temporary files and SQLite; no network or Docker"
+      ],
+      "expected_artifacts": [
+        "atomic source snapshot implementation",
+        "deterministic mutation-between-capture-and-backup test",
+        "checksum and unchanged-source roundtrip tests",
+        "candidate commit and independent evidence"
+      ],
+      "assigned_agent": "supervisor diagnosis complete; no portable authorized implementation remains",
+      "next_action": "Remain blocked pending a portable enforceable exclusive-source mechanism or an approved requirement scope decision. Continue independent ORCH candidate-history validation and other product tasks; do not reset budget.",
+      "execution_budget_seconds": 1800,
+      "verification": {
+        "status": "FAIL_ACCEPTANCE",
+        "candidate_sha": "93cce9e5b76797308dbafc783ac9e9692d5eabf0",
+        "focused_tests": "11 passed",
+        "ruff": "PASS",
+        "diff_check": "PASS",
+        "mutation_probe": "FAIL: direct writer modifies source after final signature check before commit; import still switches SQLite authority",
+        "evidence": "docs/engineering/evidence/ORCH-STATE-SNAPSHOT-RECOVERY/93cce9e5b76797308dbafc783ac9e9692d5eabf0/"
+      },
+      "failure_history": [
+        {
+          "candidate_sha": "29f14f815fcd3c8eb48df42fadcbb447529c029e",
+          "category": "data integrity race",
+          "signature": "data integrity race + source mutation during authority switch | source changed after final signature check before SQLite commit",
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "summary": "Fresh reviewer identified uncovered mutation interval between final signature check and SQLite commit; tester independently noted the same narrow test gap."
+        },
+        {
+          "candidate_sha": "93cce9e5b76797308dbafc783ac9e9692d5eabf0",
+          "category": "cross-resource atomicity / acceptance failure",
+          "signature": "cross-resource atomicity + direct source mutation before commit | import succeeds after source changed following final signature check",
+          "tester": "FAIL",
+          "reviewer": "not dispatched after acceptance failure",
+          "evidence": "docs/engineering/evidence/ORCH-STATE-SNAPSHOT-RECOVERY/93cce9e5b76797308dbafc783ac9e9692d5eabf0/",
+          "summary": "Exact tester probe mutated tasks.json after final signature check and before SQLite commit; import succeeded and switched authority with database digest from old snapshot. Cooperative lock protocol cannot satisfy unqualified requirement against direct writers."
+        }
+      ],
+      "candidate_history": [
+        {
+          "sha": "29f14f815fcd3c8eb48df42fadcbb447529c029e",
+          "status": "REJECTED by reviewer; preserved and not integrated; useful implementation to reconstruct only as patch",
+          "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
+        },
+        {
+          "sha": "93cce9e5b76797308dbafc783ac9e9692d5eabf0",
+          "status": "REJECTED by independent tester; non-cooperating writer probe changed source after final check and before SQLite commit, yet import switched authority",
+          "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
+        }
+      ],
+      "architectural_recovery": "Architect confirms an atomic check against arbitrary non-cooperating filesystem writers is impossible portably across filesystem and SQLite transactions. Scope the enforceable guarantee to state-tool writers using a cross-process lock; require import/export/restore to honor the lock, fail busy before writes, and document direct edits during import as unsupported. If requirements include arbitrary direct writers, retain as external/architecture blocker.",
+      "rejected_candidates": [
+        "93cce9e5b76797308dbafc783ac9e9692d5eabf0"
+      ],
+      "blockers": [
+        "The approved requirement demands fail-closed behavior if source files change before authority switch. SQLite commit and arbitrary filesystem writes have no portable cross-resource atomic lock; the tested non-cooperating direct writer changes tasks.json after final signature check and import still commits. Two distinct recovery attempts completed (29f14f8 snapshot-only; 93cce9e cooperative lock) without satisfying the requirement. Requires a platform-specific exclusive file mechanism, external filesystem snapshot/permission service, or architectural clarification; do not claim solved."
+      ]
+    },
+    {
+      "id": "ORCH-STATE-CANDIDATE-HISTORY-VALIDATION",
+      "title": "Validate every candidate history SHA before SQLite authority switch",
+      "priority": "P0",
+      "state": "APPROVED",
+      "dependencies": [],
+      "recovery_parent": "ORCH-STATE-DB-MIGRATION",
+      "recovery_depth": 1,
+      "base_commit": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00",
+      "candidate_commit": "42998f5e7544b8d58dd7ebd5fd874a51df4acb5d",
+      "repair_count": 1,
+      "repair_budget": 2,
+      "acceptance_criteria": [
+        "Validate candidate_history as a list of objects before backup or SQLite mutation.",
+        "Require each entry sha and validate any source_approved_sha / other SHA-bearing field as a full Git commit object using git cat-file; malformed, missing, nonexistent, blob or tree SHAs fail closed.",
+        "Invalid history causes no backup hook/file writes, no authority switch, and no task-row/database mutation; existing database state is unchanged.",
+        "Accept valid commits in a temporary Git repository; do not require arbitrary historical SHAs from unrelated repositories.",
+        "Preserve all existing import schema/path/transition/budget checks; modify only scripts/engineering_state.py and its focused tests.",
+        "Fresh independent tester and reviewer approve exact SHA; later transplant only this validator change onto the accepted snapshot recovery candidate and rerun combined tests/full migration gate."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_engineering_state.py -q",
+        "uv run ruff check scripts/engineering_state.py tests/test_engineering_state.py",
+        "uv run ruff format --check scripts/engineering_state.py tests/test_engineering_state.py",
+        "git diff --check"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "temporary Git repository, SQLite file, temporary backup directory; no Docker or network"
+      ],
+      "expected_artifacts": [
+        "candidate_history schema/Git validation",
+        "malformed/missing/nonexistent/non-commit/valid SHA tests",
+        "candidate commit and independent evidence"
+      ],
+      "assigned_agent": "orch_history_clean_tester (COMPLETED, PASS); orch_history_clean_reviewer (COMPLETED, APPROVED)",
+      "next_action": "Preserve approved child candidate; do not integrate until snapshot sibling is resolved and the parent combined migration gate is satisfied.",
+      "verification": {
+        "status": "PASS",
+        "candidate_sha": "42998f5e7544b8d58dd7ebd5fd874a51df4acb5d",
+        "tester": "PASS: 31 focused tests; Ruff check/format; diff check; commit-field validation; timeout/no-backup and no-post-backup-Git-call probes.",
+        "reviewer": "APPROVED: validation semantics, timeout handling, ordering, and diff hygiene pass.",
+        "evidence": "docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/42998f5e7544b8d58dd7ebd5fd874a51df4acb5d/"
+      },
+      "candidate_history": [
+        {
+          "sha": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
+          "status": "REJECTED by independent reviewer; preserve candidate",
+          "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
+        },
+        {
+          "sha": "d145b73181293c5d297349fabb9530ca6457a66e",
+          "status": "corrected source candidate; descended from rejected a5b5beb; not integrated",
+          "base": "a5b5bebd496e4c08c82953a5625a018df8d0e946"
+        },
+        {
+          "sha": "42998f5e7544b8d58dd7ebd5fd874a51df4acb5d",
+          "status": "clean reconstruction; independent tester/reviewer pending",
+          "base": "5316b7c31d5b8ff202efbc0fe7a7115ad0b8ba00"
+        }
+      ],
+      "rejected_candidates": [
+        "a5b5bebd496e4c08c82953a5625a018df8d0e946"
+      ],
+      "failure_history": [
+        {
+          "candidate_sha": "a5b5bebd496e4c08c82953a5625a018df8d0e946",
+          "category": "infrastructure/error handling and backup side effect",
+          "signature": "Git subprocess timeout + import backup ordering | TimeoutExpired escapes StateError handling after backup creation",
+          "tester": "PASS",
+          "reviewer": "REJECTED",
+          "evidence": "docs/engineering/evidence/ORCH-STATE-CANDIDATE-HISTORY-VALIDATION/a5b5bebd496e4c08c82953a5625a018df8d0e946/",
+          "summary": "Review found 10-second cat-file/rev-parse timeouts escape as traceback; progress SHA is resolved again after backup, so timeout may leave backup despite import failure."
+        }
+      ]
+    },
+    {
+      "id": "IL-P3-CHAT-LEASE-FENCING",
+      "title": "Fence stale chat workers after lease reclaim",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [],
+      "recovery_parent": "IL-P3-CHAT",
+      "recovery_depth": 1,
+      "base_commit": "467e3ba74b80c8eb205ea457760244a35b1af35e",
+      "candidate_commit": "fc2025d72868464f81feb1ed8e1937e835af5349",
+      "repair_count": 0,
+      "repair_budget": 2,
+      "assigned_agent": "supervisor integration; tester/reviewer completed",
+      "acceptance_criteria": [
+        "Persist a monotonically increasing claim generation/version or opaque token on chat turns; rotate it atomically on each new claim/reclaim and return it to the worker.",
+        "Every success/failure finalizer conditionally updates by turn/workspace/status/current claim token; only a matching claim may persist answer/status/events in that same transaction.",
+        "A stale worker whose token was replaced makes no row changes and emits no delta or terminal events after reclaim.",
+        "Real-PostgreSQL barrier race: claimant A blocks, B reclaims and finalizes, A resumes; B result remains and no stale or duplicate event stream exists. Cover A finishing after B claims but before B finalizes.",
+        "Current claim finalizes exactly once with ordered buffered delta events and one terminal event; preserve validation-before-publication.",
+        "Migration lifecycle upgrade/downgrade/backfill for new fencing field is verified.",
+        "Existing HTTP replay, workspace isolation, idempotency, stale crash recovery, and citation buffering tests remain passing.",
+        "Fresh independent tester/reviewer pass exact recovery SHA; final integration candidate is reconstructed onto accepted integration base with no rejected candidate ancestry and reruns full chat gate."
+      ],
+      "verification_commands": [
+        "PYTHONPATH=backend uv run pytest tests/integration/test_chat_http.py -q",
+        "PYTHONPATH=backend uv run pytest tests/integration/test_migration_lifecycle.py -q",
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "uv run pytest",
+        "make test-integration",
+        "timeout 1200 ./scripts/verify.sh (isolated Compose project/ports)"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "disposable real PostgreSQL",
+        "isolated Compose project, ports, database and test fixtures"
+      ],
+      "expected_artifacts": [
+        "durable claim fencing field/token",
+        "conditional ownership finalizers",
+        "deterministic real-PostgreSQL concurrent reclaim race tests",
+        "migration lifecycle coverage",
+        "fresh independent evidence",
+        "clean lineage reconstruction"
+      ],
+      "execution_budget_seconds": 1800,
+      "next_action": "none",
+      "verification": {
+        "status": "PASS",
+        "candidate_sha": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
+        "tester": "PASS: timeout 1200 ./scripts/verify.sh exit 0 at 2026-11-30T23:25:59Z; 86 unit, 32 PostgreSQL integration, Ruff, mypy, frontend install/lint/type/build, Compose builds, 2 Playwright E2E, workflow docs.",
+        "reviewer": "APPROVED exact clean SHA; token fencing, stale-claim race tests, migration backfill/downgrade, citation buffering, workspace/replay checked.",
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT-LEASE-FENCING/4f80e767ae7358a15ee2b121c7836086b8dd64bb/",
+        "integration_sha": "fc2025d72868464f81feb1ed8e1937e835af5349"
+      },
+      "candidate_history": [
+        {
+          "sha": "0b847158bac61a07875a4cca8157320b1960556e",
+          "status": "recovery source candidate; implementation checks pass; rejected ancestor 467e3ba; not integrated",
+          "base": "467e3ba74b80c8eb205ea457760244a35b1af35e"
+        },
+        {
+          "sha": "4f80e767ae7358a15ee2b121c7836086b8dd64bb",
+          "status": "clean reconstructed candidate; exact tester/reviewer pending",
+          "base": "dbb51bac181a8a2bd379a4112d19092738e4864d"
+        }
+      ]
+    },
+    {
+      "id": "IL-P4-SEC-AUTH",
+      "title": "Fail-closed production authentication and secret handling",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P3-LLM",
+        "IL-P3-CHAT",
+        "IL-P3-GRAFANA"
+      ],
+      "parent": "IL-P4-SECURITY",
+      "base_commit": "f69b5ec4daf036afef744faecdee807f6d9620d6",
+      "candidate_commit": "c3ab51fc3cefa574940754036639d9d823755a3a",
+      "repair_count": 2,
+      "repair_budget": 3,
+      "blockers": [],
+      "assigned_agent": "supervisor",
+      "execution_budget_seconds": 1800,
+      "acceptance_criteria": [
+        "Explicit development/production security mode; dev credentials accepted only in development.",
+        "Production startup rejects missing, placeholder, malformed, duplicate or unmapped user/Alertmanager tokens and rejects development auth; separate credential maps resolve only to configured workspaces.",
+        "Missing/malformed/unknown bearer credentials return 401; callers cannot select a workspace through fields/headers; webhook payload cannot override token-mapped workspace.",
+        "Credential maps use secret-safe types/representations; startup errors/logs do not expose values.",
+        "Focused config/startup and real-HTTP auth tests pass."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_auth_security.py tests/integration/test_security_auth.py -q",
+        "uv run ruff check backend tests",
+        "uv run mypy backend"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "PostgreSQL integration DB"
+      ],
+      "expected_artifacts": [
+        "security-mode settings and production validation",
+        "distinct user/webhook credential mapping",
+        "HTTP auth regression tests"
+      ],
+      "next_action": "IL-P4-SEC-ISOLATION is now dependency-ready; dispatch its scoped implementation in an isolated worktree.",
+      "verification": {
+        "status": "PASS_POST_INTEGRATION",
+        "candidate_sha": "c3ab51fc3cefa574940754036639d9d823755a3a",
+        "tester": "PASS exact SHA in fresh detached worktree. Focused auth unit 18, PostgreSQL auth/lifecycle integration 10, Ruff/format/mypy; full verify.sh exit 0 with 111 unit, 35 PG integration, frontend/Compose/docs checks and 2 Playwright journeys. Isolated subnets/ports documented in tester report.",
+        "reviewer": "APPROVED exact SHA; no rejected candidate ancestry; review of filter, production startup, secret handling, map separation, tenant binding, dev compatibility.",
+        "evidence": [
+          "docs/engineering/evidence/IL-P4-SEC-AUTH/c3ab51fc3cefa574940754036639d9d823755a3a/",
+          "docs/engineering/evidence/IL-P4-SEC-AUTH/72667d1-post-integration/"
+        ],
+        "post_integration": "PASS on integrated tree 72667d1: timeout 1200 ./scripts/verify.sh exit 0; 111 unit, 35 PostgreSQL integration, frontend, Compose, workflow, and 2 E2E journeys."
+      },
+      "candidate_history": [
+        {
+          "sha": "366e0c3154af520f2ea70693e4bb1b0232d026aa",
+          "status": "REJECTED by reviewer and tester; preserved and unmerged",
+          "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
+        },
+        {
+          "sha": "8514506ad943939e09a43e37c590ce7148ebbc0a",
+          "status": "CLEAN RECONSTRUCTION; awaiting fresh exact-SHA tester/reviewer; source tree equals corrected repair tree",
+          "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
+        },
+        {
+          "sha": "8514506ad943939e09a43e37c590ce7148ebbc0a",
+          "status": "REJECTED by reviewer; preserved and unmerged",
+          "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
+        },
+        {
+          "sha": "c3ab51fc3cefa574940754036639d9d823755a3a",
+          "status": "CLEAN corrected candidate; awaiting independent exact-SHA tester/reviewer; rejected ancestors excluded",
+          "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
+        },
+        {
+          "sha": "c3ab51fc3cefa574940754036639d9d823755a3a",
+          "status": "APPROVED by independent tester and reviewer; exact SHA ready to integrate",
+          "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
+        }
+      ],
+      "failure_history": [
+        {
+          "candidate_sha": "366e0c3154af520f2ea70693e4bb1b0232d026aa",
+          "category": "implementation security defect",
+          "signature": "implementation defect | production credential placeholder validation | illustrative credential evades finite denylist",
+          "reviewer": "CHANGES_REQUIRED, MEDIUM",
+          "tester": "FAIL/not approved; focused checks passed; full gate stopped before completion by supervisor instruction after candidate review failure.",
+          "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/366e0c3154af520f2ea70693e4bb1b0232d026aa/",
+          "summary": "Replace denylist with strong machine-generated credential format; update docs/tests."
+        },
+        {
+          "candidate_sha": "8514506ad943939e09a43e37c590ce7148ebbc0a",
+          "category": "implementation security defect",
+          "signature": "implementation defect | production credential entropy validation | repeated structured hex token accepted",
+          "reviewer": "CHANGES_REQUIRED: repeated block 0123456789abcdef four times passes current format/uniqueness check.",
+          "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/8514506ad943939e09a43e37c590ce7148ebbc0a/reviewer.md",
+          "summary": "Add pattern/entropy checks that reject repeated-block and structured credentials; explicitly test."
+        }
+      ],
+      "integration_commit": "72667d18bb583e6a821c68c842b7bdf5f2c9a458",
+      "post_integration_verification_commit": "72667d1"
+    },
+    {
+      "id": "IL-P4-SEC-ISOLATION",
+      "title": "Workspace isolation regression coverage and database constraints",
+      "priority": "P1",
+      "state": "TESTING",
+      "dependencies": [
+        "IL-P4-SEC-AUTH"
+      ],
+      "parent": "IL-P4-SECURITY",
+      "base_commit": "fa7a60e58ab2d61e88678913ce34989126dcbe24",
+      "candidate_commit": "b4a5c078a4a07eae69affcc011a7c88d869d891c",
+      "repair_count": 0,
+      "repair_budget": 3,
+      "blockers": [],
+      "assigned_agent": "p4_security_isolation_tester and p4_security_isolation_reviewer",
+      "execution_budget_seconds": 1800,
+      "acceptance_criteria": [
+        "Real PostgreSQL HTTP tests cover incidents, investigations/events/SSE, chat turns/events/citations, knowledge ingestion/search, and Grafana discovery across two workspaces.",
+        "Foreign workspace object IDs consistently return 404 and no tenant data appears in response bodies or streams.",
+        "Webhook token tenant mapping remains authoritative regardless of payload workspace-like fields.",
+        "Database constraints prevent cross-workspace references for incident-linked records; migration upgrade/downgrade is exercised if constraints change."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/integration/test_workspace_isolation.py -q",
+        "uv run ruff check backend tests",
+        "uv run mypy backend"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "disposable real PostgreSQL database"
+      ],
+      "expected_artifacts": [
+        "workspace isolation HTTP regression suite",
+        "composite workspace constraints and migration where needed"
+      ],
+      "next_action": "Fresh exact-SHA tester runs focused HTTP/PG, migration lifecycle and full verify; independent reviewer audits workspace filters and composite constraints/migration.",
+      "verification": {
+        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
+        "candidate_sha": "b4a5c078a4a07eae69affcc011a7c88d869d891c",
+        "implementer": "Full PG integration 37 passed; migration lifecycle 2 passed; Ruff/format/mypy and staged diff passed. Added composite ownership FKs + cross-resource tests; candidate clean.",
+        "tester": "Not started",
+        "reviewer": "Not started"
+      },
+      "candidate_history": [
+        {
+          "sha": "b4a5c078a4a07eae69affcc011a7c88d869d891c",
+          "status": "IMPLEMENTER COMPLETE; frozen; awaiting independent exact-SHA gates",
+          "base": "fa7a60e58ab2d61e88678913ce34989126dcbe24"
+        }
+      ]
+    },
+    {
+      "id": "IL-P4-SEC-LIMITS",
+      "title": "Bounded request admission and shared per-workspace limits",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P4-SEC-ISOLATION"
+      ],
+      "parent": "IL-P4-SECURITY",
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 3,
+      "blockers": [],
+      "assigned_agent": null,
+      "execution_budget_seconds": 1800,
+      "acceptance_criteria": [
+        "ASGI request-body cap rejects over 1 MiB before JSON parsing, including chunked bodies.",
+        "Alertmanager validates no more than 100 alerts, 64 labels per alert, 128 UTF-8 bytes per label key, 512 bytes per value and 16 KiB total label bytes.",
+        "Workspace admission atomically caps queued/running investigations at 8 under concurrent requests.",
+        "PostgreSQL shared atomic fixed-window counters enforce 120 authenticated requests/minute/workspace, 20/minute for investigation creation, chat turns, knowledge ingestion/search, and 60/minute for Alertmanager across multiple API instances; 429 includes accurate Retry-After.",
+        "Counter storage remains bounded to one row per workspace and route class; concurrent independent database connections cannot exceed configured quotas."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_security_limits.py tests/integration/test_security_limits.py -q",
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "disposable real PostgreSQL database",
+        "isolated Compose environment"
+      ],
+      "expected_artifacts": [
+        "request admission middleware",
+        "bounded Alertmanager validation",
+        "database-backed rate/admission service and migration",
+        "HTTP concurrency/boundary tests"
+      ],
+      "next_action": "Wait for IL-P4-SEC-ISOLATION approval; then implement body, payload, concurrency, and shared rate limits."
+    }
+  ]
+}
