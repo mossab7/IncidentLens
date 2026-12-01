@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:44:00Z",
+  "updated_at": "2026-12-01T00:47:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -971,7 +971,7 @@
       "id": "IL-P4-SEC-AUTH",
       "title": "Fail-closed production authentication and secret handling",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -979,11 +979,11 @@
       ],
       "parent": "IL-P4-SECURITY",
       "base_commit": "f69b5ec4daf036afef744faecdee807f6d9620d6",
-      "candidate_commit": "8514506ad943939e09a43e37c590ce7148ebbc0a",
+      "candidate_commit": "c3ab51fc3cefa574940754036639d9d823755a3a",
       "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "p4_security_auth_implementer (repair attempt 2/3); p4_security_auth_tester_clean collecting partial report",
+      "assigned_agent": "p4_security_auth_tester_attempt2 and p4_security_auth_reviewer_attempt2",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "Explicit development/production security mode; dev credentials accepted only in development.",
@@ -1006,13 +1006,13 @@
         "distinct user/webhook credential mapping",
         "HTTP auth regression tests"
       ],
-      "next_action": "Strengthen production token validation to reject repeated-block/structured low-entropy strings, including 0123456789abcdef repeated four times; add direct regression and valid random-token tests, then freeze a corrected exact SHA.",
+      "next_action": "Run fresh exact-SHA focused, PostgreSQL, and complete verification; independently review credential-pattern protections and production startup. Integrate only if both approve.",
       "verification": {
-        "status": "REPAIR_REQUIRED_REVIEW_REJECTED",
-        "candidate_sha": "8514506ad943939e09a43e37c590ce7148ebbc0a",
-        "reviewer": "CHANGES_REQUIRED: 64 lowercase hex and >=12 distinct chars still accepts a structured repeated-block token; exact example 0123456789abcdef repeated four times.",
-        "tester": "FAIL/not approved: auth unit 13, PostgreSQL integration 10, Ruff/format/mypy PASS; full verify NOT RUN per supervisor after reviewer rejection. Patterned token accepted.",
-        "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/8514506ad943939e09a43e37c590ce7148ebbc0a/"
+        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
+        "candidate_sha": "c3ab51fc3cefa574940754036639d9d823755a3a",
+        "implementer": "Repair attempt 2 clean candidate: unit 18, PG lifecycle+auth integration 10, Ruff/format/mypy and staged diff hygiene PASS. Both rejected candidates excluded from ancestry.",
+        "tester": "Not started",
+        "reviewer": "Not started"
       },
       "candidate_history": [
         {
@@ -1028,6 +1028,11 @@
         {
           "sha": "8514506ad943939e09a43e37c590ce7148ebbc0a",
           "status": "REJECTED by reviewer; preserved and unmerged",
+          "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
+        },
+        {
+          "sha": "c3ab51fc3cefa574940754036639d9d823755a3a",
+          "status": "CLEAN corrected candidate; awaiting independent exact-SHA tester/reviewer; rejected ancestors excluded",
           "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
         }
       ],
