@@ -81,6 +81,7 @@ services:
     environment:
       E2E_BASE_URL: http://frontend:5173
       TEST_API_URL: http://api:8000
+      RUN_GRAFANA_E2E: "1"
     depends_on: [frontend, api, grafana, worker]
     networks: [test]
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("real Grafana HTTP discovery renders only allowlisted links from the trusted origin", async ({ page, request }) => {
+test("@grafana real HTTP discovery renders only allowlisted links from the trusted origin", async ({ page, request }) => {
   const apiBase = process.env.TEST_API_URL ?? "http://api:8000";
   const created = await request.post(`${apiBase}/api/v1/incidents`, {
     headers: { Authorization: "Bearer dev-owner-token" },
