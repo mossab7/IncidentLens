@@ -2076,3 +2076,14 @@ FAILURE CATEGORY: security implementation defect (rate-limit ordering)
 ATTEMPTS: product repairs 2/3; infrastructure 2/3. Previous rejected SHAs 32cb38b and 302b8de preserved.
 NEXT ACTION: Make targeted source/test correction on clean branch from accepted base, run focused real PostgreSQL tests, then full gate and fresh review/test for new SHA.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:00 UTC; independent P1 review finding collected.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING full gate on repair-cycle tree
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (full verification in progress)
+CANDIDATE SHA: new repair candidate pending; original `8d6de44` remains rejected/unmerged
+VERIFICATION: Repaired tree passed frontend lint/typecheck/build and actual Compose browser 5/5. Full `timeout 1200 ./scripts/verify.sh` now runs in isolated project `incidentlens-p4-investigations-r1`, DB port 55465, scoped network and E2E ports; PostgreSQL integration tests are in progress. Log `/tmp/incidentlens-p4-ui-investigations-repair1-full-verify.log`; no full-gate result yet.
+FAILURE CATEGORY: prior stale callback finding repaired; full gate pending
+ATTEMPTS: product repair 1/3; infra 1/3
+NEXT ACTION: Collect exact gate result, freeze new candidate, obtain fresh independent review and testing.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:01 UTC; repaired full gate started after 5/5 browser regression.

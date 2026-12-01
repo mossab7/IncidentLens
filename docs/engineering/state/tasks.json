@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:01:00Z",
+  "updated_at": "2026-12-01T19:02:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1500,12 +1500,12 @@
           "summary": "Targeted repair in progress: selection generations across detail/history/investigation/chat/citations and abort old streams; deterministic Playwright test delays genuine backend detail/chat responses while switching selection, then asserts no stale content."
         }
       ],
-      "next_action": "Run full timeout 1200 ./scripts/verify.sh on repaired tree with isolated resources, sanitize logs, then commit clean candidate.",
+      "next_action": "Collect full-gate exit; then commit new candidate SHA; obtain fresh independent review/test.",
       "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
         "status": "REPAIRING",
         "candidate_sha": "8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb (rejected; repair candidate pending)",
-        "implementer": "Repair-cycle real Compose E2E 5/5 exit 0. New deterministic race test delays genuine detail GET, chat POST 202 and evidence GET, switches selection, and confirms no stale finding/chat/citation/event IDs. Frontend lint/typecheck/build exit 0. Full gate for repaired exact tree pending.",
+        "implementer": "Repair-cycle frontend lint/typecheck/build and actual Compose E2E 5/5 passed. Full `timeout 1200 ./scripts/verify.sh` running on repaired tree with project incidentlens-p4-investigations-r1, DB 55465 and scoped network/ports; PostgreSQL integration suite is in progress. Log `/tmp/incidentlens-p4-ui-investigations-repair1-full-verify.log`; no result yet.",
         "tester": "Not run on rejected SHA; fresh exact-SHA testing required after repair.",
         "reviewer": "CHANGES_REQUIRED P1; previous report committed at reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb/"
