@@ -1,0 +1,12 @@
+# Implementer full-gate evidence
+
+Candidate: `2672c174833b8de9e221bc2c68552ebc632198a8`
+Base: `e2561025287789aa9237af1334f121689dbce552`
+Tree: `50344241f1e46e07c678312d8dedb39c5ac47a66`
+Date: 2026-12-01 UTC
+
+`timeout 1200 ./scripts/verify.sh` — exit 0 on exact clean candidate SHA. Results: Ruff/format/mypy, 113 unit tests, 59 PostgreSQL integration tests, 3 Compose Playwright E2E tests, frontend lint/typecheck/build, Compose config/build and workflow validation all passed.
+
+Focused before the full gate on the identical tree: security-limit unit 2/2; real PostgreSQL security + migration lifecycle 12/12. The aggregate-label HTTP regression and quota-before-validation/no-write regression are included.
+
+Resources were isolated: main project `incidentlens-p4-security-limits-final-clean` DB port 55467/network 10.31.222.0/24; E2E project `incidentlens-p4-security-limits-final-clean-e2e`, ports 15467/18067/15167/network 10.31.223.0/24. Owned containers/networks were stopped/removed; disposable main database volume retained. Log is sanitized to remove database credentials and bearer values.

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:05:00Z",
+  "updated_at": "2026-12-01T19:07:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1175,13 +1175,13 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Collect exact clean-SHA full gate; then independent tester full gate. Independent reviewer already approved.",
+      "next_action": "Run fresh independent exact-SHA focused security/migration tests and full gate; integrate only after tester PASS and reviewer approval.",
       "verification": {
         "status": "PENDING_FULL_AND_INDEPENDENT_GATES",
         "candidate_sha": "2672c174833b8de9e221bc2c68552ebc632198a8",
         "tree_sha": "50344241f1e46e07c678312d8dedb39c5ac47a66",
-        "implementer": "Full verify running on exact clean SHA 2672c174833b8de9e221bc2c68552ebc632198a8 in `/tmp/incidentlens-p4-security-limits-final-clean`; isolated DB port 55467 and unique network/project. Raw log sanitized to /tmp/incidentlens-p4-security-limits-final-clean-verify.log; full result pending.",
-        "tester": "PENDING fresh exact-SHA full gate",
+        "implementer": "PASS full `timeout 1200 ./scripts/verify.sh` on exact clean SHA 2672c174833b8de9e221bc2c68552ebc632198a8: 113 unit, 59 PostgreSQL integration, 3 Compose Playwright, static/frontend/Compose/workflow. Sanitized log in implementer/. Independent reviewer APPROVED; exact-SHA tester to be dispatched.",
+        "tester": "RUNNING: fresh independent exact-SHA full gate dispatch pending",
         "reviewer": "APPROVED exact clean SHA 2672c174833b8de9e221bc2c68552ebc632198a8; read-only review found no blockers and confirmed no rejected ancestry. Report reviewer/REVIEW.md.",
         "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/"
       },
@@ -1517,13 +1517,13 @@
           "summary": "Add deterministic real-backend stream regression for investigation A; switch to B while A event response is held; release and assert no stale A event content/IDs in B and old stream is cancelled or fenced."
         }
       ],
-      "next_action": "Add deterministic real-backend late SSE event regression: establish stream for investigation A, hold a real event response, switch to B, release A response and assert A event IDs/content never appear in B and old stream is cancelled/fenced. Preserve no fabricated SSE data. Then clean reconstruction/new candidate and fresh gates.",
+      "next_action": "Run full Compose browser/verify after security tester completes; commit repaired candidate, reconstruct clean from accepted base, then fresh exact-SHA review/test.",
       "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
         "status": "CHANGES_REQUIRED",
         "candidate_sha": "364b22d05d1bae40573bf139dc3da727136663b6",
         "tree_sha": "0b50b9450ed1b60577326fb33b2c93891c63aa69",
-        "implementer": "Full gate exit 0 on identical tree at recovery artifact 2661bf2; 111 unit, 49 PostgreSQL integration, 5 real Compose Playwright, frontend/static/Compose/workflow. Exact clean-SHA gate remains pending. Evidence in implementer/.",
+        "implementer": "Second repair-cycle late-SSE regression added on top of rejected 364b source: real UI opens A, Node proxy buffers first actual backend SSE event frame (forwards auth/cursor), user opens B, old client response closes/cancels, then real frame is released; asserts no A IDs/content enter B. `git diff --check` passes. Docker full gate held for security tester; host Node/pnpm unavailable.",
         "tester": "NOT_RUN; tester preflight only; reviewer rejected candidate before expensive gate.",
         "reviewer": "CHANGES_REQUIRED P2: existing delayed detail/chat/evidence tests do not exercise late SSE event after selection changes; report reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/364b22d05d1bae40573bf139dc3da727136663b6/"

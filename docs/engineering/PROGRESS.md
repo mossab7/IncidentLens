@@ -2142,3 +2142,25 @@ FAILURE CATEGORY: none outstanding; run in progress
 ATTEMPTS: product repairs 2/3; infrastructure 2/3
 NEXT ACTION: Collect full gate exit; then fresh independent exact-SHA tester with its own isolated resources.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:04 UTC; exact clean-candidate full gate started.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: implementer full gate passed; reviewer APPROVED; fresh independent tester to run
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: TESTING_REVIEWING (full gate passed; tester next)
+CANDIDATE SHA: 2672c174833b8de9e221bc2c68552ebc632198a8; clean accepted-base candidate
+VERIFICATION: Exact-SHA `timeout 1200 ./scripts/verify.sh` exit 0: 113 unit, 59 PostgreSQL integration, 3 Compose Playwright, frontend/static/Compose/workflow. Reviewer APPROVED exact SHA and confirmed no rejected ancestry. Sanitized log/result in `docs/engineering/evidence/IL-P4-SEC-LIMITS/2672c174833b8de9e221bc2c68552ebc632198a8/implementer/`. Fresh independent tester required and is next; no integration yet.
+FAILURE CATEGORY: none pending independent tester
+ATTEMPTS: product repairs 2/3; infra 2/3
+NEXT ACTION: Dispatch exact-SHA independent tester with fresh resources; if PASS, integrate clean candidate and post-integration full gate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:06 UTC; clean candidate full gate exit 0.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING second targeted repair
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (late-SSE regression written, Docker pending)
+CANDIDATE SHA: rejected 364b22d remains preserved; new candidate pending
+VERIFICATION: Implementer added actual late-stream race test on clean candidate worktree: open investigation A, forward a genuine authorized/cursor SSE request through a temporary Node proxy, buffer first real backend event frame, switch to B, verify old client response cancels/closes, release buffered frame, assert no A IDs/content enter B. No fabricated event payload. `git diff --check` passes. Docker checks held while security tester runs; no Node/pnpm host toolchain available.
+FAILURE CATEGORY: mandatory late-SSE coverage gap, repair in progress
+ATTEMPTS: product repair 2/3; infra 1/3
+NEXT ACTION: After security tester releases Compose resources, run focused/full actual browser gate, freeze clean-base new candidate, obtain fresh independent acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:06 UTC; real backend late-SSE regression added.
