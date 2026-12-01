@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:20:00Z",
+  "updated_at": "2026-12-01T00:24:20Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -324,7 +324,7 @@
       "id": "IL-P4-SECURITY",
       "title": "Production security and resource limits",
       "priority": "P1",
-      "state": "PLANNING",
+      "state": "DECOMPOSING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -334,12 +334,40 @@
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Inspect current security boundaries and requirements; deliver measurable acceptance criteria, test commands and scoped implementation plan.",
-      "assigned_agent": "p4_security_architect",
-      "acceptance_criteria": [],
-      "verification_commands": [],
+      "next_action": "Execute children sequentially: AUTH, ISOLATION, then LIMITS; integrate all approved children and run the parent full security gate before marking complete.",
+      "assigned_agent": "supervisor",
+      "acceptance_criteria": [
+        "Production startup fails closed unless production user credentials and separate Alertmanager credentials are explicitly configured, non-placeholder, and mapped to valid workspaces; development token auth is impossible in production and secrets are redacted.",
+        "Authenticated HTTP APIs cannot select another workspace via request fields or headers; real PostgreSQL tests prove cross-workspace incidents, investigations/events/SSE, chat/citations, knowledge, and Grafana access is 404 with no data leakage.",
+        "Requests are bounded before body parsing to 1 MiB; Alertmanager accepts at most 100 alerts, 64 labels/alert, 128 UTF-8 bytes/key, 512 UTF-8 bytes/value and 16 KiB total label bytes; each workspace has at most 8 queued/running investigations.",
+        "Shared PostgreSQL fixed-window counters atomically enforce 120 authenticated requests/minute/workspace, 20/minute for expensive operations, and 60/minute for Alertmanager across API replicas; limit responses include 429 and Retry-After.",
+        "Security regressions preserve SSRF, redirect, provider size/time bounds, prompt injection rejection, strict tool schema validation, and no arbitrary LLM database/shell/filesystem/network capability.",
+        "All child tasks independently pass their focused PostgreSQL/HTTP tests and independent tester/reviewer; the integrated parent candidate passes timeout 1200 ./scripts/verify.sh and applicable real Compose/E2E security journeys."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_auth_security.py tests/integration/test_security_auth.py -q",
+        "uv run pytest tests/integration/test_workspace_isolation.py -q",
+        "uv run pytest tests/test_security_limits.py tests/integration/test_security_limits.py -q",
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
       "execution_budget_seconds": 1800,
-      "repair_budget": 3
+      "repair_budget": 3,
+      "children": [
+        "IL-P4-SEC-AUTH",
+        "IL-P4-SEC-ISOLATION",
+        "IL-P4-SEC-LIMITS"
+      ],
+      "failure_history": [
+        {
+          "category": "specification decomposition",
+          "signature": "architecture scope too broad | auth, isolation, and shared admission control need independently verifiable candidates",
+          "architect": "Recommended sequential children; PostgreSQL shared atomic rate limiter; concrete numeric input/concurrency/rate limits.",
+          "summary": "Decomposed original approved security scope into three sequential children without reducing acceptance."
+        }
+      ]
     },
     {
       "id": "IL-P4-UI",
@@ -938,6 +966,127 @@
           "base": "dbb51bac181a8a2bd379a4112d19092738e4864d"
         }
       ]
+    },
+    {
+      "id": "IL-P4-SEC-AUTH",
+      "title": "Fail-closed production authentication and secret handling",
+      "priority": "P1",
+      "state": "READY",
+      "dependencies": [
+        "IL-P3-LLM",
+        "IL-P3-CHAT",
+        "IL-P3-GRAFANA"
+      ],
+      "parent": "IL-P4-SECURITY",
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 3,
+      "blockers": [],
+      "assigned_agent": null,
+      "execution_budget_seconds": 1800,
+      "acceptance_criteria": [
+        "Explicit development/production security mode; dev credentials accepted only in development.",
+        "Production startup rejects missing, placeholder, malformed, duplicate or unmapped user/Alertmanager tokens and rejects development auth; separate credential maps resolve only to configured workspaces.",
+        "Missing/malformed/unknown bearer credentials return 401; callers cannot select a workspace through fields/headers; webhook payload cannot override token-mapped workspace.",
+        "Credential maps use secret-safe types/representations; startup errors/logs do not expose values.",
+        "Focused config/startup and real-HTTP auth tests pass."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_auth_security.py tests/integration/test_security_auth.py -q",
+        "uv run ruff check backend tests",
+        "uv run mypy backend"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "PostgreSQL integration DB"
+      ],
+      "expected_artifacts": [
+        "security-mode settings and production validation",
+        "distinct user/webhook credential mapping",
+        "HTTP auth regression tests"
+      ],
+      "next_action": "Implement from the current integration HEAD in an isolated worktree; freeze candidate and request independent tester/reviewer."
+    },
+    {
+      "id": "IL-P4-SEC-ISOLATION",
+      "title": "Workspace isolation regression coverage and database constraints",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P4-SEC-AUTH"
+      ],
+      "parent": "IL-P4-SECURITY",
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 3,
+      "blockers": [],
+      "assigned_agent": null,
+      "execution_budget_seconds": 1800,
+      "acceptance_criteria": [
+        "Real PostgreSQL HTTP tests cover incidents, investigations/events/SSE, chat turns/events/citations, knowledge ingestion/search, and Grafana discovery across two workspaces.",
+        "Foreign workspace object IDs consistently return 404 and no tenant data appears in response bodies or streams.",
+        "Webhook token tenant mapping remains authoritative regardless of payload workspace-like fields.",
+        "Database constraints prevent cross-workspace references for incident-linked records; migration upgrade/downgrade is exercised if constraints change."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/integration/test_workspace_isolation.py -q",
+        "uv run ruff check backend tests",
+        "uv run mypy backend"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "disposable real PostgreSQL database"
+      ],
+      "expected_artifacts": [
+        "workspace isolation HTTP regression suite",
+        "composite workspace constraints and migration where needed"
+      ],
+      "next_action": "Wait for IL-P4-SEC-AUTH approval; then implement isolation tests/constraints in an isolated worktree."
+    },
+    {
+      "id": "IL-P4-SEC-LIMITS",
+      "title": "Bounded request admission and shared per-workspace limits",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P4-SEC-ISOLATION"
+      ],
+      "parent": "IL-P4-SECURITY",
+      "base_commit": null,
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 3,
+      "blockers": [],
+      "assigned_agent": null,
+      "execution_budget_seconds": 1800,
+      "acceptance_criteria": [
+        "ASGI request-body cap rejects over 1 MiB before JSON parsing, including chunked bodies.",
+        "Alertmanager validates no more than 100 alerts, 64 labels per alert, 128 UTF-8 bytes per label key, 512 bytes per value and 16 KiB total label bytes.",
+        "Workspace admission atomically caps queued/running investigations at 8 under concurrent requests.",
+        "PostgreSQL shared atomic fixed-window counters enforce 120 authenticated requests/minute/workspace, 20/minute for investigation creation, chat turns, knowledge ingestion/search, and 60/minute for Alertmanager across multiple API instances; 429 includes accurate Retry-After.",
+        "Counter storage remains bounded to one row per workspace and route class; concurrent independent database connections cannot exceed configured quotas."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_security_limits.py tests/integration/test_security_limits.py -q",
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Python 3.11",
+        "disposable real PostgreSQL database",
+        "isolated Compose environment"
+      ],
+      "expected_artifacts": [
+        "request admission middleware",
+        "bounded Alertmanager validation",
+        "database-backed rate/admission service and migration",
+        "HTTP concurrency/boundary tests"
+      ],
+      "next_action": "Wait for IL-P4-SEC-ISOLATION approval; then implement body, payload, concurrency, and shared rate limits."
     }
   ]
 }
