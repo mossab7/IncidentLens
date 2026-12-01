@@ -1477,7 +1477,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "TESTING_REVIEWING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API"
@@ -1531,14 +1531,14 @@
         }
       ],
       "next_action": "Complete fresh tester and reviewer acceptance on exact clean SHA 80b44787330ade293236fbc28739b7cef6f5b8a9; integrate only if both approve, then run post-integration full gate.",
-      "assigned_agent": "independent tester + independent reviewer",
+      "assigned_agent": "independent tester running; reviewer approved",
       "verification": {
-        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "status": "REVIEW_APPROVED_TESTING_PENDING",
         "candidate_sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
         "tree_sha": "53940846c82ded76def6d936e20a1d1ff968fcaf",
         "implementer": "Candidate reconstructed from accepted base e2561025287789aa9237af1334f121689dbce552; tree exactly matches tested repair tree. Implementer reports focused checks and full verify exit 0 (111 unit, 49 PostgreSQL, 6 Playwright), pending independent re-execution.",
         "tester": "RUNNING on exact SHA in fresh worktree; report pending.",
-        "reviewer": "RUNNING on exact SHA in fresh context; report pending.",
+        "reviewer": "APPROVED exact candidate 80b44787330ade293236fbc28739b7cef6f5b8a9; no findings; docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/"
       },
       "candidate_history": [
