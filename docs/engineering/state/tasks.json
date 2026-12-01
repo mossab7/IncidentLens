@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:37:00Z",
+  "updated_at": "2026-12-01T18:39:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1175,7 +1175,7 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Run full timeout 1200 ./scripts/verify.sh in scoped Compose project with unique external networks/ports; inspect diff and commit candidate.",
+      "next_action": "Wait until UI full gate releases E2E resources, then run full verify with unique base and CI E2E project/network/ports; preserve focused evidence.",
       "verification": {
         "status": "IMPLEMENTING",
         "candidate_sha": null,
@@ -1183,8 +1183,9 @@
         "tester": null,
         "reviewer": null,
         "evidence": null,
-        "implementer": "Focused real PostgreSQL HTTP/migration suite PASS (11) exit 0; security-limits unit tests 2 exit 0; Ruff/format/mypy pass. Full verify pending. Logs/results to be placed in candidate evidence."
-      }
+        "implementer": "Focused real PostgreSQL 11/11, unit 2/2, Ruff/format/mypy pass. Full-gate attempt was stopped by its owner after detecting overlap with UI verification using shared default E2E resources; no other task process touched. Retry only after UI gate completes, using isolated E2E resources."
+      },
+      "infrastructure_recovery_count": 2
     },
     {
       "id": "IL-P3-CHAT-CANCEL-RACE",

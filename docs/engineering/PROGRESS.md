@@ -1900,3 +1900,14 @@ FAILURE CATEGORY: infrastructure resource conflict
 ATTEMPTS: product 0/3; infra 1/3
 NEXT ACTION: Select verified unused resources, rerun full gate without product changes, then commit exact candidate.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:36 UTC; full gate isolated and diagnosed port conflict.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: p4_security_limits_implementer paused own full-gate attempt; implementation/focused gates remain valid
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (full-gate scheduling recovery)
+CANDIDATE SHA: none
+VERIFICATION: Focused PostgreSQL integration/migration 11/11, security unit 2/2 and Ruff/format/mypy passed. Implementer started full verify on its DB port 55459, then process inspection showed overlap with UI verification via shared default E2E Compose project/resources. Implementer stopped only its own verification process group after identifying overlap; no UI process was stopped. This is infrastructure scheduling conflict, not product failure. Retry is deferred until UI's full gate finishes, with unique CI E2E network/project/ports.
+FAILURE CATEGORY: infrastructure resource contention
+ATTEMPTS: product 0/3; infrastructure 2/3 (address-pool overlap, then full-gate resource scheduling conflict)
+NEXT ACTION: Wait for UI full gate cleanup, then run full verify once with isolated Compose project/network and E2E ports.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:38 UTC; conflicting own run stopped safely.
