@@ -154,3 +154,52 @@ async def test_http_sse_reconnect_replays_later_events_once_in_order(
         cross_workspace = await client.get(events_url, headers=SECONDARY)
         assert malformed.status_code == negative.status_code == 400
         assert cross_workspace.status_code == 404
+
+
+async def test_http_investigation_sse_content_is_workspace_isolated(
+    loopback_server: str,
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    private_marker = "workspace-alpha-stream-private-4d1c9b"
+    async with httpx.AsyncClient(base_url=loopback_server, timeout=5) as client:
+        incident = await client.post(
+            "/api/v1/incidents",
+            headers=PRIMARY,
+            json={"title": "alpha private stream"},
+        )
+        assert incident.status_code == 201
+        started = await client.post(
+            f"/api/v1/incidents/{incident.json()['id']}/investigations",
+            headers=PRIMARY,
+        )
+        assert started.status_code == 202
+        investigation_id = started.json()["id"]
+        async with session_factory() as session:
+            investigation = await session.get(Investigation, investigation_id)
+            assert investigation is not None
+            session.add(
+                InvestigationEvent(
+                    investigation_id=investigation.id,
+                    kind="evidence",
+                    data={"observation": private_marker},
+                )
+            )
+            await session.commit()
+
+        events_url = f"/api/v1/investigations/{investigation_id}/events"
+        async with client.stream("GET", events_url, headers=PRIMARY) as response:
+            assert response.status_code == 200
+            lines = response.aiter_lines()
+            owner_frame: SseFrame | None = None
+            for _ in range(3):
+                owner_frame = await _next_frame(lines)
+                if owner_frame.event == "evidence":
+                    break
+        assert owner_frame is not None
+        assert owner_frame.event == "evidence"
+        assert private_marker in owner_frame.data
+
+        async with client.stream("GET", events_url, headers=SECONDARY) as response:
+            assert response.status_code == 404
+            foreign_body = await response.aread()
+        assert private_marker.encode() not in foreign_body
