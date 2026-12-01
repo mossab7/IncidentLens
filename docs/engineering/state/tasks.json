@@ -1179,18 +1179,23 @@
         "IL-P3-CHAT"
       ],
       "parent": "IL-P4-SEC-ISOLATION",
-      "base_commit": "5752bc86be9078f4ebbb6c15b80b2621f1044a98",
-      "candidate_commit": "76732da3598e4394edae0bf5abac0df7c5115f1a",
+      "base_commit": "ced918d4ac58964576b2197c52c8321babfe36fd",
+      "candidate_commit": "52ccc9276ceb0aedbdd159308281656f7aa4de3b",
       "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
       "acceptance_criteria": [
         "Cancellation delivered after a chat turn is durably marked running, including before responder setup, is persisted as a terminal cancelled failure.",
         "No private chat content or invalid citation is emitted after cancellation; no running turn is left solely because cancellation crossed setup awaits.",
-        "The existing deterministic cancellation regression passes repeatedly without timing-dependent sleeps or weakened assertions."
+        "The existing deterministic cancellation regression passes repeatedly without timing-dependent sleeps or weakened assertions.",
+        "The cancellation finalizer remains strongly owned while the worker is active; repeated caller cancellation cannot detach it or return before a gated terminal commit is resolved.",
+        "Real PostgreSQL lock/statement timeout bounds failed finalization, closes or rolls back its session, and leaves an unreconciled turn safely reclaimable; timeout is never reported as persisted success.",
+        "Stale claim token cannot overwrite a newer workspace-scoped claim."
       ],
       "verification_commands": [
         "TEST_DATABASE_URL=<isolated PostgreSQL> PYTHONPATH=backend uv run pytest tests/integration/test_chat_http.py::test_chat_provider_timeout_and_cancellation_are_persisted_failures -q",
+        "timeout 1200 ./scripts/verify.sh",
+        "TEST_DATABASE_URL=<isolated PostgreSQL> PYTHONPATH=backend uv run pytest tests/integration/test_chat_http.py -q",
         "timeout 1200 ./scripts/verify.sh"
       ],
       "required_infrastructure": [
@@ -1205,17 +1210,23 @@
           "category": "implementation defect",
           "signature": "chat worker cancellation escapes during AsyncSession setup after status transitions to running",
           "evidence": "/tmp/il-p4-repair1-chat-timeout.log"
+        },
+        {
+          "category": "implementation defect",
+          "signature": "cancelled finalizer task may remain pending after bounded join timeout and lose its only strong owner; asyncio client timeout does not guarantee asyncpg/SQLAlchemy cleanup",
+          "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/52ccc9276ceb0aedbdd159308281656f7aa4de3b/reviewer.md"
         }
       ],
-      "next_action": "Repair second-cancellation finding using retained bounded ownership of finalizer task; add deterministic PostgreSQL test cancelling again during retry and verify no detached task, one terminal event, no output/evidence, and stale-token fencing. Reconstruct cumulative source on clean base 5752bc8 so no rejected candidate is an ancestor; freeze and independently verify new SHA.",
-      "assigned_agent": "p3_chat_cancel_race_repair2_implementer",
+      "next_action": "Complete final repair cycle 3/3 from clean accepted integration base ced918d; retain ownership across repeated cancellation and add PostgreSQL lock/statement timeout with cleanup/reclaim coverage. Freeze new SHA; dispatch fresh exact-SHA independent tester and reviewer. Do not merge rejected candidate 52ccc92.",
+      "assigned_agent": "p3_chat_cancel_repair3_implementer",
       "verification": {
         "status": "REJECTED_NEEDS_REPAIR",
-        "candidate_sha": "76732da3598e4394edae0bf5abac0df7c5115f1a",
-        "tester": "BLOCKED by supervisor after reviewer rejection: focused PostgreSQL cancellation 4 passed; chat HTTP 12 passed; static gates passed; full verify not run. Initial infra attempts now resolved; no new infra recovery attempt.",
-        "reviewer": "CHANGES_REQUIRED: shielded retry does not retain task handle or bound lifetime; second cancellation can detach finalizer and leave turn running.",
-        "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/76732da3598e4394edae0bf5abac0df7c5115f1a/",
-        "infra_recovery_attempts": 2
+        "candidate_sha": "52ccc9276ceb0aedbdd159308281656f7aa4de3b",
+        "implementer": "Exact frozen-SHA timeout 1200 ./scripts/verify.sh exited 0: static checks, 111 unit, 44 integration, 2 Playwright E2E, workflow validation. Evidence at /tmp/incidentlens-p3-chat-cancel-r2-evidence/52ccc9276ceb0aedbdd159308281656f7aa4de3b/; first infrastructure runs failed and were diagnosed, final run used isolated per-project networks.",
+        "tester": "BLOCKED/not accepted after reviewer rejection; no tests executed. Fresh preflight only. Worktree /tmp/incidentlens-p3-chat-cancel-r2-tester.",
+        "reviewer": "CHANGES_REQUIRED: finalizer can remain pending after 0.5s join timeout and caller returns after dropping the task handle; Python asyncio timeout does not guarantee driver/session unwind.",
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/52ccc9276ceb0aedbdd159308281656f7aa4de3b/",
+        "infra_recovery_attempts": 3
       },
       "candidate_history": [
         {
@@ -1238,6 +1249,17 @@
           "sha": null,
           "base": "5752bc86be9078f4ebbb6c15b80b2621f1044a98",
           "status": "repair cycle 2 active; clean rebuild excludes rejected candidate ancestry"
+        },
+        {
+          "sha": "52ccc9276ceb0aedbdd159308281656f7aa4de3b",
+          "base": "5752bc86be9078f4ebbb6c15b80b2621f1044a98",
+          "status": "REJECTED: independent reviewer CHANGES_REQUIRED; tester blocked by rejection; implementer exact-SHA full gate exited 0",
+          "repair_cycle": 2
+        },
+        {
+          "sha": null,
+          "base": "ced918d4ac58964576b2197c52c8321babfe36fd",
+          "status": "repair cycle 3 active in isolated branch fix/p3-chat-cancel-persistence-r3; excludes all rejected candidate ancestry"
         }
       ]
     }

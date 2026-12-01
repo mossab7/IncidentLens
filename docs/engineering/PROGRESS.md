@@ -1559,3 +1559,14 @@ FAILURE CATEGORY: implementation defect (retry task ownership/unbounded cancella
 ATTEMPTS: product repair 2/3 consumed; 1 repair cycle remains. Preserve both previous candidate SHAs and findings.
 NEXT ACTION: Rebuild the cumulative chat fix on clean accepted product/doc base 5752bc8; implement retained bounded finalizer ownership with repeated-cancel handling; add deterministic double-cancel PostgreSQL barrier and stale-claim protection test; run focused and full gates; freeze candidate and dispatch fresh independent tester/reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 16:43 UTC; second candidate finding and remaining repair budget recorded.
+
+TASK: IL-P3-CHAT-CANCEL-RACE
+AGENT: repair cycle 2 implementer COMPLETED; independent reviewer CHANGES_REQUIRED; tester BLOCKED/not accepted; architect completed; repair cycle 3 implementer active
+PREVIOUS STATE: REPAIRING (cycle 2)
+NEW STATE: REPAIRING (cycle 3 of 3; two cycles consumed, one remains)
+CANDIDATE SHA: rejected 52ccc9276ceb0aedbdd159308281656f7aa4de3b; repair3 base ced918d4ac58964576b2197c52c8321babfe36fd, branch fix/p3-chat-cancel-persistence-r3
+VERIFICATION: Implementer exact-SHA `timeout 1200 ./scripts/verify.sh` exited 0 (111 unit, 44 PostgreSQL integration, 2 Playwright E2E plus static/workflow checks), evidence `/tmp/incidentlens-p3-chat-cancel-r2-evidence/52ccc9276ceb0aedbdd159308281656f7aa4de3b/`. Independent reviewer CHANGES_REQUIRED: after cancelling finalizer, 0.5s join timeout can expire while task/SQLAlchemy cleanup remains pending; helper then returns and drops its task handle. `asyncio.timeout()` does not guarantee asyncpg/session unwind. Reviewer report `docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/52ccc9276ceb0aedbdd159308281656f7aa4de3b/reviewer.md`. Tester did no tests after review rejection; fresh worktree preserved. No candidate integration.
+FAILURE CATEGORY: implementation defect
+ATTEMPTS: product repair 2/3 consumed, final cycle 3/3 active. Infrastructure recovery 3/3 used; final gate resources now work using isolated per-project external networks 10.31.201.0/24 and 10.31.202.0/24; do not consume another infra attempt without materially new recovery basis.
+NEXT ACTION: Implement final repair on clean `ced918d` base: preserve strong ownership across repeated cancellation, add server-side PostgreSQL statement/lock timeout and real lock-timeout cleanup/reclaim test; preserve stale-claim fencing. Then freeze SHA, obtain independent exact-SHA tests and review, and run required full gate. Do not integrate any rejected candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 17:04 UTC; review finding reconciled and final repair dispatched.
