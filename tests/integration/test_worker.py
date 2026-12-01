@@ -1,9 +1,11 @@
 import asyncio
 
+import pytest
 from app.models import Evidence, Incident, Investigation, InvestigationEvent, Workspace
 from app.worker import process_one
 from pytest import MonkeyPatch
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 
@@ -89,28 +91,26 @@ async def test_competing_workers_claim_one_investigation(
         assert restored.tool_calls == 3
 
 
-async def test_worker_fails_workspace_mismatched_investigation(
-    session_factory: async_sessionmaker[AsyncSession], monkeypatch: MonkeyPatch
+async def test_database_rejects_workspace_mismatched_investigation(
+    session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
-    from app import worker
-
-    monkeypatch.setattr(worker, "SessionLocal", session_factory)
     async with session_factory() as session:
         left, right = Workspace(slug="left"), Workspace(slug="right")
         session.add_all([left, right])
         await session.flush()
         incident = Incident(workspace_id=left.id, title="wrong workspace")
         session.add(incident)
-        await session.flush()
-        investigation = Investigation(workspace_id=right.id, incident_id=incident.id)
-        session.add(investigation)
+        incident_id = incident.id
         await session.commit()
-
-    assert await process_one() is True
-    async with session_factory() as session:
-        result = await session.get(Investigation, investigation.id)
-        assert result is not None
-        assert result.status == "failed"
+        investigation = Investigation(workspace_id=right.id, incident_id=incident_id)
+        session.add(investigation)
+        with pytest.raises(IntegrityError):
+            await session.flush()
+        await session.rollback()
+        result = await session.scalar(
+            select(Investigation.id).where(Investigation.incident_id == incident_id)
+        )
+        assert result is None
 
 
 async def test_configured_decision_mode_persists_validated_finding(

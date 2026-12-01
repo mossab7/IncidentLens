@@ -30,7 +30,7 @@ async def _assert_head_schema(database_url: str) -> None:
     try:
         async with engine.connect() as connection:
             assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-                "0006_chat_claim_fence"
+                "0007_incident_workspace"
             )
             assert await connection.scalar(text("SELECT vector_dims('[1,2,3]'::vector)")) == 3
             tables = set(
@@ -40,6 +40,28 @@ async def _assert_head_schema(database_url: str) -> None:
                     )
                 ).all()
             )
+            incident_constraints = set(
+                (
+                    await connection.scalars(
+                        text(
+                            "SELECT conname FROM pg_constraint "
+                            "WHERE conrelid = 'incidents'::regclass"
+                        )
+                    )
+                ).all()
+            )
+            assert "uq_incident_id_workspace" in incident_constraints
+            investigation_constraints = set(
+                (
+                    await connection.scalars(
+                        text(
+                            "SELECT conname FROM pg_constraint "
+                            "WHERE conrelid = 'investigations'::regclass"
+                        )
+                    )
+                ).all()
+            )
+            assert "fk_investigation_incident_workspace" in investigation_constraints
             assert {
                 "workspaces",
                 "incidents",
@@ -83,6 +105,7 @@ async def _assert_head_schema(database_url: str) -> None:
                 ).all()
             )
             assert "uq_alert_receipt_source" in constraints
+            assert "fk_alert_receipt_incident_workspace" in constraints
             knowledge_constraints = set(
                 (
                     await connection.scalars(
@@ -153,7 +176,8 @@ async def _assert_head_schema(database_url: str) -> None:
                 (
                     "investigations",
                     "incidents",
-                    "FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE",
+                    "FOREIGN KEY (incident_id, workspace_id) REFERENCES "
+                    "incidents(id, workspace_id) ON DELETE CASCADE",
                 ),
                 (
                     "alert_receipts",
@@ -163,7 +187,8 @@ async def _assert_head_schema(database_url: str) -> None:
                 (
                     "alert_receipts",
                     "incidents",
-                    "FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE",
+                    "FOREIGN KEY (incident_id, workspace_id) REFERENCES "
+                    "incidents(id, workspace_id) ON DELETE CASCADE",
                 ),
                 (
                     "incident_events",
@@ -173,7 +198,8 @@ async def _assert_head_schema(database_url: str) -> None:
                 (
                     "incident_events",
                     "incidents",
-                    "FOREIGN KEY (incident_id) REFERENCES incidents(id) ON DELETE CASCADE",
+                    "FOREIGN KEY (incident_id, workspace_id) REFERENCES "
+                    "incidents(id, workspace_id) ON DELETE CASCADE",
                 ),
                 (
                     "investigation_events",

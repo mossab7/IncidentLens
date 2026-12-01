@@ -161,6 +161,7 @@ async def test_tcp_stream_disconnect_reconnect_replays_only_later_chat_events(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(chat_service, "SessionLocal", session_factory)
+    private_marker = "tenant-alpha-chat-citation-marker-9c2f"
     async with httpx.AsyncClient(base_url=chat_loopback, timeout=5) as client:
         _, investigation_id = await setup_investigation(client)
         async with session_factory() as session:
@@ -174,7 +175,7 @@ async def test_tcp_stream_disconnect_reconnect_replays_only_later_chat_events(
                 workspace_id=workspace.id,
                 tool="query_logs",
                 provenance="demo logs",
-                content={"observation": "latency increased"},
+                content={"observation": private_marker},
             )
             session.add(evidence)
             await session.flush()
@@ -228,12 +229,25 @@ async def test_tcp_stream_disconnect_reconnect_replays_only_later_chat_events(
         assert [event.id for event in stored_events] == sorted(event.id for event in stored_events)
         assert len(stored_turn.evidence_ids) == 1
         evidence_id = stored_turn.evidence_ids[0]
+        citation = f"[evidence:{evidence_id}]"
+        answer = str(replayed[-1].data["text"])
+        assert citation in answer
+        assert private_marker not in answer
         evidence_path = f"/api/v1/investigations/{investigation_id}/chat/evidence/{evidence_id}"
         evidence_response = await client.get(evidence_path, headers=PRIMARY)
         hidden_evidence = await client.get(evidence_path, headers=SECONDARY)
         assert evidence_response.status_code == 200
         assert evidence_response.json()["id"] == evidence_id
+        assert evidence_response.json()["content"]["observation"] == private_marker
         assert hidden_evidence.status_code == 404
+        assert private_marker not in hidden_evidence.text
+        assert citation not in hidden_evidence.text
+
+        async with client.stream("GET", events_url, headers=SECONDARY) as foreign_stream:
+            assert foreign_stream.status_code == 404
+            foreign_stream_body = await foreign_stream.aread()
+        assert private_marker.encode() not in foreign_stream_body
+        assert citation.encode() not in foreign_stream_body
 
 
 async def test_invalid_citation_is_never_exposed_over_http_or_replay(

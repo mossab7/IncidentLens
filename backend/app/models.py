@@ -29,7 +29,10 @@ class Workspace(Base):
 
 class Incident(Base):
     __tablename__ = "incidents"
-    __table_args__ = (Index("ix_incidents_workspace_created", "workspace_id", "created_at"),)
+    __table_args__ = (
+        UniqueConstraint("id", "workspace_id", name="uq_incident_id_workspace"),
+        Index("ix_incidents_workspace_created", "workspace_id", "created_at"),
+    )
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
     title: Mapped[str] = mapped_column(String(240))
@@ -47,10 +50,16 @@ class AlertReceipt(Base):
     __tablename__ = "alert_receipts"
     __table_args__ = (
         UniqueConstraint("workspace_id", "source_key", name="uq_alert_receipt_source"),
+        ForeignKeyConstraint(
+            ["incident_id", "workspace_id"],
+            ["incidents.id", "incidents.workspace_id"],
+            ondelete="CASCADE",
+            name="fk_alert_receipt_incident_workspace",
+        ),
     )
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
-    incident_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("incidents.id", ondelete="CASCADE"))
+    incident_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
     payload_hash: Mapped[str] = mapped_column(String(64))
     source_key: Mapped[str] = mapped_column(String(64))
     received_at: Mapped[datetime] = mapped_column(
@@ -60,10 +69,18 @@ class AlertReceipt(Base):
 
 class Investigation(Base):
     __tablename__ = "investigations"
-    __table_args__ = (UniqueConstraint("id", "workspace_id", name="uq_investigation_id_workspace"),)
+    __table_args__ = (
+        UniqueConstraint("id", "workspace_id", name="uq_investigation_id_workspace"),
+        ForeignKeyConstraint(
+            ["incident_id", "workspace_id"],
+            ["incidents.id", "incidents.workspace_id"],
+            ondelete="CASCADE",
+            name="fk_investigation_incident_workspace",
+        ),
+    )
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
-    incident_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("incidents.id", ondelete="CASCADE"))
+    incident_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
     status: Mapped[str] = mapped_column(String(32), default="queued", index=True)
     tool_calls: Mapped[int] = mapped_column(Integer, default=0)
     finding: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
@@ -158,10 +175,18 @@ class ChatEvent(Base):
 
 class IncidentEvent(Base):
     __tablename__ = "incident_events"
-    __table_args__ = (Index("ix_incident_events_incident_created", "incident_id", "created_at"),)
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["incident_id", "workspace_id"],
+            ["incidents.id", "incidents.workspace_id"],
+            ondelete="CASCADE",
+            name="fk_incident_event_incident_workspace",
+        ),
+        Index("ix_incident_events_incident_created", "incident_id", "created_at"),
+    )
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
-    incident_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("incidents.id", ondelete="CASCADE"))
+    incident_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
     kind: Mapped[str] = mapped_column(String(64))
     data: Mapped[dict[str, object]] = mapped_column(JSONB, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
