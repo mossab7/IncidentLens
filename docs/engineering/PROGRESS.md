@@ -1889,3 +1889,14 @@ FAILURE CATEGORY: infrastructure overlap recovered (1 attempt); no product failu
 ATTEMPTS: product 0/3; infra 1/3
 NEXT ACTION: Run full verify on current tree, then clean-diff commit candidate; independently test/review exact SHA.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:35 UTC; focused real PostgreSQL/concurrency/migration tests passed.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING infrastructure recovery
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (full-gate infra recovery)
+CANDIDATE SHA: none; current source unchanged in isolated worktree
+VERIFICATION: First full `timeout 1200 ./scripts/verify.sh` reached 111/111 unit tests, then PostgreSQL startup failed before integration tests because host port 55459 was allocated by the concurrent security limits test. No DB integration result is claimed. This is an infrastructure-only port collision; owner left untouched. Rerun will use a verified unique port/project/network.
+FAILURE CATEGORY: infrastructure resource conflict
+ATTEMPTS: product 0/3; infra 1/3
+NEXT ACTION: Select verified unused resources, rerun full gate without product changes, then commit exact candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:36 UTC; full gate isolated and diagnosed port conflict.

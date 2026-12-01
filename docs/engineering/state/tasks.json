@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:36:00Z",
+  "updated_at": "2026-12-01T18:37:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1456,12 +1456,12 @@
           "summary": "Terminal event history refetch corrected stale queued state; new history/replay flow passes. Heading selectors narrowed and 3/4 browser tests pass. Legacy chat citation href contract restored after image build; rerun must use rebuilt image."
         }
       ],
-      "next_action": "Run full timeout 1200 ./scripts/verify.sh with scoped Compose resources; commit clean candidate; then dispatch independent exact-SHA tester/reviewer.",
+      "next_action": "Choose a verified free DB/API/frontend port and unique external networks/project, rerun full verify unchanged; then commit candidate.",
       "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
         "status": "IMPLEMENTING",
         "candidate_sha": null,
-        "implementer": "Focused actual Compose `timeout 600 ./scripts/run-e2e.sh` exit 0, 4/4 Playwright including history/detail/real HTTP SSE replay and preserved chat/incidents/Phase1. Frontend lint/typecheck/build exit 0. Full verify and candidate commit pending; focused E2E log at /tmp/incidentlens-p4-ui-investigations-e2e-final.log.",
+        "implementer": "Focused Compose Playwright 4/4 and frontend checks pass. First full verify reached 111/111 units then failed before DB integration because port 55459 was occupied (concurrent security limits DB); infra-only. Rerun with independently verified unique port/project/network pending.",
         "tester": null,
         "reviewer": null,
         "evidence": null
