@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:00:00Z",
+  "updated_at": "2026-12-01T19:01:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1138,17 +1138,17 @@
       "id": "IL-P4-SEC-LIMITS",
       "title": "Bounded request admission and shared per-workspace limits",
       "priority": "P1",
-      "state": "TESTING_REVIEWING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P4-SEC-ISOLATION"
       ],
       "parent": "IL-P4-SECURITY",
       "base_commit": "e2561025287789aa9237af1334f121689dbce552",
       "candidate_commit": "302b8de3d3728b83abd4aa60cbea7080302b1b83",
-      "repair_count": 1,
+      "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "supervisor coordinating reconstructed clean candidate acceptance",
+      "assigned_agent": "p4_security_limits_implementer",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "ASGI request-body cap rejects over 1 MiB before JSON parsing, including chunked bodies.",
@@ -1175,14 +1175,14 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Independent review of 302b8de; full verify after UI Docker gate; exact-SHA fresh tester after implementer full gate.",
+      "next_action": "On clean accepted-base branch, resolve token-mapped workspace and charge alertmanager quota immediately after auth, before payload validation; keep validation before writes. Add HTTP regression: valid auth + rejected overlimit payload consumes quota but creates no incidents/receipts; invalid auth creates no counters.",
       "verification": {
-        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "status": "CHANGES_REQUIRED",
         "candidate_sha": "302b8de3d3728b83abd4aa60cbea7080302b1b83",
         "tree_matches": "ccdf1b3b28989a65d4543598cc8b4f5aafc697d0 (tree d3f4a2c9d722310906f8332f287c56e36b2ec82e); cleanly reconstructed from accepted base, no rejected candidate in ancestry",
         "implementer": "Focused unit 2/2, PostgreSQL/migration 11/11, Ruff/format/mypy pass on identical tree; full gate after correction was interrupted before completion, so full gate on clean candidate pending.",
-        "tester": "PENDING until clean candidate full gate passes",
-        "reviewer": "PENDING exact SHA"
+        "tester": "Not dispatched for 302b; reviewer rejected before tester stage.",
+        "reviewer": "CHANGES_REQUIRED P1: authenticated over-limit Alertmanager requests bypass 60/min quota because validation precedes quota charging; preserve validation-before-writes; add quota-consumption/no-write test. See reviewer/REVIEW.md."
       },
       "infrastructure_recovery_count": 2,
       "candidate_history": [
@@ -1201,6 +1201,12 @@
           "sha": "302b8de3d3728b83abd4aa60cbea7080302b1b83",
           "status": "CANDIDATE; clean tree reconstructed from accepted base with no rejected candidate ancestry; full gate and independent acceptance pending",
           "base": "e2561025287789aa9237af1334f121689dbce552"
+        },
+        {
+          "sha": "302b8de3d3728b83abd4aa60cbea7080302b1b83",
+          "status": "REJECTED: reviewer found quota bypass for valid authenticated over-limit Alertmanager payloads; preserve unmerged",
+          "base": "e2561025287789aa9237af1334f121689dbce552",
+          "repair_cycle": 2
         }
       ],
       "failure_history": [
@@ -1209,6 +1215,12 @@
           "signature": "HTTP Alertmanager aggregate 16KiB UTF-8 label-byte cap | no regression exceeds aggregate while individual labels remain valid",
           "reviewer": "CHANGES_REQUIRED P1",
           "summary": "Add real HTTP case for combined label bytes >16KiB and assert whole-payload rejection/no partial writes; candidate code inspection indicates check exists."
+        },
+        {
+          "category": "security implementation defect / rate limit ordering",
+          "signature": "valid Alertmanager token over-limit payload returns 422 without quota charge | counter not incremented",
+          "reviewer": "CHANGES_REQUIRED P1",
+          "summary": "Authenticate and charge token-mapped workspace Alertmanager quota before payload validation, while retaining validation before any writes. Add HTTP test for quota consumption and no partial writes; invalid credentials must not create counters."
         }
       ]
     },

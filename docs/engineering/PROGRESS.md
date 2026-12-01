@@ -2065,3 +2065,14 @@ FAILURE CATEGORY: async stale-response correctness addressed; test harness synch
 ATTEMPTS: product repair 1/3; infra 1/3
 NEXT ACTION: Run full gate in isolated resources; freeze new SHA and obtain independent exact-SHA tester/reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:59 UTC; five real browser tests passed.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: independent reviewer completed CHANGES_REQUIRED; implementer assigned second narrow repair
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 302b8de3d3728b83abd4aa60cbea7080302b1b83 (REJECTED, preserve unmerged); base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Reviewer found a P1 rate-limit bypass: `alertmanager_webhook` validates payload limits before resolving the token-mapped workspace and charging the shared Alertmanager counter, so valid credentials can send unlimited rejected payloads without consuming the 60/min quota. Correction: authenticate/map workspace, charge quota, then validate the whole payload, preserving validation-before-writes. Add HTTP test that authenticated rejected payloads consume quota but create no incidents/receipts; invalid credentials still create no counters. Report `docs/engineering/evidence/IL-P4-SEC-LIMITS/302b8de3d3728b83abd4aa60cbea7080302b1b83/reviewer/REVIEW.md`. No tester dispatched on this candidate; it is not approved or merged.
+FAILURE CATEGORY: security implementation defect (rate-limit ordering)
+ATTEMPTS: product repairs 2/3; infrastructure 2/3. Previous rejected SHAs 32cb38b and 302b8de preserved.
+NEXT ACTION: Make targeted source/test correction on clean branch from accepted base, run focused real PostgreSQL tests, then full gate and fresh review/test for new SHA.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:00 UTC; independent P1 review finding collected.
