@@ -12,7 +12,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import workspace_for_request
+from app.auth import expensive_workspace_for_request, workspace_for_request
 from app.chat_service import queue_turn
 from app.db import SessionLocal, get_session
 from app.models import ChatEvent, ChatTurn, Evidence, Workspace
@@ -44,7 +44,7 @@ async def cited_evidence(
 async def create_turn(
     investigation_id: UUID,
     payload: ChatTurnCreate,
-    workspace: Workspace = Depends(workspace_for_request),
+    workspace: Workspace = Depends(expensive_workspace_for_request),
     session: AsyncSession = Depends(get_session),
 ) -> ChatTurnOut:
     if len(payload.message.encode("utf-8")) > 4000:

@@ -30,7 +30,7 @@ async def _assert_head_schema(database_url: str) -> None:
     try:
         async with engine.connect() as connection:
             assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-                "0007_incident_workspace"
+                "0008_workspace_rate_limits"
             )
             assert await connection.scalar(text("SELECT vector_dims('[1,2,3]'::vector)")) == 3
             tables = set(
@@ -74,7 +74,39 @@ async def _assert_head_schema(database_url: str) -> None:
                 "investigation_evidence",
                 "chat_turns",
                 "chat_events",
+                "workspace_rate_limits",
             } <= tables
+            rate_columns = set(
+                (
+                    await connection.scalars(
+                        text(
+                            "SELECT column_name FROM information_schema.columns "
+                            "WHERE table_name = 'workspace_rate_limits'"
+                        )
+                    )
+                ).all()
+            )
+            assert {
+                "workspace_id",
+                "route_class",
+                "window_started_at",
+                "request_count",
+            } <= rate_columns
+            rate_constraints = set(
+                (
+                    await connection.scalars(
+                        text(
+                            "SELECT conname FROM pg_constraint "
+                            "WHERE conrelid = 'workspace_rate_limits'::regclass"
+                        )
+                    )
+                ).all()
+            )
+            assert {
+                "workspace_rate_limits_pkey",
+                "ck_workspace_rate_limit_route_class",
+                "ck_workspace_rate_limit_request_count",
+            } <= rate_constraints
             chat_columns = set(
                 (
                     await connection.scalars(

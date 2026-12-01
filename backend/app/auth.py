@@ -9,13 +9,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.db import get_session
 from app.models import Workspace
+from app.rate_limits import enforce_expensive_limits, enforce_general_limit
 
 bearer = HTTPBearer(auto_error=False)
 
 
-async def workspace_for_request(
-    credentials: HTTPAuthorizationCredentials | None = Security(bearer),
-    session: AsyncSession = Depends(get_session),
+async def _resolve_workspace(
+    credentials: HTTPAuthorizationCredentials | None,
+    session: AsyncSession,
 ) -> Workspace:
     settings = get_settings()
     if credentials is None or credentials.scheme.lower() != "bearer":
@@ -30,8 +31,25 @@ async def workspace_for_request(
             .values(id=uuid.uuid4(), slug=workspace_slug)
             .on_conflict_do_nothing(index_elements=[Workspace.slug])
         )
-        await session.commit()
         workspace = await session.scalar(select(Workspace).where(Workspace.slug == workspace_slug))
-        if workspace is None:  # pragma: no cover - insert/select database invariant
+        if workspace is None:  # pragma: no cover - PostgreSQL insert/select invariant
             raise HTTPException(status_code=500, detail="workspace creation failed")
+    return workspace
+
+
+async def workspace_for_request(
+    credentials: HTTPAuthorizationCredentials | None = Security(bearer),
+    session: AsyncSession = Depends(get_session),
+) -> Workspace:
+    workspace = await _resolve_workspace(credentials, session)
+    await enforce_general_limit(session, workspace.id)
+    return workspace
+
+
+async def expensive_workspace_for_request(
+    credentials: HTTPAuthorizationCredentials | None = Security(bearer),
+    session: AsyncSession = Depends(get_session),
+) -> Workspace:
+    workspace = await _resolve_workspace(credentials, session)
+    await enforce_expensive_limits(session, workspace.id)
     return workspace

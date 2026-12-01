@@ -3,6 +3,7 @@ from datetime import datetime
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    CheckConstraint,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -234,3 +235,20 @@ class KnowledgeChunk(Base):
     embedding_dimensions: Mapped[int] = mapped_column(Integer)
     search_vector: Mapped[object] = mapped_column(TSVECTOR)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class WorkspaceRateLimit(Base):
+    __tablename__ = "workspace_rate_limits"
+    __table_args__ = (
+        CheckConstraint(
+            "route_class IN ('general', 'expensive', 'alertmanager')",
+            name="ck_workspace_rate_limit_route_class",
+        ),
+        CheckConstraint("request_count >= 0", name="ck_workspace_rate_limit_request_count"),
+    )
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True
+    )
+    route_class: Mapped[str] = mapped_column(String(32), primary_key=True)
+    window_started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    request_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

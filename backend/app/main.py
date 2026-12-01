@@ -9,22 +9,30 @@ from uuid import UUID
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.cors import CORSMiddleware
 
-from app.auth import workspace_for_request
+from app.auth import expensive_workspace_for_request, workspace_for_request
 from app.chat_api import router as chat_router
 from app.config import get_settings
 from app.db import SessionLocal, get_session
 from app.knowledge.embeddings import configured_embedding
 from app.knowledge.ingestion import ingest_document
 from app.knowledge.retrieval import MAX_QUERY_CHARS, MAX_TOP_K, hybrid_search
-from app.models import Incident, Investigation, InvestigationEvent, KnowledgeSource, Workspace
+from app.middleware import RequestBodyLimit
+from app.models import (
+    Incident,
+    Investigation,
+    InvestigationEvent,
+    KnowledgeSource,
+    Workspace,
+)
 from app.providers.grafana import configured_grafana
 from app.providers.http import ProviderError
+from app.rate_limits import enforce_workspace_limits
 from app.schemas import (
     IncidentCreate,
     IncidentOut,
@@ -49,6 +57,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="IncidentLens", version="0.1.0", lifespan=lifespan)
+app.add_middleware(RequestBodyLimit)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://localhost:15173", "http://frontend:5173"],
@@ -199,7 +208,7 @@ async def grafana_dashboards(
 @app.post("/api/v1/knowledge/sources", response_model=KnowledgeSourceOut, status_code=201)
 async def ingest_knowledge_source(
     payload: KnowledgeIngest,
-    workspace: Workspace = Depends(workspace_for_request),
+    workspace: Workspace = Depends(expensive_workspace_for_request),
     session: AsyncSession = Depends(get_session),
 ) -> KnowledgeSource:
     try:
@@ -222,7 +231,7 @@ async def ingest_knowledge_source(
 async def search_knowledge(
     q: str = Query(min_length=1, max_length=MAX_QUERY_CHARS),
     top_k: int = Query(default=5, ge=1, le=MAX_TOP_K),
-    workspace: Workspace = Depends(workspace_for_request),
+    workspace: Workspace = Depends(expensive_workspace_for_request),
     session: AsyncSession = Depends(get_session),
 ) -> list[KnowledgeChunkOut]:
     try:
@@ -261,10 +270,23 @@ async def resolve_incident(
 )
 async def start_investigation(
     incident_id: UUID,
-    workspace: Workspace = Depends(workspace_for_request),
+    workspace: Workspace = Depends(expensive_workspace_for_request),
     session: AsyncSession = Depends(get_session),
 ) -> Investigation:
     await get_workspace_incident(session, workspace.id, incident_id)
+    await session.scalar(select(Workspace.id).where(Workspace.id == workspace.id).with_for_update())
+    active_count = await session.scalar(
+        select(func.count(Investigation.id)).where(
+            Investigation.workspace_id == workspace.id,
+            Investigation.status.in_(("queued", "running")),
+        )
+    )
+    if (active_count or 0) >= 8:
+        raise HTTPException(
+            status_code=429,
+            detail="workspace investigation capacity reached",
+            headers={"Retry-After": "5"},
+        )
     investigation = Investigation(workspace_id=workspace.id, incident_id=incident_id)
     session.add(investigation)
     await session.flush()
@@ -379,16 +401,41 @@ async def alertmanager_webhook(
         workspace = await session.scalar(select(Workspace).where(Workspace.slug == workspace_slug))
         if workspace is None:  # pragma: no cover - PostgreSQL insert/select invariant
             raise HTTPException(status_code=500, detail="workspace creation failed")
+    await enforce_workspace_limits(session, workspace.id, ("alertmanager",))
+
+    # Authenticated attempts consume quota before payload validation; validate the
+    # entire batch before applying any alerts so a rejected batch has no writes.
     alerts = payload.get("alerts", [])
     if not isinstance(alerts, list):
         raise HTTPException(status_code=422, detail="alerts must be a list")
-    results: list[dict[str, object]] = []
+    if len(alerts) > 100:
+        raise HTTPException(status_code=422, detail="at most 100 alerts are allowed")
+    validated_alerts: list[dict[str, object]] = []
     for raw_alert in alerts:
         if not isinstance(raw_alert, dict):
             raise HTTPException(status_code=422, detail="each alert must be an object")
         raw_labels = raw_alert.get("labels", {})
         if not isinstance(raw_labels, dict):
             raise HTTPException(status_code=422, detail="alert labels must be an object")
+        if len(raw_labels) > 64:
+            raise HTTPException(status_code=422, detail="at most 64 labels per alert are allowed")
+        label_bytes = 0
+        for key, value in raw_labels.items():
+            if not isinstance(key, str) or not isinstance(value, str):
+                raise HTTPException(
+                    status_code=422, detail="alert label keys and values must be strings"
+                )
+            key_bytes = len(key.encode("utf-8"))
+            value_bytes = len(value.encode("utf-8"))
+            if key_bytes > 128 or value_bytes > 512:
+                raise HTTPException(status_code=422, detail="alert label exceeds byte limit")
+            label_bytes += key_bytes + value_bytes
+        if label_bytes > 16_384:
+            raise HTTPException(status_code=422, detail="alert label bytes exceed per-alert limit")
+        validated_alerts.append(raw_alert)
+
+    results: list[dict[str, object]] = []
+    for raw_alert in validated_alerts:
         alert = dict(raw_alert)
         alert.setdefault("status", payload.get("status", "firing"))
         incident, deduplicated, resolved = await apply_alert(session, workspace.id, alert)
