@@ -3,13 +3,13 @@
 ## RESUME
 
 - Authoritative integration branch: `feat/phase2-planning`.
-- Latest accepted product SHA: `72667d18bb583e6a821c68c842b7bdf5f2c9a458` (production auth and prior accepted phases are ancestors; newer branch commits are documentation/state records). Current branch HEAD: `1fe4348fa8f438b6a1a5e964fcd27490293f0e39`.
-- Current candidate: `5c6d92fea837057dfdbd23fae9cb28bf4c1bf480` on `fix/p4-security-isolation-repair1`; it is based on `1fe4348fa8f438b6a1a5e964fcd27490293f0e39` and awaits independent exact-SHA testing/review. The rejected `b4a5c07` SHA is not an ancestor.
-- Current phase: Phase 4 security isolation.
-- Active task: `IL-P4-SEC-ISOLATION`, repair cycle 1 of 3; implementer `p4_isolation_repair1_implementer`.
-- Next executable action: integrate approved candidate `5c6d92fea837057dfdbd23fae9cb28bf4c1bf480` and run the post-integration full gate; then start the distinct chat cancellation race fix before downstream Phase 4 UI/security limits.
-- Open blockers: isolated test DB and E2E Docker subnet/port setup; no known product vulnerability yet. `IL-P4-SEC-LIMITS` follows isolation.
-- Remaining repair budgets: isolation 2/3 after current repair; security auth 1/3; isolation infrastructure recovery 3 attempts or 30 minutes. Other task counters remain in `state/tasks.json`.
+- Latest accepted product SHA: 91f70cdedad0c3934a8e74024dc561ae80a1291c; integration branch HEAD is 9d7ee8831f9cb71c812dc90384e9bb648b1c655d (documentation/state only since that product merge).
+- Current candidate: 76732da3598e4394edae0bf5abac0df7c5115f1a on fix/p3-chat-cancel-persistence-clean; clean reconstruction from d4d5de0, exact-SHA independent testing/review pending. Rejected cd381 and superseded 0565747 are not included.
+- Current phase: Phase 4 security and UI delivery, with a narrow Phase 3 chat cancellation defect fix in verification.
+- Active task: IL-P3-CHAT-CANCEL-RACE, repair cycle 1 candidate frozen; independent exact-SHA gates pending.
+- Next executable action: collect exact-SHA independent tester/reviewer results for 76732da; integrate only if both approve, then continue IL-P4-UI before security limits.
+- Open blockers: reviewer finding on final-transaction cancellation is addressed in candidate but unverified independently. IL-P4-UI and security limits remain pending.
+- Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation 2/3. Infrastructure recovery for chat task is 2/3 used, one attempt remains. Other counters are in state/tasks.json.
 - Evidence: `docs/engineering/evidence/IL-P4-SECURITY/`; rejected-candidate tester log at `/tmp/incidentlens-p4-isolation-tester-b4a5c07/.../run.log`; reviewer report in the preserved shared-checkout evidence directory noted in PROGRESS.md.
 - Baseline: no `docs/requirements/` directory exists in the recovered repository. The fixed inventory below maps the original mandatory and recommended rows in `docs/ROADMAP.md` and `docs/engineering/ROADMAP.md`; no scope has been promoted or downgraded.
 
