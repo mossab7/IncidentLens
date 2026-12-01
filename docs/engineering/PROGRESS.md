@@ -1195,3 +1195,14 @@ FAILURE CATEGORY: test-harness security exposure; tester infra setup incomplete
 ATTEMPTS: 1 of 3
 NEXT ACTION: Finish loopback repair and fixture validation, then clean transplant onto latest integration head and fresh exact-SHA full gates.
 LAST MEANINGFUL PROGRESS: 2026-11-30 23:58 UTC rejected tester report persisted.
+
+TASK: IL-P3-GRAFANA
+AGENT: grafana_repair_tester (COMPLETED); grafana_repair_reviewer (COMPLETED); grafana_harness_architect (COMPLETED); grafana_harness_implementer (IMPLEMENTING)
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: a43191ec243bbc77cb9de94e57f910987b17859e (preserved, not integrated)
+VERIFICATION: Focused Grafana tests 31 PASS; full unit 93 PASS; PostgreSQL integration 33 PASS; Ruff/format/mypy/frontend checks PASS; dedicated pinned Grafana Compose + Playwright 3/3 PASS. Full `timeout 1200 ./scripts/verify.sh` FAILED because generic Phase 1 Playwright run executed Grafana spec without Grafana service/config and received 503 (expected 200); other two specs passed. Exact command logs and full outputs persisted under `docs/engineering/evidence/IL-P3-GRAFANA/a43191ec243bbc77cb9de94e57f910987b17859e/`. Reviewer approved reviewed code but candidate is not integration-approved until complete gate passes.
+FAILURE CATEGORY: verification harness integration failure
+ATTEMPTS: 2 of 3 repair cycles (first fixed loopback exposure; second repairs generic/dedicated E2E selection)
+NEXT ACTION: Implement explicit Grafana E2E tag/filter so generic gate skips only this service-dependent spec and dedicated real-Grafana runner executes it; freeze new SHA; fresh exact-SHA tester/reviewer and complete verification.
+LAST MEANINGFUL PROGRESS: 2026-12-01 00:02 UTC dedicated Grafana E2E passed 3/3; full gate failure classified and narrow repair dispatched.
