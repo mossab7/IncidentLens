@@ -6,7 +6,7 @@
 - Latest accepted product SHA: e2561025287789aa9237af1334f121689dbce552 on `feat/phase2-planning` (history API integration; post-integration full gate passed).
 - Current candidates: none approved. UI `8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb` and security `32cb38babe795ad9b0c5469e2c402d2063f9dd8b` is rejected; clean recovery candidate `302b8de3d3728b83abd4aa60cbea7080302b1b83` awaits gates. UI repair after review rejection is in progress. History API candidate `d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7` is accepted at integration SHA `e2561025287789aa9237af1334f121689dbce552`.
 - Current phase: Phase 4 operational UI and remaining security hardening.
-- Active tasks: IL-P4-UI-INVESTIGATIONS and IL-P4-SEC-LIMITS targeted repairs after independent review findings.
+- Active tasks: IL-P4-UI-INVESTIGATIONS exact-SHA full testing/review; IL-P4-SEC-LIMITS awaiting full gate then fresh testing/review.
 - Next executable action: freeze each candidate and obtain independent exact-SHA testing and review; integrate only accepted candidates.
 - Open blockers: operational UI, security limits, demo, investigation evaluation, and release documentation remain incomplete.
 - Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation repair budget fully consumed (task complete); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.

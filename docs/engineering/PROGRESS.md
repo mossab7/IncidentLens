@@ -2087,3 +2087,25 @@ FAILURE CATEGORY: prior stale callback finding repaired; full gate pending
 ATTEMPTS: product repair 1/3; infra 1/3
 NEXT ACTION: Collect exact gate result, freeze new candidate, obtain fresh independent review and testing.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:01 UTC; repaired full gate started after 5/5 browser regression.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: implementer completed; independent exact-SHA tester and reviewer RUNNING
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING_REVIEWING (clean candidate after repair)
+CANDIDATE SHA: 364b22d05d1bae40573bf139dc3da727136663b6; base e2561025287789aa9237af1334f121689dbce552; clean tree 0b50b9450ed1b60577326fb33b2c93891c63aa69
+VERIFICATION: Exact clean candidate reconstructed from accepted base; rejected 8d6de44 ancestry excluded. Repaired tree's implementation gate exited 0 on identical tree at recovery artifact 2661bf2: 111 unit, 49 PostgreSQL integration, 5 actual Compose Playwright, frontend/Compose/workflow. Exact-SHA independent tester full gate is now running; reviewer is reviewing same SHA. Logs in candidate implementer/.
+FAILURE CATEGORY: prior stale callback review finding corrected
+ATTEMPTS: product repair 1/3; infra 1/3
+NEXT ACTION: Collect exact-SHA independent tester/reviewer; integrate only after approval and post-integration gate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:02 UTC; clean candidate frozen and independent acceptance dispatched.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: implementer completed quota-order repair; clean candidate reconstructed; independent full verification pending
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING_REVIEWING (clean candidate; full gate pending)
+CANDIDATE SHA: 2672c174833b8de9e221bc2c68552ebc632198a8; base e2561025287789aa9237af1334f121689dbce552; clean tree 50344241f1e46e07c678312d8dedb39c5ac47a66
+VERIFICATION: The repair authenticates/maps then charges Alertmanager quota before payload validation, retains validation-before-writes, and adds an HTTP test: invalid auth creates no counter; 60 valid over-limit attempts return 422/charge, 61st returns 429, counter saturates at 61, and incidents/receipts remain zero. Focused unit 2/2, PostgreSQL/migration 12/12, Ruff/format/mypy passed on identical tree at recovery artifact c0fdd874; no full gate ran after quota-order change. Clean candidate excludes rejected 302b ancestry; exact full gate and fresh independent review/test pending. Previous rejected candidates 32cb38b and 302b8de remain preserved, unmerged.
+FAILURE CATEGORY: prior missing coverage and quota bypass corrected
+ATTEMPTS: product repairs 2/3; infra 2/3
+NEXT ACTION: After UI exact-SHA full gate releases resources, run full verify on 2672; then fresh independent tester/reviewer and integrate only on approval.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:02 UTC; clean candidate with quota-order fix reconstructed from accepted base.

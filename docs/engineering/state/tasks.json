@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:02:00Z",
+  "updated_at": "2026-12-01T19:03:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1138,17 +1138,17 @@
       "id": "IL-P4-SEC-LIMITS",
       "title": "Bounded request admission and shared per-workspace limits",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING_REVIEWING",
       "dependencies": [
         "IL-P4-SEC-ISOLATION"
       ],
       "parent": "IL-P4-SECURITY",
       "base_commit": "e2561025287789aa9237af1334f121689dbce552",
-      "candidate_commit": "302b8de3d3728b83abd4aa60cbea7080302b1b83",
+      "candidate_commit": "2672c174833b8de9e221bc2c68552ebc632198a8",
       "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "p4_security_limits_implementer",
+      "assigned_agent": "supervisor coordinating clean candidate acceptance",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "ASGI request-body cap rejects over 1 MiB before JSON parsing, including chunked bodies.",
@@ -1175,14 +1175,15 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "On clean accepted-base branch, resolve token-mapped workspace and charge alertmanager quota immediately after auth, before payload validation; keep validation before writes. Add HTTP regression: valid auth + rejected overlimit payload consumes quota but creates no incidents/receipts; invalid auth creates no counters.",
+      "next_action": "Run full verify on this clean candidate after UI exact-SHA full test completes, then dispatch fresh exact-SHA tester and reviewer.",
       "verification": {
-        "status": "CHANGES_REQUIRED",
-        "candidate_sha": "302b8de3d3728b83abd4aa60cbea7080302b1b83",
-        "tree_matches": "ccdf1b3b28989a65d4543598cc8b4f5aafc697d0 (tree d3f4a2c9d722310906f8332f287c56e36b2ec82e); cleanly reconstructed from accepted base, no rejected candidate in ancestry",
-        "implementer": "Focused unit 2/2, PostgreSQL/migration 11/11, Ruff/format/mypy pass on identical tree; full gate after correction was interrupted before completion, so full gate on clean candidate pending.",
-        "tester": "Not dispatched for 302b; reviewer rejected before tester stage.",
-        "reviewer": "CHANGES_REQUIRED P1: authenticated over-limit Alertmanager requests bypass 60/min quota because validation precedes quota charging; preserve validation-before-writes; add quota-consumption/no-write test. See reviewer/REVIEW.md."
+        "status": "PENDING_FULL_AND_INDEPENDENT_GATES",
+        "candidate_sha": "2672c174833b8de9e221bc2c68552ebc632198a8",
+        "tree_sha": "50344241f1e46e07c678312d8dedb39c5ac47a66",
+        "implementer": "Focused unit 2/2, real PostgreSQL/migration 12/12, Ruff/format/mypy passed on identical tree at recovery artifact c0fdd874; full gate after quota-order change did not run. Exact clean SHA full gate pending.",
+        "tester": "PENDING until implementer full gate; earlier tester FAIL only applies to rejected 32cb38b.",
+        "reviewer": "PENDING fresh review for quota-order correction; prior clean candidate 302b rejected on this issue.",
+        "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/"
       },
       "infrastructure_recovery_count": 2,
       "candidate_history": [
@@ -1207,6 +1208,16 @@
           "status": "REJECTED: reviewer found quota bypass for valid authenticated over-limit Alertmanager payloads; preserve unmerged",
           "base": "e2561025287789aa9237af1334f121689dbce552",
           "repair_cycle": 2
+        },
+        {
+          "sha": "c0fdd874e63b05843323dc737936323b613462b9",
+          "status": "RECOVERY ARTIFACT ONLY; parent 302b8de is rejected; same tree reconstructed cleanly at 2672c17",
+          "base": "302b8de3d3728b83abd4aa60cbea7080302b1b83"
+        },
+        {
+          "sha": "2672c174833b8de9e221bc2c68552ebc632198a8",
+          "status": "CANDIDATE; clean tree from accepted base, no rejected ancestry; full gate and fresh independent acceptance pending",
+          "base": "e2561025287789aa9237af1334f121689dbce552"
         }
       ],
       "failure_history": [
@@ -1453,14 +1464,14 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING_REVIEWING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API"
       ],
       "parent": "IL-P4-UI",
       "base_commit": "e2561025287789aa9237af1334f121689dbce552",
-      "candidate_commit": "8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb",
+      "candidate_commit": "364b22d05d1bae40573bf139dc3da727136663b6",
       "repair_count": 1,
       "repair_budget": 3,
       "blockers": [],
@@ -1500,15 +1511,16 @@
           "summary": "Targeted repair in progress: selection generations across detail/history/investigation/chat/citations and abort old streams; deterministic Playwright test delays genuine backend detail/chat responses while switching selection, then asserts no stale content."
         }
       ],
-      "next_action": "Collect full-gate exit; then commit new candidate SHA; obtain fresh independent review/test.",
-      "assigned_agent": "p4_ui_investigations_implementer",
+      "next_action": "Collect independent exact-SHA review and full-gate tester; integrate only after both approve and post-integration gate passes.",
+      "assigned_agent": "supervisor coordinating clean candidate acceptance",
       "verification": {
-        "status": "REPAIRING",
-        "candidate_sha": "8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb (rejected; repair candidate pending)",
-        "implementer": "Repair-cycle frontend lint/typecheck/build and actual Compose E2E 5/5 passed. Full `timeout 1200 ./scripts/verify.sh` running on repaired tree with project incidentlens-p4-investigations-r1, DB 55465 and scoped network/ports; PostgreSQL integration suite is in progress. Log `/tmp/incidentlens-p4-ui-investigations-repair1-full-verify.log`; no result yet.",
-        "tester": "Not run on rejected SHA; fresh exact-SHA testing required after repair.",
-        "reviewer": "CHANGES_REQUIRED P1; previous report committed at reviewer/REVIEW.md",
-        "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb/"
+        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "candidate_sha": "364b22d05d1bae40573bf139dc3da727136663b6",
+        "tree_sha": "0b50b9450ed1b60577326fb33b2c93891c63aa69",
+        "implementer": "Full gate exit 0 on identical tree at recovery artifact 2661bf2; 111 unit, 49 PostgreSQL integration, 5 real Compose Playwright, frontend/static/Compose/workflow. Exact clean-SHA gate remains pending. Evidence in implementer/.",
+        "tester": "RUNNING: ui_clean_tester; exact-SHA full gate",
+        "reviewer": "RUNNING: ui_clean_reviewer; exact-SHA read-only review",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/364b22d05d1bae40573bf139dc3da727136663b6/"
       },
       "candidate_history": [
         {
@@ -1516,6 +1528,16 @@
           "status": "REJECTED: independent reviewer CHANGES_REQUIRED; preserve unmerged",
           "base": "e2561025287789aa9237af1334f121689dbce552",
           "repair_cycle": 1
+        },
+        {
+          "sha": "2661bf2da474ec2dfe1a96a3cc21ff8bfa39ae63",
+          "status": "RECOVERY ARTIFACT ONLY; parent 8d6de44 is rejected; same tree reconstructed cleanly at 364b22d",
+          "base": "8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb"
+        },
+        {
+          "sha": "364b22d05d1bae40573bf139dc3da727136663b6",
+          "status": "CANDIDATE; clean tree from accepted base, no rejected ancestry; independent acceptance pending",
+          "base": "e2561025287789aa9237af1334f121689dbce552"
         }
       ]
     }

@@ -1,0 +1,637 @@
+65 files already formatted
+All checks passed!
+Success: no issues found in 33 source files
+........................................................................ [ 64%]
+.......................................                                  [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-107' coro=<test_real_read_timeout_is_enforced.<locals>.handle() done, defined at /tmp/incidentlens-p4-ui-investigations/tests/test_providers.py:223> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+111 passed in 3.99s
+INCIDENTLENS_DB_PORT=55465 docker compose up -d db
+ Volume incidentlens-p4-investigations-r1_postgres_data Creating
+ Volume incidentlens-p4-investigations-r1_postgres_data Creating
+ Volume incidentlens-p4-investigations-r1_postgres_data Created
+ Volume incidentlens-p4-investigations-r1_postgres_data Created
+ Container incidentlens-p4-investigations-r1-db-1 Creating
+ Container incidentlens-p4-investigations-r1-db-1 Created
+ Container incidentlens-p4-investigations-r1-db-1 Starting
+ Container incidentlens-p4-investigations-r1-db-1 Started
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Image incidentlens-p4-investigations-r1-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 576B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.5s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 606.69kB 0.0s done
+#6 DONE 0.0s
+
+#7 [4/7] COPY pyproject.toml uv.lock* ./
+#7 CACHED
+
+#8 [5/7] RUN uv sync --no-dev --no-install-project
+#8 CACHED
+
+#9 [2/7] WORKDIR /app
+#9 CACHED
+
+#10 [6/7] COPY backend ./backend
+#10 CACHED
+
+#11 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#11 CACHED
+
+#12 [7/7] WORKDIR /app/backend
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 writing image sha256:abe85f996cb217d9df3038a2e7a0bfee526a9c1351bb383c13967d5ffcb6bcd5 done
+#13 naming to docker.io/library/incidentlens-p4-investigations-r1-api done
+#13 DONE 0.0s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image incidentlens-p4-investigations-r1-api Built
+ Container incidentlens-p4-investigations-r1-api-run-2a6dc01ad42f Creating
+ Container incidentlens-p4-investigations-r1-api-run-2a6dc01ad42f Created
+TEST_DATABASE_URL=postgresql+asyncpg://<redacted>@localhost:55465/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+.................................................                        [100%]
+49 passed in 41.26s
+ Image incidentlens-p4-investigations-r1-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.07kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 118.88kB 0.0s done
+#6 DONE 0.0s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:7ab40717f4fd30e374f4d4b23ebff30e8279ab152035e1c9a1e609900fcb60b0 done
+#12 naming to docker.io/library/incidentlens-p4-investigations-r1-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p4-investigations-r1-frontend Built
+ Container incidentlens-p4-investigations-r1-frontend-run-c43ff4ad52fd Creating
+ Container incidentlens-p4-investigations-r1-frontend-run-c43ff4ad52fd Created
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+   ╭───────────────────────────────────────────────────────────────────╮
+   │                                                                   │
+   │                Update available! 9.15.4 → 12.25.1.                │
+   │   Changelog: https://github.com/pnpm/pnpm/releases/tag/v12.25.1   │
+   │         Run "corepack install -g pnpm@12.25.1" to update.         │
+   │                                                                   │
+   ╰───────────────────────────────────────────────────────────────────╯
+
+
+Done in 1.2s
+ Image incidentlens-p4-investigations-r1-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.07kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 911B 0.0s done
+#6 DONE 0.0s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:7ab40717f4fd30e374f4d4b23ebff30e8279ab152035e1c9a1e609900fcb60b0 done
+#12 naming to docker.io/library/incidentlens-p4-investigations-r1-frontend
+#12 naming to docker.io/library/incidentlens-p4-investigations-r1-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p4-investigations-r1-frontend Built
+ Container incidentlens-p4-investigations-r1-frontend-run-bfe9987d38ba Creating
+ Container incidentlens-p4-investigations-r1-frontend-run-bfe9987d38ba Created
+
+> incidentlens-frontend@0.1.0 lint /app
+> eslint src --max-warnings=0
+
+ Image incidentlens-p4-investigations-r1-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.07kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 911B 0.0s done
+#6 DONE 0.0s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:7ab40717f4fd30e374f4d4b23ebff30e8279ab152035e1c9a1e609900fcb60b0 done
+#12 naming to docker.io/library/incidentlens-p4-investigations-r1-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p4-investigations-r1-frontend Built
+ Container incidentlens-p4-investigations-r1-frontend-run-7ea45d258cf7 Creating
+ Container incidentlens-p4-investigations-r1-frontend-run-7ea45d258cf7 Created
+
+> incidentlens-frontend@0.1.0 test /app
+> tsc -b --pretty false
+
+ Image incidentlens-p4-investigations-r1-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.07kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 911B 0.0s done
+#6 DONE 0.0s
+
+#7 [5/6] RUN pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:7ab40717f4fd30e374f4d4b23ebff30e8279ab152035e1c9a1e609900fcb60b0 done
+#12 naming to docker.io/library/incidentlens-p4-investigations-r1-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p4-investigations-r1-frontend Built
+ Container incidentlens-p4-investigations-r1-frontend-run-af93efad6e40 Creating
+ Container incidentlens-p4-investigations-r1-frontend-run-af93efad6e40 Created
+
+> incidentlens-frontend@0.1.0 build /app
+> tsc -b && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.16 kB │ gzip:  0.14 kB
+dist/assets/index-fle4mths.css    5.66 kB │ gzip:  1.76 kB
+dist/assets/index-DG0oak6o.js   243.00 kB │ gzip: 74.40 kB
+
+✓ built in 302ms
+ Image incidentlens-p4-investigations-r1-api Building
+ Image incidentlens-p4-investigations-r1-worker Building
+ Image incidentlens-p4-investigations-r1-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.59kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [worker internal] load build definition from Dockerfile
+#3 transferring dockerfile: 358B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#4 DONE 0.0s
+
+#5 [frontend internal] load .dockerignore
+#5 transferring context: 232B done
+#5 DONE 0.0s
+
+#6 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#6 DONE 0.0s
+
+#7 [frontend internal] load build context
+#7 transferring context: 911B 0.0s done
+#7 DONE 0.0s
+
+#8 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#8 CACHED
+
+#9 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [frontend 2/6] WORKDIR /app
+#10 CACHED
+
+#11 [frontend 3/6] RUN corepack enable
+#11 CACHED
+
+#12 [frontend 6/6] COPY frontend ./
+#12 CACHED
+
+#13 [frontend] exporting to image
+#13 exporting layers done
+#13 writing image sha256:7ab40717f4fd30e374f4d4b23ebff30e8279ab152035e1c9a1e609900fcb60b0 done
+#13 naming to docker.io/library/incidentlens-p4-investigations-r1-frontend done
+#13 DONE 0.0s
+
+#14 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#14 ...
+
+#15 [frontend] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#14 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#14 DONE 1.0s
+
+#5 [api internal] load .dockerignore
+#5 CACHED
+
+#16 [api 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#16 DONE 0.0s
+
+#17 [worker internal] load build context
+#17 transferring context: 606.69kB 0.1s done
+#17 transferring context: 606.69kB 0.1s done
+#17 DONE 0.1s
+
+#18 [api 2/7] WORKDIR /app
+#18 CACHED
+
+#19 [api 4/7] COPY pyproject.toml uv.lock* ./
+#19 CACHED
+
+#20 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#20 CACHED
+
+#21 [api 6/7] COPY backend ./backend
+#21 CACHED
+
+#22 [api 5/7] RUN uv sync --no-dev --no-install-project
+#22 CACHED
+
+#23 [api 7/7] WORKDIR /app/backend
+#23 CACHED
+
+#24 [worker] exporting to image
+#24 exporting layers done
+#24 writing image sha256:1a8bacb4b5ff1cc7882a1437fca2a5cdcd25d70a1e4a6af623f6ebf50851eb83 done
+#24 naming to docker.io/library/incidentlens-p4-investigations-r1-worker done
+#24 DONE 0.0s
+
+#25 [api] exporting to image
+#25 exporting layers done
+#25 writing image sha256:abe85f996cb217d9df3038a2e7a0bfee526a9c1351bb383c13967d5ffcb6bcd5 done
+#25 naming to docker.io/library/incidentlens-p4-investigations-r1-api done
+#25 DONE 0.0s
+
+#26 [api] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [worker] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image incidentlens-p4-investigations-r1-api Built
+ Image incidentlens-p4-investigations-r1-worker Built
+ Image incidentlens-p4-investigations-r1-frontend Built
+ Image incidentlens-e2e-e2e Building
+ Image incidentlens-e2e-api Building
+ Image incidentlens-e2e-worker Building
+ Image incidentlens-e2e-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.95kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B 0.0s done
+#2 DONE 0.0s
+
+#3 [e2e internal] load build definition from e2e.Dockerfile
+#3 transferring dockerfile: 480B 0.0s done
+#3 DONE 0.0s
+
+#4 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#4 DONE 0.0s
+
+#5 [api internal] load build definition from Dockerfile
+#5 transferring dockerfile: 358B 0.0s done
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B 0.0s done
+#6 DONE 0.0s
+
+#7 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#7 DONE 0.0s
+
+#8 [frontend internal] load build context
+#8 transferring context: 118.88kB 0.0s done
+#8 DONE 0.1s
+
+#9 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#9 ...
+
+#10 [frontend 3/6] RUN corepack enable
+#10 CACHED
+
+#11 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#11 CACHED
+
+#12 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#12 CACHED
+
+#13 [frontend 2/6] WORKDIR /app
+#13 CACHED
+
+#6 [e2e internal] load .dockerignore
+#6 transferring context: 232B 0.0s done
+#6 DONE 0.0s
+
+#14 [frontend 6/6] COPY frontend ./
+#14 CACHED
+
+#9 [api internal] load metadata for docker.io/library/python:3.11-slim
+#9 DONE 0.3s
+
+#15 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#15 DONE 0.3s
+
+#16 [frontend] exporting to image
+#16 exporting layers done
+#16 writing image sha256:fc714961c47d8d6f18449ddb4ca3474c97c34a7f3c70adbc2197412414c4c2a0 done
+#16 naming to docker.io/library/incidentlens-e2e-frontend done
+#16 DONE 0.0s
+
+#17 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#17 DONE 0.0s
+
+#18 [worker internal] load build context
+#18 transferring context: 606.69kB 0.1s done
+#18 DONE 0.1s
+
+#19 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#19 DONE 0.0s
+
+#20 [api 4/7] COPY pyproject.toml uv.lock* ./
+#20 CACHED
+
+#21 [api 6/7] COPY backend ./backend
+#21 CACHED
+
+#22 [api 2/7] WORKDIR /app
+#22 CACHED
+
+#23 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#23 CACHED
+
+#24 [api 5/7] RUN uv sync --no-dev --no-install-project
+#24 CACHED
+
+#25 [api 7/7] WORKDIR /app/backend
+#25 CACHED
+
+#26 [e2e internal] load build context
+#26 transferring context: 118.88kB 0.0s done
+#26 DONE 0.1s
+
+#27 [e2e 2/5] WORKDIR /app/frontend
+#27 CACHED
+
+#28 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#28 CACHED
+
+#29 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#29 CACHED
+
+#30 [e2e 5/5] COPY frontend ./
+#30 CACHED
+
+#31 [frontend] resolving provenance for metadata file
+#31 DONE 0.0s
+
+#32 [e2e] exporting to image
+#32 exporting layers done
+#32 writing image sha256:d9e7212c3e722562b41b5da2e285e1b61b749cb186a5cd3a9de35267f9ead8bf done
+#32 naming to docker.io/library/incidentlens-e2e-e2e done
+#32 DONE 0.0s
+
+#33 [worker] exporting to image
+#33 exporting layers done
+#33 writing image sha256:f480193f67195a80dbba858c963d6c34293e37c7858e818f1ea500487872679e done
+#33 naming to docker.io/library/incidentlens-e2e-worker done
+#33 DONE 0.0s
+
+#34 [api] exporting to image
+#34 exporting layers done
+#34 writing image sha256:27d0415672cedac8b150b49f6a783cc5e06963be2fcf5ba9fd3df7b7e0e97d80 done
+#34 naming to docker.io/library/incidentlens-e2e-api done
+#34 DONE 0.0s
+
+#35 [worker] resolving provenance for metadata file
+#35 DONE 0.0s
+
+#36 [e2e] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [api] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image incidentlens-e2e-frontend Built
+ Image incidentlens-e2e-worker Built
+ Image incidentlens-e2e-e2e Built
+ Image incidentlens-e2e-api Built
+ Volume incidentlens-e2e_postgres_data Creating
+ Volume incidentlens-e2e_postgres_data Creating
+ Volume incidentlens-e2e_postgres_data Created
+ Volume incidentlens-e2e_postgres_data Created
+ Container incidentlens-e2e-db-1 Creating
+ Container incidentlens-e2e-db-1 Created
+ Container incidentlens-e2e-api-1 Creating
+ Container incidentlens-e2e-worker-1 Creating
+ Container incidentlens-e2e-worker-1 Created
+ Container incidentlens-e2e-api-1 Created
+ Container incidentlens-e2e-frontend-1 Creating
+ Container incidentlens-e2e-frontend-1 Created
+ Container incidentlens-e2e-e2e-1 Creating
+ Container incidentlens-e2e-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-e2e-db-1 Starting
+ Container incidentlens-e2e-db-1 Started
+ Container incidentlens-e2e-db-1 Waiting
+ Container incidentlens-e2e-db-1 Waiting
+ Container incidentlens-e2e-db-1 Healthy
+ Container incidentlens-e2e-api-1 Starting
+ Container incidentlens-e2e-db-1 Healthy
+ Container incidentlens-e2e-worker-1 Starting
+ Container incidentlens-e2e-api-1 Started
+ Container incidentlens-e2e-frontend-1 Starting
+ Container incidentlens-e2e-worker-1 Started
+ Container incidentlens-e2e-frontend-1 Started
+ Container incidentlens-e2e-e2e-1 Starting
+ Container incidentlens-e2e-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 2 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test "--grep-invert" "@grafana"
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 5 tests using 1 worker
+e2e-1  |
+e2e-1  | [1A[2K[1/5] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K[2/5] e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1  | [1A[2K[3/5] e2e/investigations.spec.ts:3:1 › shows persisted investigation findings and replays missed SSE events after reconnect
+e2e-1  | [1A[2K[4/5] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K[5/5] e2e/selection-races.spec.ts:3:1 › late detail, chat, citation, and event work cannot replace the selected investigation
+e2e-1  | [1A[2K  5 passed (27.0s)
+
+[Ke2e-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-e2e-e2e-1 Stopping
+ Container incidentlens-e2e-e2e-1 Stopped
+ Container incidentlens-e2e-e2e-1 Stopping
+ Container incidentlens-e2e-e2e-1 Stopped
+ Container incidentlens-e2e-e2e-1 Removing
+ Container incidentlens-e2e-e2e-1 Removed
+ Container incidentlens-e2e-worker-1 Stopping
+ Container incidentlens-e2e-frontend-1 Stopping
+ Container incidentlens-e2e-frontend-1 Stopped
+ Container incidentlens-e2e-frontend-1 Removing
+ Container incidentlens-e2e-frontend-1 Removed
+ Container incidentlens-e2e-api-1 Stopping
+ Container incidentlens-e2e-worker-1 Stopped
+ Container incidentlens-e2e-worker-1 Removing
+ Container incidentlens-e2e-worker-1 Removed
+ Container incidentlens-e2e-api-1 Stopped
+ Container incidentlens-e2e-api-1 Removing
+ Container incidentlens-e2e-api-1 Removed
+ Container incidentlens-e2e-db-1 Stopping
+ Container incidentlens-e2e-db-1 Stopped
+ Container incidentlens-e2e-db-1 Removing
+ Container incidentlens-e2e-db-1 Removed
+ Volume incidentlens-e2e_postgres_data Removing
+ Volume incidentlens-e2e_postgres_data Removed
+agent workflow documents: valid
