@@ -5,6 +5,8 @@
 **Branch SHA at snapshot:** 9ae981f236b569a139974c84573125faee42916d
 **Status:** Incomplete; not production ready.
 
+**State note:** The RESUME block in PRODUCT_STATUS.md is stale. Current branch, candidate, task, and verification status are taken from tasks.json and RESUME_CHECKPOINT.md; the requirement matrix provides the completion denominator.
+
 ## What is in place
 
 The accepted product includes the Phase 1 incident and alert workflow, workspace authorization and isolation, observability providers, PostgreSQL/pgvector knowledge retrieval, bounded AI investigation tools with evidence-backed findings, persisted investigation/chat functionality, Grafana integration, and security hardening. Retrieval and investigation-quality evaluations are integrated.
