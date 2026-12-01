@@ -1477,17 +1477,20 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "DIAGNOSING",
+      "state": "BLOCKED",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
-        "IL-P4-UI-HISTORY-API"
+        "IL-P4-UI-HISTORY-API",
+        "IL-INFRA-DB-READINESS"
       ],
       "parent": "IL-P4-UI",
       "base_commit": "e2561025287789aa9237af1334f121689dbce552",
       "candidate_commit": "80b44787330ade293236fbc28739b7cef6f5b8a9",
       "repair_count": 2,
       "repair_budget": 3,
-      "blockers": [],
+      "blockers": [
+        "Compose readiness fix is independently approved but not yet integrated; candidate 80b44787330ade293236fbc28739b7cef6f5b8a9 full-gate result was invalidated by shared-network test isolation and must be reconstructed and retested on the corrected integration base."
+      ],
       "acceptance_criteria": [
         "Render persisted incident investigation history from the workspace-scoped history API, with pagination, status, and creation/completion times.",
         "Open an investigation using real backend GET and show structured finding, supporting evidence, provenance, citations, recommendations, unknowns/uncertainty, and explicit insufficient-evidence state.",
@@ -1537,14 +1540,14 @@
           "summary": "Candidate not accepted. Failure is not attributed to UI code; Compose API/worker became ready while fresh PostgreSQL was still in Docker image initialization. Diagnose healthcheck readiness before retest. Infrastructure recovery counter remains within 3-attempt limit; product repair counter unchanged at 2/3."
         }
       ],
-      "next_action": "After Compose readiness recovery is independently accepted and integrated, reconstruct the UI candidate from the corrected accepted base, then obtain fresh exact-SHA tester and reviewer acceptance.",
-      "assigned_agent": "supervisor (Compose readiness diagnosis)",
+      "next_action": "After Compose readiness candidate integration and post-integration gate, reconstruct UI changes from corrected accepted base; then obtain fresh exact-SHA full tester and reviewer acceptance.",
+      "assigned_agent": null,
       "verification": {
-        "status": "TESTER_FAIL_REVIEW_APPROVED",
+        "status": "UNACCEPTED_CANDIDATE_REQUIRES_RETEST_ON_CORRECTED_BASE",
         "candidate_sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
         "tree_sha": "53940846c82ded76def6d936e20a1d1ff968fcaf",
         "implementer": "Candidate reconstructed from accepted base e2561025287789aa9237af1334f121689dbce552; tree exactly matches tested repair tree. Implementer reports focused checks and full verify exit 0 (111 unit, 49 PostgreSQL, 6 Playwright), pending independent re-execution.",
-        "tester": "FAIL exact candidate 80b44787330ade293236fbc28739b7cef6f5b8a9; `timeout 1200 ./scripts/verify.sh` exit 1; 111 unit/49 PostgreSQL passed; all 6 Compose Playwright failed due missing schema on fresh DB. Full report/log in tester evidence directory.",
+        "tester": "Previous run failed with missing schema when fresh Postgres initialization readiness and shared external network isolation were both not correctly scoped; do not treat as product rejection. Rerun required after Compose integration, using separate base/E2E networks.",
         "reviewer": "APPROVED exact candidate 80b44787330ade293236fbc28739b7cef6f5b8a9; no findings; docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/"
       },
@@ -1590,7 +1593,7 @@
       "id": "IL-INFRA-DB-READINESS",
       "title": "Fresh Compose PostgreSQL TCP readiness",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "APPROVED",
       "dependencies": [
         "IL-INFRA-SETUP"
       ],
@@ -1627,13 +1630,13 @@
           "recovery": "Fresh independent rerun dispatched with distinct per-project external networks and verified effective Compose configurations; no product retry consumed."
         }
       ],
-      "next_action": "Collect R2 full gate with separate base/E2E networks. If PASS, integrate the readiness fix and run the post-integration full gate.",
-      "assigned_agent": "independent tester R2 running; reviewer approved",
+      "next_action": "Integrate exact approved candidate 421274eeab05878f0c8064612420cbf73eb3810b onto the current integration branch, then run the full post-integration gate with distinct base/E2E networks.",
+      "assigned_agent": null,
       "verification": {
-        "status": "RETESTING_AFTER_INFRA_ISOLATION_FIX",
+        "status": "VERIFIED_UNINTEGRATED",
         "candidate_sha": "421274eeab05878f0c8064612420cbf73eb3810b",
         "implementer": "Fresh isolated Compose browser run exited 0, 3/3 tests, on candidate SHA; no missing-schema errors. Evidence docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/implementer/.",
-        "tester": "R1 FAIL exit 1 due shared external Compose network with duplicate db aliases; R2 fresh exact-SHA full gate running with separate networks.",
+        "tester": "R2 PASS exact SHA 421274eeab05878f0c8064612420cbf73eb3810b: timeout 1200 ./scripts/verify.sh exit 0 at 2026-12-01T19:59:23Z; 113 unit, 59 PostgreSQL, 3 actual Compose Playwright, frontend/static/Compose/workflow gates pass. Distinct per-project networks verified. Evidence docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/tester-r2/. R1 failure retained as invalid shared-network infrastructure setup.",
         "reviewer": "APPROVED exact candidate 421274eeab05878f0c8064612420cbf73eb3810b; loopback TCP readiness prevents temporary socket-only init server from satisfying health; report docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/"
       },
@@ -1642,6 +1645,12 @@
           "sha": "421274eeab05878f0c8064612420cbf73eb3810b",
           "base": "d55f89e7431b34c3ae69eb31596c53032e0e504e",
           "status": "CANDIDATE; independent full gate and review running"
+        },
+        {
+          "sha": "421274eeab05878f0c8064612420cbf73eb3810b",
+          "base": "d55f89e7431b34c3ae69eb31596c53032e0e504e",
+          "status": "APPROVED exact SHA: tester R2 PASS and reviewer APPROVED; R1 network-collision failure preserved as infrastructure evidence",
+          "reviewer_sha": "772f272435a3635c4e536b70fa5ff8ad8f07bf6c"
         }
       ],
       "infrastructure_recovery_count": 2,

@@ -2329,3 +2329,58 @@ FAILURE CATEGORY: infrastructure / shared-network alias collision; no product re
 ATTEMPTS: this infra recovery path 2/3; UI product repairs remain 2/3
 NEXT ACTION: Collect R2 independent result. On PASS integrate the Compose fix and verify the integration candidate with distinct networks; then reconstruct/retest the UI candidate from the corrected accepted base.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:52 UTC; network collision classified and fresh isolated retest dispatched.
+
+TASK: IL-INFRA-DB-READINESS
+AGENT: supervisor implementation; independent tester R2 PASS; independent reviewer APPROVED
+PREVIOUS STATE: TESTING
+NEW STATE: APPROVED (verified, pending integration)
+CANDIDATE SHA: 421274eeab05878f0c8064612420cbf73eb3810b (base d55f89e7431b34c3ae69eb31596c53032e0e504e)
+VERIFICATION: R2 independent exact-SHA command timeout 1200 ./scripts/verify.sh exited 0 (2026-12-01T19:57:16Z–19:59:23Z): 113 unit, 59 PostgreSQL integration, 3 real Compose Playwright, frontend/static/Compose/workflow checks passed. Base and E2E services used different external networks and subnets, confirmed in effective config; no absent-schema, workspace FK, or replay errors. Tester evidence docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/tester-r2/. Reviewer APPROVED with no blocking findings at exact candidate; report in reviewer/.
+FAILURE CATEGORY: R1 verification infrastructure misconfiguration corrected by per-project network isolation; candidate itself unchanged
+ATTEMPTS: infra recovery 2/3; product repair count unchanged
+NEXT ACTION: Integrate approved Compose candidate on current integration branch, run the full post-integration gate using separate networks, then reconstruct and retest the blocked UI candidate on that corrected base.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:59 UTC; independent full gate and review both approved.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: supervisor
+PREVIOUS STATE: DIAGNOSING
+NEW STATE: BLOCKED_PENDING_COMPOSE_INTEGRATION
+CANDIDATE SHA: 80b44787330ade293236fbc28739b7cef6f5b8a9 (preserved unmerged; reviewer approved but tester result invalidated by infrastructure)
+VERIFICATION: Do not accept or reject product code from the shared-network run. Fresh independent tests must run after the Compose fix is integrated, with separate base/E2E networks.
+FAILURE CATEGORY: dependency on approved but not yet integrated Compose readiness fix
+ATTEMPTS: product repair 2/3; infra 1/3
+NEXT ACTION: Integrate IL-INFRA-DB-READINESS and run its post-integration gate; then reconstruct UI candidate from corrected accepted base and obtain fresh independent tester/reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 20:00 UTC; dependency and next action recorded for suspension.
+
+TASK: IL-INFRA-DB-READINESS
+AGENT: supervisor checkpoint; no active agent execution
+PREVIOUS STATE: APPROVED
+NEW STATE: APPROVED / VERIFIED_UNINTEGRATED
+CANDIDATE SHA: 421274eeab05878f0c8064612420cbf73eb3810b
+VERIFICATION: Independent reviewer APPROVED and fresh independent tester R2 PASS on exact SHA; full timeout 1200 ./scripts/verify.sh exit 0 at 2026-12-01T19:59:23Z (113 unit, 59 PostgreSQL integration, 3 real Compose Playwright, frontend/static/Compose/workflow gates). Evidence under docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/. R1's shared-network isolation failure is preserved and classified as infrastructure; it is not counted as a product failure.
+FAILURE CATEGORY: none remaining for candidate; integration pending
+ATTEMPTS: infra recovery 2/3; no product repair attempts consumed
+NEXT ACTION: Integrate candidate on feat/phase2-planning and run the post-integration full gate with separate base/E2E networks.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:59 UTC; independent full verification and review passed.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: supervisor checkpoint; no active agent execution
+PREVIOUS STATE: DIAGNOSING
+NEW STATE: BLOCKED_PENDING_COMPOSE_INTEGRATION
+CANDIDATE SHA: 80b44787330ade293236fbc28739b7cef6f5b8a9 preserved, unmerged
+VERIFICATION: Reviewer approved the prior UI candidate. Tester evidence from the shared-network run is not an acceptance result; fresh verification is required on a reconstructed candidate after the Compose readiness fix is integrated.
+FAILURE CATEGORY: dependency on approved but unintegrated Compose readiness candidate
+ATTEMPTS: product repair 2/3; infrastructure recovery 1/3
+NEXT ACTION: Integrate and post-verify 421274e, then reconstruct and independently verify the UI candidate from the corrected base.
+LAST MEANINGFUL PROGRESS: 2026-12-01 20:00 UTC; suspension dependency recorded.
+
+TASK: MISSION SUSPENSION CHECKPOINT
+AGENT: supervisor
+PREVIOUS STATE: active product delivery
+NEW STATE: suspended at user request; project incomplete
+CANDIDATE SHA: approved Compose candidate 421274eeab05878f0c8064612420cbf73eb3810b remains unintegrated
+VERIFICATION: Canonical task registry and evidence reconciled; no active agents or owned test subprocesses remain. Checkpoint: docs/engineering/RESUME_CHECKPOINT.md.
+FAILURE CATEGORY: none
+ATTEMPTS: budgets preserved
+NEXT ACTION: Resume at the exact integration order in RESUME_CHECKPOINT.md.
+LAST MEANINGFUL PROGRESS: 2026-12-01 20:02 UTC; checkpoint prepared for suspension.
