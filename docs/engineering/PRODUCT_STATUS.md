@@ -6,10 +6,10 @@
 - Latest accepted product SHA: 454fee76642aa4e90fbd8eeb455344c3fe03ef6b on `feat/phase2-planning`; later progress commits are documentation/state only.
 - Current candidate: none. Latest integrated product change is the accepted chat cancellation fix `fe0af1c` at integration SHA `454fee7`.
 - Current phase: Phase 4 operational UI and remaining security hardening.
-- Active task: IL-P4-UI, architect planning on base `454fee7`.
-- Next executable action: define phased UI acceptance criteria from the roadmap and existing app contracts, then implement a vertical slice in an isolated worktree.
+- Active task: IL-P4-UI-INCIDENTS, READY on base `454fee7` after architect decomposition.
+- Next executable action: implement a responsive, accessible real-backend incident list/filter/detail/create/resolve vertical slice and Compose browser journey.
 - Open blockers: operational UI, security limits, demo, investigation evaluation, and release documentation remain incomplete.
-- Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation 0/3 remaining (approved candidate integrating); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
+- Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation repair budget fully consumed (task complete); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
 - Evidence: `docs/engineering/evidence/IL-P4-SECURITY/`; rejected-candidate tester log at `/tmp/incidentlens-p4-isolation-tester-b4a5c07/.../run.log`; reviewer report in the preserved shared-checkout evidence directory noted in PROGRESS.md.
 - Baseline: no `docs/requirements/` directory exists in the recovered repository. The fixed inventory below maps the original mandatory and recommended rows in `docs/ROADMAP.md` and `docs/engineering/ROADMAP.md`; no scope has been promoted or downgraded.
 

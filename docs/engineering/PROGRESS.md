@@ -1605,12 +1605,23 @@ NEXT ACTION: Start `IL-P4-UI` planning on base 454fee7. Architect to derive phas
 LAST MEANINGFUL PROGRESS: 2026-12-01 17:23:56 UTC; post-integration full gate passed.
 
 TASK: IL-P4-UI
-AGENT: supervisor dispatched architect
-PREVIOUS STATE: PENDING
-NEW STATE: PLANNING
-CANDIDATE SHA: none
-VERIFICATION: Dependency tasks IL-P3-LLM, IL-P3-CHAT, and IL-P3-GRAFANA are completed; base integration SHA is 454fee76642aa4e90fbd8eeb455344c3fe03ef6b. Architect is to define narrow measurable UI deliverables and acceptance gates from original requirements and current app contracts.
+AGENT: p4_ui_architect COMPLETED; supervisor decomposed parent and set first child READY
+PREVIOUS STATE: PLANNING
+NEW STATE: DECOMPOSING
+CANDIDATE SHA: none; base integration SHA 454fee76642aa4e90fbd8eeb455344c3fe03ef6b
+VERIFICATION: Architect reviewed the existing app and roadmap, then defined the ordered UI DAG and first child acceptance criteria. Current frontend offers incident CRUD, SSE reconnect, chat, and Grafana in one file; investigation history/list APIs are missing and remain separately scoped prerequisites for later views.
 FAILURE CATEGORY: none
 ATTEMPTS: implementation repair 0/3; no candidate yet
-NEXT ACTION: Architect returns plan and acceptance criteria; dispatch implementer in isolated worktree immediately.
-LAST MEANINGFUL PROGRESS: 2026-12-01 17:24 UTC; UI task transitioned to planning.
+NEXT ACTION: Implement READY child IL-P4-UI-INCIDENTS in an isolated worktree now.
+LAST MEANINGFUL PROGRESS: 2026-12-01 17:25 UTC; architect decomposition completed and child task ready.
+
+TASK: IL-P4-UI-INCIDENTS (child of IL-P4-UI)
+AGENT: p4_ui_architect COMPLETED; supervisor dispatching implementer
+PREVIOUS STATE: PENDING
+NEW STATE: READY
+CANDIDATE SHA: none; base accepted product SHA 454fee76642aa4e90fbd8eeb455344c3fe03ef6b
+VERIFICATION: Architect inspected the original roadmap and actual app/API. Existing single-file frontend has real incident list/create/resolve, investigation streaming, chat, Grafana; it lacks incident detail/filter and several later UI surfaces. First slice criteria are recorded in tasks.json. Required browser journey uses actual Compose API/frontend; no mocks. The API's 100-row list cap is disclosed; history endpoints are explicitly deferred to a separate task.
+FAILURE CATEGORY: none
+ATTEMPTS: 0/3
+NEXT ACTION: Implement `IL-P4-UI-INCIDENTS` in isolated branch/worktree from 454fee7, preserving current operational flows; add frontend tests and real-stack Playwright journey, then exact-SHA independent test/review.
+LAST MEANINGFUL PROGRESS: 2026-12-01 17:25 UTC; parent UI requirement decomposed and first child made READY.

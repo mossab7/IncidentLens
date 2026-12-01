@@ -372,7 +372,7 @@
       "id": "IL-P4-UI",
       "title": "Accessible responsive operations UI",
       "priority": "P1",
-      "state": "PLANNING",
+      "state": "DECOMPOSING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -382,8 +382,14 @@
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "Architect maps original UI requirements and existing frontend/API contracts into a narrow phased plan with measurable acceptance criteria; do not rewrite frontend wholesale.",
-      "assigned_agent": "p4_ui_architect"
+      "next_action": "Decomposed into sequential UI/API tasks. First ready child IL-P4-UI-INCIDENTS; complete then advance through history APIs, investigation details, knowledge, chat/Grafana polish, accessibility/theme audit, and final E2E.",
+      "assigned_agent": "supervisor",
+      "acceptance_criteria": [
+        "Users can operate the mandatory incident and investigation workflow through the real frontend and backend without developer-only API commands.",
+        "Incident detail, investigation history/live progress/findings/evidence/provenance/citations/recommendations/unknowns, knowledge/runbook management, chat, and Grafana links are reachable and reflect persisted backend state.",
+        "Loading, empty, error, disconnected, replay/reconnect, responsive, keyboard, visible-focus, and persisted theme behavior are accessible and tested.",
+        "Essential workflows have Playwright coverage against the actual Compose frontend and backend without mocked API responses; final product verification includes the documented full gate."
+      ]
     },
     {
       "id": "IL-P5-DEMO",
@@ -1271,6 +1277,61 @@
         }
       ],
       "integration_commit": "454fee76642aa4e90fbd8eeb455344c3fe03ef6b"
+    },
+    {
+      "id": "IL-P4-UI-INCIDENTS",
+      "title": "Accessible real-backend incident workspace",
+      "priority": "P1",
+      "state": "READY",
+      "dependencies": [
+        "IL-P3-LLM",
+        "IL-P3-CHAT",
+        "IL-P3-GRAFANA"
+      ],
+      "parent": "IL-P4-UI",
+      "base_commit": "454fee76642aa4e90fbd8eeb455344c3fe03ef6b",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 3,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Render real GET /api/v1/incidents?limit=100 results; accessible text, status, and severity filters operate on returned rows, can be cleared, and disclose the existing 100-row API bound.",
+        "Open selected incident via real GET /api/v1/incidents/{id} and show title, status, severity, labels, and creation time.",
+        "Create and resolve actions use real POST APIs and refresh persisted state; resolve is unavailable for an already resolved incident.",
+        "Loading, empty, fetch-error, and retry states use semantic status/alert announcements; no placeholder actions or fake success.",
+        "Keep the existing explicit local demo identity visible; do not claim production login or alter the authentication boundary.",
+        "Usable at 320, 768, and 1280 CSS pixels without horizontal page overflow; labeled controls, keyboard operation, visible focus, and meaningful heading/landmark hierarchy.",
+        "Preserve current investigation SSE, chat, and Grafana flows while structuring the first slice maintainably."
+      ],
+      "verification_commands": [
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test --run",
+        "pnpm --dir frontend build",
+        "./scripts/run-e2e.sh",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Node 22 / pnpm 9",
+        "Docker Compose",
+        "real frontend and backend services",
+        "isolated browser E2E resources"
+      ],
+      "expected_artifacts": [
+        "accessible incident workspace and detail UI",
+        "real Compose Playwright journey covering create, filter/search/status, detail, resolve, refresh persistence",
+        "frontend regression tests"
+      ],
+      "failure_history": [],
+      "next_action": "Assign implementer in isolated worktree from accepted SHA 454fee76642aa4e90fbd8eeb455344c3fe03ef6b; commit a clean focused candidate; dispatch exact-SHA tester and reviewer.",
+      "assigned_agent": "supervisor",
+      "verification": {
+        "status": "NOT_STARTED",
+        "candidate_sha": null,
+        "implementer": null,
+        "tester": null,
+        "reviewer": null,
+        "evidence": null
+      }
     }
   ]
 }
