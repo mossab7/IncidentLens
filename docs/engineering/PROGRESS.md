@@ -1922,3 +1922,14 @@ FAILURE CATEGORY: infrastructure collision recovered; no remaining product test 
 ATTEMPTS: product 0/3; infra 1/3
 NEXT ACTION: inspect staged diff and commit; freeze SHA; fresh exact-SHA tester and reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:39 UTC; complete precommit gate passed.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: implementer completed; independent reviewer active; tester pending until full-gate resources are available
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING_REVIEWING
+CANDIDATE SHA: 8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb; base accepted product SHA e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Candidate branch `feat/p4-ui-investigations` is clean and descends from exact accepted base. Implementer full verify exit 0 on identical precommit tree: 111 unit, 49 PostgreSQL integration, frontend/static/build, Compose config/build, 4 real Compose Playwright, workflow validation. Focused E2E also 4/4. Sanitized logs and result are at `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb/implementer/`; database URL credentials/bearer values were removed before commit. Independent exact-SHA review is active. Exact-SHA tester is scheduled after security full gate releases shared E2E resources.
+FAILURE CATEGORY: prior UI state/selector/anchor defects fixed before freeze; one infra port collision recovered (1 attempt)
+ATTEMPTS: product repair 0/3; infra 1/3
+NEXT ACTION: Collect independent review and run fresh exact-SHA full gate, then integrate only if both approve.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:41 UTC; candidate frozen and full precommit gate passed.

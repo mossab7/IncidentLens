@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:40:00Z",
+  "updated_at": "2026-12-01T18:42:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1416,14 +1416,14 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING_REVIEWING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API"
       ],
       "parent": "IL-P4-UI",
       "base_commit": "e2561025287789aa9237af1334f121689dbce552",
-      "candidate_commit": null,
+      "candidate_commit": "8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb",
       "repair_count": 0,
       "repair_budget": 3,
       "blockers": [],
@@ -1457,15 +1457,15 @@
           "summary": "Terminal event history refetch corrected stale queued state; new history/replay flow passes. Heading selectors narrowed and 3/4 browser tests pass. Legacy chat citation href contract restored after image build; rerun must use rebuilt image."
         }
       ],
-      "next_action": "Finish diff hygiene review and commit exact candidate; then dispatch fresh exact-SHA tester and reviewer.",
-      "assigned_agent": "p4_ui_investigations_implementer",
+      "next_action": "Collect independent review and exact-SHA tester full gate. Integrate only after both pass; then complete UI child and proceed to remaining knowledge/theme/accessibility UI.",
+      "assigned_agent": "supervisor coordinating exact-SHA acceptance",
       "verification": {
-        "status": "IMPLEMENTING",
-        "candidate_sha": null,
-        "implementer": "Pre-commit current-tree full `timeout 1200 ./scripts/verify.sh` exit 0: 111 unit, 49 PostgreSQL integration, frontend lint/typecheck/build, Compose build/config, 4 actual Playwright E2E, workflow validation. Exact committed candidate SHA pending diff review/commit; logs /tmp/incidentlens-p4-ui-investigations-full-verify-final.log and -e2e-final.log.",
-        "tester": null,
-        "reviewer": null,
-        "evidence": null
+        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "candidate_sha": "8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb",
+        "implementer": "completed; full precommit identical-tree gate exit 0; evidence in implementer/",
+        "tester": "PENDING; exact-SHA full gate required after the concurrent security gate releases shared Compose resources",
+        "reviewer": "RUNNING: p4_ui_investigations_reviewer",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb/"
       }
     }
   ]
