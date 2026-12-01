@@ -1757,3 +1757,14 @@ FAILURE CATEGORY: infrastructure (resolved, 1/3 recovery); no product defects
 ATTEMPTS: product 0/3
 NEXT ACTION: Start IL-P4-UI-INVESTIGATIONS from accepted SHA e2561025287789aa9237af1334f121689dbce552, then continue remaining operational UI requirements.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:16 UTC; post-integration full gate passed and task completed.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base accepted product SHA e2561025287789aa9237af1334f121689dbce552; isolated worktree and feature branch requested
+VERIFICATION: Criteria fixed in tasks.json: actual paginated API history/detail, evidence-backed findings/provenance, live HTTP SSE replay/reconnect/order/dedup, accessible states, preserve chat/Grafana, and real Compose Playwright flow. Required focused frontend tests and full verify gate. No implementation evidence yet.
+FAILURE CATEGORY: none
+ATTEMPTS: product repair 0/3; infrastructure 0/3
+NEXT ACTION: Implement and commit candidate in isolated worktree; then fresh exact-SHA tester and reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:17 UTC; dependency completed and implementation dispatched.

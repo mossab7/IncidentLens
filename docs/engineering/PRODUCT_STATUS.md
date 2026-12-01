@@ -7,8 +7,8 @@
 - Current candidate: none; history API candidate `d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7` accepted at integration SHA `e2561025287789aa9237af1334f121689dbce552`.
 - Current candidate: none. Latest integrated product change is the incident workspace at `6cf5730`.
 - Current phase: Phase 4 operational UI and remaining security hardening.
-- Active task: IL-P4-UI-INVESTIGATIONS, READY on accepted base `e2561025`.
-- Next executable action: implement investigation history/detail/live evidence UI with real SSE replay/reconnect browser coverage.
+- Active task: IL-P4-UI-INVESTIGATIONS, IMPLEMENTING from accepted base `e2561025` in an isolated worktree.
+- Next executable action: freeze the investigation UI candidate, then obtain independent exact-SHA testing and review.
 - Open blockers: operational UI, security limits, demo, investigation evaluation, and release documentation remain incomplete.
 - Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation repair budget fully consumed (task complete); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
 - Evidence: `docs/engineering/evidence/IL-P4-SECURITY/`; rejected-candidate tester log at `/tmp/incidentlens-p4-isolation-tester-b4a5c07/.../run.log`; reviewer report in the preserved shared-checkout evidence directory noted in PROGRESS.md.

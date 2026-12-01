@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:16:00Z",
+  "updated_at": "2026-12-01T18:17:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1406,7 +1406,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API"
@@ -1441,12 +1441,12 @@
         "real SSE replay/reconnect browser regression"
       ],
       "failure_history": [],
-      "next_action": "Implement history/detail/live evidence UI with SSE reconnect/replay Playwright coverage from accepted integration SHA e2561025.",
-      "assigned_agent": null,
+      "next_action": "Implement from accepted product SHA in isolated worktree; add real Compose Playwright history/detail and SSE replay/reconnect coverage, run required gates, freeze candidate.",
+      "assigned_agent": "p4_ui_investigations_implementer",
       "verification": {
-        "status": "READY",
+        "status": "IMPLEMENTING",
         "candidate_sha": null,
-        "implementer": null,
+        "implementer": "RUNNING: p4_ui_investigations_implementer",
         "tester": null,
         "reviewer": null,
         "evidence": null
