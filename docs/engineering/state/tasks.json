@@ -1477,14 +1477,14 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING_REVIEWING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API"
       ],
       "parent": "IL-P4-UI",
       "base_commit": "e2561025287789aa9237af1334f121689dbce552",
-      "candidate_commit": "364b22d05d1bae40573bf139dc3da727136663b6",
+      "candidate_commit": "80b44787330ade293236fbc28739b7cef6f5b8a9",
       "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
@@ -1530,16 +1530,16 @@
           "summary": "Add deterministic real-backend stream regression for investigation A; switch to B while A event response is held; release and assert no stale A event content/IDs in B and old stream is cancelled or fenced."
         }
       ],
-      "next_action": "Collect full gate result, commit repair artifact, reconstruct new exact tree from accepted base e256 without rejected 364b ancestor, then fresh exact-SHA tester/reviewer.",
-      "assigned_agent": "p4_ui_investigations_implementer",
+      "next_action": "Complete fresh tester and reviewer acceptance on exact clean SHA 80b44787330ade293236fbc28739b7cef6f5b8a9; integrate only if both approve, then run post-integration full gate.",
+      "assigned_agent": "independent tester + independent reviewer",
       "verification": {
-        "status": "CHANGES_REQUIRED",
-        "candidate_sha": "364b22d05d1bae40573bf139dc3da727136663b6",
-        "tree_sha": "0b50b9450ed1b60577326fb33b2c93891c63aa69",
-        "implementer": "Repair-cycle actual frontend lint/typecheck/build passed; `timeout 600 ./scripts/run-e2e.sh` exit 0, 6/6 Playwright. New late-SSE test opens real stream A, captures/holds actual backend event frame, switches to B, observes cancellation, releases bytes, and verifies B timeline contains only B event IDs. Full gate on repaired tree is now running; candidate commit/reconstruction pending.",
-        "tester": "NOT_RUN; tester preflight only; reviewer rejected candidate before expensive gate.",
-        "reviewer": "CHANGES_REQUIRED P2: existing delayed detail/chat/evidence tests do not exercise late SSE event after selection changes; report reviewer/REVIEW.md",
-        "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/364b22d05d1bae40573bf139dc3da727136663b6/"
+        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "candidate_sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
+        "tree_sha": "53940846c82ded76def6d936e20a1d1ff968fcaf",
+        "implementer": "Candidate reconstructed from accepted base e2561025287789aa9237af1334f121689dbce552; tree exactly matches tested repair tree. Implementer reports focused checks and full verify exit 0 (111 unit, 49 PostgreSQL, 6 Playwright), pending independent re-execution.",
+        "tester": "RUNNING on exact SHA in fresh worktree; report pending.",
+        "reviewer": "RUNNING on exact SHA in fresh context; report pending.",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/"
       },
       "candidate_history": [
         {
@@ -1561,6 +1561,19 @@
         {
           "sha": "364b22d05d1bae40573bf139dc3da727136663b6",
           "status": "REJECTED: reviewer CHANGES_REQUIRED for missing late-SSE-after-selection regression; tester did not start; preserve unmerged",
+          "base": "e2561025287789aa9237af1334f121689dbce552",
+          "repair_cycle": 2
+        },
+        {
+          "sha": "2f39a85fe4ac2acfdbe902429839471a64d0e338",
+          "status": "RECOVERY ARTIFACT ONLY; contains required late-SSE regression but inherits rejected 364b22d ancestry; not eligible for integration",
+          "base": "364b22d05d1bae40573bf139dc3da727136663b6",
+          "repair_cycle": 2
+        },
+        {
+          "sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
+          "tree_sha": "53940846c82ded76def6d936e20a1d1ff968fcaf",
+          "status": "CLEAN CANDIDATE reconstructed from accepted base; exact tree matches 2f39a85; independent tester and reviewer running",
           "base": "e2561025287789aa9237af1334f121689dbce552",
           "repair_cycle": 2
         }

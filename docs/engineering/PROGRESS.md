@@ -2263,3 +2263,14 @@ FAILURE CATEGORY: prior missing late-SSE coverage corrected; full gate in progre
 ATTEMPTS: product repair 2/3; infra 1/3
 NEXT ACTION: Collect full gate, commit source tree, reconstruct clean candidate from e256, then exact-SHA tester/reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:26 UTC; six actual browser flows including late SSE cancellation passed.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: supervisor reconstructed candidate; independent tester and reviewer dispatched
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING_REVIEWING
+CANDIDATE SHA: 80b44787330ade293236fbc28739b7cef6f5b8a9 (tree 53940846c82ded76def6d936e20a1d1ff968fcaf), clean from accepted base e2561025287789aa9237af1334f121689dbce552; recovery artifact 2f39a85 remains unmerged due rejected ancestry
+VERIFICATION: Implementer reports focused frontend checks, real Compose E2E 6/6, and full gate exit 0 on identical source tree; independent exact-SHA full tester and reviewer are running. Required coverage includes holding a genuine SSE event from investigation A, switching to B, confirming cancellation, releasing bytes, and asserting no A event appears in B.
+FAILURE CATEGORY: prior missing mandatory SSE selection-race coverage addressed; independent verification pending
+ATTEMPTS: product repair 2/3; infrastructure 1/3
+NEXT ACTION: Collect both independent exact-SHA results; if both approve, integrate candidate and run the full post-integration verification gate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:31 UTC; clean candidate frozen and independent acceptance dispatched.
