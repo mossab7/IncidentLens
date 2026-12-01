@@ -4,10 +4,10 @@
 
 - Authoritative integration branch: `feat/phase2-planning`.
 - Latest accepted product SHA: 454fee76642aa4e90fbd8eeb455344c3fe03ef6b on `feat/phase2-planning`; later progress commits are documentation/state only.
-- Current candidate: `703d2cff8c5ca8de2ddb980efa8337ff87382872`, under independent test/review. Latest integrated product SHA is `454fee7`.
+- Current candidate: `703d2cff8c5ca8de2ddb980efa8337ff87382872`, independently accepted and ready to integrate. Latest integrated product SHA is `454fee7`.
 - Current phase: Phase 4 operational UI and remaining security hardening.
-- Active task: IL-P4-UI-INCIDENTS, candidate frozen; exact-SHA tester and reviewer running.
-- Next executable action: collect independent exact-SHA results for `703d2cff`; integrate only if all gates approve.
+- Active task: IL-P4-UI-INCIDENTS, approved candidate ready to integrate.
+- Next executable action: integrate `703d2cff`, run the post-integration gate, then plan `IL-P4-UI-HISTORY-API`.
 - Open blockers: operational UI, security limits, demo, investigation evaluation, and release documentation remain incomplete.
 - Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation repair budget fully consumed (task complete); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
 - Evidence: `docs/engineering/evidence/IL-P4-SECURITY/`; rejected-candidate tester log at `/tmp/incidentlens-p4-isolation-tester-b4a5c07/.../run.log`; reviewer report in the preserved shared-checkout evidence directory noted in PROGRESS.md.

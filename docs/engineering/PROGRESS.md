@@ -1647,3 +1647,14 @@ FAILURE CATEGORY: none for frozen candidate; prior E2E locator errors were corre
 ATTEMPTS: 0/3 repair cycles; no rejected candidate
 NEXT ACTION: Collect independent exact-SHA test/review with full verification. Integrate only if both approve, then post-integration full gate; proceed to workspace-scoped investigation history API task.
 LAST MEANINGFUL PROGRESS: 2026-12-01 17:44 UTC; candidate frozen and independent acceptance dispatched.
+
+TASK: IL-P4-UI-INCIDENTS
+AGENT: implementer completed; independent tester PASS; independent reviewer APPROVED; supervisor integrating
+PREVIOUS STATE: TESTING / REVIEWING
+NEW STATE: APPROVED -> INTEGRATING
+CANDIDATE SHA: 703d2cff8c5ca8de2ddb980efa8337ff87382872; base 454fee76642aa4e90fbd8eeb455344c3fe03ef6b
+VERIFICATION: Independent exact-SHA tester: frontend lint/TypeScript/build pass; real Compose Playwright 3/3 pass; full `timeout 1200 ./scripts/verify.sh` exit 0 at 2026-12-01 17:50:15 UTC, 111 unit, 45 PostgreSQL integration, frontend, Compose, 3 E2E, workflow. Reviewer APPROVED same SHA without findings. Evidence and redacted logs at `docs/engineering/evidence/IL-P4-UI-INCIDENTS/703d2cff8c5ca8de2ddb980efa8337ff87382872/`. Candidate branch descends from accepted base and contains no rejected candidates.
+FAILURE CATEGORY: none for final candidate
+ATTEMPTS: product repair 0/3; infrastructure recovery 0/3
+NEXT ACTION: Verify ancestry and clean integration worktree, merge exact candidate 703d2cff, run post-integration full gate. Then mark child complete and start architect planning for `IL-P4-UI-HISTORY-API`.
+LAST MEANINGFUL PROGRESS: 2026-12-01 17:50 UTC; both independent gates passed.

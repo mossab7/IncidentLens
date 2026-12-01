@@ -1282,7 +1282,7 @@
       "id": "IL-P4-UI-INCIDENTS",
       "title": "Accessible real-backend incident workspace",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "INTEGRATING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -1328,21 +1328,21 @@
           "evidence": "docs/KNOWN_ISSUES.md"
         }
       ],
-      "next_action": "Collect independent exact-SHA tester and reviewer. If both approve and full gate exits 0, integrate and run post-integration full gate. Then select IL-P4-UI-HISTORY-API.",
-      "assigned_agent": "supervisor (fresh tester and reviewer running)",
+      "next_action": "Verify exact candidate ancestry and merge only 703d2cff into feat/phase2-planning. Run post-integration timeout 1200 ./scripts/verify.sh. Then mark child complete and begin architect planning for IL-P4-UI-HISTORY-API.",
+      "assigned_agent": "supervisor",
       "verification": {
-        "status": "INDEPENDENT_VERIFICATION_RUNNING",
+        "status": "PASS_INDEPENDENT_TESTER_AND_REVIEWER",
         "candidate_sha": "703d2cff8c5ca8de2ddb980efa8337ff87382872",
-        "implementer": "Frontend lint/type/build and actual Compose E2E passed; implementer full gate reported exit 0 on identical precommit tree. Evidence in implementer/.",
-        "tester": "RUNNING fresh exact-SHA full gate; no result yet.",
-        "reviewer": "RUNNING exact-SHA read-only review; no result yet.",
+        "implementer": "Frontend lint/type/build and actual Compose E2E 3/3 passed; full gate reported exit 0 on identical precommit source tree. Evidence in implementer/.",
+        "tester": "PASS exact SHA in fresh detached worktree. Frontend lint/TypeScript/build, actual Compose E2E 3/3, exact timeout 1200 ./scripts/verify.sh exit 0 at 2026-12-01 17:50:15 UTC: 111 unit, 45 PostgreSQL integration, 3 E2E plus full frontend/Compose/workflow checks. Logs in tester/.",
+        "reviewer": "APPROVED exact SHA with no findings; reviewed real API behavior, accessibility/responsive, error/empty states, demo identity, preserved existing flows and no mocked E2E.",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INCIDENTS/703d2cff8c5ca8de2ddb980efa8337ff87382872/"
       },
       "candidate_history": [
         {
           "sha": "703d2cff8c5ca8de2ddb980efa8337ff87382872",
           "base": "454fee76642aa4e90fbd8eeb455344c3fe03ef6b",
-          "status": "candidate frozen; independent tester and reviewer running",
+          "status": "APPROVED: independent tester PASS exact SHA; independent reviewer APPROVED; ready to integrate exact candidate",
           "repair_cycle": 0
         }
       ]
