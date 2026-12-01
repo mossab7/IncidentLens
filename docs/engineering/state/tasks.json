@@ -1477,7 +1477,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "DIAGNOSING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API"
@@ -1528,16 +1528,23 @@
           "signature": "late SSE event after selection changes | no regression proves previous stream cancelled/fenced",
           "reviewer": "CHANGES_REQUIRED P2",
           "summary": "Add deterministic real-backend stream regression for investigation A; switch to B while A event response is held; release and assert no stale A event content/IDs in B and old stream is cancelled or fenced."
+        },
+        {
+          "category": "infrastructure / full-stack startup readiness",
+          "signature": "fresh Compose browser E2E | worker/API report missing workspaces, incidents, investigations",
+          "tester": "FAIL: exact-SHA full gate exit 1; all 6 Playwright tests failed after API/worker observed missing tables; 111 unit and 49 PostgreSQL integration passed; reviewer independently APPROVED UI code.",
+          "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/tester/RESULT.md",
+          "summary": "Candidate not accepted. Failure is not attributed to UI code; Compose API/worker became ready while fresh PostgreSQL was still in Docker image initialization. Diagnose healthcheck readiness before retest. Infrastructure recovery counter remains within 3-attempt limit; product repair counter unchanged at 2/3."
         }
       ],
-      "next_action": "Complete fresh tester and reviewer acceptance on exact clean SHA 80b44787330ade293236fbc28739b7cef6f5b8a9; integrate only if both approve, then run post-integration full gate.",
-      "assigned_agent": "independent tester running; reviewer approved",
+      "next_action": "Diagnose and correct fresh Compose database readiness discovered in independent gate; retain the UI candidate and rerun exact-SHA acceptance only after readiness is repaired.",
+      "assigned_agent": "supervisor (Compose readiness diagnosis)",
       "verification": {
-        "status": "REVIEW_APPROVED_TESTING_PENDING",
+        "status": "TESTER_FAIL_REVIEW_APPROVED",
         "candidate_sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
         "tree_sha": "53940846c82ded76def6d936e20a1d1ff968fcaf",
         "implementer": "Candidate reconstructed from accepted base e2561025287789aa9237af1334f121689dbce552; tree exactly matches tested repair tree. Implementer reports focused checks and full verify exit 0 (111 unit, 49 PostgreSQL, 6 Playwright), pending independent re-execution.",
-        "tester": "RUNNING on exact SHA in fresh worktree; report pending.",
+        "tester": "FAIL exact candidate 80b44787330ade293236fbc28739b7cef6f5b8a9; `timeout 1200 ./scripts/verify.sh` exit 1; 111 unit/49 PostgreSQL passed; all 6 Compose Playwright failed due missing schema on fresh DB. Full report/log in tester evidence directory.",
         "reviewer": "APPROVED exact candidate 80b44787330ade293236fbc28739b7cef6f5b8a9; no findings; docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/"
       },
@@ -1573,7 +1580,7 @@
         {
           "sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
           "tree_sha": "53940846c82ded76def6d936e20a1d1ff968fcaf",
-          "status": "CLEAN CANDIDATE reconstructed from accepted base; exact tree matches 2f39a85; independent tester and reviewer running",
+          "status": "TESTER FAIL (full gate exit 1); reviewer APPROVED; candidate preserved unmerged pending distinct Compose DB-readiness diagnosis",
           "base": "e2561025287789aa9237af1334f121689dbce552",
           "repair_cycle": 2
         }

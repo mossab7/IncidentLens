@@ -2285,3 +2285,14 @@ FAILURE CATEGORY: none in current review
 ATTEMPTS: product repair 2/3; infrastructure 1/3
 NEXT ACTION: Collect exact-SHA tester result and evidence; if PASS, integrate and run the complete post-integration gate.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:33 UTC; independent review approved.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: supervisor diagnosing Compose startup after independent tester FAIL; reviewer APPROVED
+PREVIOUS STATE: TESTING
+NEW STATE: DIAGNOSING
+CANDIDATE SHA: 80b44787330ade293236fbc28739b7cef6f5b8a9 (preserved, unmerged)
+VERIFICATION: Independent exact-SHA `timeout 1200 ./scripts/verify.sh` exited 1. Ruff, strict mypy, 111 unit tests, 49 PostgreSQL integration tests, frontend checks/build, and Compose config/build passed. All 6 Playwright E2E failed because the fresh stack served API/worker requests while tables (`workspaces`, `incidents`, `investigations`) were absent; held-SSE assertion was not reached. Independent reviewer APPROVED UI code with no findings. Tester result and full log: `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/tester/`.
+FAILURE CATEGORY: infrastructure / fresh PostgreSQL Compose readiness; product repair count unchanged
+ATTEMPTS: product repair 2/3; infrastructure recovery 1/3
+NEXT ACTION: Fix the fresh-database readiness race in Compose, independently verify startup and the full gate, then retest the preserved UI candidate at an exact clean SHA.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:39 UTC; independent failure evidence collected and diagnosed as fresh-stack schema readiness.
