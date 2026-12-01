@@ -1988,3 +1988,14 @@ FAILURE CATEGORY: missing mandatory verification coverage
 ATTEMPTS: product repair 1/3; infrastructure 2/3. Rejected candidate SHA recorded in history.
 NEXT ACTION: Add targeted real PostgreSQL HTTP aggregate-label regression/no-partial-write test; make a new candidate, run required gates, then obtain fresh independent tester/reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:48 UTC; independent review finding received.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: independent tester completed focused verification on rejected SHA; implementer repairing
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (test failure independently confirmed)
+CANDIDATE SHA: 32cb38babe795ad9b0c5469e2c402d2063f9dd8b remains rejected/unmerged
+VERIFICATION: Independent tester confirmed aggregate `label_bytes > 16_384` code exists but no HTTP test exercises it. Exact-SHA unit tests 2/2 and focused PostgreSQL security/migration tests 11/11 passed. Tester intentionally did not start the full gate after reviewer rejected the missing mandatory coverage. Tester report/logs are being preserved. Both independent roles identify same gap.
+FAILURE CATEGORY: missing mandatory verification coverage
+ATTEMPTS: product repair 1/3; infra recovery 2/3
+NEXT ACTION: Add one alert with 33 individually valid label pairs (128-byte key + 384-byte value) exceeding 16KiB total; assert HTTP rejection and zero partial incident/receipt writes; create new SHA and fresh test/review.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:49 UTC; tester independently confirmed review finding.

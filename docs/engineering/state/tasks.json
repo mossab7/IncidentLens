@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:49:00Z",
+  "updated_at": "2026-12-01T18:50:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1175,12 +1175,12 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Add the missing real HTTP test for one alert whose individual key/value labels meet byte limits but combined UTF-8 label bytes exceed 16 KiB; assert 422 and no partial writes. Then produce new SHA and rerun required gates/independent acceptance.",
+      "next_action": "Collect failed tester evidence, finish narrow aggregate label-boundary HTTP regression repair, then test new SHA from scratch.",
       "verification": {
         "status": "CHANGES_REQUIRED",
         "candidate_sha": "32cb38babe795ad9b0c5469e2c402d2063f9dd8b",
         "implementer": "completed; full gate exit 0 (113 unit, 58 PostgreSQL integration, 3 Playwright); logs in implementer/",
-        "tester": "RUNNING exact-SHA verification (candidate rejected; result will be preserved but cannot approve this SHA)",
+        "tester": "FAIL/CHANGES_REQUIRED for same mandatory coverage gap; exact-SHA unit 2/2 and focused PostgreSQL/migration 11/11 passed; full gate intentionally not run after reviewer rejection. Report/logs pending at tester/.",
         "reviewer": "CHANGES_REQUIRED: missing aggregate 16KiB per-alert UTF-8 label-byte HTTP regression and no-partial-write assertion; report reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/32cb38babe795ad9b0c5469e2c402d2063f9dd8b/"
       },
