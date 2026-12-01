@@ -1316,3 +1316,14 @@ FAILURE CATEGORY: implementation security defect (placeholder validation)
 ATTEMPTS: 1 of 3
 NEXT ACTION: Repair credential format validation; require machine-generated 64-char hex tokens with low-entropy rejection and make documentation examples non-acceptable; then freeze a new SHA and rerun independent exact-SHA checks.
 LAST MEANINGFUL PROGRESS: 2026-12-01 00:38 UTC exact candidate failure and focused evidence persisted.
+
+TASK: IL-P4-SEC-AUTH
+AGENT: p4_security_auth_implementer (COMPLETED repair + clean reconstruction); p4_security_auth_tester_clean/reviewer_clean (DISPATCHED)
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: 8514506ad943939e09a43e37c590ce7148ebbc0a; exact parent f69b5ec4daf036afef744faecdee807f6d9620d6
+VERIFICATION: Corrected production credentials require exactly 64 lowercase hex characters and at least 12 distinct chars; prose examples and repetitive hex are covered by tests. Clean one-commit reconstruction of full fixed tree; no ancestry from rejected 366e0c3, matching tree hash with corrected 2a8b07c. Staged diff checks passed; clean worktree. Fresh independent exact-SHA gates dispatched.
+FAILURE CATEGORY: previous implementation security defect addressed; no current finding
+ATTEMPTS: 1 of 3 repairs consumed; counters unchanged by clean reconstruction.
+NEXT ACTION: Fresh tester runs focused auth/PostgreSQL tests and complete verification gate on exact SHA; fresh reviewer audits credential format, startup, HTTP mapping and diff.
+LAST MEANINGFUL PROGRESS: 2026-12-01 00:40 UTC corrected candidate frozen clean at 8514506.
