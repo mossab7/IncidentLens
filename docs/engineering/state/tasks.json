@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:15:10Z",
+  "updated_at": "2026-12-01T18:16:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -382,7 +382,7 @@
       "candidate_commit": null,
       "repair_count": 0,
       "blockers": [],
-      "next_action": "First UI incident workspace slice is complete; proceed through history API, then investigation history/detail/live evidence UI, knowledge management, chat/Grafana polish, accessibility/theme audit, and final E2E.",
+      "next_action": "Incident workspace and history API integrated; proceed with investigation history/detail/live progress/evidence UI, then knowledge management, accessibility/theme and final browser flows.",
       "assigned_agent": "supervisor",
       "acceptance_criteria": [
         "Users can operate the mandatory incident and investigation workflow through the real frontend and backend without developer-only API commands.",
@@ -1353,7 +1353,7 @@
       "id": "IL-P4-UI-HISTORY-API",
       "title": "Workspace-scoped incident investigation history API",
       "priority": "P1",
-      "state": "INTEGRATING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P3-CHAT"
@@ -1389,28 +1389,30 @@
         "real PostgreSQL HTTP regression tests"
       ],
       "failure_history": [],
-      "next_action": "Merge approved candidate into feat/phase2-planning, run full post-integration gate, then start IL-P4-UI-INVESTIGATIONS.",
-      "assigned_agent": "supervisor",
+      "next_action": "Completed; proceed with IL-P4-UI-INVESTIGATIONS.",
+      "assigned_agent": null,
       "verification": {
-        "status": "APPROVED",
+        "status": "ACCEPTED_INTEGRATED",
         "candidate_sha": "d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7",
-        "implementer": "completed; focused tests and precommit full gate reported exit 0",
-        "tester": "PASS; independent exact-SHA dedicated HTTP 4/4, PostgreSQL integration 49/49, full verify exit 0; report/logs in tester/",
-        "reviewer": "APPROVED; independent exact-SHA review report in reviewer/",
-        "evidence": "docs/engineering/evidence/IL-P4-UI-HISTORY-API/d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7/"
+        "integrated_sha": "e2561025287789aa9237af1334f121689dbce552",
+        "implementer": "completed; full precommit gate exit 0",
+        "tester": "PASS exact candidate; focused HTTP 4/4, PostgreSQL integration 49/49, full verify exit 0",
+        "reviewer": "APPROVED exact candidate; no blocking findings",
+        "post_integration": "PASS exit 0; 111 unit, 49 PostgreSQL integration, 3 Compose Playwright E2E, frontend/static/Compose/workflow gates",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-HISTORY-API/"
       }
     },
     {
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "PENDING",
+      "state": "READY",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API"
       ],
       "parent": "IL-P4-UI",
-      "base_commit": null,
+      "base_commit": "e2561025287789aa9237af1334f121689dbce552",
       "candidate_commit": null,
       "repair_count": 0,
       "repair_budget": 3,
@@ -1439,10 +1441,10 @@
         "real SSE replay/reconnect browser regression"
       ],
       "failure_history": [],
-      "next_action": "Wait for IL-P4-UI-HISTORY-API completion; then implement from its accepted integration base.",
+      "next_action": "Implement history/detail/live evidence UI with SSE reconnect/replay Playwright coverage from accepted integration SHA e2561025.",
       "assigned_agent": null,
       "verification": {
-        "status": "PENDING_DEPENDENCY",
+        "status": "READY",
         "candidate_sha": null,
         "implementer": null,
         "tester": null,

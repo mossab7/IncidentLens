@@ -1746,3 +1746,14 @@ FAILURE CATEGORY: infrastructure collision (resolved with scoped owned subnets; 
 ATTEMPTS: product 0/3
 NEXT ACTION: Merge candidate with current docs-only integration commits preserved; run exact post-integration full gate, then complete task and start IL-P4-UI-INVESTIGATIONS.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:14 UTC; independent full gate and review both passed.
+
+TASK: IL-P4-UI-HISTORY-API
+AGENT: supervisor integrated; independent tester PASS; independent reviewer APPROVED
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7
+VERIFICATION: Exact candidate independently passed focused history HTTP 4/4, PostgreSQL integration 49/49, and full verify exit 0; review APPROVED. Integrated into `feat/phase2-planning` as `e2561025287789aa9237af1334f121689dbce552`. Post-integration `timeout 1200 ./scripts/verify.sh` exit 0 with 111 unit, 49 PostgreSQL integration, frontend checks/build, Compose config/build, 3 real Compose Playwright E2E, workflow validation. The first integration gate attempt failed before DB tests due Docker default subnet exhaustion; recovered with owned unique subnets and ports. Verification containers stopped, created networks removed; disposable named DB volume retained. Evidence: `docs/engineering/evidence/IL-P4-UI-HISTORY-API/`.
+FAILURE CATEGORY: infrastructure (resolved, 1/3 recovery); no product defects
+ATTEMPTS: product 0/3
+NEXT ACTION: Start IL-P4-UI-INVESTIGATIONS from accepted SHA e2561025287789aa9237af1334f121689dbce552, then continue remaining operational UI requirements.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:16 UTC; post-integration full gate passed and task completed.

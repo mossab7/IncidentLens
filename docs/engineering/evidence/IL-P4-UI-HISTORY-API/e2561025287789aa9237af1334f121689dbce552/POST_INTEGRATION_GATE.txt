@@ -1,0 +1,17 @@
+# Post-integration verification record
+
+Task: IL-P4-UI-HISTORY-API
+Integrated SHA: e2561025287789aa9237af1334f121689dbce552
+Candidate SHA: d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7
+Base SHA: 6cf5730a2cfebf43c4762dfc8f8df0a1904e501f
+Executed: 2026-12-01 UTC (supervisor command session)
+
+Command:
+`COMPOSE_FILE=compose.yaml:/tmp/incidentlens-phase2-verify-compose.yaml COMPOSE_PROJECT_NAME=incidentlens-p4-integration INCIDENTLENS_DB_PORT=55458 INCIDENTLENS_E2E_DB_PORT=15458 INCIDENTLENS_E2E_API_PORT=18058 INCIDENTLENS_E2E_FRONTEND_PORT=15158 timeout 1200 ./scripts/verify.sh`
+Exit code: 0
+
+The initial default-network invocation stopped before integration tests with exit 2 because Docker's default address pools were exhausted. That was infrastructure-only. The successful run used supervisor-owned external bridge networks `incidentlens-p4-integration-net` (10.31.212.0/24) and `incidentlens-e2e-net` (10.31.213.0/24), unique ports, and no global Docker changes.
+
+Observed successful results: formatting, Ruff, mypy, 111 unit tests, 49 PostgreSQL integration tests, frontend lint/typecheck/build, Compose build/configuration, 3 real Compose Playwright E2E tests, and agent workflow validation. The final command returned exit code 0. Verification containers were stopped and owned networks removed; the disposable named DB volume was retained.
+
+The independent exact-candidate test logs and result are in the sibling `d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7/tester/` evidence directory. Independent review is in that candidate's `reviewer/` directory.
