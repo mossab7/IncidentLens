@@ -1779,3 +1779,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: product 0/3; infrastructure 0/3
 NEXT ACTION: Collect architect plan, then dispatch isolated implementer with real PostgreSQL concurrency, HTTP body/payload boundary, migration, and full-gate requirements.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:18 UTC; remaining mandatory security work entered planning.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: p4_security_limits_architect COMPLETED; supervisor dispatching implementer
+PREVIOUS STATE: PLANNING
+NEW STATE: READY
+CANDIDATE SHA: none; base accepted product SHA e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Architecture plan recommends pure ASGI 1 MiB cap (including chunked body), Alertmanager UTF-8 label/alert caps with no partial writes, workspace-row transaction lock for queued/running investigation cap 8, and atomic PostgreSQL upsert counters with fixed route classes, one row per workspace/class, combined general+expensive accounting, Retry-After, and migration lifecycle tests. Exact pre-existing numeric acceptance remains unchanged. No source changes or product gate yet.
+FAILURE CATEGORY: none
+ATTEMPTS: product 0/3; infrastructure 0/3
+NEXT ACTION: Dispatch isolated implementation from accepted base; require focused real PostgreSQL concurrency/HTTP and migration upgrade/downgrade/re-upgrade tests, static checks and full verification.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:20 UTC; implementation design resolved.

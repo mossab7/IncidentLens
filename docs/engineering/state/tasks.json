@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T18:18:30Z",
+  "updated_at": "2026-12-01T18:21:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1138,7 +1138,7 @@
       "id": "IL-P4-SEC-LIMITS",
       "title": "Bounded request admission and shared per-workspace limits",
       "priority": "P1",
-      "state": "PLANNING",
+      "state": "READY",
       "dependencies": [
         "IL-P4-SEC-ISOLATION"
       ],
@@ -1148,7 +1148,7 @@
       "repair_count": 0,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "p4_security_limits_architect",
+      "assigned_agent": null,
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "ASGI request-body cap rejects over 1 MiB before JSON parsing, including chunked bodies.",
@@ -1175,11 +1175,11 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Architect to pin implementation plan and measurable acceptance/verification; schedule isolated implementation after criteria are finalized.",
+      "next_action": "Implement the bounded-body middleware, Alertmanager UTF-8 payload caps, serialized workspace investigation admission, and shared PostgreSQL fixed-window limiter with migration. Add real PostgreSQL concurrency and migration lifecycle tests.",
       "verification": {
-        "status": "PLANNING",
+        "status": "READY",
         "candidate_sha": null,
-        "architect": "RUNNING: p4_security_limits_architect",
+        "architect": "COMPLETED: plan recorded in docs/engineering/PROGRESS.md; preserved exact existing criteria",
         "tester": null,
         "reviewer": null,
         "evidence": null
