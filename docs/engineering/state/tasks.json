@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:43:33Z",
+  "updated_at": "2026-12-01T00:44:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1011,7 +1011,7 @@
         "status": "REPAIR_REQUIRED_REVIEW_REJECTED",
         "candidate_sha": "8514506ad943939e09a43e37c590ce7148ebbc0a",
         "reviewer": "CHANGES_REQUIRED: 64 lowercase hex and >=12 distinct chars still accepts a structured repeated-block token; exact example 0123456789abcdef repeated four times.",
-        "tester": "Partial focused testing in progress; instructed to stop before full gate due review rejection.",
+        "tester": "FAIL/not approved: auth unit 13, PostgreSQL integration 10, Ruff/format/mypy PASS; full verify NOT RUN per supervisor after reviewer rejection. Patterned token accepted.",
         "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/8514506ad943939e09a43e37c590ce7148ebbc0a/"
       },
       "candidate_history": [
