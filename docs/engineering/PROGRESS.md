@@ -1845,3 +1845,25 @@ FAILURE CATEGORY: UI state synchronization defect (fixed, rerun pending) plus te
 ATTEMPTS: product repair 0/3; first corrected iteration has not yet passed all tests
 NEXT ACTION: Narrow selectors without reducing assertions, rerun full actual Compose Playwright suite, then full verify and freeze candidate.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:29 UTC; new UI/replay browser test passed and stale-state cause identified.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: p4_ui_investigations_implementer RUNNING
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (broader browser suite 3/4)
+CANDIDATE SHA: none
+VERIFICATION: Second real Compose Playwright run passed 3/4 including the new history/finding/SSE replay flow and corrected heading scopes. Sole failure was legacy chat citation href contract `#evidence-*`; implementer restored it after the E2E frontend image had already been built, so the observed failure was stale-image execution. Updated-image browser rerun is pending; no full gate or candidate yet.
+FAILURE CATEGORY: regression in legacy citation anchor compatibility (fix in source; verification pending)
+ATTEMPTS: product repair 0/3
+NEXT ACTION: Rebuild/run browser suite against updated source, then full verify and freeze exact candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:31 UTC; 3/4 browser paths pass and legacy anchor restored.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: p4_security_limits_implementer RUNNING
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (focused unit/static checkpoint)
+CANDIDATE SHA: none; base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Pure ASGI cap unit tests 2/2 passed; Ruff/format/mypy pass. First proposed subnet 10.31.214.0/24 overlapped existing untouched `incidentlens-e2e-net`; recovered by selecting unique owned subnet 10.31.215.0/24 and isolated project/port. Real PostgreSQL HTTP/concurrency and migration lifecycle tests are still pending.
+FAILURE CATEGORY: infrastructure (subnet overlap, recovered; 1 attempt)
+ATTEMPTS: product 0/3; infra 1/3
+NEXT ACTION: Run disposable real PostgreSQL HTTP/boundary/concurrency and migration lifecycle tests, then full verification.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:31 UTC; scoped test infrastructure healthy and static/unit gates passed.
