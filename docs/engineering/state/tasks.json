@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:27:00Z",
+  "updated_at": "2026-12-01T00:37:02Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -971,7 +971,7 @@
       "id": "IL-P4-SEC-AUTH",
       "title": "Fail-closed production authentication and secret handling",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
@@ -980,10 +980,10 @@
       "parent": "IL-P4-SECURITY",
       "base_commit": "f69b5ec4daf036afef744faecdee807f6d9620d6",
       "candidate_commit": "366e0c3154af520f2ea70693e4bb1b0232d026aa",
-      "repair_count": 0,
+      "repair_count": 1,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": "p4_security_auth_tester and p4_security_auth_reviewer",
+      "assigned_agent": "p4_security_auth_implementer (repair attempt 1/3); p4_security_auth_tester completing focused evidence",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "Explicit development/production security mode; dev credentials accepted only in development.",
@@ -1006,19 +1006,29 @@
         "distinct user/webhook credential mapping",
         "HTTP auth regression tests"
       ],
-      "next_action": "Independently verify exact candidate in fresh contexts; full verify gate and auth-specific real PostgreSQL/HTTP tests; review exact diff.",
+      "next_action": "Replace finite placeholder denylist with a strong, testable production credential format that rejects illustrative examples; update docs/tests; freeze corrected SHA for fresh exact-SHA tester/reviewer.",
       "verification": {
-        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
+        "status": "REJECTED_REVIEW_REPAIR_REQUIRED",
         "candidate_sha": "366e0c3154af520f2ea70693e4bb1b0232d026aa",
-        "implementer": "Auth unit tests 13; auth + existing lifecycle PostgreSQL integration tests 10; Ruff/format/mypy and Compose config passed; production settings smoke test and diff hygiene passed.",
-        "tester": "Not started",
-        "reviewer": "Not started"
+        "reviewer": "CHANGES_REQUIRED, MEDIUM: limited placeholder denylist allows illustrative production credential strings; report copied to evidence.",
+        "tester": "Focused evidence pending; instructed to stop before full gate after candidate rejection.",
+        "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/366e0c3154af520f2ea70693e4bb1b0232d026aa/"
       },
       "candidate_history": [
         {
           "sha": "366e0c3154af520f2ea70693e4bb1b0232d026aa",
-          "status": "IMPLEMENTER COMPLETE; frozen; awaiting exact-SHA tester/reviewer",
+          "status": "REJECTED by reviewer; preserved and unmerged",
           "base": "f69b5ec4daf036afef744faecdee807f6d9620d6"
+        }
+      ],
+      "failure_history": [
+        {
+          "candidate_sha": "366e0c3154af520f2ea70693e4bb1b0232d026aa",
+          "category": "implementation security defect",
+          "signature": "implementation defect | production credential placeholder validation | illustrative credential evades finite denylist",
+          "reviewer": "CHANGES_REQUIRED, MEDIUM: strings such as this-is-an-example-credential-string and your-production-user-token-here-please satisfy length/syntax and evade current denylist.",
+          "evidence": "docs/engineering/evidence/IL-P4-SEC-AUTH/366e0c3154af520f2ea70693e4bb1b0232d026aa/reviewer.md",
+          "summary": "Replace denylist with a credential format/validation rule that rejects illustrative credentials, plus explicit tests."
         }
       ]
     },

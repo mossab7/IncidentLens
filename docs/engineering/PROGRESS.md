@@ -1294,3 +1294,14 @@ FAILURE CATEGORY: none; initial test setup errors corrected before candidate fre
 ATTEMPTS: 0 of 3
 NEXT ACTION: Fresh exact-SHA tester runs focused tests plus `timeout 1200 ./scripts/verify.sh`; independent reviewer audits production startup/auth and credential redaction; persist logs and report.
 LAST MEANINGFUL PROGRESS: 2026-12-01 00:27 UTC candidate frozen at 366e0c3.
+
+TASK: IL-P4-SEC-AUTH
+AGENT: p4_security_auth_reviewer (COMPLETED CHANGES_REQUIRED); p4_security_auth_tester (STOPPING after focused evidence); p4_security_auth_implementer (REPAIR attempt 1/3)
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 366e0c3154af520f2ea70693e4bb1b0232d026aa (preserved, unmerged)
+VERIFICATION: Reviewer found MEDIUM security gap: finite placeholder denylist accepts illustrative tokens (examples in report). Exact SHA ancestry and diff hygiene passed. Tester was asked to preserve already-run focused results and stop before full gate; a corrected candidate will receive fresh full verification. Reviewer report is in `docs/engineering/evidence/IL-P4-SEC-AUTH/366e0c3154af520f2ea70693e4bb1b0232d026aa/reviewer.md`.
+FAILURE CATEGORY: implementation security defect
+ATTEMPTS: 1 of 3 repairs
+NEXT ACTION: Require production credentials to follow an explicit secure format (e.g. 64 lowercase hex chars from 32 random bytes with a minimum distinct-character count), reject documentation/example strings and low-entropy fixtures, add tests; then fresh tester/reviewer exact-SHA gates.
+LAST MEANINGFUL PROGRESS: 2026-12-01 00:37 UTC reviewer finding processed; narrow repair assigned.
