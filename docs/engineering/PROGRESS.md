@@ -1548,3 +1548,14 @@ FAILURE CATEGORY: rejected ancestry hygiene; clean reconstruction performed with
 ATTEMPTS: product repair 1/3 consumed; 2 remain. Infrastructure recovery 2/3; one remains.
 NEXT ACTION: Fresh exact-SHA independent testing and review of 76732da, including focused real PostgreSQL cancellation tests and complete timeout 1200 ./scripts/verify.sh.
 LAST MEANINGFUL PROGRESS: 2026-12-01 16:39 UTC; clean candidate frozen without rejected ancestry.
+
+TASK: IL-P3-CHAT-CANCEL-RACE
+AGENT: repair1 reviewer COMPLETED CHANGES_REQUIRED; repair1 tester COMPLETED BLOCKED/not accepted; repair2 implementer dispatched
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING (cycle 2/3)
+CANDIDATE SHA: rejected 76732da3598e4394edae0bf5abac0df7c5115f1a preserved; clean repair base 5752bc86be9078f4ebbb6c15b80b2621f1044a98; do not inherit rejected candidate ancestry
+VERIFICATION: Reviewer MEDIUM finding: shielded finalizer retry has no retained task handle/deadline; a second cancellation may leave detached unbounded DB work and a claimed turn running. Tester BLOCKED/not accepted: exact focused PostgreSQL tests 4/4, chat HTTP 12/12, Ruff/format/mypy passed; full gate not run after review rejection. Evidence is docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/76732da3598e4394edae0bf5abac0df7c5115f1a/. Tester used the final reserved recovery environment successfully; infrastructure recovery remains 2/3 and one attempt remains.
+FAILURE CATEGORY: implementation defect (retry task ownership/unbounded cancellation); not an infrastructure failure
+ATTEMPTS: product repair 2/3 consumed; 1 repair cycle remains. Preserve both previous candidate SHAs and findings.
+NEXT ACTION: Rebuild the cumulative chat fix on clean accepted product/doc base 5752bc8; implement retained bounded finalizer ownership with repeated-cancel handling; add deterministic double-cancel PostgreSQL barrier and stale-claim protection test; run focused and full gates; freeze candidate and dispatch fresh independent tester/reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 16:43 UTC; second candidate finding and remaining repair budget recorded.

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T16:39:00Z",
+  "updated_at": "2026-12-01T16:43:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1174,14 +1174,14 @@
       "id": "IL-P3-CHAT-CANCEL-RACE",
       "title": "Persist cancellation after chat worker claim",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P3-CHAT"
       ],
       "parent": "IL-P4-SEC-ISOLATION",
-      "base_commit": "d4d5de08001e0ced790a098f440eddc8a2f329a7",
+      "base_commit": "5752bc86be9078f4ebbb6c15b80b2621f1044a98",
       "candidate_commit": "76732da3598e4394edae0bf5abac0df7c5115f1a",
-      "repair_count": 1,
+      "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
       "acceptance_criteria": [
@@ -1207,16 +1207,14 @@
           "evidence": "/tmp/il-p4-repair1-chat-timeout.log"
         }
       ],
-      "next_action": "Fresh independent exact-SHA tester runs focused PostgreSQL cancellation boundary tests, chat HTTP suite, static gates and timeout 1200 ./scripts/verify.sh; fresh reviewer checks cancellation during setup/generation/final commit, no duplicate events/output, and stale-token fencing.",
-      "assigned_agent": "p3_chat_cancel_race_repair1_tester and p3_chat_cancel_race_repair1_reviewer",
+      "next_action": "Repair second-cancellation finding using retained bounded ownership of finalizer task; add deterministic PostgreSQL test cancelling again during retry and verify no detached task, one terminal event, no output/evidence, and stale-token fencing. Reconstruct cumulative source on clean base 5752bc8 so no rejected candidate is an ancestor; freeze and independently verify new SHA.",
+      "assigned_agent": "p3_chat_cancel_race_repair2_implementer",
       "verification": {
-        "status": "AWAITING_INDEPENDENT_EXACT_SHA_GATES",
+        "status": "REJECTED_NEEDS_REPAIR",
         "candidate_sha": "76732da3598e4394edae0bf5abac0df7c5115f1a",
-        "base_commit": "d4d5de08001e0ced790a098f440eddc8a2f329a7",
-        "implementer": "Code tree reconstructed from repair implementation 0565747 without rejected ancestor; implementer on that identical product diff reported focused cancellation 4 passed, chat HTTP 12 passed, static pass, full verify exit 0 (111 unit, 43 PG integration, 2 E2E). Fresh exact-SHA tester must independently repeat.",
-        "tester": "Pending fresh detached exact-SHA run.",
-        "reviewer": "Pending fresh read-only exact-SHA review.",
-        "reconstruction": "Source diff matches 0565747663e26d4d0b1ceca3fbef6a198355f523; candidate parent is d4d5de0. Rejected cd381f0 is not an ancestor.",
+        "tester": "BLOCKED by supervisor after reviewer rejection: focused PostgreSQL cancellation 4 passed; chat HTTP 12 passed; static gates passed; full verify not run. Initial infra attempts now resolved; no new infra recovery attempt.",
+        "reviewer": "CHANGES_REQUIRED: shielded retry does not retain task handle or bound lifetime; second cancellation can detach finalizer and leave turn running.",
+        "evidence": "docs/engineering/evidence/IL-P3-CHAT-CANCEL-RACE/76732da3598e4394edae0bf5abac0df7c5115f1a/",
         "infra_recovery_attempts": 2
       },
       "candidate_history": [
@@ -1233,8 +1231,13 @@
         {
           "sha": "76732da3598e4394edae0bf5abac0df7c5115f1a",
           "base": "d4d5de08001e0ced790a098f440eddc8a2f329a7",
-          "status": "FROZEN clean reconstruction; independent tester/reviewer pending",
+          "status": "REJECTED: reviewer CHANGES_REQUIRED; tester BLOCKED; full gate not run independently",
           "repair_cycle": 1
+        },
+        {
+          "sha": null,
+          "base": "5752bc86be9078f4ebbb6c15b80b2621f1044a98",
+          "status": "repair cycle 2 active; clean rebuild excludes rejected candidate ancestry"
         }
       ]
     }
