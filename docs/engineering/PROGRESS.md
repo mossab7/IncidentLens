@@ -1272,3 +1272,14 @@ FAILURE CATEGORY: task scope decomposition; no implementation failure
 ATTEMPTS: 0 of 3; parent scope preserved, three new bounded children each start at 0.
 NEXT ACTION: Implement `IL-P4-SEC-AUTH` first; then `IL-P4-SEC-ISOLATION`; then `IL-P4-SEC-LIMITS`. Shared rate limit uses atomic fixed-window PostgreSQL counters, avoiding a single-process quota gap. Child criteria and exact bounds are in tasks.json.
 LAST MEANINGFUL PROGRESS: 2026-12-01 00:24 UTC security parent decomposed into three sequential independently verifiable tasks.
+
+TASK: IL-P4-SEC-AUTH
+AGENT: p4_security_auth_implementer (DISPATCHED)
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base `f69b5ec4daf036afef744faecdee807f6d9620d6`
+VERIFICATION: Architect criteria persisted; implementation scope is explicit production mode, fail-closed credential validation, separate bearer/webhook mappings, and secret redaction with focused HTTP/config tests.
+FAILURE CATEGORY: none
+ATTEMPTS: 0 of 3
+NEXT ACTION: Implement isolated candidate, run focused checks, freeze SHA; then independent exact-SHA tester and reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-01 00:25 UTC auth child entered implementation.

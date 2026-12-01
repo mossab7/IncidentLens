@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T00:24:20Z",
+  "updated_at": "2026-12-01T00:25:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -971,19 +971,19 @@
       "id": "IL-P4-SEC-AUTH",
       "title": "Fail-closed production authentication and secret handling",
       "priority": "P1",
-      "state": "READY",
+      "state": "IMPLEMENTING",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
         "IL-P3-GRAFANA"
       ],
       "parent": "IL-P4-SECURITY",
-      "base_commit": null,
+      "base_commit": "f69b5ec4daf036afef744faecdee807f6d9620d6",
       "candidate_commit": null,
       "repair_count": 0,
       "repair_budget": 3,
       "blockers": [],
-      "assigned_agent": null,
+      "assigned_agent": "p4_security_auth_implementer",
       "execution_budget_seconds": 1800,
       "acceptance_criteria": [
         "Explicit development/production security mode; dev credentials accepted only in development.",
@@ -1006,7 +1006,7 @@
         "distinct user/webhook credential mapping",
         "HTTP auth regression tests"
       ],
-      "next_action": "Implement from the current integration HEAD in an isolated worktree; freeze candidate and request independent tester/reviewer."
+      "next_action": "Implement fail-closed production auth and secret handling only in a new isolated worktree; commit clean candidate for independent tester/reviewer."
     },
     {
       "id": "IL-P4-SEC-ISOLATION",
