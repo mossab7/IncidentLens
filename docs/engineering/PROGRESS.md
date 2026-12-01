@@ -1955,3 +1955,14 @@ FAILURE CATEGORY: implementation correctness (asynchronous UI state race)
 ATTEMPTS: product repairs 1/3; infrastructure 1/3. Rejected candidate SHA preserved in candidate history.
 NEXT ACTION: Targeted repair in isolated candidate worktree, add regression, run full gate, freeze new SHA, obtain fresh independent tester and reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-01 18:44 UTC; independent P1 review finding received.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: implementer completed; independent tester and reviewer pending
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING_REVIEWING
+CANDIDATE SHA: 32cb38babe795ad9b0c5469e2c402d2063f9dd8b; base e2561025287789aa9237af1334f121689dbce552
+VERIFICATION: Candidate branch `feat/p4-security-limits` is clean and descends from accepted base. Focused security unit 2/2, real PostgreSQL HTTP/migration 11/11, full non-integration 113, Ruff/format/mypy all passed. Full `timeout 1200 ./scripts/verify.sh` exit 0 on the candidate tree: 113 unit, 58 PostgreSQL integration, 3 actual Compose Playwright, frontend/static/Compose/workflow. Sanitized implementer log/result at `docs/engineering/evidence/IL-P4-SEC-LIMITS/32cb38babe795ad9b0c5469e2c402d2063f9dd8b/implementer/`. Unique project/network/ports; owned networks/container stopped after completion, disposable DB volume retained.
+FAILURE CATEGORY: prior infrastructure pool conflicts recovered; no product gate failures reported
+ATTEMPTS: product 0/3; infra 2/3
+NEXT ACTION: Dispatch independent reviewer and exact-SHA tester. Because this is security/migration work, tester must repeat full gate and migration lifecycle; integrate only if both approve.
+LAST MEANINGFUL PROGRESS: 2026-12-01 18:45 UTC; clean candidate frozen after full gate.
