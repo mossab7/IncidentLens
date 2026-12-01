@@ -2186,3 +2186,14 @@ FAILURE CATEGORY: infrastructure preflight recovered; product gates passing so f
 ATTEMPTS: product repairs 2/3; infra 2/3 plus tester-local subnet recovery 1/3
 NEXT ACTION: Collect exact-SHA full gate, preserve redacted logs, then integrate only if tester PASS and reviewer APPROVED.
 LAST MEANINGFUL PROGRESS: 2026-12-01 19:11 UTC; independent PostgreSQL suite passed.
+
+TASK: IL-P4-SEC-LIMITS
+AGENT: independent tester RUNNING exact-SHA E2E stage
+PREVIOUS STATE: TESTING_REVIEWING (focused independent PG pass)
+NEW STATE: TESTING_REVIEWING (full gate static/backend/frontend/build stages passed)
+CANDIDATE SHA: 2672c174833b8de9e221bc2c68552ebc632198a8
+VERIFICATION: Exact-SHA tester reports Ruff/format/mypy, 113 unit tests, 59 PostgreSQL integrations, frontend lint/typecheck/build, Compose config and service image builds passed. Actual Compose Playwright E2E is running. One existing provider-timeout unit test emits a pending asyncio-task shutdown warning despite pytest exit 0; no claim beyond the recorded test pass. Tester evidence log is `docs/engineering/evidence/IL-P4-SEC-LIMITS/2672c174833b8de9e221bc2c68552ebc632198a8/tester/full-verify.log` in its detached worktree pending final result/copy.
+FAILURE CATEGORY: none in completed gates; E2E pending
+ATTEMPTS: product repairs 2/3; infra recovery 2/3 plus tester pool recovery 1/3
+NEXT ACTION: Collect actual E2E count and verify.sh exit code; then integrate only if independent PASS, reviewer APPROVED, and all acceptance criteria satisfied.
+LAST MEANINGFUL PROGRESS: 2026-12-01 19:13 UTC; independent unit/integration/frontend/static gates passed.

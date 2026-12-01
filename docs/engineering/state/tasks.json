@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:12:00Z",
+  "updated_at": "2026-12-01T19:14:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1175,13 +1175,13 @@
         "database-backed rate/admission service and migration",
         "HTTP concurrency/boundary tests"
       ],
-      "next_action": "Collect independent exact-SHA full gate result; if PASS, integrate candidate and run post-integration full gate.",
+      "next_action": "Collect final full-gate exit and 3/3 E2E result; inspect sanitized evidence, then integrate only after all acceptance gates pass.",
       "verification": {
         "status": "PENDING_FULL_AND_INDEPENDENT_GATES",
         "candidate_sha": "2672c174833b8de9e221bc2c68552ebc632198a8",
         "tree_sha": "50344241f1e46e07c678312d8dedb39c5ac47a66",
         "implementer": "PASS full `timeout 1200 ./scripts/verify.sh` on exact clean SHA 2672c174833b8de9e221bc2c68552ebc632198a8: 113 unit, 59 PostgreSQL integration, 3 Compose Playwright, static/frontend/Compose/workflow. Sanitized log in implementer/. Independent reviewer APPROVED; exact-SHA tester to be dispatched.",
-        "tester": "RUNNING exact SHA. Security unit 2/2 passed. `make test-integration` exit 0, 59 PostgreSQL integration tests passed in 53.53s including security and migration lifecycle. Full timeout 1200 verify started next; evidence tester/.",
+        "tester": "Fresh exact-SHA tester: security unit 2/2; make test-integration 59/59 exit 0; full gate passed formatting/Ruff/mypy, 113 unit, 59 PostgreSQL integration, frontend lint/typecheck/build, Compose config/service builds. Actual Compose Playwright E2E is running now. One existing asyncio pending-task shutdown warning appeared after provider timeout test although pytest exited 0. Evidence tester/full-verify.log.",
         "reviewer": "APPROVED exact clean SHA 2672c174833b8de9e221bc2c68552ebc632198a8; read-only review found no blockers and confirmed no rejected ancestry. Report reviewer/REVIEW.md.",
         "evidence": "docs/engineering/evidence/IL-P4-SEC-LIMITS/"
       },
