@@ -2406,3 +2406,25 @@ FAILURE CATEGORY: none reported in review
 ATTEMPTS: infra recovery 2/3; product repairs unchanged
 NEXT ACTION: Collect full-gate tester result and its exact-SHA evidence.
 LAST MEANINGFUL PROGRESS: 2026-12-03; integrated candidate reviewer approval received.
+
+TASK: IL-INFRA-DB-READINESS
+AGENT: supervisor integrated; independent exact-SHA tester PASS; independent reviewer APPROVED
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED / ACCEPTED_INTEGRATED
+CANDIDATE SHA: source 421274eeab05878f0c8064612420cbf73eb3810b; verified integration SHA d384ef06305ee612deea04199dde00ea89c79650
+VERIFICATION: Exact integrated SHA reviewer APPROVED and independent tester PASS. timeout 1200 ./scripts/verify.sh exited 0 at 2026-12-03T10:02:32Z: 113 unit, 59 PostgreSQL integration, 3 actual Compose Playwright, frontend/static/Compose/workflow checks. Base/E2E projects used separate confirmed networks 10.31.218.0/24 and 10.31.219.0/24. No readiness, workspace-FK, or replay failures. Evidence docs/engineering/evidence/IL-INFRA-DB-READINESS/d384ef06305ee612deea04199dde00ea89c79650/.
+FAILURE CATEGORY: none; prior shared-network failure retained as infrastructure evidence
+ATTEMPTS: infrastructure recovery 2/3; product repairs unchanged
+NEXT ACTION: Reconstruct IL-P4-UI-INVESTIGATIONS from current accepted base 8bffd21c060bd432a0843d56a280392041e06767 and obtain fresh exact-SHA independent testing and review.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:02 UTC; integrated readiness fix passed independent full gate and review.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: supervisor
+PREVIOUS STATE: BLOCKED pending Compose integration
+NEW STATE: READY for clean reconstruction
+CANDIDATE SHA: previous 80b44787330ade293236fbc28739b7cef6f5b8a9 preserved; new candidate pending
+VERIFICATION: Compose dependency is accepted/integrated at d384ef0. The old UI candidate's review and invalid tester result remain historical; do not reuse them as approval for a new SHA. Reconstruct the frontend-only patch from e256102 onto current base 8bffd21 without rejected ancestry.
+FAILURE CATEGORY: prior infrastructure issue resolved
+ATTEMPTS: product repair 2/3; infra recovery 1/3
+NEXT ACTION: Create a clean isolated worktree from 8bffd21 and apply only the preserved frontend changes; freeze candidate, then dispatch fresh tester and reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:03 UTC; UI task dependency unblocked and next action set.

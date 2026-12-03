@@ -2,18 +2,18 @@
 
 ## RESUME
 
-- Authoritative integration branch: `feat/phase2-planning`.
-- Latest accepted product SHA: e2561025287789aa9237af1334f121689dbce552 on `feat/phase2-planning` (history API integration; post-integration full gate passed).
-- Current candidates: none approved. UI `8d6de44e3feac63cd3c98f18ff1e940f1d50d4eb` and security `32cb38babe795ad9b0c5469e2c402d2063f9dd8b` is rejected; clean recovery candidate `302b8de3d3728b83abd4aa60cbea7080302b1b83` awaits gates. UI repair after review rejection is in progress. History API candidate `d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7` is accepted at integration SHA `e2561025287789aa9237af1334f121689dbce552`.
-- Current phase: Phase 4 operational UI and remaining security hardening.
-- Active tasks: IL-P4-UI-INVESTIGATIONS late-SSE regression full gate after security tester; IL-P4-SEC-LIMITS approved candidate integration/post-gate.
-- Next executable action: freeze each candidate and obtain independent exact-SHA testing and review; integrate only accepted candidates.
-- Open blockers: operational UI, reproducible demo and clean-clone release documentation remain incomplete.
-- Remaining repair budgets: isolation 2/3; auth 1/3; chat cancellation repair budget fully consumed (task complete); chat infrastructure recovery 0/3 remaining (all attempts used; scoped networks/config now work). Other counters remain in state/tasks.json.
-- Evidence: `docs/engineering/evidence/IL-P4-SECURITY/`; rejected-candidate tester log at `/tmp/incidentlens-p4-isolation-tester-b4a5c07/.../run.log`; reviewer report in the preserved shared-checkout evidence directory noted in PROGRESS.md.
-- Baseline: no `docs/requirements/` directory exists in the recovered repository. The fixed inventory below maps the original mandatory and recommended rows in `docs/ROADMAP.md` and `docs/engineering/ROADMAP.md`; no scope has been promoted or downgraded.
+- Authoritative integration branch: feat/phase2-planning.
+- Latest accepted product code SHA: d384ef06305ee612deea04199dde00ea89c79650 (Compose readiness fix integrated and independently verified); current branch HEAD 8bffd21c060bd432a0843d56a280392041e06767 is a documentation/evidence descendant.
+- Current candidate: none frozen. Previous UI candidate 80b44787330ade293236fbc28739b7cef6f5b8a9 remains preserved and unaccepted; reconstruct from the Compose-integrated base before fresh acceptance.
+- Current phase: Phase 4 operational UI.
+- Active task: IL-P4-UI-INVESTIGATIONS clean reconstruction and independent acceptance.
+- Next executable action: reconstruct the preserved frontend changes from e256102 onto current accepted integration HEAD, freeze a clean SHA, then obtain fresh independent exact-SHA tester and reviewer results.
+- Open blockers: complete operational UI; reproducible demo; full release documentation and clean-clone verification.
+- Remaining UI repair budget: 2/3 product repairs; previous invalid infrastructure runs did not consume product attempts. See tasks.json for all retained counters.
+- Latest integrated full gate: d384ef06305ee612deea04199dde00ea89c79650, timeout 1200 ./scripts/verify.sh exit 0, 113 unit, 59 PostgreSQL integration, 3 actual Compose Playwright E2E. Evidence: docs/engineering/evidence/IL-INFRA-DB-READINESS/d384ef06305ee612deea04199dde00ea89c79650/.
+- Requirement baseline and metrics below remain based on the original roadmap; no mandatory scope was changed.
 
-Implementation completion: **81.3% (13/16 mandatory requirements fully implemented)**. Verified integration completion: **81.3% (13/16 mandatory requirements accepted and integrated)**. Partial work does not count as complete; optional recommendations are excluded.
+Implementation completion: **81.3% (13/16 mandatory requirements fully implemented)**. Verified integration completion: **81.3% (13/16 mandatory requirements accepted and integrated)**. R-12 remains partial; R-14 and R-16 remain unstarted. Optional recommendations are excluded.
 
 ## Requirement matrix
 
