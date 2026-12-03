@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:27:00Z",
+  "updated_at": "2026-12-03T10:21:41Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1477,7 +1477,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "TESTING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API",
@@ -1485,7 +1485,7 @@
       ],
       "parent": "IL-P4-UI",
       "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
-      "candidate_commit": "3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
+      "candidate_commit": "47bfe239d8711e862d161232fcd5fbe1beccf0c0",
       "repair_count": 3,
       "repair_budget": 3,
       "blockers": [],
@@ -1550,19 +1550,22 @@
           "tester": "Full verify command exited 1 at 2026-12-03T10:11:29Z. 113 backend unit, 59 PostgreSQL integration, Ruff/mypy, frontend lint/typecheck/build completed. Playwright did not start; Docker reported port 15433 already allocated because base and E2E DB ports were equal. Tester classified BLOCKED/INTERRUPTED; not a product failure or pass.",
           "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/tester/",
           "recovery": "Correctly assign distinct base/E2E DB ports and separate networks on the next candidate; no product repair budget consumed by this infrastructure issue."
+        },
+        {
+          "category": "preliminary verification failure / UI test synchronization or behavior; second SSE regression unresolved",
+          "signature": "Playwright detail loading status locator timeout | held SSE selection race failure",
+          "candidate_sha": "47bfe239d8711e862d161232fcd5fbe1beccf0c0",
+          "summary": "Implementer focused real Compose run exited 1 with 5/7 tests passing. The loading assertion timed out on the named status locator; the held-SSE selection test failed during openHistory, but its trace was lost during container cleanup. Independent exact-SHA tester is running. Product repair count remains 3/3; infrastructure counter unchanged."
         }
       ],
-      "next_action": "Fix the reviewer P1 detail loading/error/retry gap and add regression; then obtain independent full acceptance on a new SHA with distinct base/E2E ports and networks.",
+      "next_action": "Collect independent tester result and durable logs for exact SHA. If failures reproduce, diagnose and decompose distinct root causes without resetting the exhausted 3/3 product repair counter.",
       "assigned_agent": "ui_detail_error_implementer",
       "verification": {
-        "status": "CHANGES_REQUIRED_TESTER_BLOCKED_INFRA",
-        "candidate_sha": "3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
-        "tree_sha": "d9a0ed97f1ae957e756033a44798c8dc3d637a38",
-        "source_candidate_sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
-        "implementer": "Reconstructed only the frontend changes from the preserved candidate onto accepted integration base a1274a5ca8eee447ccaf62feb98317ca74fa62aa. Exact frontend tree matches prior reviewed candidate; the new commit is a direct child of current integration and excludes rejected ancestry.",
-        "tester": "BLOCKED/INTERRUPTED: timeout 1200 ./scripts/verify.sh exit 1 at 2026-12-03T10:11:29Z due base and E2E DB both binding 15433; 113 unit, 59 PG, frontend/static passed; Playwright E2E and later gates NOT_RUN. Evidence tester/. Not a product failure or pass.",
-        "reviewer": "CHANGES_REQUIRED P1; report docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/reviewer/REVIEW.md",
-        "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/"
+        "status": "PENDING_INDEPENDENT_TEST",
+        "candidate_sha": "47bfe239d8711e862d161232fcd5fbe1beccf0c0",
+        "implementer_check": "Focused real Compose Playwright run exited 1; 5/7 passed. New detail-loading assertion timed out at frontend/e2e/investigations.spec.ts:48; held-SSE selection-race test also failed. Trace artifacts were removed inside the task-owned E2E container before host persistence; no pass is claimed.",
+        "tester": "RUNNING: independent exact-SHA full gate dispatched; evidence expected under docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/47bfe239d8711e862d161232fcd5fbe1beccf0c0/tester/.",
+        "reviewer": "APPROVED exact SHA; read-only independent review found no blocking findings. Reviewer did not run tests; result recorded in PROGRESS.md."
       },
       "candidate_history": [
         {

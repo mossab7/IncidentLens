@@ -2461,3 +2461,14 @@ FAILURE CATEGORY: implementation gap (review) plus independent infrastructure po
 ATTEMPTS: product repair 3/3; infrastructure recovery 2/3; counters preserved
 NEXT ACTION: Complete the authorized final repair cycle in the clean implementer worktree, add real-Compose loading/error/retry coverage, run focused checks, then independently review and full-test the new exact SHA with distinct base/E2E ports and networks.
 LAST MEANINGFUL PROGRESS: 2026-12-03 10:12 UTC; tester interruption evidence collected and repair remains active.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: independent reviewer APPROVED; implementer terminal; independent tester active
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: 47bfe239d8711e862d161232fcd5fbe1beccf0c0 (isolated branch `feat/p4-ui-investigations-r5-clean`, clean worktree)
+VERIFICATION: Reviewer approved this exact SHA after read-only inspection; no tests were run by reviewer. Implementer's focused Compose Playwright command `INCIDENTLENS_E2E_PROJECT=incidentlens-ui-r5 INCIDENTLENS_E2E_DB_PORT=25433 INCIDENTLENS_E2E_API_PORT=28000 INCIDENTLENS_E2E_FRONTEND_PORT=25173 COMPOSE_FILE=compose.yaml:/tmp/incidentlens-ui-r5-network.yaml timeout 900s ./scripts/run-e2e.sh` exited 1 (5/7). `frontend/e2e/investigations.spec.ts:48` timed out locating the named loading status; `selection-races.spec.ts` held-SSE selection test also failed, with its distinct trace lost during task-container cleanup. These are preliminary implementer results, not independent acceptance. Fresh independent exact-SHA full-gate test is active; no PASS is claimed.
+FAILURE CATEGORY: preliminary verification failure / UI locator or state synchronization plus unresolved held-SSE regression
+ATTEMPTS: product repairs 3/3; infrastructure recovery counter unchanged; no counters reset
+NEXT ACTION: Collect independent tester result and host-persisted logs. If failures reproduce, diagnose and decompose distinct causes without resetting the exhausted repair budget.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:21 UTC; exact candidate reviewer approval and real-Compose test failures reconciled; independent tester dispatched.
