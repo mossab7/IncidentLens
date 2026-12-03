@@ -1,0 +1,20 @@
+services:
+  db:
+    ports: !reset []
+    networks: [default]
+  api:
+    ports: !reset []
+    networks: [default]
+  worker:
+    networks: [default]
+  frontend:
+    ports: !reset []
+    networks: [default]
+  e2e:
+    networks: [default]
+    volumes:
+      - ${INCIDENTLENS_E2E_ARTIFACTS_DIR:?set INCIDENTLENS_E2E_ARTIFACTS_DIR}:/artifacts
+networks:
+  default:
+    external: true
+    name: ${INCIDENTLENS_E2E_NETWORK:?set INCIDENTLENS_E2E_NETWORK}
