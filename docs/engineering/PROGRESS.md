@@ -4687,3 +4687,36 @@ FAILURE CATEGORY: User-requested suspension; no task failure inferred.
 ATTEMPTS: one-stack parent repair 2/2; repeated-marker 0/2; artifact-path 0/2; original E2E parent 2/2; Docker recovery 4/3; all historical counters preserved.
 NEXT ACTION: On explicit resume, rerun repeated-marker independent focused verification with pinned Node22/frozen install, obtain reviewer; then artifact-path safety child. Do not run Docker until environment changes.
 LAST MEANINGFUL PROGRESS: Checkpoint recorded 2026-12-03T23:24Z.
+
+TASK: IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: Fresh independent tester and reviewer dispatched
+PREVIOUS STATE: BLOCKED
+NEW STATE: TESTING
+CANDIDATE SHA: `e04459b002d94d7518afe37f329287d95ce9656a`
+VERIFICATION: Previous tester report was BLOCKED only because its detached worktree had no `node_modules` and it did not install dependencies; it did inspect the same-marker assertions and diff. Pinned Node22 is available at `/tmp/incidentlens-node22/bin`. The candidate and worktree remain unchanged and clean. Actual browser/Compose/full gate still blocked by Docker recovery 4/3.
+FAILURE CATEGORY: Independent test execution/toolchain provisioning, not product failure.
+ATTEMPTS: Child repair 0/2; parent 2/2 exhausted; Docker 4/3 unchanged.
+NEXT ACTION: Fresh isolated tester installs frozen pnpm dependencies and runs exact-SHA focused checks; reviewer inspects exact SHA. No Docker.
+LAST MEANINGFUL PROGRESS: Resumed after checkpoint and selected the next persisted action.
+
+TASK: IL-TEST-E2E-ARTIFACT-PATH-SAFETY
+AGENT: Supervisor
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: Base `e04459b002d94d7518afe37f329287d95ce9656a`; candidate pending
+VERIFICATION: Narrow change only to `tests/test_run_e2e_cleanup.py`: replace fixed sentinel with test-generated UUID directory, create a sentinel file, verify runner rejects the in-repository path before any Docker call and preserves file contents, cleanup only if the test created it.
+FAILURE CATEGORY: Test cleanup data-safety defect.
+ATTEMPTS: Child repair 0/2; parent one-stack repair 2/2 exhausted; Docker 4/3 unchanged.
+NEXT ACTION: Implement the test fixture change and run focused Python cleanup tests; no Docker.
+LAST MEANINGFUL PROGRESS: Started independent recovery child after checkpoint resume.
+
+TASK: SUSPENSION CHECKPOINT
+AGENT: Supervisor; `repeated_marker_tester_r2` interrupted at user request and recorded CANCELLED; repeated-marker reviewer completed APPROVED; no active agents remain
+PREVIOUS STATE: Product mission active after previous checkpoint
+NEW STATE: PAUSED BY USER REQUEST (mission incomplete)
+CANDIDATE SHA: accepted product `e1b3c46c7553891b8b712502e11c2920feb7d3d0`; one-stack parent rejected `f7bff28195a258b845df926d04749ba7e8d533b5`; repeated-marker child `e04459b002d94d7518afe37f329287d95ce9656a`; artifact-path child `f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad`
+VERIFICATION: Repeated-marker source review APPROVED at e044, but independent tester remains BLOCKED from prior no-dependencies run; the fresh tester retry was CANCELLED before report and is not a pass. Artifact-path focused supervisor command `timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py` exit 0, 4 passed; independent review/test not started. No Docker/browser/full verify was run for these children.
+FAILURE CATEGORY: User-requested suspension; no task failure inferred.
+ATTEMPTS: One-stack parent repair 2/2 exhausted; repeated-marker child 0/2; artifact-path child 0/2; original E2E parent 2/2; Docker recovery 4/3; all budgets preserved.
+NEXT ACTION: On explicit resume, complete repeated-marker tester rerun with frozen Node22 install, then fresh tester/reviewer for f8d8eb0. After both children pass, build and independently verify a fresh parent candidate; no fast-forward through rejected b253d07/b448c1a/f7bff28, and no integration until actual real-stack/full-gate checks can run.
+LAST MEANINGFUL PROGRESS: User suspension checkpoint recorded 2026-12-03T23:32:09+00:00.

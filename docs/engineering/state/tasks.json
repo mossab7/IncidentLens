@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T23:25:15.214522+00:00",
+  "updated_at": "2026-12-03T23:32:09+00:00",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -3761,7 +3761,7 @@
         "ancestry": "Candidate descends through rejected repair commits b253d07e09db199a704f1fd8a12e2ee88b33a46d and b448c1ad94f72f10f67cb2809f67c080333170df. It also inherits rejected historical SHAs 5a2774a39fed859807e8bff0a57c7e1b339cc309 and 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b, plus pending-auth c3ab51fc3cefa574940754036639d9d823755a3a, through accepted base e1b3c46c7553891b8b712502e11c2920feb7d3d0. No rejected commit should be fast-forwarded into integration; if this final tree is later approved, use a squash from accepted base and freshly verify the exact resulting tree. Other checked refs f481396, e3f2c881, 244edba5, b4a5c078, 7066ec53, 61ee9b9, b6791a8, 83727c1, dd0b19f are not ancestors.",
         "evidence": "docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/"
       },
-      "next_action": "Resume the repeated-marker child: independently rerun Node22/pnpm checks after frozen install, obtain exact-SHA review; then complete artifact-path-safety child. Preserve parent repair budget 2/2 and do not integrate until real Compose/browser/full gate can pass.",
+      "next_action": "Resume repeated-marker independent testing with a frozen Node22 install; then independently test/review artifact-path candidate f8d8eb0. Keep actual one-stack/full-gate integration blocked until Docker pool recovery changes.",
       "failure_history": [
         {
           "category": "missing mandatory positive citation coverage / test weakening",
@@ -3810,7 +3810,7 @@
       "repair_count": 0,
       "repair_budget": 2,
       "blockers": [
-        "User suspended execution at checkpoint before reviewer dispatch. Independent tester report is BLOCKED because its clean worktree had no node_modules and no install was run; pinned Node22 exists at /tmp/incidentlens-node22/bin for a fresh bounded run. Actual Compose/browser/full gate remains blocked by Docker recovery budget 4/3."
+        "Independent focused frontend checks remain incomplete; tester retry was stopped at user suspension. Actual real browser/HTTP and full gate remain blocked by Docker recovery budget 4/3."
       ],
       "acceptance_criteria": [
         "Against the one-stack harness, create distinct owner and secondary workspace objects using the exact same unique data marker, with distinguishable payloads and different IDs.",
@@ -3844,26 +3844,26 @@
         }
       ],
       "verification": {
-        "status": "FOCUSED_SUPERVISOR_PASS; INDEPENDENT_TEST_BLOCKED; REVIEW_NOT_RUN; REAL_STACK_BLOCKED",
+        "status": "SOURCE_REVIEW_APPROVED; TESTER_BLOCKED; RETRY_CANCELLED_BY_USER; REAL_STACK_BLOCKED",
         "candidate_sha": "e04459b002d94d7518afe37f329287d95ce9656a",
         "supervisor": "PASS exit 0: pinned Node22/pnpm9 typecheck, lint, Playwright discovery 18 tests/11 specs, git diff check. Logs under docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/supervisor/.",
-        "tester": "BLOCKED: exact diff check and source inspection passed; frontend checks NOT RUN because independent worktree lacked node_modules; no Docker/browser. See docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/tester/RESULT.md.",
-        "reviewer": "NOT DISPATCHED before user suspension.",
+        "tester": "Earlier independent tester BLOCKED because detached worktree lacked node_modules; fresh retry was CANCELLED at user suspension before report. Do not mark as pass. Preserve logs under docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/tester/.",
+        "reviewer": "APPROVED source review at exact SHA; actual HTTP/browser behavior not run. Report docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/reviewer/REVIEW.md.",
         "evidence": "docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/"
       },
-      "next_action": "Fresh independent tester: clean worktree at e04459b; install frozen Node22/pnpm deps using PATH=/tmp/incidentlens-node22/bin:$PATH; rerun typecheck/lint/Playwright listing. Then exact-SHA reviewer. Do not run Docker."
+      "next_action": "On resume, create a fresh detached tester worktree, install frozen Node22/pnpm dependencies using /tmp/incidentlens-node22/bin, rerun typecheck/lint/Playwright discovery and diff check, then update tester evidence. Reviewer already APPROVED source diff; real HTTP/browser remains required before parent acceptance."
     },
     {
       "id": "IL-TEST-E2E-ARTIFACT-PATH-SAFETY",
       "title": "Ensure E2E artifact-path regression never deletes user data",
       "priority": "P1",
-      "state": "READY",
+      "state": "TESTING",
       "dependencies": [
         "IL-TEST-E2E-ONE-STACK-WORKSPACES"
       ],
       "decomposes": "IL-TEST-E2E-ONE-STACK-WORKSPACES",
-      "base_commit": "f7bff28195a258b845df926d04749ba7e8d533b5",
-      "candidate_commit": null,
+      "base_commit": "e04459b002d94d7518afe37f329287d95ce9656a",
+      "candidate_commit": "f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad",
       "branch": "feat/e2e-single-stack-workspaces",
       "worktree": "/tmp/incidentlens-e2e-single-stack-workspaces",
       "assigned_agent": null,
@@ -3887,16 +3887,24 @@
       "required_infrastructure": [
         "Python 3.11 / pytest"
       ],
-      "candidate_history": [],
+      "candidate_history": [
+        {
+          "sha": "f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad",
+          "status": "IMPLEMENTED; supervisor focused cleanup test PASS (4 passed); independent tester/reviewer not run; preserve unaccepted",
+          "base": "e04459b002d94d7518afe37f329287d95ce9656a",
+          "repair_cycle": 0
+        }
+      ],
       "verification": {
-        "status": "PENDING",
-        "pending": [
-          "Implementation",
-          "focused tests",
-          "independent test/review"
-        ]
+        "status": "SUPERVISOR_FOCUSED_PASS; INDEPENDENT_TEST_REVIEW_NOT_STARTED",
+        "candidate_sha": "f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad",
+        "supervisor": "`timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py` exited 0, 4 passed; warning: unknown asyncio_mode pytest config option. Evidence docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/supervisor/runner-cleanup-tests.log and result.meta.json. No Docker executed.",
+        "tester": "NOT DISPATCHED before user suspension.",
+        "reviewer": "NOT DISPATCHED before user suspension.",
+        "real_stack": "Not applicable to this child test-only behavior; parent real Compose/browser acceptance remains blocked.",
+        "evidence": "docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/"
       },
-      "next_action": "After repeated-marker child verification, change fixed sentinel path to a unique UUID path, create a sentinel file, prove runner rejects it before Docker and preserves content; cleanup only test-created path."
+      "next_action": "On resume, obtain fresh independent exact-SHA tester and reviewer for f8d8eb0; preserve candidate and do not mark accepted from supervisor-only focused run."
     }
   ]
 }

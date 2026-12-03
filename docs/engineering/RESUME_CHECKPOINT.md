@@ -1,39 +1,49 @@
 # IncidentLens Resume Checkpoint
 
-Snapshot: 2026-12-03T23:24Z (UTC). User requested suspension; mission is paused, not complete. No task budgets or acceptance criteria were reset.
+Snapshot: 2026-12-03T23:32:09+00:00 (UTC). User explicitly suspended execution. Mission is incomplete and must remain paused until the user requests resumption.
 
-## Accepted product state
+## Accepted product and Git state
 
 - Authoritative product branch: `feat/phase2-planning` in `/tmp/incidentlens-phase2`. Latest accepted product SHA: `e1b3c46c7553891b8b712502e11c2920feb7d3d0`.
-- Last recorded full gate: exact SHA e1b3, `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh`, exit 0 at `2026-12-03T18:23:51Z`; evidence under `docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/tester/full-gate/`. This does not verify later candidates.
-- The shared checkout `/home/blackstar/work/IncidentLens` is untouched at `feat/phase-1-walking-skeleton` (`2c6f0198ddd7ebfb1f4bca75493a428321f9750a`) with pre-existing user changes. Do not switch, stash, reset, clean, or commit there.
-- Current integration worktree has pre-existing dirty engineering files; this checkpoint commit stages only `PROGRESS.md`, `tasks.json`, and this checkpoint. Other dirty reports/evidence/product-status/push-log remain preserved and unstaged.
+- A documentation-only checkpoint commit is already on that branch at `6964594bb9b8676190ce62d63a81544e72aaa728`; this did not change accepted product code.
+- Latest full gate is for exact e1b3, exit 0 at `2026-12-03T18:23:51Z`; evidence: `docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/tester/full-gate/`. It does not verify later candidates.
+- Shared checkout `/home/blackstar/work/IncidentLens` remains untouched at `feat/phase-1-walking-skeleton`, SHA `2c6f0198ddd7ebfb1f4bca75493a428321f9750a`, with pre-existing user changes. Do not switch, stash, reset, clean, or commit there.
+- `/tmp/incidentlens-phase2` still has pre-existing dirty `PRODUCT_STATUS.md`, `PUSH_LOG.md` and untracked historical evidence/report directories. Preserve them. Only the checkpoint/state docs will be committed in this suspension.
+- Candidate branch `feat/e2e-single-stack-workspaces` in `/tmp/incidentlens-e2e-single-stack-workspaces` is at `f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad`. It is unmerged and contains the full candidate series. Its working tree has an untracked evidence log for the artifact-path child; the canonical copy is at `docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/supervisor/`. Preserve the branch/worktree.
+- No merge, rebase, cherry-pick, or other Git operation is in flight. No Docker/container or subprocess was started by this suspension turn.
 
-## Current task and candidate state
+## Current task state and exact candidates
 
-| Task | State / budget | Candidate / worktree | Verification and blocker | Next action |
-|---|---|---|---|---|
-| `IL-TEST-E2E-ONE-STACK-WORKSPACES` | DECOMPOSING, repair 2/2 exhausted; parent E2E repair `IL-TEST-E2E-SPEC-ISOLATION` remains COMPLETED at 2/2 | Rejected candidate `f7bff28195a258b845df926d04749ba7e8d533b5`; branch `feat/e2e-single-stack-workspaces`, `/tmp/incidentlens-e2e-single-stack-workspaces` currently at child commit `e04459b002d94d7518afe37f329287d95ce9656a` | f7 independent tester BLOCKED for real stack; reviewer CHANGES_REQUIRED MEDIUM: repeated marker case missing and fixed test sentinel could delete pre-existing directory. Preserve rejected SHAs `b253d07e09db199a704f1fd8a12e2ee88b33a46d`, `b448c1ad94f72f10f67cb2809f67c080333170df`, and f7 unmerged. Candidate history and reports are in `tasks.json` and `docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/`. | Finish two recovery children, create fresh candidate; never fast-forward this branch because rejected candidates are ancestors. If accepted later, squash from e1b3 and freshly verify resulting exact tree. Real one-stack Compose/browser and full gate remain blocked by Docker recovery budget 4/3. |
-| `IL-TEST-E2E-REPEATED-MARKER-ISOLATION` | BLOCKED at 0/2; no repair used | `e04459b002d94d7518afe37f329287d95ce9656a` on the shared one-stack feature branch | Supervisor typecheck/lint/Playwright listing passed; independent tester report BLOCKED because its clean worktree lacked `node_modules` and it did not install; reviewer NOT RUN; actual browser NOT RUN. Evidence: `docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/`. | Fresh independent tester: frozen install with Node22 at `/tmp/incidentlens-node22/bin`, rerun focused checks, then independent review exact SHA. No Docker. |
-| `IL-TEST-E2E-ARTIFACT-PATH-SAFETY` | READY at 0/2 | no candidate; same feature worktree after repeated-marker child | Not started. | Replace fixed sentinel with test-owned UUID path/sentinel; assert runner rejects before Docker and preserves data. |
+| Task | State / budget | Candidate and evidence | Blocker / next action |
+|---|---|---|---|
+| `IL-TEST-E2E-ONE-STACK-WORKSPACES` | DECOMPOSING; repair 2/2 exhausted; original parent `IL-TEST-E2E-SPEC-ISOLATION` remains COMPLETED at 2/2 | Parent candidate `f7bff28195a258b845df926d04749ba7e8d533b5` rejected and preserved. Review/test evidence under `docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/`. | Two reviewer recovery children below. Real one-stack Compose/browser and full gate remain blocked by Docker recovery 4/3. |
+| `IL-TEST-E2E-REPEATED-MARKER-ISOLATION` | BLOCKED, repair 0/2 | `e04459b002d94d7518afe37f329287d95ce9656a`. Reviewer APPROVED source diff: `docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/reviewer/REVIEW.md`. Prior independent tester BLOCKED because no `node_modules`; fresh retry `repeated_marker_tester_r2` was interrupted and CANCELLED before reporting. | On resume, fresh detached tester installs pinned dependencies with Node22 at `/tmp/incidentlens-node22/bin`, runs frontend typecheck/lint/Playwright listing and diff check, then update evidence. No test pass is claimed for the cancelled retry. |
+| `IL-TEST-E2E-ARTIFACT-PATH-SAFETY` | TESTING, repair 0/2 | `f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad`, child base e044. Supervisor focused `timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py` exit 0, 4 passed; log and metadata in `docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/supervisor/`. | Independent tester/reviewer not dispatched before suspension. Obtain fresh exact-SHA acceptance after resume. |
 
-## Diagnostics and preserved evidence
+## Rejected candidates and ancestry
 
-- Chat reconnect timeout root cause: saved trace shows initial event-stream GET 200, reconnect GET with `Last-Event-ID: 1` 200, then a UI assertion timed out expecting `Finding:` while the valid response was “Evidence is insufficient to support a conclusion.” Diagnosis: `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/diagnosis/chat-reconnect-timeout.md`. The positive citation scenario was restored to strict citation assertions in b448/f7; the `tests/test_chat.py` insufficiency tests separately pass.
-- Rate-limit window: candidate `7066ec53aeeac41e602ab01a34e6f00b5e9e30ed`; focused real PostgreSQL run recorded a 31.85-second run in the `2026-12-03 11:30:00+00` DB minute, 120 HTTP 200 and 5 HTTP 429, persisted counter 121 in the same window. Quota 120/min and reset behavior unchanged. Candidate has focused tester/reviewer approval but full gate NOT RUN; task BLOCKED. Evidence `docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/diagnosis/focused-postgres-evidence.md`.
-- Docker address-pool recovery is exhausted at 4/3. No Docker/Compose command was run in this suspension turn. Do not retry until the environment materially changes. No containers or subprocesses were started by this supervisor turn; no git merge/rebase/cherry-pick is in progress.
-- No agents remain active. The last tester finished with BLOCKED; no reviewer was dispatched for e044 before suspension.
+- Preserve and never merge rejected candidates `b253d07e09db199a704f1fd8a12e2ee88b33a46d`, `b448c1ad94f72f10f67cb2809f67c080333170df`, and `f7bff28195a258b845df926d04749ba7e8d533b5`. The current candidate branch inherits them. Also inherited through accepted e1b3 are historical rejected `5a2774a39fed859807e8bff0a57c7e1b339cc309` and `4711f1d21c5eb07b5b7d620d1077ca5edca2f98b`, plus pending-auth `c3ab51fc3cefa574940754036639d9d823755a3a`. Do not fast-forward this branch into integration. If later accepted, squash from accepted base and freshly verify the exact resulting tree.
+- Other rejected/quarantined refs and reports remain preserved in `tasks.json`/evidence. No counters were reset.
 
-## Remaining roadmap / next order
+## Other priority work and blockers
 
-1. Resume `IL-TEST-E2E-REPEATED-MARKER-ISOLATION`: independent frozen-install test and reviewer for exact e044; report full stack as blocked.
-2. Complete `IL-TEST-E2E-ARTIFACT-PATH-SAFETY`: unique test-owned sentinel, prove preservation, focused tests, independent exact-SHA test/review.
-3. Form a fresh combined one-stack candidate from these fixes. Preserve rejected candidate SHAs. No fast-forward; use squash from accepted e1b3 only after all acceptance gates.
-4. Real one-stack Compose/PostgreSQL/API/frontend/worker/embedding/browser suite and `scripts/verify.sh` remain mandatory before integration. Do not run until Docker pool recovery is safely available. Do not fall back to one-stack-per-spec without actual reproduced workspace-quota interference.
-5. Resume remaining UI scope (`IL-P4-UI-LONG-CONTENT-E2E`, candidate `a312471a9fac33eec6745b5b45c031f465ce0221`, blocked for actual browser) and then `IL-P4-ROLES-DASHBOARD` (candidate `690478792ec63b2d508704430bb44a6a031ee89b`, focused tester/reviewer approved, full gate blocked), followed by `IL-P5-DEMO` (parent 3/3; approved scenario manifest `af86b951d53d` and seed version `cc2590c69c85`; citation child `567bbc2cb241` blocked), `IL-P5-RELEASE-DOCS` (`8c32338201b8`, docs-only tester/reviewer approved but depends on demo), then final acceptance. Keep task registry repair counters/history.
+- Chat reconnect diagnosis is complete: network trace shows initial event GET 200 and reconnect with `Last-Event-ID: 1` GET 200; UI assertion expected `Finding:` while valid insufficient-evidence text rendered. Evidence: `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/diagnosis/chat-reconnect-timeout.md`.
+- Shared-quota strategy is implemented as one stack with per-spec workspaces/tokens; actual quota isolation has NOT been executed. No per-spec stack fallback is justified because quota interference was not reproduced.
+- Rate-limit boundary candidate `7066ec53aeeac41e602ab01a34e6f00b5e9e30ed` has focused PostgreSQL tester/reviewer evidence: 120x200, 5x429, 31.85 seconds in DB window `2026-12-03 11:30:00+00`, stored counter 121. Quota/reset semantics unchanged. Full gate NOT RUN; task BLOCKED.
+- Docker automatic network-pool recovery is exhausted at 4/3. Do not run Docker/Compose/full verify until the environment changes safely.
+- `IL-P4-UI-LONG-CONTENT-E2E` candidate `a312471a9fac33eec6745b5b45c031f465ce0221` is blocked for real browser acceptance; `IL-P4-ROLES-DASHBOARD` candidate `690478792ec63b2d508704430bb44a6a031ee89b` has focused tester/reviewer approval but full gate blocked. `IL-P5-DEMO` remains decomposing at repair 3/3; approved children `af86b951d53d` (manifest) and `cc2590c69c85` (seed identity), citation child `567bbc2cb241` is blocked. Release docs candidate `8c32338201b8f775b21142fb820218e5850a4fb6` has docs-only review/test approval but waits for demo. Then complete final acceptance.
 
-## Git checkpoint
+## Agent and process status
 
-- Before checkpoint commit, integration worktree HEAD is e1b3. This is a documentation/state checkpoint only; latest accepted product SHA remains e1b3.
-- Commit only `docs/engineering/PROGRESS.md`, `docs/engineering/state/tasks.json`, and `docs/engineering/RESUME_CHECKPOINT.md`. Do not include the other dirty worktree files or untracked evidence directories.
-- No remote publication is part of this pause.
+- No agents remain active. `repeated_marker_tester_r2` was interrupted at the explicit user request and is recorded as CANCELLED, not LOST; it has no result and its checks are not counted. The repeated-marker reviewer completed APPROVED source review; the prior tester result remains BLOCKED.
+- No owned subprocesses or containers are running from this suspension turn.
+
+## Exact resume order
+
+1. Fresh independent tester on e044: frozen pnpm install with Node22 path, frontend typecheck/lint/Playwright listing and diff check; reviewer already APPROVED source diff. Keep real HTTP/browser status unverified.
+2. Fresh exact-SHA independent tester and reviewer on artifact-path candidate f8.
+3. Once both recovery children pass their focused gates, run fresh independent test/review for the combined parent candidate; preserve all rejected SHAs.
+4. Actual one-stack Compose/PostgreSQL/API/frontend/worker/embedding/browser suite and `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` are still mandatory before integration. Do not run until Docker network allocation is safely available.
+5. Continue remaining UI scope, then roles dashboard, seven-scenario demo, release docs/clean-clone deployment, and final integrated acceptance.
+
+All task counters, evidence references, branches, worktrees, and user changes are preserved. This checkpoint is a suspension, not mission completion.
