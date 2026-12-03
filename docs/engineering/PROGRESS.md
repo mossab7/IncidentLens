@@ -2564,3 +2564,2126 @@ FAILURE CATEGORY: review findings / execution-safety edge cases
 ATTEMPTS: repair 1/2; no counters reset
 NEXT ACTION: Preserve tester execution; in clean repair worktree remove E2E host port publication or otherwise ensure cross-run uniqueness, bound network CLI operations, validate /24 and spec index bounds. Run full E2E only after prior tester releases Compose resources; then fresh exact-SHA review/test.
 LAST MEANINGFUL PROGRESS: 2026-12-03 10:52 UTC; independent review collected and narrow repair dispatched.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: independent tester PASS; reviewer CHANGES_REQUIRED; repair implementer active
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `82d608746aa867c9a55424c1ca0a434a90d75c9e` preserved, not accepted
+VERIFICATION: Independent tester passed `docker compose ... config --quiet` (exit 0 at 2026-12-03T10:50:46Z) and `timeout --signal=TERM --kill-after=15s 900s ./scripts/run-e2e.sh` (exit 0, 2026-12-03T10:51:01Z–10:52:45Z). Chat, incidents, phase1 each passed 1/1 in distinct Compose projects and fresh databases; results persisted after teardown. Evidence `docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/82d608746aa867c9a55424c1ca0a434a90d75c9e/tester/`. Reviewer findings remain: host-port collisions between concurrent runs, unbounded network creation, and invalid custom subnet bounds. Tester PASS does not override reviewer rejection.
+FAILURE CATEGORY: review findings; test execution passed
+ATTEMPTS: repair 1/2 in progress; no counters reset
+NEXT ACTION: Finish clean reconstruction from accepted base, fix the three review findings, then fresh exact-SHA review/test. Do not integrate or publish 82d.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:52 UTC; independent tester evidence collected and preserved while repair proceeds.
+
+TASK: Checkpoint and suspend current product mission
+AGENT: supervisor; all child executions reconciled terminal
+PREVIOUS STATE: E2E isolation repair active; rate-limit boundary focused verification pending
+NEW STATE: E2E isolation candidate verification pending; rate-limit candidate verification pending; mission suspended by user request
+CANDIDATE SHA: E2E isolation `5a2774a39fed859807e8bff0a57c7e1b339cc309`; rate-limit boundary `7066ec53aeeac41e602ab01a34e6f00b5e9e30ed`; accepted product baseline `d384ef06305ee612deea04199dde00ea89c79650`; integration worktree HEAD `7af0adcb4ab953f07d38641ebd7a80ef49329df6`
+VERIFICATION: E2E 5a2774a has implementer static checks only; independent tester/reviewer not started. Rate-limit candidate has no focused test result. Rejected predecessor 82d6087 tester PASS/reviewer CHANGES_REQUIRED evidence remains preserved. No active child agents or test subprocesses remain. Owned disposable DB container `c55afee00b94` stopped; no volume/image/network pruning performed.
+FAILURE CATEGORY: none newly established; verification interrupted before execution
+ATTEMPTS: E2E isolation repair 1/2; rate-limit recovery 0/2; all prior counters preserved
+NEXT ACTION: Resume with fresh independent review and real Compose E2E testing of exact SHA 5a2774a; then run focused PostgreSQL verification for 7066ec5, independently test/review, and run the required integrated gate before rebuilding the UI candidate. See `docs/engineering/RESUME_CHECKPOINT.md`.
+LAST MEANINGFUL PROGRESS: 2026-12-03T10:58:51Z; agents reconciled, owned DB container stopped, canonical task state and checkpoint updated.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: e2e_isolation_tester_5a; e2e_isolation_reviewer_5a
+PREVIOUS STATE: TESTING_PENDING
+NEW STATE: TESTING_REVIEWING
+CANDIDATE SHA: `5a2774a39fed859807e8bff0a57c7e1b339cc309`
+VERIFICATION: Fresh independent real Compose tester and separate reviewer dispatched against the frozen SHA. Results pending; no acceptance claimed.
+FAILURE CATEGORY: none established
+ATTEMPTS: repair 1/2; counters unchanged
+NEXT ACTION: Collect both exact-SHA results; integrate only after tester PASS and reviewer APPROVED, otherwise repair only evidenced failures.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:01:27Z; independent verification dispatched.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: independent reviewer complete; independent tester running
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING; reviewer CHANGES_REQUIRED
+CANDIDATE SHA: `5a2774a39fed859807e8bff0a57c7e1b339cc309`
+VERIFICATION: Reviewer found one MEDIUM issue: scripts/run-e2e.sh masks teardown/network-removal failures. Full review at `/tmp/incidentlens-e2e-isolation-review-5a/docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/5a2774a39fed859807e8bff0a57c7e1b339cc309/reviewer/REVIEW.md`. Tester still running explicit-subnet Compose retry; initial default-subnet attempt failed from exhausted Docker address pools.
+FAILURE CATEGORY: implementation reliability finding; separate infrastructure address-pool exhaustion
+ATTEMPTS: repair 1/2; counters unchanged while collecting candidate result
+NEXT ACTION: Collect tester terminal result, then correct cleanup error propagation in a new exact candidate and reverify.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:03:28Z; independent reviewer result collected.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: e2e_isolation_tester_f5e0a29; e2e_isolation_reviewer_f5e0a29
+PREVIOUS STATE: REPAIRING after reviewer rejection at 5a2774a
+NEW STATE: TESTING on repaired candidate
+CANDIDATE SHA: `f5e0a2951c9363b647da3d7f3d755f44270c400d`
+VERIFICATION: Supervisor focused checks exited 0: `bash -n`, `uv run ruff check tests/test_run_e2e_cleanup.py`, `uv run ruff format --check tests/test_run_e2e_cleanup.py`, `uv run pytest tests/test_run_e2e_cleanup.py -q` (2 passed), and `git diff --check`. Logs/meta: `docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/f5e0a2951c9363b647da3d7f3d755f44270c400d/implementer/`. Independent tester/reviewer pending.
+FAILURE CATEGORY: cleanup reliability; first corrected by repair attempt 2
+ATTEMPTS: 2/2; no reset. Candidate 5a was tester PASS and reviewer CHANGES_REQUIRED.
+NEXT ACTION: Collect fresh exact-SHA E2E and review results; accept only if both pass and integration gate passes. If rejected, diagnose/decompose without resetting budget.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:08:27Z; cleanup failure propagation and regression coverage committed, fresh acceptance dispatched.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: independent reviewer completed APPROVED; tester still running
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING; review accepted
+CANDIDATE SHA: `f5e0a2951c9363b647da3d7f3d755f44270c400d`
+VERIFICATION: Exact-SHA reviewer APPROVED; report `docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/f5e0a2951c9363b647da3d7f3d755f44270c400d/reviewer/REVIEW.md`. Real Compose tester run is progressing through phase1 spec; result pending.
+FAILURE CATEGORY: none new
+ATTEMPTS: 2/2; no reset
+NEXT ACTION: Collect tester PASS/FAIL/BLOCKED and logs, then required task integration gate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:10:16Z; fresh independent review approved.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: independent tester PASS; independent reviewer APPROVED
+PREVIOUS STATE: TESTING
+NEW STATE: APPROVED; integration candidate required
+CANDIDATE SHA: `f5e0a2951c9363b647da3d7f3d755f44270c400d`
+VERIFICATION: Independent exact-SHA tester PASS: cleanup regression 2 passed; Compose config exit 0; actual Compose E2E exit 0 with chat, incidents, phase1/SSE each 1/1 in separate projects/databases and cleanup verified. Reviewer APPROVED. Evidence is under `docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/f5e0a2951c9363b647da3d7f3d755f44270c400d/`. Used a prechecked explicit subnet because the host Docker default address pool is exhausted; the automatic default-pool path was not exercised.
+FAILURE CATEGORY: none on exact candidate; infrastructure limitation recorded
+ATTEMPTS: 2/2; counters preserved
+NEXT ACTION: Merge into an isolated candidate based on current accepted integration, then run integrated gate and obtain fresh exact-result approval before moving authoritative integration.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:13:37Z; independent acceptance completed for f5e0a29.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: supervisor integration candidate; independent tester/reviewer being dispatched
+PREVIOUS STATE: APPROVED_UNINTEGRATED at source candidate f5e0a29
+NEW STATE: INTEGRATING
+CANDIDATE SHA: `80d12ff58d1a8b429d9ec073a5a7e5407203c9fd` (source candidate `f5e0a2951c9363b647da3d7f3d755f44270c400d`)
+VERIFICATION: Source candidate f5 tester PASS and reviewer APPROVED. Merge into current local accepted integration creates a distinct tree; no inherited exact-SHA approval is claimed.
+FAILURE CATEGORY: none
+ATTEMPTS: source repair 2/2; no counters reset
+NEXT ACTION: Fresh independent real-Compose tester and reviewer on exact 80d12ff; update feat/phase2-planning only after both pass.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:14:35Z; isolated integration candidate created.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY
+AGENT: ratelimit_window_reviewer_7066ec5; independent PostgreSQL tester pending
+PREVIOUS STATE: TESTING_PENDING
+NEW STATE: REVIEWING; real database test pending
+CANDIDATE SHA: `7066ec53aeeac41e602ab01a34e6f00b5e9e30ed`
+VERIFICATION: Existing architecture diagnosis remains INDETERMINATE; no focused test has run. Independent review of the exact test-only candidate is active. PostgreSQL verification waits for the in-progress isolated Compose E2E to release resources.
+FAILURE CATEGORY: prior quota test failure remains root-cause indeterminate
+ATTEMPTS: repair 0/2; no counter changes
+NEXT ACTION: Collect reviewer report, then run the exact candidate test against isolated real PostgreSQL and independently verify.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:15:44Z; independent review dispatched without competing for Compose resources.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY
+AGENT: independent reviewer completed APPROVED; real-PostgreSQL test pending
+PREVIOUS STATE: REVIEWING_TEST_PENDING
+NEW STATE: REVIEWING accepted; TESTING pending
+CANDIDATE SHA: `7066ec53aeeac41e602ab01a34e6f00b5e9e30ed`
+VERIFICATION: Exact-SHA reviewer APPROVED; report `docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/7066ec53aeeac41e602ab01a34e6f00b5e9e30ed/reviewer/REVIEW.md`. The review confirms concurrency and quota assertions remain and existing stale-window reset regression remains. No real database test has run, so the original failure cause remains unresolved.
+FAILURE CATEGORY: prior verification failure remains indeterminate
+ATTEMPTS: repair 0/2; unchanged
+NEXT ACTION: After integrated E2E releases its Compose resources, run the exact focused real-PostgreSQL test and obtain independent tester evidence.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:17:26Z; independent review approved.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: exact integrated candidate reviewer APPROVED; tester running
+PREVIOUS STATE: INTEGRATING
+NEW STATE: INTEGRATING; independent review accepted
+CANDIDATE SHA: `80d12ff58d1a8b429d9ec073a5a7e5407203c9fd`
+VERIFICATION: Reviewer APPROVED the exact integrated tree; report `docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/80d12ff58d1a8b429d9ec073a5a7e5407203c9fd/reviewer/REVIEW.md`. One LOW observation: direct Compose E2E default path mismatch; required runner overrides it. Independent real Compose tester is still running.
+FAILURE CATEGORY: none blocking
+ATTEMPTS: source candidate repair 2/2; counters preserved
+NEXT ACTION: Collect exact-SHA tester; fast-forward authoritative local integration only if tester PASS and its artifact records cleanup.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:18:23Z; independent review approved integration tree.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: independent tester PASS; independent reviewer APPROVED; supervisor integrated
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: `80d12ff58d1a8b429d9ec073a5a7e5407203c9fd`
+VERIFICATION: Exact integrated SHA passed independent real Compose E2E: chat, incidents, Phase 1/SSE each 1/1 in separate projects/fresh databases; cleanup regression 2 passed; Compose config and cleanup checks passed. Reviewer APPROVED. Evidence under `docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/80d12ff58d1a8b429d9ec073a5a7e5407203c9fd/`. Full `scripts/verify.sh` remains pending for the combined product gate and is not claimed here. Used prechecked explicit subnet because Docker automatic address pool was exhausted on this host.
+FAILURE CATEGORY: none blocking; host infrastructure limitation recorded
+ATTEMPTS: repair 2/2; preserved
+NEXT ACTION: Run focused real-PostgreSQL quota verification for `IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY`, then fresh independent test/review and integrated full gate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:19:37Z; exact independently accepted integration SHA is `80d12ff58d1a8b429d9ec073a5a7e5407203c9fd`.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY
+AGENT: supervisor; independent reviewer APPROVED, independent tester pending
+PREVIOUS STATE: REVIEWING with reviewer approval
+NEW STATE: TESTING
+CANDIDATE SHA: `7066ec53aeeac41e602ab01a34e6f00b5e9e30ed`
+VERIFICATION: Starting focused real-PostgreSQL test. E2E Compose run has completed and released its resources. Disposable network/DB will use an explicit non-overlapping subnet and port.
+FAILURE CATEGORY: original fixed-window failure still unclassified pending reproduction
+ATTEMPTS: repair 0/2; unchanged
+NEXT ACTION: Run 125-request same-window quota test and record DB window/count plus command exit; then independent test exact SHA.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:20:17Z; real database verification started.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY
+AGENT: supervisor focused test PASS; independent reviewer APPROVED; independent tester running
+PREVIOUS STATE: TESTING_PENDING
+NEW STATE: TESTING
+CANDIDATE SHA: `7066ec53aeeac41e602ab01a34e6f00b5e9e30ed`
+VERIFICATION: Focused real PostgreSQL command exited 0: 1 passed, 9 deselected. Follow-up DB query showed workspace demo, general counter 121, `window_started_at=2026-12-03 11:24:00+00`; candidate test's anchored same-window assertion passed. Corrected migration command exited 0. Logs/meta under `docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/7066ec53aeeac41e602ab01a34e6f00b5e9e30ed/implementer/`. Fresh independent test is in progress.
+FAILURE CATEGORY: prior issue not reproduced on same-window burst; test candidate verification still open
+ATTEMPTS: repair 0/2; unchanged
+NEXT ACTION: Collect exact-SHA independent PostgreSQL tester evidence; then include this test fix in the current integrated full gate before acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:27:49Z; real database test passed.
+
+TASK: IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION
+AGENT: supervisor candidate assembly; p4_investigations_architecture analysis active
+PREVIOUS STATE: PENDING
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: pending; base `80d12ff58d1a8b429d9ec073a5a7e5407203c9fd`; preserved source `80b44787330ade293236fbc28739b7cef6f5b8a9`
+VERIFICATION: Source 80b reviewer APPROVED. Its prior independent full gate exited 1 with 111 unit/49 PostgreSQL integration passes but browser E2E failed because API/worker saw missing tables; this is recorded as Compose/startup infrastructure failure, not a verified UI defect or pass. Fresh test/review and complete verify are required.
+FAILURE CATEGORY: prior infrastructure failure; exact current candidate not yet assembled
+ATTEMPTS: recovery child 0/2; parent IL-P4-UI-INVESTIGATIONS remains 3/3, unchanged
+NEXT ACTION: Integrate the preserved 80b frontend changes into an isolated branch based on accepted 80d, then validate exact candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:27:49Z; directed UI recovery started on current accepted base.
+
+TASK: IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION
+AGENT: supervisor candidate assembly; p4_ui_detail_recovery_implementer assigned
+PREVIOUS STATE: IMPLEMENTING, candidate pending
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: `5ccb1db9e8f6ef71844a922838c55017d7a368a6`
+VERIFICATION: Candidate is an isolated merge of current accepted integration `80d12ff` and preserved reviewer-approved source UI commit `80b4478`; no new UI changes in this merge yet. It carries the existing history/replay/selection tests. Preserved detail loading/error/retry fix from `3fff808` is being checked and will be added where absent.
+FAILURE CATEGORY: prior full-stack candidate test was infrastructure failure (schema unavailable); no current candidate defect yet established
+ATTEMPTS: recovery child 0/2; parent task remains 3/3
+NEXT ACTION: Implement the focused missing detail retry behavior/regression, run frontend lint/unit/build, then exact-SHA independent testing/review and complete gate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:30:46Z; accepted base and preserved UI changes combined in an isolated worktree.
+
+TASK: Post-merge full verification for IL-TEST-E2E-SPEC-ISOLATION
+AGENT: supervisor
+PREVIOUS STATE: COMPLETED based on task-specific real E2E and exact-SHA approvals
+NEW STATE: VERIFYING under newly effective user testing cadence
+CANDIDATE SHA: `80d12ff58d1a8b429d9ec073a5a7e5407203c9fd`
+VERIFICATION: Task-specific tester PASS/reviewer APPROVED remain valid. The user now requires full `scripts/verify.sh` after merges touching Compose/verification scripts; this post-merge gate has not yet run.
+FAILURE CATEGORY: none established for the post-merge full gate
+ATTEMPTS: not applicable; no retries
+NEXT ACTION: Run bounded exact-SHA full gate with separate base/E2E networks, subnet ranges, and ports.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:32:45Z; mandatory post-merge gate scheduled.
+
+TASK: Post-merge verification after IL-TEST-E2E-SPEC-ISOLATION integration
+AGENT: supervisor
+PREVIOUS STATE: VERIFYING
+NEW STATE: COMPLETED
+CANDIDATE SHA: `80d12ff58d1a8b429d9ec073a5a7e5407203c9fd`
+VERIFICATION: `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exited 0 at 2026-12-03T11:37:41Z. Backend unit: 115 passed; real PostgreSQL integration: 59 passed; frontend checks/build, Compose config/build passed; chat/incidents/phase1 Compose E2E each passed 1/1; agent setup verification passed. Logs/meta in `docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/80d12ff58d1a8b429d9ec073a5a7e5407203c9fd/post-merge-verify/`. Task-owned stack and base network cleaned, exit 0; unrelated containers untouched.
+FAILURE CATEGORY: none
+ATTEMPTS: not applicable
+NEXT ACTION: Continue UI detail recovery; include deterministic quota test candidate 7066 in the combined full-gate candidate and require fresh exact-SHA approvals.
+LAST MEANINGFUL PROGRESS: 2026-12-03T11:38:56Z; mandatory post-merge full gate passed on exact integrated HEAD.
+
+TASK: IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION
+AGENT: Implementer completed; fresh independent tester and reviewer to be dispatched
+PREVIOUS STATE: IMPLEMENTING on candidate 5ccb1db9e8f6ef71844a922838c55017d7a368a6
+NEW STATE: TESTING on frozen candidate c3a32097261bc55e8e9cb1e09290abcb337a4668
+CANDIDATE SHA: c3a32097261bc55e8e9cb1e09290abcb337a4668
+VERIFICATION: Implementer reports lint, typecheck, build, and isolated real-Compose investigation spec passed; independent full gate and review pending
+FAILURE CATEGORY: none on current candidate; prior 3fff808 full E2E had quota/reconnect failures, preserved in task history
+ATTEMPTS: recovery child 0/2; parent IL-P4-UI-INVESTIGATIONS remains exhausted at 3/3
+NEXT ACTION: independent exact-SHA full verification and review; integrate only if both approve
+LAST MEANINGFUL PROGRESS: 2026-12-03; committed detail loading/error/retry behavior and deterministic real-Compose regression
+
+TASK: IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION / IL-P4-UI-INVESTIGATIONS
+AGENT: Independent tester PASS; independent reviewer APPROVED; supervisor integrating
+PREVIOUS STATE: TESTING / DECOMPOSING
+NEW STATE: Recovery child APPROVED; product task INTEGRATING
+CANDIDATE SHA: c3a32097261bc55e8e9cb1e09290abcb337a4668
+VERIFICATION: Exact-SHA `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 0 (115 unit, 59 PostgreSQL, 7 real Compose browser tests); dedicated Grafana fixture E2E exit 0 (8 tests); reviewer APPROVED with no findings. Evidence under `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/c3a32097261bc55e8e9cb1e09290abcb337a4668/`.
+FAILURE CATEGORY: none on accepted candidate
+ATTEMPTS: recovery child 0/2; parent repair budget remains exhausted 3/3
+NEXT ACTION: fast-forward exact SHA into `feat/phase2-planning`; continue remaining mandatory operational UI work
+LAST MEANINGFUL PROGRESS: 2026-12-03 11:51 UTC; independent real-stack verification and review completed
+
+TASK: IL-P4-UI
+AGENT: Supervisor; next implementation task to be scoped from the original UI requirement
+PREVIOUS STATE: DECOMPOSING with investigation recovery active
+NEW STATE: DECOMPOSING; investigation slice completed and remaining UI scope actionable
+CANDIDATE SHA: c3a32097261bc55e8e9cb1e09290abcb337a4668
+VERIFICATION: Investigation slice independently tested/reviewed and integrated; exact full-gate evidence in `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/c3a32097261bc55e8e9cb1e09290abcb337a4668/`.
+FAILURE CATEGORY: none
+ATTEMPTS: IL-P4-UI-INVESTIGATIONS parent remains 3/3 exhausted; its distinct status/error recovery is 0/2 and completed.
+NEXT ACTION: inspect real knowledge/runbook API contracts and define a narrow UI task with boundary, authorization, empty/error, and in-flight navigation cases; then implement on accepted base c3a3209.
+LAST MEANINGFUL PROGRESS: 2026-12-03 11:52 UTC; accepted investigation workflow integrated
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Architect to scope; implementation not yet dispatched
+PREVIOUS STATE: PENDING (new independent child of IL-P4-UI)
+NEW STATE: PLANNING
+CANDIDATE SHA: none; base `c3a32097261bc55e8e9cb1e09290abcb337a4668`
+VERIFICATION: Not run; criteria specify real API and Compose E2E plus exact-SHA full gate
+FAILURE CATEGORY: none
+ATTEMPTS: 0/3
+NEXT ACTION: inspect existing knowledge ingestion/search API and refine UI acceptance, negative cases, races, and field boundaries
+LAST MEANINGFUL PROGRESS: 2026-12-03; investigation UI integrated; next mandatory UI slice selected
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Architect completed; implementer pending preflight
+PREVIOUS STATE: PLANNING
+NEW STATE: READY
+CANDIDATE SHA: none; base `c3a32097261bc55e8e9cb1e09290abcb337a4668`
+VERIFICATION: Architecture inspection confirms real workspace-authenticated POST ingestion and GET hybrid search; no source inventory/delete API exists. Scope avoids adding unrelated backend surface.
+FAILURE CATEGORY: none
+ATTEMPTS: 0/3
+NEXT ACTION: preflight pinned toolchain and create isolated implementation worktree
+LAST MEANINGFUL PROGRESS: 2026-12-03; confirmed API contract and precise UTF-8/schema limits, dedup semantics, and query race requirements
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: p4_ui_knowledge_implementer dispatched to isolated worktree
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; explicit base `c3a32097261bc55e8e9cb1e09290abcb337a4668`
+VERIFICATION: Preflight: clean worktree `/tmp/incidentlens-p4-ui-knowledge`, Docker Engine 29.9.3, 25 GiB free on /tmp. Host Node/pnpm unavailable; repository-pinned Docker fallback will be used for frontend checks.
+FAILURE CATEGORY: no blocker; host toolchain absence has supported container fallback
+ATTEMPTS: 0/3
+NEXT ACTION: implement accessible knowledge ingest/search using real backend; add focused/Compose regressions; commit clean candidate
+LAST MEANINGFUL PROGRESS: 2026-12-03; isolated implementation branch created from accepted UI SHA
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Implementer repairing E2E fixture configuration; no candidate frozen
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (targeted verification recovery; no product repair consumed)
+CANDIDATE SHA: none; source work remains uncommitted in isolated worktree
+VERIFICATION: Docker-pinned lint/typecheck/build passed. First Compose attempt failed because VITE_API_BASE_URL targeted localhost; corrected run exposed missing Ollama endpoint (valid ingestion returned 503 before UI validation). Both owned runs cleaned successfully. Recovery: add deterministic Ollama-compatible fixture to E2E-only Compose override with isolated-subnet allowlist; actual frontend/API/PostgreSQL remain real.
+FAILURE CATEGORY: infrastructure/configuration and test-fixture dependency
+ATTEMPTS: product repairs 0/3; infrastructure recoveries 2/3
+NEXT ACTION: correct fixture and locator assertions, rerun focused real-Compose knowledge spec with unique network/project/ports, then capture focused frontend evidence and commit candidate
+LAST MEANINGFUL PROGRESS: 2026-12-03; confirmed existing API requires configured embeddings, and isolated Compose default lacked that dependency
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Implementer repairing stale-query browser assertion
+PREVIOUS STATE: IMPLEMENTING, focused E2E in progress
+NEW STATE: IMPLEMENTING, one verification repair recorded
+CANDIDATE SHA: none; implementation remains uncommitted
+VERIFICATION: Corrected real-Compose run with isolated network, actual frontend/API/PostgreSQL, and deterministic Ollama-compatible fixture: ingestion/search and boundary/HTML cases passed 2/2; third stale-query case timed out after 60s waiting for a query-label string not required by acceptance. Preserve log/trace at `/tmp/incidentlens-p4-ui-knowledge-focused-r3/`; owned cleanup completed.
+FAILURE CATEGORY: verification assertion mismatch / missing precise stale-result evidence
+ATTEMPTS: product/verification repairs 1/3; infrastructure recoveries 2/3
+NEXT ACTION: change test to assert unique actual source results and late response fencing, then rerun focused Compose suite on a fresh isolated network
+LAST MEANINGFUL PROGRESS: 2026-12-03; real knowledge ingestion and validation browser cases passed; race assertion was not correctly specified
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Implementer completed; independent tester/reviewer required
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b
+VERIFICATION: Focused real Compose Playwright suite passed 3/3 using actual frontend/API/PostgreSQL plus deterministic Ollama-compatible fixture; pinned frontend lint/typecheck/build passed; Compose config, fixture syntax, and diff check passed. Implementer evidence: `docs/engineering/evidence/IL-P4-UI-KNOWLEDGE/4711f1d21c5eb07b5b7d620d1077ca5edca2f98b/implementer/`. Early infra and assertion failures retained under `diagnosis/`.
+FAILURE CATEGORY: prior infra/config issue corrected; one test assertion repair made before frozen candidate
+ATTEMPTS: product/verification repairs 1/3; infrastructure recoveries 2/3
+NEXT ACTION: fresh independent exact-SHA tester runs full gate with isolated base/E2E networks and the deterministic E2E embedding fixture; reviewer inspects exact candidate
+LAST MEANINGFUL PROGRESS: 2026-12-03 12:26 UTC; real knowledge ingestion/search, boundary, and race regressions passed in focused Compose run
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Implementer repairing; independent tester finishing immutable rejected SHA 4711f1d
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b (REJECTED; no integration)
+VERIFICATION: Independent reviewer CHANGES_REQUIRED MEDIUM: title/query HTML maxLength truncates supplementary-plane characters at half the API's code-point limit. Independent full gate exited 1 at `ruff format --check` for `tests/fixtures/ollama-embeddings/server.py`; downstream checks did not run. Reviewer report under exact-SHA evidence; tester is preserving failure log and running focused Compose E2E on immutable SHA only.
+FAILURE CATEGORY: implementation boundary defect and formatting verification failure
+ATTEMPTS: product/verification repairs 2/3; infrastructure recoveries 2/3
+NEXT ACTION: remove incompatible UTF-16 maxLength truncation, add Unicode boundary regressions, format fixture server, then rerun focused verification before freezing a new SHA
+LAST MEANINGFUL PROGRESS: 2026-12-03; independent review and full gate exposed concrete boundary and formatting defects
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Implementer correcting test setup and API status expectations
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (same cycle 2/3; no new candidate frozen)
+CANDIDATE SHA: rejected `4711f1d21c5eb07b5b7d620d1077ca5edca2f98b`; repair edits uncommitted
+VERIFICATION: r6 Compose knowledge run with actual API/PostgreSQL and test embedding fixture: 3/5 passed, two assertion/setup failures. Empty search was tested after ingestion, where nearest-vector results are expected; move to fresh DB before ingestion. Provider fixture 503 correctly becomes ingest API 502; update expected status and map 502 safely. Evidence: `/tmp/incidentlens-p4-ui-knowledge-r6/`.
+FAILURE CATEGORY: verification assertion mismatch / test setup
+ATTEMPTS: product/verification repairs 2/3; infra recoveries 2/3
+NEXT ACTION: fix state ordering and 502 handling; then rerun exact knowledge/rate-limit browser specs with isolated resources, including newly added security/accessibility cases
+LAST MEANINGFUL PROGRESS: 2026-12-03; expanded negative coverage and Unicode regression were added; API status behavior clarified by execution
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Implementer completed; fresh independent tester and reviewer required
+PREVIOUS STATE: REPAIRING on rejected SHA 4711f1d
+NEW STATE: TESTING on repaired candidate
+CANDIDATE SHA: 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: Pinned frontend lint/typecheck/build, Ruff formatting/lint, Compose config, fixture syntax, and hygiene passed. Real Compose knowledge suite 5/5 and separate fresh-DB real API rate-limit UI suite 1/1 passed. The suites cover Unicode code-point bounds, empty state, duplicate submit, actual provider 502 and recovery, tenant isolation, safe text, keyboard/focus, query race, responsive widths, and actual 429 behavior. Evidence under `docs/engineering/evidence/IL-P4-UI-KNOWLEDGE/00448f32140a33b6b6b2eabf175c683267311e26/implementer/`.
+FAILURE CATEGORY: prior candidate 4711f1d rejected for Unicode truncation and Ruff format; corrected in repair cycle 2
+ATTEMPTS: product/verification repairs 2/3; infrastructure recoveries 2/3
+NEXT ACTION: independent exact-SHA full verification and review; after integration rerun full gate because Compose E2E configuration changed
+LAST MEANINGFUL PROGRESS: 2026-12-03 12:44 UTC; candidate now covers all declared boundary/security/error/race scenarios with actual services
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Reviewer completed APPROVED; tester preflight active
+PREVIOUS STATE: TESTING with independent roles pending
+NEW STATE: TESTING; reviewer approval recorded, exact-SHA full gate pending
+CANDIDATE SHA: 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: Independent reviewer APPROVED with no blocking findings. Review confirms Unicode byte/codepoint limits, safe React text rendering, duplicate prevention, stale-query fencing, actual cross-workspace/rate-limit/provider cases, keyboard/focus and responsive tests; evidence `docs/engineering/evidence/IL-P4-UI-KNOWLEDGE/00448f32140a33b6b6b2eabf175c683267311e26/reviewer/REVIEW.md`. Tester has a clean detached worktree and isolated networks; full verify not yet started.
+FAILURE CATEGORY: none on repaired candidate
+ATTEMPTS: product/verification repairs 2/3; infrastructure recoveries 2/3
+NEXT ACTION: tester proceeds with full gate on exact SHA using unique isolated networks/ports and copies command/result/cleanup evidence
+LAST MEANINGFUL PROGRESS: 2026-12-03; independent reviewer approved repaired candidate
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Independent tester and reviewer; supervisor integrating
+PREVIOUS STATE: TESTING
+NEW STATE: VERIFIED_UNINTEGRATED
+CANDIDATE SHA: 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: Independent tester PASS: `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh`, exit 0, 2026-12-03T12:55:49Z; backend unit and PostgreSQL integration tests, frontend checks/build, and 13 selected isolated Compose Playwright tests passed. Independent reviewer APPROVED exact SHA. Evidence: `docs/engineering/evidence/IL-P4-UI-KNOWLEDGE/00448f32140a33b6b6b2eabf175c683267311e26/{tester,reviewer}/`.
+FAILURE CATEGORY: None for repaired candidate. Previous rejection and infrastructure history retained; repair count remains 2/3.
+ATTEMPTS: Product repairs 2/3; infrastructure recoveries 2/3.
+NEXT ACTION: Fast-forward this exact approved candidate, then rerun the full gate against integration HEAD because Compose E2E configuration changed.
+LAST MEANINGFUL PROGRESS: 2026-12-03T12:55:49Z independent full-gate exit 0.
+
+TASK: IL-P4-UI-KNOWLEDGE
+AGENT: Independent tester and reviewer; supervisor integrated
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: 00448f32140a33b6b2eabf175c683267311e26
+VERIFICATION: Exact candidate tester PASS and reviewer APPROVED; exact candidate `scripts/verify.sh` exit 0. Fast-forward integrated the exact SHA into `feat/phase2-planning`. Post-integration `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 0 at 2026-12-03T13:07:55Z. Integration evidence: `docs/engineering/evidence/IL-P4-UI-KNOWLEDGE/00448f32140a33b6b2eabf175c683267311e26/integration/attempt-2/`. First post-merge preflight had an isolated-network name mismatch and exited before integration tests; corrected with the expected isolated network, no product repair consumed. All owned test networks and Compose resources were cleaned up.
+FAILURE CATEGORY: Infrastructure setup only on first post-merge invocation; corrected without code change.
+ATTEMPTS: Product repairs 2/3; infrastructure recoveries 2/3.
+NEXT ACTION: Select and scope the next dependency-ready remaining IL-P4-UI task.
+LAST MEANINGFUL PROGRESS: 2026-12-03T13:07:55Z post-integration full-gate exit 0.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: p4_ui_accessibility_implementer (dispatched to isolated worktree)
+PREVIOUS STATE: PENDING (decomposed from IL-P4-UI)
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base 00448f32140a33b6b2eabf175c683267311e26
+VERIFICATION: Architect inspection found no persisted theme control; global dark palette is hard-coded. Existing focus-visible rules are present; responsive/keyboard coverage is limited to incidents and knowledge, not full expanded investigation/chat surfaces. Criteria and risks are recorded in `tasks.json` for IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME.
+FAILURE CATEGORY: None
+ATTEMPTS: 0/3 product repairs; 0/3 infrastructure recoveries
+NEXT ACTION: Implement theme preference and cross-view responsive/accessibility E2E in `/tmp/incidentlens-p4-ui-accessibility-theme`; commit candidate and provide targeted test logs.
+LAST MEANINGFUL PROGRESS: 2026-12-03; accepted knowledge UI integrated at 00448f3 with post-integration full gate exit 0.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: p4_ui_accessibility_implementer (isolated worktree)
+PREVIOUS STATE: PENDING (decomposed from IL-P4-UI)
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: Architect inspection found no persisted theme control; global dark palette is hard-coded. Existing focus-visible rules are present; responsive/keyboard coverage is limited to incident and knowledge views, not full expanded investigation/chat surfaces. Criteria and risks are in `tasks.json` for IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME.
+FAILURE CATEGORY: None
+ATTEMPTS: 0/3 product repairs; 0/3 infrastructure recoveries
+NEXT ACTION: Implement theme preference and cross-view responsive/accessibility E2E in `/tmp/incidentlens-p4-ui-accessibility-theme`; commit candidate and provide targeted test logs.
+LAST MEANINGFUL PROGRESS: 2026-12-03; accepted knowledge UI integrated at 00448f32140a33b6b6b2eabf175c683267311e26 with post-integration full gate exit 0.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: p4_ui_accessibility_implementer
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (focused verification setup)
+CANDIDATE SHA: none; base 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: Persisted light/dark control and tokenized palette implemented. New real-stack browser spec creates a persisted incident, runs investigation, uses chat, ingests/searches knowledge with a long URI, then checks expanded content at 320/768/1280 in both themes; also covers absent/corrupt/unavailable storage, keyboard Enter/Space, focus and toggle persistence. Pinned frontend lint, TS check and build passed. Docker default address pools are exhausted; use explicit isolated non-overlapping /24. No full verification yet.
+FAILURE CATEGORY: Infrastructure/resource exhaustion; no product repair consumed.
+ATTEMPTS: Product 0/3; infrastructure recovery 1/3.
+NEXT ACTION: Complete focused actual Compose E2E in dedicated subnet; preserve logs and cleanup evidence, then commit candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-03; frontend checks passed and integrated end-to-end browser spec added.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: p4_ui_accessibility_implementer
+PREVIOUS STATE: IMPLEMENTING (focused Compose E2E)
+NEW STATE: IMPLEMENTING (test fixture/assertion repair)
+CANDIDATE SHA: none; base 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: Actual Compose E2E used dedicated 10.31.247.0/24 network. One storage-unavailable scenario passed; initial run found corrupt-storage setup leaked across reload and incident-list locator did not find the created incident. API logs are under `/tmp/incidentlens-p4-theme-evidence/`. Initial owned cleanup omitted required interpolation variables; cleanup completed successfully when rerun with the same environment. No product defect confirmed.
+FAILURE CATEGORY: Test harness/assertion plus infrastructure cleanup configuration; no product repair consumed.
+ATTEMPTS: Product 0/3; infrastructure recovery 2/3.
+NEXT ACTION: Correct corrupt-storage test seeding and incident locator, rerun focused isolated actual Compose suite, verify owned resource cleanup.
+LAST MEANINGFUL PROGRESS: 2026-12-03; initial real Compose run exercised actual workflow and isolated one passing storage failure case.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: p4_ui_accessibility_implementer
+PREVIOUS STATE: IMPLEMENTING (initial browser run)
+NEW STATE: REPAIRING
+CANDIDATE SHA: none; base 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: Initial actual Compose theme E2E: 1/3 tests passed, 2/3 failed. One failure observed localStorage=`light` but `data-theme=dark` after reload (potential product persistence defect); other failure was an incident-list locator missing a newly created row (test assertion issue). Failure log `/tmp/incidentlens-p4-theme-evidence/e2e.log`. Independent targeted frontend checks (lint, typecheck, build) passed before this first run. No candidate SHA yet.
+FAILURE CATEGORY: Potential implementation defect (theme persistence) and test assertion mismatch; infrastructure cleanup recovered. Product repair cycle 1/3; infrastructure recovery 2/3.
+ATTEMPTS: Product 1/3; infrastructure 2/3.
+NEXT ACTION: Reproduce and narrowly fix persistence if confirmed, correct the incident locator, then rerun focused actual Compose E2E with isolated resources and cleanup evidence.
+LAST MEANINGFUL PROGRESS: 2026-12-03; actual workflow reached expanded viewports; storage-unavailable test passed.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: p4_ui_accessibility_implementer
+PREVIOUS STATE: REPAIRING (provisional classification)
+NEW STATE: IMPLEMENTING (test harness diagnosis; focused rerun)
+CANDIDATE SHA: none; base 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: Diagnosis showed no theme product defect: `page.reload()` retained `?invalid-theme=1`, causing Playwright init script to overwrite storage before app startup. Incident locator and post-resize focus assertion were test setup issues. Second Compose run passed storage scenarios and actual incident/investigation/chat/knowledge flow through expanded width checks; third isolated run is active. No product repair consumed (0/3); infrastructure recoveries remain 2/3.
+FAILURE CATEGORY: Test harness/assertion setup; no implementation defect confirmed.
+ATTEMPTS: Product 0/3; infrastructure 2/3.
+NEXT ACTION: Collect third focused run result, ensure exact cleanup evidence, commit candidate if all scoped acceptance passes.
+LAST MEANINGFUL PROGRESS: 2026-12-03; test root cause identified and isolated Playwright run advanced through real workflow at all target widths.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: p4_ui_accessibility_implementer
+PREVIOUS STATE: IMPLEMENTING (focused Compose E2E)
+NEW STATE: IMPLEMENTING (coverage expansion and rerun)
+CANDIDATE SHA: none; base 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: Third isolated Compose run passed 3/3 at `/tmp/incidentlens-p4-theme-evidence-r3/e2e.log`, exit 0; metadata confirms cleanup Compose/network exit 0. After that pass, implementer added explicit Shift+Tab and theme behavior during a held real knowledge POST; prior result no longer covers the changed E2E file. Preserve r1/r2 failures and r3 results; focused frontend and Compose suite is rerunning on changed files.
+FAILURE CATEGORY: Prior failures diagnosed as test harness/assertion issues; no product repair consumed.
+ATTEMPTS: Product 0/3; infrastructure recoveries 2/3.
+NEXT ACTION: Collect fresh targeted and actual Compose results for final changed tree; then commit clean candidate for independent exact-SHA verification/review.
+LAST MEANINGFUL PROGRESS: 2026-12-03 13:22 UTC; 3/3 actual Compose tests passed before final negative/busy cases were added.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: p4_ui_accessibility_implementer
+PREVIOUS STATE: IMPLEMENTING (expanded exact test suite)
+NEW STATE: IMPLEMENTING (final locator correction)
+CANDIDATE SHA: none; base 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: r5 isolated Compose run on 10.31.247.0/24 had 2/3 pass. Remaining failure was strict-mode ambiguity from selecting all `role=status` elements while correctly rendered ingestion busy status, stream state, and uncertainty status coexisted. Storage/persistence, keyboard, storage-unavailable and other cases passed. E2E/cleanup evidence: `/tmp/incidentlens-p4-theme-evidence-r5/`; owned cleanup results still pending confirmation. No product defect confirmed.
+FAILURE CATEGORY: Verification assertion mismatch; product repairs remain 0/3; infrastructure recoveries 2/3.
+ATTEMPTS: Product 0/3; infrastructure 2/3.
+NEXT ACTION: Select the specific busy ingestion status and perform final isolated real Compose rerun; record command, SHA, exit and cleanup evidence.
+LAST MEANINGFUL PROGRESS: 2026-12-03; r5 passed two theme/browser cases and verified the actual busy workflow state.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: p4_ui_accessibility_implementer
+PREVIOUS STATE: IMPLEMENTING (r6 focused test pass)
+NEW STATE: IMPLEMENTING (contrast assertions added)
+CANDIDATE SHA: none; base 00448f32140a33b6b6b2eabf175c683267311e26
+VERIFICATION: r6 passed all 3 actual Compose Playwright tests and owned cleanup (Compose/network exit 0) on subnet 10.31.247.0/24 at `/tmp/incidentlens-p4-theme-evidence-r6/`. Implementer then added computed-color assertions for normal/muted/link/accent/focus states; r6 no longer covers final spec, so final isolated rerun is active. Product repairs remain 0/3, infra recovery 2/3.
+FAILURE CATEGORY: none on r6; final assertion delta pending verification.
+ATTEMPTS: Product 0/3; infrastructure 2/3.
+NEXT ACTION: Collect final spec pass/cleanup, pinned frontend lint/tests/build and hygiene logs; commit scoped candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-03; r6 passed the complete actual browser workflow and viewport suite.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: Implementer complete; independent tester and reviewer dispatched
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: 61ee9b904dd56f1726dff7e17c0d79c93b89d3a9
+VERIFICATION: Implementer reports pinned frontend lint/test/typecheck/build PASS and actual isolated Compose Playwright `theme.spec.ts` PASS 3/3; r7 command exit 0 and owned Compose/network cleanup exit 0 at `/tmp/incidentlens-p4-theme-evidence-r7/`. The candidate is clean in branch `feat/p4-ui-accessibility-theme`; tree `545b1ab4ec282276054d9d2adcb6fd9e3c774bf8`. Fresh detached tester worktree at `/tmp/incidentlens-p4-ui-accessibility-tester-61ee9b9`.
+FAILURE CATEGORY: Earlier focused test harness selector/setup issues diagnosed and repaired; no product defect confirmed. Product repair count 0/3; infrastructure recovery count 2/3.
+ATTEMPTS: Product 0/3; infrastructure 2/3.
+NEXT ACTION: Independent tester runs full timeout-1200 verify with isolated networks/ports; reviewer performs read-only exact-SHA review. Do not integrate until both gates pass.
+LAST MEANINGFUL PROGRESS: 2026-12-03T13:31:53Z final 3/3 real Compose browser tests with cleanup exit 0; candidate committed at 61ee9b9.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: Independent reviewer returned CHANGES_REQUIRED; tester asked to stop rejected-SHA gate cleanly; implementer repair next
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 61ee9b904dd56f1726dff7e17c0d79c93b89d3a9 (REJECTED; preserved, never integrate)
+VERIFICATION: Independent read-only reviewer CHANGES_REQUIRED. MEDIUM findings: missing long evidence overflow coverage at 320px; computed contrast tests omit error and warning/status foreground/background pairs. LOW finding: toggle action name plus aria-pressed mixes action and state. Reviewer evidence `docs/engineering/evidence/IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME/61ee9b904dd56f1726dff7e17c0d79c93b89d3a9/reviewer/REVIEW.md`. Exact-SHA full gate was started independently; requested safe cancellation and owned-resource cleanup after rejection. No unverified tester result is claimed.
+FAILURE CATEGORY: Missing mandatory verification coverage (reviewer findings).
+ATTEMPTS: Product/verification repair 1/3; infrastructure recoveries 2/3.
+NEXT ACTION: Preserve tester terminal/cleanup evidence; repair the three scoped reviewer findings on the feature branch, freeze a new SHA, then obtain fresh exact-SHA full gate and review.
+LAST MEANINGFUL PROGRESS: 2026-12-03; independent review identified concrete accessibility/contrast coverage gaps; candidate 61ee9b9 rejected.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: Tester terminal result collected; implementation repair next
+PREVIOUS STATE: REPAIRING (waiting for obsolete candidate tester cleanup)
+NEW STATE: REPAIRING
+CANDIDATE SHA: 61ee9b904dd56f1726dff7e17c0d79c93b89d3a9 (REJECTED; preserve)
+VERIFICATION: Tester CANCELLED / NOT_RUN after reviewer rejection; `timeout ... ./scripts/verify.sh` exit 143 at 2026-12-03T13:36:00Z is not pass. Partial completed: Ruff, mypy, 115 backend unit tests, 59 PostgreSQL integration; frontend build was starting. Frontend/full Compose/E2E NOT_RUN. Owned base Compose/network cleanup both exit 0. Tester evidence under the exact SHA `tester/` folder. Reviewer findings remain the only repair target.
+FAILURE CATEGORY: Missing mandatory verification coverage per independent reviewer.
+ATTEMPTS: Product/verification repair 1/3; infrastructure recovery 2/3.
+NEXT ACTION: Repair long-evidence-at-320 coverage, error/status contrast pair checks, and toggle semantic labeling; freeze a new candidate and obtain fresh independent testing/review.
+LAST MEANINGFUL PROGRESS: 2026-12-03T13:36:00Z tester safely stopped and owned resources cleaned after candidate rejection.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: p4_ui_accessibility_implementer, repair cycle 1
+PREVIOUS STATE: REPAIRING (review findings)
+NEW STATE: REPAIRING (E2E fixture dependency correction)
+CANDIDATE SHA: 61ee9b904dd56f1726dff7e17c0d79c93b89d3a9 remains rejected
+VERIFICATION: Added long evidence check discovered `search_knowledge` in the real worker returns `{available:false, reason: embedding_unconfigured}`: `compose.e2e.yaml` configures the deterministic Ollama-compatible fixture for API but not worker. This is test infrastructure, not production application behavior; the committed standard E2E overlay must supply the fixture URL, subnet-only allowlist, and healthy dependency to worker so CI reproduces the real workflow. Existing evidence at `/tmp/incidentlens-p4-theme-repair1-e2e/` preserves the observed run and cleanup. Reviewer coverage gaps and accessible toggle semantics remain under repair.
+FAILURE CATEGORY: Infrastructure/fixture dependency failure, distinct from reviewer missing-coverage findings.
+ATTEMPTS: Product repair 1/3 (reviewer coverage); infrastructure recovery 3/3. No backend or production Compose changes planned.
+NEXT ACTION: Commit worker fixture configuration in `compose.e2e.yaml` and test corrections, run the standard isolated E2E + frontend checks. Full gate before integration and again after integration because Compose changed.
+LAST MEANINGFUL PROGRESS: 2026-12-03; long-evidence workflow uncovered missing worker provider config, preserving real test behavior.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: Implementer repair cycle 1 complete; fresh independent tester/reviewer assigned
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: b6791a8c6f92266c9b064af5af12b1ac3f596946
+VERIFICATION: Reviewer findings repaired: explicit long evidence from real worker at 320px, error/warning/status contrast assertions, and consistent current-theme label with aria-pressed. Deterministic embedding fixture is now configured for both API and worker in committed `compose.e2e.yaml`, allowlisted only to the isolated test subnet. Standard `compose.yaml + compose.e2e.yaml` targeted theme suite passed 3/3 at 2026-12-03T13:45:35Z; Compose/network cleanup both exit 0; pinned frontend lint/tests/typecheck/build and Compose config validation passed. Evidence at `docs/engineering/evidence/IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME/b6791a8c6f92266c9b064af5af12b1ac3f596946/implementer/`.
+FAILURE CATEGORY: Prior exact candidate 61ee9b9 rejected for missing coverage; repair cycle 1/3 addresses those findings. Infrastructure recovery budget remains 3/3, no further infrastructure retries available without blocker handling.
+ATTEMPTS: Product repairs 1/3; infrastructure recoveries 3/3.
+NEXT ACTION: Independent tester runs full `timeout 1200 ./scripts/verify.sh` at b6791a8 with isolated networks; reviewer independently reviews exact SHA. Integration only if both pass; run post-integration full gate because E2E Compose changed.
+LAST MEANINGFUL PROGRESS: 2026-12-03T13:45:35Z standard Compose actual E2E 3/3 pass with cleanup.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: Reviewer returned CHANGES_REQUIRED; tester stopping rejected-SHA gate; implementer repair cycle 2
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: b6791a8c6f92266c9b064af5af12b1ac3f596946 (REJECTED; preserved)
+VERIFICATION: Independent reviewer confirmed long-evidence-at-320 coverage, error/status contrast assertions, theme semantics and subnet-restricted worker fixture; one MEDIUM remains: actual `.finding-inconclusive` badge styles use `--text-on-raised` on `--warning-raised`, but that pair was not asserted in both themes. Review evidence is under exact SHA `reviewer/REVIEW.md`. Independent full gate was in PostgreSQL integration; tester asked to stop safely and preserve partial result/cleanup logs. No gate pass claimed.
+FAILURE CATEGORY: Missing mandatory verification coverage.
+ATTEMPTS: Product/verification repair 2/3; infrastructure recoveries 3/3.
+NEXT ACTION: Add only the actual inconclusive badge contrast assertion, fresh isolated focused E2E, commit a new SHA, obtain fresh exact-SHA independent tester/full gate and reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-03; second independent review found one actual palette pair missing from assertions.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: Tester terminal result collected; implementer repair cycle 2 active
+PREVIOUS STATE: REPAIRING (tester cleanup pending)
+NEW STATE: REPAIRING
+CANDIDATE SHA: b6791a8c6f92266c9b064af5af12b1ac3f596946 (REJECTED; preserved)
+VERIFICATION: Exact full-gate command stopped at supervisor request; exit 143 at 2026-12-03T13:49:56Z, not pass. Ruff/mypy and 115 backend unit passed; PostgreSQL integration interrupted before summary; frontend completion and Compose/E2E NOT_RUN. Owned base Compose/network cleanup both exit 0. Evidence under SHA tester/RESULT.md and logs. Reviewer’s missing badge pair remains the sole repair target.
+FAILURE CATEGORY: Missing verification coverage; no implementation defect reported.
+ATTEMPTS: Product/verification repair 2/3; infrastructure recoveries 3/3.
+NEXT ACTION: Add actual `.finding-inconclusive` text/background contrast assertion in both themes; focused E2E and frontend checks; freeze new SHA and obtain fresh exact-SHA full gate and review.
+LAST MEANINGFUL PROGRESS: 2026-12-03T13:49:56Z tester safely stopped and resources cleaned.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: Implementer repair cycle 2 complete; fresh tester/reviewer required
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: 83727c12d101d2c71ce7ace5a8ecf39ea08cf558
+VERIFICATION: Added exact assertion for `.finding-inconclusive` foreground `--text-on-raised` against `--warning-raised` in both themes; no style code changed. Pinned frontend lint/typecheck/build passed. Standard committed Compose E2E `theme.spec.ts` passed 3/3 on isolated subnet at 2026-12-03T13:52:07Z; Compose and network cleanup both exit 0. Candidate clean; base `00448f3`, tree `e73684e`. Fresh detached tester worktree `/tmp/incidentlens-p4-ui-accessibility-tester-83727c1`.
+FAILURE CATEGORY: Prior candidates 61ee9b9 and b6791a8 remain rejected with preserved reviewer evidence. Repair count 2/3; infrastructure recoveries 3/3.
+ATTEMPTS: Product/verification repairs 2/3; infrastructure recoveries 3/3.
+NEXT ACTION: Independent tester full `timeout 1200 ./scripts/verify.sh` and reviewer exact-SHA review; integration only after both approve; run full gate again after merge because Compose E2E changed.
+LAST MEANINGFUL PROGRESS: 2026-12-03T13:52:07Z standard Compose E2E 3/3 pass with cleanup exit 0.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: Independent tester failed exact SHA; implementer repair cycle 3
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 83727c12d101d2c71ce7ace5a8ecf39ea08cf558 (REJECTED; reviewer approved but full gate failed)
+VERIFICATION: Independent exact-SHA full gate exit 1 at 2026-12-03T13:58:53Z. Ruff/mypy, 115 unit, 59 PostgreSQL integration, frontend checks/build passed. Chat and incident Compose E2E passed; investigations 1/2 failed at `frontend/e2e/investigations.spec.ts:171`: citation click invokes `scrollIntoView` but test expects `.evidence-card:target`; app does not set URL hash. Theme suite was not reached by runner after this failure. Base Compose/network cleanup exit 0. Full logs under candidate tester/. Reviewer independently APPROVED exact SHA; review report retained.
+FAILURE CATEGORY: Existing E2E assertion mismatch made observable when worker fixture yields actual citation evidence; no application defect established.
+ATTEMPTS: Product/verification repairs 3/3; infrastructure recoveries 3/3. This consumes final repair attempt for this task; any further failure requires distinct recovery decomposition, not counter reset.
+NEXT ACTION: In `frontend/e2e/investigations.spec.ts`, replace only the incorrect `:target` assumption with a positive `toBeInViewport` assertion after citation click, preserving real click and actual evidence navigation. Run focused relevant investigations/theme Compose tests and frontend checks; freeze candidate. Fresh independent full gate/review required.
+LAST MEANINGFUL PROGRESS: 2026-12-03T13:58:53Z independent exact-SHA full gate discovered the latent citation assertion mismatch; cleanup succeeded.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: Implementer repair cycle 3 complete; final-budget candidate under independent testing/review
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b
+VERIFICATION: Corrected investigations E2E citation assertion to prove the exact cited evidence card starts below viewport and scrolls fully into view after actual click; no application/hash behavior or weakened assertion. Standard isolated Compose investigations passed 2/2 and theme passed 3/3, each with cleanup exit 0. Pinned Node22 frontend lint, TypeScript check and build passed. Candidate clean in feature branch. Fresh tester worktree `/tmp/incidentlens-p4-ui-accessibility-tester-dd0b19f`.
+FAILURE CATEGORY: The previously rejected `83727c1` full gate exposed the stale `:target` assumption; repair 3/3 (final budget) corrects that E2E assertion. The task repair counter remains exhausted at 3/3 and may not reset.
+ATTEMPTS: Product/verification repairs 3/3; infrastructure recoveries 3/3.
+NEXT ACTION: Fresh independent tester runs full `timeout 1200 ./scripts/verify.sh` on exact SHA; independent reviewer verifies corrected test and all findings. If both pass, integrate and run post-integration full gate due Compose change. Any further failure requires a genuinely distinct decomposed recovery task.
+LAST MEANINGFUL PROGRESS: 2026-12-03; repair cycle 3 targeted real Compose tests passed 2/2 and 3/3 with cleanup.
+
+TASK: IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME
+AGENT: Supervisor decomposed exhausted task; implementer starts distinct child task
+PREVIOUS STATE: TESTING
+NEW STATE: DECOMPOSING
+CANDIDATE SHA: dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b (REJECTED; reviewer approved, full gate failed)
+VERIFICATION: Exact tester full gate exit 1 at 2026-12-03T14:13:22Z. 115 unit, 59 PostgreSQL integration, frontend checks/build passed; chat, incidents, investigations, rate-limit E2Es passed; knowledge 4/5. Failure at `frontend/e2e/knowledge.spec.ts:29`: test expects first Tab to focus Incidents, while the accepted UI behavior now places the theme control first. Theme suite not reached. Cleanup for base and each E2E project succeeded. Reviewer APPROVED exact SHA. Full evidence under `docs/engineering/evidence/IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME/dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b/{tester,reviewer}/`.
+FAILURE CATEGORY: Verification failure / stale keyboard focus-order assertion.
+ATTEMPTS: Parent repair budget exhausted 3/3; preserve it. Distinct child `IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER` begins at 0/2, same isolated feature branch, no parent counter reset.
+NEXT ACTION: Update knowledge E2E to explicitly navigate through the theme toggle then Incidents and continue keyboard workflow; keep all assertions, run focused standard Compose tests, commit new SHA. Then independently test/review and run full gate again before integration.
+LAST MEANINGFUL PROGRESS: 2026-12-03T14:13:22Z exact-SHA full gate failed on keyboard sequence mismatch; all resources cleaned.
+
+TASK: IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER
+AGENT: Implementer complete; fresh independent tester/reviewer dispatched
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: eb8f6ec5281f0a04153af79311d1bc80c76f885e
+VERIFICATION: Corrected existing knowledge browser keyboard sequence to focus current-theme control first, Incidents second, Shift+Tab back to theme, then continue forward through navigation and the existing real API flow. Pinned frontend lint/typecheck/build passed. Standard isolated Compose knowledge tests passed 5/5 and theme passed 3/3; cleanup/network exit 0 for both. Parent theme task repair count remains exhausted at 3/3; this child has independent budget 0/2. Evidence under `docs/engineering/evidence/IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER/eb8f6ec5281f0a04153af79311d1bc80c76f885e/implementer/`.
+FAILURE CATEGORY: Distinct stale keyboard-order assertion recovery; no product repair or auth contract change.
+ATTEMPTS: Child repairs 0/2; parent repairs 3/3 (exhausted/preserved).
+NEXT ACTION: Fresh exact-SHA independent full gate and review; if accepted, squash-integrate into `feat/phase2-planning` and run post-integration full gate because the resulting changes include Compose E2E fixture config.
+LAST MEANINGFUL PROGRESS: 2026-12-03; knowledge 5/5 and theme 3/3 standard Compose E2E passed with cleanup.
+
+TASK: IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER
+AGENT: Reviewer CHANGES_REQUIRED; tester requested safe cancellation; implementer repair cycle 1
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: eb8f6ec5281f0a04153af79311d1bc80c76f885e (REJECTED; preserve)
+VERIFICATION: Independent reviewer found one MEDIUM criterion gap: knowledge browser flow covers Tab/Shift+Tab order, but does not activate the focused theme toggle with keyboard and assert its state before continuing through real APIs. Separate theme spec has keyboard activation but not in same real knowledge API flow. Review report at exact SHA `reviewer/REVIEW.md`. Tester full gate was in progress; requested safe stop/cleanup after candidate rejection. No gate pass claimed.
+FAILURE CATEGORY: Missing acceptance coverage.
+ATTEMPTS: Parent theme task remains exhausted 3/3; this distinct child is at repair 1/2; infrastructure recovery 0/1.
+NEXT ACTION: Add keyboard activation and state assertion within the knowledge flow, preserve focus order and actual API checks; then fresh standard E2E and full gate/reviewer on new SHA.
+LAST MEANINGFUL PROGRESS: 2026-12-03; review caught criterion requiring keyboard activation before API flow.
+
+TASK: IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER
+AGENT: Tester terminal result collected; implementer repair cycle 1 continues
+PREVIOUS STATE: REPAIRING (tester cleanup pending)
+NEW STATE: REPAIRING
+CANDIDATE SHA: eb8f6ec5281f0a04153af79311d1bc80c76f885e (REJECTED; preserve)
+VERIFICATION: Tester full gate stopped after reviewer rejection: exit 143 at 2026-12-03T14:21:11Z, not pass. Ruff/mypy/115 unit passed; PostgreSQL interrupted before summary; frontend and E2E NOT_RUN. Base Compose/network cleanup both exit 0; no E2E started. Evidence under exact SHA tester/. Reviewer gap remains keyboard activation and state assertion within knowledge flow.
+FAILURE CATEGORY: Missing acceptance coverage.
+ATTEMPTS: Parent 3/3 exhausted; child 1/2.
+NEXT ACTION: Implement keyboard activation and verify theme state before actual knowledge API workflow; run focused suites and freeze new SHA.
+LAST MEANINGFUL PROGRESS: 2026-12-03T14:21:11Z tester safely stopped and cleaned owned resources.
+
+TASK: IL-P4-UI-RESPONSIVE-LONG-CONTENT
+AGENT: Supervisor decomposed new responsive recovery; implementer assigned to isolated speculative worktree
+PREVIOUS STATE: PENDING
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; speculative base 706097d15c260ccb259d46fb28fc676391617d1b (unaccepted keyboard focus-order candidate)
+VERIFICATION: Real Compose theme E2E on 2026-12-03T14:23:51Z reported document scrollWidth 19680 at 320px with long persisted knowledge URI/evidence; exact log and trace are preserved under `docs/engineering/evidence/IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER/706097d15c260ccb259d46fb28fc676391617d1b/implementer/` and `/tmp/incidentlens-p4-ui-focus-order-r1/evidence/theme-artifacts/`. A diagnostic rerun at 14:25:58Z passed 3/3 without production CSS change. Root cause remains unknown: actual long-content layout defect vs timing instability. No fix claimed.
+FAILURE CATEGORY: Product layout defect or deterministic UI verification diagnosis; distinct recovery child budget 0/2, infra 0/1. Parent theme repair budget remains exhausted 3/3.
+ATTEMPTS: New responsive child 0/2; no reset of parent or focus child counters.
+NEXT ACTION: Diagnose exact overflowing DOM element and timing in actual stack; fix CSS if layout defect or make overflow check deterministically synchronized if transient; preserve long content and viewport boundary assertions.
+LAST MEANINGFUL PROGRESS: 2026-12-03; failure reproduced once and passed once without product change; recovery opened.
+
+TASK: IL-P4-UI-RESPONSIVE-LONG-CONTENT
+AGENT: p4_ui_accessibility_implementer; diagnosis active
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (reproduction diagnostics)
+CANDIDATE SHA: none; speculative base 706097d15c260ccb259d46fb28fc676391617d1b
+VERIFICATION: Preserved failure trace only records `viewport:320, content:19680`; it has no per-element widths or computed styles. Source inspection shows chat citation detail `<pre>` retains browser default `white-space:pre`, a candidate cause but not yet confirmed. No CSS fix or acceptance claim made. Implementer will add bounded frame-stability sampling, failure-only overflowing-element diagnostics, and explicit long citation detail before standard Compose reproduction.
+FAILURE CATEGORY: Diagnosis / potential product layout defect vs timing instability.
+ATTEMPTS: Responsive child product repairs 0/2; infrastructure 0/1; parent theme repair remains 3/3 exhausted.
+NEXT ACTION: Instrument real browser and reproduce in standard Compose with long runbook evidence/URI; identify offending element and stable behavior before a narrow fix.
+LAST MEANINGFUL PROGRESS: 2026-12-03; preserved trace inspected; true layout root cause not established.
+
+TASK: IL-P4-UI-RESPONSIVE-LONG-CONTENT
+AGENT: p4_ui_accessibility_implementer; bounded retry after harness failure
+PREVIOUS STATE: IMPLEMENTING (diagnostic reproduction)
+NEW STATE: IMPLEMENTING (harness repair)
+CANDIDATE SHA: none; speculative base 706097d15c260ccb259d46fb28fc676391617d1b
+VERIFICATION: First instrumented Compose attempt exited before test execution with Playwright `No tests found`, caused by three duplicate helper declarations in the uncommitted theme E2E. No acceptance test ran and no layout conclusion is drawn. Failed log is preserved. Repair count is now 1/2; parent theme budget remains exhausted at 3/3.
+FAILURE CATEGORY: Verification harness implementation defect.
+ATTEMPTS: Responsive child repairs 1/2; infrastructure 0/1; parent repairs 3/3 exhausted.
+NEXT ACTION: Deduplicate helper definitions, inspect the exact diff, rerun pinned frontend checks and standard isolated Compose E2E; then inspect failure-only offender diagnostics before any CSS change.
+LAST MEANINGFUL PROGRESS: 2026-12-03T14:34:00Z duplicate definitions identified; no E2E coverage obtained.
+
+TASK: IL-P4-UI-RESPONSIVE-LONG-CONTENT
+AGENT: p4_ui_accessibility_implementer; acceptance coverage diagnosis
+PREVIOUS STATE: IMPLEMENTING (harness repaired)
+NEW STATE: DIAGNOSING (chat citation fixture mismatch)
+CANDIDATE SHA: none; speculative base 706097d15c260ccb259d46fb28fc676391617d1b
+VERIFICATION: Real-stack rerun reached chat but the deterministic responder cited the first chronological evidence item, `query_metrics`; its provider is unconfigured in this E2E stack, so the attempted assertion for long runbook text failed before responsive width checks. This exposes an invalid test assumption/fixture gap, not a proven product defect. Preserve the child criterion requiring long evidence in finding and chat citation detail; do not replace it with a generic short citation assertion. Repair count is 2/2, exhausted; parent remains 3/3 exhausted. No independent acceptance candidate exists.
+FAILURE CATEGORY: Missing mandatory verification coverage / deterministic fixture mismatch.
+ATTEMPTS: Responsive child repairs 2/2 exhausted; infrastructure 0/1; parent repairs 3/3 exhausted.
+NEXT ACTION: Establish whether standard isolated Compose can produce a real chat citation to the long knowledge evidence through a legitimate deterministic setup. If a separate fixture change is required, decompose it as a distinct independently verifiable task with its own bounded budget; otherwise diagnose a real UI content/layout issue. Do not weaken acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-03T14:34Z preserved second real-stack failure and identified deterministic citation ordering.
+
+TASK: IL-P4-UI-RESPONSIVE-LONG-CONTENT
+AGENT: Supervisor; responsive implementer preserved candidate worktree
+PREVIOUS STATE: DIAGNOSING (chat citation fixture mismatch)
+NEW STATE: BLOCKED (distinct product dependency)
+CANDIDATE SHA: none; speculative base 706097d15c260ccb259d46fb28fc676391617d1b
+VERIFICATION: Standard isolated Compose E2E after bounded font/layout synchronization passed theme 3/3 at 320/768/1280 in both themes, Compose down exit 0, owned network removal exit 0; no CSS change. This supports transient early-layout timing but does not prove the original offender because immediate pre-settle width was not captured. The same run’s chat evidence is insufficient for the long citation requirement: the deterministic responder cites the first chronological evidence, which is unavailable query_metrics/query_logs ahead of available search_knowledge. Preserve modified responsive E2E worktree `/tmp/incidentlens-p4-ui-responsive-long-content` and logs; do not claim child accepted. Child repair budget exhausted 2/2; no counter reset.
+FAILURE CATEGORY: Distinct deterministic chat citation product defect blocks required responsive E2E data.
+ATTEMPTS: Responsive child 2/2 exhausted; infrastructure 0/1; parent theme repair 3/3 exhausted.
+NEXT ACTION: Complete and accept IL-P4-CHAT-DETERMINISTIC-CITATION, then resume this child from accepted integration and rerun the actual long-citation responsive workflow with bounded diagnostics.
+LAST MEANINGFUL PROGRESS: 2026-12-03T14:34Z isolated Compose theme 3/3 passed; no CSS defect reproduced.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: p4_ui_accessibility_implementer in isolated worktree `/tmp/incidentlens-p4-chat-deterministic-citation`
+PREVIOUS STATE: PENDING
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base `00448f32140a33b6b6b2eabf175c683267311e26`
+VERIFICATION: Product defect confirmed by source: `DeterministicChatResponder.stream` in `backend/app/chat.py` cites `evidence_ids[0]` without checking `content.available`; real Compose showed this selects unavailable query_metrics/query_logs before available search_knowledge. New task preserves child UI acceptance and adds coverage for no available evidence, order, malformed values, and multiple available items. Independent exact-SHA tester/reviewer required; none yet.
+FAILURE CATEGORY: New, distinct product correctness task (not a retry of responsive UI repairs).
+ATTEMPTS: Product repairs 0/2; infrastructure 0/1.
+NEXT ACTION: Implement narrow deterministic responder selection and regression tests, commit clean candidate, record exact SHA and targeted evidence; then dispatch independent full gate and review.
+LAST MEANINGFUL PROGRESS: 2026-12-03T14:34Z isolated worktree created from latest accepted base; implementer assigned.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: Implementer committed; independent reviewer running; exact-SHA tester next
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: 899a14bb048c41f8a30b24bca14d7256e44e63b9
+VERIFICATION: Candidate frozen from accepted base `00448f32140a33b6b6b2eabf175c683267311e26`. It changes `DeterministicChatResponder` to cite only evidence with `content.available is True`, and adds negative, ordering, HTTP, and PostgreSQL regressions. Implementer reports unit tests 15/15 and full chat HTTP integration 15/15 after making the test's synthetic evidence explicitly available; Ruff and strict mypy pass. Exact-SHA disposable PostgreSQL retest is running. Independent reviewer `/root/chat_citation_reviewer` is assigned. No full gate, integration, or approval is claimed yet. Untracked `db-port-override.yaml` and local `evidence/` in the implementer worktree are not part of the candidate commit and must be preserved/cleaned by their owner before completion.
+FAILURE CATEGORY: None on frozen candidate; prior failure was an old integration fixture asserting citation of evidence without `available: true` and is corrected to match the approved behavior.
+ATTEMPTS: Product repairs 0/2; infrastructure 0/1.
+NEXT ACTION: Collect exact-SHA focused test output and reviewer report, then dispatch independent full-gate tester against exact SHA; integrate only after both approve.
+LAST MEANINGFUL PROGRESS: 2026-12-03T14:49Z candidate frozen at 899a14b with targeted checks passing (implementer-reported).
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: Exact-SHA tester running; reviewer terminal result collected
+PREVIOUS STATE: TESTING (focused implementer retest/review pending)
+NEW STATE: TESTING (independent full gate)
+CANDIDATE SHA: 899a14bb048c41f8a30b24bca14d7256e44e63b9
+VERIFICATION: Exact-SHA implementer retest completed at 2026-12-03T14:52:03Z: disposable PostgreSQL migration exit 0; `PYTHONPATH=backend timeout 180 uv run pytest tests/test_chat.py -q` 15 passed; `tests/integration/test_chat_http.py` 15 passed; Ruff, format, strict mypy pass; Compose down and owned network removal exit 0. First pre-alignment integration run is preserved as 1 failure/14 pass because one legacy synthetic fixture omitted `available:true`; fixed fixture now explicitly represents available evidence. Independent reviewer APPROVED exact SHA, no findings; report copied to this evidence directory. Fresh detached tester `/tmp/incidentlens-chat-citation-tester-899a14b` is running `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` with a dedicated E2E project, network/subnet and ports. No full-gate result yet.
+FAILURE CATEGORY: None on final frozen code; old test-fixture assumption corrected before acceptance. Do not interpret the earlier failing run as pass.
+ATTEMPTS: Product repairs 0/2; infrastructure 0/1.
+NEXT ACTION: Collect full-gate tester outcome and evidence; if pass, verify reviewer evidence exact SHA and integrate candidate. Then resume UI responsive child after accepted citation behavior.
+LAST MEANINGFUL PROGRESS: 2026-12-03T14:52Z exact-SHA focused PostgreSQL HTTP test passed 15/15; at 14:53Z independent review approved and tester dispatched.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: Independent tester completed first run BLOCKED; supervisor recovering infrastructure
+PREVIOUS STATE: TESTING (mandatory full gate)
+NEW STATE: REPAIRING (one bounded infrastructure recovery; code candidate unchanged)
+CANDIDATE SHA: 899a14bb048c41f8a30b24bca14d7256e44e63b9
+VERIFICATION: Exact command `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exited 2 at 2026-12-03T14:55:11Z. Ruff/format/mypy passed; unit 121 passed. `make test-integration` did not start PostgreSQL because the default Compose network failed with `all predefined address pools have been fully subnetted`; subsequent integration/E2E gates NOT_RUN. Full tester report/log preserved under this SHA's `tester/`. The run created one labeled project volume with no containers; inspected and removed only that owned empty volume. Reviewer exact-SHA APPROVED remains valid because candidate did not change.
+FAILURE CATEGORY: Infrastructure failure (automatic Docker IPAM pool exhaustion).
+ATTEMPTS: Product repairs 0/2; infrastructure recoveries 1/1 (bounded scoped-subnet recovery now underway; no counter reset).
+NEXT ACTION: Rerun exact SHA full gate with a temporary external Compose network override for the PostgreSQL integration stage, on a unique explicit /24; keep browser E2E on a distinct subnet/project/ports. Persist separate recovery evidence and cleanup exits. If this one materially different infrastructure recovery fails, preserve candidate as blocked and continue independently executable product work.
+LAST MEANINGFUL PROGRESS: 2026-12-03T14:55Z tester passed 121 unit tests, isolated the Docker default-network cause, and terminated without project containers. Reviewer APPROVED exact SHA.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: chat_citation_tester resumed for one diagnosed infrastructure recovery
+PREVIOUS STATE: REPAIRING (isolated subnet recovery prepared)
+NEW STATE: TESTING (exact-SHA full-gate retry)
+CANDIDATE SHA: 899a14bb048c41f8a30b24bca14d7256e44e63b9
+VERIFICATION: Candidate unchanged; reviewer remains APPROVED. Retry uses an explicit external PostgreSQL test network `10.31.222.0/24` via ephemeral `COMPOSE_FILE` overlay; browser E2E will use separate isolated subnet `10.31.223.0/24` and distinct ports/project. First failure and its report remain preserved. This is the task's single infrastructure recovery attempt; no additional retries are budgeted.
+FAILURE CATEGORY: Previous infrastructure failure diagnosed as default Docker IPAM exhaustion.
+ATTEMPTS: Product repairs 0/2; infrastructure recoveries 1/1.
+NEXT ACTION: Collect bounded full-gate retry; remove only owned project resources/network and record cleanup. If it passes, candidate is eligible for integration. If it fails, retain BLOCKED and proceed to other executable product task.
+LAST MEANINGFUL PROGRESS: 2026-12-03T14:55Z documented root cause; at 14:56Z explicit isolated test subnet configured for recovery.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: Independent tester completed; implementer repair cycle 1 assigned
+PREVIOUS STATE: TESTING (full gate retry)
+NEW STATE: REPAIRING (test fixture must provide available evidence)
+CANDIDATE SHA: `899a14bb048c41f8a30b24bca14d7256e44e63b9` REJECTED for full-gate acceptance; preserve unchanged
+VERIFICATION: With explicit PostgreSQL subnet recovery, exact-SHA full gate exited 1 at 2026-12-03T15:01:15Z. Ruff/format/mypy passed; 121 unit and 60 PostgreSQL integration tests passed. Real Compose Playwright `frontend/e2e/chat.spec.ts` connected and verified a positive Last-Event-ID, but all default metrics/log/knowledge providers returned unavailable, so deterministic chat correctly returned explicit insufficiency where the stale E2E expected a Finding/citation. This is a real acceptance fixture defect exposed by the product correction; no full-gate PASS. Full log, report, results, trace, and cleanup evidence are preserved under this SHA's `tester/recovery-r1/`; Compose cleanup and owned DB network removal both exit 0. Candidate 899a14b remains reviewer-approved only for that exact SHA but rejected by full gate. Repair worktree `/tmp/incidentlens-p4-chat-citation-e2e-r1` branches from the rejected gated candidate solely for targeted correction.
+FAILURE CATEGORY: Verification failure / stale real-stack browser fixture; unavailable evidence was previously cited incorrectly.
+ATTEMPTS: Product repairs 1/2; infrastructure recovery 1/1 exhausted.
+NEXT ACTION: Add real knowledge source through UI/API in chat E2E before investigation; assert authorized citation references that evidence, preserving reconnect replay and cross-workspace denial. Run focused real Compose E2E and targeted checks; freeze new SHA, then obtain fresh independent tester and reviewer. Any infra failure has no remaining task budget; use safe alternative or record blocker.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:01Z exact-SHA full gate reached browser stack and exposed stale evidence setup; all owned resources cleaned successfully.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: Implementer repair cycle 2; E2E configuration diagnosis confirmed
+PREVIOUS STATE: REPAIRING (real runbook fixture added)
+NEW STATE: REPAIRING (test worker embedding fixture)
+CANDIDATE SHA: none; repair branch `feat/p4-chat-citation-e2e-r1` from rejected gated `899a14bb048c41f8a30b24bca14d7256e44e63b9`
+VERIFICATION: First real Compose rerun after adding a unique runbook through the actual UI still returned explicit insufficiency. Trace diagnosis identified exact cause: `search_knowledge evidence unavailable: embedding_unconfigured`; `compose.e2e.yaml` only configured `OLLAMA_URL` and isolated subnet allowlist for API, but investigations run in worker. This is a test fixture configuration gap, not a production code defect. Implementer is adding matching worker embedding URL/allowlist and health-gated dependency only in E2E overlay. The run cleaned its Compose project/network (both exit 0); test changes remain uncommitted and logs preserved under its worktree. Repair count 2/2, now exhausted; parent candidate 899a full-gate rejected and preserved. Infra recovery budget 1/1 consumed separately.
+FAILURE CATEGORY: Missing mandatory verification coverage / E2E fixture configuration.
+ATTEMPTS: Product repairs 2/2 exhausted; infrastructure recoveries 1/1 exhausted.
+NEXT ACTION: Complete this final fixture repair and run focused standard Compose chat E2E on a unique isolated subnet. Freeze exact candidate and obtain fresh independent review/full gate. If it fails again, do not perform a third same-task repair; decompose only an objectively distinct defect or record the blocker.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:06Z real-stack trace pinpointed worker embedding unconfigured; root cause now actionable.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: Implementer diagnosing focused Compose command setup
+PREVIOUS STATE: REPAIRING (worker embedding E2E fixture)
+NEW STATE: REPAIRING (same final repair; no budget change)
+CANDIDATE SHA: none; branch `feat/p4-chat-citation-e2e-r1`
+VERIFICATION: A manual focused Compose run at 2026-12-03T15:09:08Z timed out before the runbook POST because its invocation omitted `VITE_API_BASE_URL=http://api:8000`; the standard `scripts/run-e2e.sh` exports that value. This is an agent test-command setup error, not product evidence, and did not consume an additional product or infrastructure repair attempt. Its logs remain preserved. The overlay currently has a redundant frontend URL override; remove it and run the focused spec with explicit canonical API base plus the trace-confirmed worker embedding fixture.
+FAILURE CATEGORY: Agent execution / verification invocation configuration.
+ATTEMPTS: Product repairs 2/2 exhausted; infrastructure recovery 1/1 exhausted.
+NEXT ACTION: Focused Compose chat E2E on a unique subnet/ports with `VITE_API_BASE_URL=http://api:8000`, worker embedding allowlist and health dependency; then commit or decompose only if a distinct defect is found.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:10Z identified omitted API base in manual runner; canonical E2E runner already sets it.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: Final repair candidate frozen; fresh independent tester/reviewer required
+PREVIOUS STATE: REPAIRING (final bounded test-fixture correction)
+NEW STATE: TESTING
+CANDIDATE SHA: `ecf5b866fe062448351429274f931f2fbdeace17`
+VERIFICATION: Candidate is a clean commit atop failed-gate `899a14bb048c41f8a30b24bca14d7256e44e63b9`; prior candidate history remains preserved. Diff vs accepted base is limited to `backend/app/chat.py`, unit/integration tests, `frontend/e2e/chat.spec.ts`, and `compose.e2e.yaml`. Final repair configures only the E2E worker with the deterministic embedding service on the isolated subnet and seeds a unique runbook in the real UI flow before investigation. Implementer exact-SHA standard Compose chat E2E passed 1/1 at 2026-12-03T15:14Z; frontend lint/typecheck/build passed; cleanup exit 0 for Compose and owned network. Independent tester and reviewer must verify exact SHA `ecf5b...`; none yet. Product repair budget remains exhausted 2/2; infra recovery 1/1 exhausted, so no budget resets or same-task repair after this candidate.
+FAILURE CATEGORY: Corrected final candidate pending independent acceptance; previous candidate 899a14b failed full gate on stale/unconfigured E2E fixture.
+ATTEMPTS: Product repairs 2/2 (final candidate); infrastructure recoveries 1/1.
+NEXT ACTION: Create fresh detached tester/reviewer contexts for exact SHA; run full `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` with explicit separate DB/E2E subnets and ports. Candidate changes Compose overlay, so after approval integrate then run mandatory post-merge full gate too.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:14Z focused real Compose chat flow passed with available runbook evidence; exact commit created as `ecf5b866fe062448351429274f931f2fbdeace17`.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: Fresh exact-SHA independent tester and reviewer dispatched
+PREVIOUS STATE: TESTING (candidate frozen and local E2E passed)
+NEW STATE: TESTING (independent acceptance)
+CANDIDATE SHA: `ecf5b866fe062448351429274f931f2fbdeace17`
+VERIFICATION: Tester `/root/chat_citation_tester_ecf5` runs full `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` in detached worktree `/tmp/incidentlens-chat-citation-tester-ecf5b86`, with explicit external PostgreSQL subnet `10.31.224.0/24` and separate browser E2E subnet `10.31.225.0/24` plus separate ports. Reviewer `/root/chat_citation_reviewer_ecf5` independently reviews exact SHA in `/tmp/incidentlens-chat-citation-reviewer-ecf5b86`. Both execution results pending. Candidate changes include test Compose worker embedding wiring, so post-integration full gate will be required if accepted.
+FAILURE CATEGORY: Prior 899a14b candidate rejected at full-gate chat E2E; repaired exact-SHA candidate pending fresh acceptance.
+ATTEMPTS: Product repairs 2/2 exhausted (final candidate); infrastructure recovery 1/1 exhausted. No further repair/reset allowed on this task.
+NEXT ACTION: Collect independent results and evidence; integrate only if both PASS/APPROVED and all gates exit 0, then run post-merge full gate and resume responsive UI recovery.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:14Z real Compose chat test passed 1/1; at 15:15Z candidate frozen with E2E-only worker fixture and fresh independent checks dispatched.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: Reviewer terminal result collected; tester continues full gate
+PREVIOUS STATE: TESTING (fresh independent acceptance)
+NEW STATE: TESTING (review approved; full gate active)
+CANDIDATE SHA: `ecf5b866fe062448351429274f931f2fbdeace17`
+VERIFICATION: Independent reviewer APPROVED exact SHA with no findings; report saved at `docs/engineering/evidence/IL-P4-CHAT-DETERMINISTIC-CITATION/ecf5b866fe062448351429274f931f2fbdeace17/reviewer/REVIEW.md`. Fresh tester full gate is still running; no gate result claimed. Exact-SHA implementer frontend checks and Compose chat E2E 1/1 pass evidence has been copied into `/implementer/`; diagnostic failed runs are preserved separately and clearly labeled.
+FAILURE CATEGORY: None for review; tester gate pending.
+ATTEMPTS: Product repairs 2/2 exhausted; infrastructure recovery 1/1 exhausted.
+NEXT ACTION: Collect tester's exact-SHA full-gate exit and cleanup report. If exit 0 with all required stages, squash-integrate approved diff to `feat/phase2-planning`, run post-integration full gate due `compose.e2e.yaml`, then unblock/resume responsive UI recovery.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:15Z independent reviewer approved; no tests were run by reviewer.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: First full-gate tester execution completed with configuration error; fresh tester dispatched
+PREVIOUS STATE: TESTING (full gate active)
+NEW STATE: TESTING (fresh exact-SHA full gate with corrected invocation)
+CANDIDATE SHA: `ecf5b866fe062448351429274f931f2fbdeace17`
+VERIFICATION: First invocation exit 1 at 2026-12-03T15:22:15Z: 121 unit, 60 PostgreSQL integration, frontend checks/typecheck/build and image builds passed; browser E2E did NOT run because the tester omitted the assigned E2E network/subnet/project/port/artifact environment variables. Tester explicitly classified this as its execution configuration error; it is preserved under `tester/initial-misconfigured-run/` and is not a product finding or overall PASS. No product or infra counter was reset. Fresh independent tester `/root/chat_citation_tester_ecf5_r2` has a new detached worktree and a single command containing all DB and E2E isolated network settings; subnet/ports were rechecked free. Reviewer APPROVED exact SHA.
+FAILURE CATEGORY: Agent execution configuration failure; required browser E2E not run.
+ATTEMPTS: Product repairs 2/2 exhausted; infrastructure recovery 1/1 exhausted; no budget reset.
+NEXT ACTION: Collect the fresh full-gate result and ensure browser E2E actually ran. If the gate passes, integrate and run post-integration full gate because Compose E2E changed. If it fails, preserve evidence and mark task blocked; no further retries.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:22Z unit/integration/frontend passed but E2E overrides absent; rerun now has explicit environment in the dispatched command.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION
+AGENT: Correctly isolated independent tester terminal result collected; supervisor decomposed gate failure
+PREVIOUS STATE: TESTING (fresh full gate)
+NEW STATE: DECOMPOSING (distinct browser assertion recovery)
+CANDIDATE SHA: `ecf5b866fe062448351429274f931f2fbdeace17` REJECTED by full gate; preserve
+VERIFICATION: Exact independent gate command with all isolation variables exited 1 at 2026-12-03T15:24Z. 121 unit tests, 60 PostgreSQL integration tests, formatting/lint/mypy/frontend checks/build and images passed. Real browser chat and incident E2Es passed. Investigations E2E had 1 pass/1 fail at a stale assertion expecting `.evidence-card:target` after clicking a citation; application uses `scrollIntoView` without setting a URL fragment. The remaining agent-setup gate was NOT_RUN. Evidence (including correct invocation, E2E traces/results, cleanup exits) is under `docs/engineering/evidence/IL-P4-CHAT-DETERMINISTIC-CITATION/ecf5b866fe062448351429274f931f2fbdeace17/tester/correctly-isolated-run/`. Compose cleanup and DB network removal both exit 0. Fresh reviewer approved ecf5b86. Parent product repairs remain 2/2 exhausted and infra 1/1; no counter reset.
+FAILURE CATEGORY: Distinct verification assertion mismatch in existing investigation citation browser regression.
+ATTEMPTS: Parent repairs 2/2 exhausted; parent infrastructure 1/1 exhausted.
+NEXT ACTION: Execute new child `IL-P4-UI-CITATION-SCROLL-E2E` on isolated branch `/tmp/incidentlens-p4-ui-citation-scroll-e2e`; change only assertion to verify the exact clicked evidence card scrolls into viewport; run focused real Compose test. Then freeze combined SHA and obtain fresh independent full gate/review. Squash-integrate only the new approved combined candidate from accepted base; never merge ecf5b86 as-is.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:24Z full gate reached all browser specs; chat citation flow passed, investigations stale fragment assumption failed.
+
+TASK: IL-P4-UI-CITATION-SCROLL-E2E
+AGENT: Not yet dispatched; isolated worktree prepared
+PREVIOUS STATE: PENDING
+NEW STATE: READY
+CANDIDATE SHA: none; speculative base `ecf5b866fe062448351429274f931f2fbdeace17` (unaccepted upstream)
+VERIFICATION: Narrow, distinct recovery task: change only the browser test's incorrect URL-hash assumption to assert exact evidence-card viewport after real click. App behavior is `citeEvidence` calling scrollIntoView, not hash mutation; source at `frontend/src/main.tsx`. This task does not reset parent repair budgets. Final combined candidate must be freshly exact-SHA tested/reviewed, including complete full gate.
+FAILURE CATEGORY: Verification assertion mismatch; child budget 0/2.
+ATTEMPTS: Child product repairs 0/2; infrastructure 0/1.
+NEXT ACTION: Inspect reviewer role and current implementation; fix exact test, run focused isolated real Compose investigation E2E, commit clean candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:24Z child task created from precise tester failure and isolated worktree available.
+
+TASK: IL-P4-UI-CITATION-SCROLL-E2E
+AGENT: Supervisor implementing the narrow test correction in isolated worktree `/tmp/incidentlens-p4-ui-citation-scroll-e2e`
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base/unapproved upstream `ecf5b866fe062448351429274f931f2fbdeace17`
+VERIFICATION: Read implementer role and source. `citeEvidence` in `frontend/src/main.tsx` calls `scrollIntoView({ behavior: "smooth", block: "center" })`; it does not set `location.hash`. The existing E2E conditionally clicks a citation then incorrectly waits for `.evidence-card:target`. Worktree edit now requires the cited ID prefix to resolve to one exact persisted evidence card, confirms the citation is visible while card is out of viewport, clicks it, then requires that exact card to enter the viewport within 5 seconds. No source behavior or security assertions changed. Host lacks `node`/`pnpm`; pinned Docker toolchain will be used for frontend checks and actual Compose E2E.
+FAILURE CATEGORY: Distinct test assertion recovery; child product budget 0/2, infra 0/1.
+ATTEMPTS: Child repairs 0/2; parent `IL-P4-CHAT-DETERMINISTIC-CITATION` remains exhausted 2/2 and infra 1/1.
+NEXT ACTION: Run pinned frontend checks and focused real Compose investigations E2E on unique explicit subnet/network/ports; inspect candidate diff and commit only the single test correction. Fresh independent tester/reviewer will assess the resulting combined exact SHA.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:24Z precise mismatch established; at 15:28Z focused test assertion updated in isolated worktree.
+
+TASK: IL-P4-UI-CITATION-SCROLL-E2E
+AGENT: Supervisor implementation complete; focused verification passed, commit pending
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (pre-commit review)
+CANDIDATE SHA: none yet; code based on `ecf5b866fe062448351429274f931f2fbdeace17`
+VERIFICATION: Actual isolated Compose E2E ran both tests in `investigations.spec.ts` and passed 2/2 at 2026-12-03T15:35:15Z. The test opened a real runbook/investigation stack using Compose E2E embedding fixture and explicit `10.31.228.0/24`; Compose cleanup and owned network cleanup both exit 0. Docker-pinned `pnpm lint`, `pnpm test` (TypeScript build check), and `pnpm build` all exit 0 at 15:36Z. One initial invocation `pnpm test --run` exited 1 because pnpm interpreted an unsupported option; this was a command misuse, not a product/test result, and is preserved as a separate diagnostic log. Corrected script `pnpm test` passed. Diff changes only the obsolete URL-fragment assertion into an exact cited-card lookup and bounded in-viewport assertion after the real click; no product behavior changed.
+FAILURE CATEGORY: None for focused tests; initial invalid package-script option recorded as command configuration error.
+ATTEMPTS: Child repairs 0/2; infrastructure 0/1; parent chat task remains exhausted 2/2 and infra 1/1.
+NEXT ACTION: Inspect staged file list, `git diff --cached --check`, commit only the focused test change, record exact SHA, then fresh independent review and full gate for combined candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:36Z investigations E2E 2/2 and Docker-pinned frontend checks pass.
+
+TASK: IL-P4-UI-CITATION-SCROLL-E2E
+AGENT: Supervisor implementation committed; independent full-gate tester/reviewer to run
+PREVIOUS STATE: IMPLEMENTING (pre-commit focused checks)
+NEW STATE: TESTING
+CANDIDATE SHA: `656b1a0bbc6ba7d4d86e07dc05b58e6785f32251`
+VERIFICATION: Commit changes only `frontend/e2e/investigations.spec.ts` relative to speculative upstream `ecf5b866fe062448351429274f931f2fbdeace17`; it resolves the first evidence citation's 8-character ID to its exact card, confirms card initially outside viewport, clicks the real citation, then waits at most 5 seconds for that exact card to enter viewport. It removes the invalid optional `:target` assumption, does not change app behavior, and keeps other assertions. The full diff relative to accepted base `00448f3` includes the prior chat citation implementation/test and E2E worker fixture. Focused Compose investigations suite passed 2/2 on pre-commit tree at 15:35:15Z on isolated subnet `10.31.228.0/24`; cleanup 0/0. Docker-pinned frontend lint, TypeScript `pnpm test`, and build passed 0. These are implementer checks and do not establish independent acceptance for exact `656b1a0`. Fresh exact-SHA reviewer/tester required.
+FAILURE CATEGORY: Distinct test assertion recovery; candidate pending independent acceptance.
+ATTEMPTS: Child repairs 0/2; infrastructure 0/1; parent chat repairs remain exhausted 2/2 and infra 1/1.
+NEXT ACTION: Reviewer inspects combined candidate exact SHA; tester runs `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` with DB subnet `10.31.234.0/24`, separate E2E subnet `10.31.235.0/24`, unique project/ports. If both approve and exit 0, integrate via squash from accepted base and run post-integration full gate because `compose.e2e.yaml` changed.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:35Z real Compose investigations E2E passed 2/2; at 15:37Z commit `656b1a0` frozen.
+
+TASK: IL-P4-UI-CITATION-SCROLL-E2E
+AGENT: Fresh independent exact-SHA tester and reviewer dispatched
+PREVIOUS STATE: TESTING (candidate frozen)
+NEW STATE: TESTING (independent acceptance active)
+CANDIDATE SHA: `656b1a0bbc6ba7d4d86e07dc05b58e6785f32251`
+VERIFICATION: `/root/ui_citation_scroll_tester` is running the mandatory 1200s full gate in detached worktree `/tmp/incidentlens-ui-citation-scroll-tester-656b1a0`, with explicit separate PostgreSQL subnet `10.31.234.0/24` and per-spec browser E2E subnet range starting `10.31.235.0/24`, project names and ports. `/root/ui_citation_scroll_reviewer` independently reviews the exact full candidate diff against accepted `00448f3`. Focused implementer evidence and reviewer/tester evidence are kept separate. Both independent results pending.
+FAILURE CATEGORY: Previous `ecf5b86` gate failed one investigations test; exact recovery candidate pending verification.
+ATTEMPTS: Child repairs 0/2; infrastructure 0/1; parent chat task remains exhausted 2/2 and infra 1/1.
+NEXT ACTION: Reconcile agents and collect exact results, including `verify-agent-setup.sh`; do not integrate on partial gate or prior candidate approvals. Candidate alters E2E Compose, so after approval integration requires a full post-integration gate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:37Z exact candidate frozen and both fresh independent acceptance roles active.
+
+TASK: IL-P4-UI-CITATION-SCROLL-E2E
+AGENT: Independent reviewer terminal result collected; exact-SHA tester remains active
+PREVIOUS STATE: TESTING (both roles active)
+NEW STATE: TESTING (review approved, full gate active)
+CANDIDATE SHA: `656b1a0bbc6ba7d4d86e07dc05b58e6785f32251`
+VERIFICATION: Fresh reviewer APPROVED exact SHA against accepted base `00448f32140a33b6b6b2eabf175c683267311e26`, no findings. Review confirms exact full evidence-card matching and viewport assertion, no frontend app source behavior change, E2E service names/CIDR restrictions remain fixed and isolated. Evidence copied to `docs/engineering/evidence/IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/reviewer/REVIEW.md`. No tests run by reviewer. Independent tester full gate still pending.
+FAILURE CATEGORY: None for review; full-gate result pending.
+ATTEMPTS: Child repairs 0/2; infrastructure 0/1; parent chat task remains 2/2 and 1/1 exhausted.
+NEXT ACTION: Collect tester exact-SHA exit and E2E artifacts/cleanup. Integrate only if the command exits 0 and all required stages including verify-agent-setup run.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:38Z reviewer approval collected; no test results from reviewer.
+
+TASK: IL-P4-UI-CITATION-SCROLL-E2E
+AGENT: First independent full-gate tester result collected; supervisor preparing one bounded infrastructure recovery
+PREVIOUS STATE: TESTING (full gate)
+NEW STATE: REPAIRING (E2E subnet range correction; candidate unchanged)
+CANDIDATE SHA: `656b1a0bbc6ba7d4d86e07dc05b58e6785f32251`
+VERIFICATION: Exact full-gate command exited 1 at 2026-12-03T15:43:08Z. Ruff/format/mypy, 121 unit tests, 60 PostgreSQL integration tests, frontend lint/typecheck/build passed; Compose E2Es chat 1/1, incidents 1/1, investigations 2/2 passed. The subsequent knowledge-rate-limit E2E failed before starting due `invalid pool request: Pool overlaps with other one on this address space`; first three spec subnets were free, later range included the pre-existing unrelated `il-knowledge-00448-base-net` on 10.31.238.0/24. This is a supervisor subnet allocation error, not product test failure. Full log/results/cleanup retries are preserved under `.../tester/first-overlap-run/`. Initial cleanup failed because required interpolation vars were omitted, but retry with correct values successfully removed exact test project/volume and owned DB network; no unrelated resource was touched.
+FAILURE CATEGORY: Infrastructure failure (range overlapped existing subnet at 10.31.238.0/24).
+ATTEMPTS: Child product repairs 0/2; infrastructure recovery 1/1; parent chat repair budget remains 2/2 exhausted.
+NEXT ACTION: Fresh exact-SHA full-gate tester retry using unique DB network/subnet 10.31.239.0/24 and separate E2E range 10.31.240–247, after verifying all eight contiguous /24s unused; use distinct ports/projects and all environment vars. If full gate then fails, no further infra retry.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:43Z verified new investigations E2E 2/2; isolated failure to later E2E subnet overlap.
+
+TASK: IL-P4-UI-CITATION-SCROLL-E2E
+AGENT: `ui_citation_scroll_tester` resumed for the single allowed infrastructure recovery
+PREVIOUS STATE: REPAIRING (range overlap diagnosed)
+NEW STATE: TESTING (same candidate, corrected full subnet allocation)
+CANDIDATE SHA: `656b1a0bbc6ba7d4d86e07dc05b58e6785f32251`
+VERIFICATION: Candidate unchanged and reviewer remains APPROVED. Recovery uses PostgreSQL DB bridge `10.31.239.0/24`; the 7 non-Grafana browser specs use distinct external E2E networks in `10.31.240–246.0/24` (range `240.0/24` base). Existing `il-knowledge-00448-base-net` at `10.31.238.0/24` is explicitly preserved. Ports/projects are distinct. First overlap run and cleanup retry logs remain at `tester/first-overlap-run/`; new run uses `tester/recovery-r1/`.
+FAILURE CATEGORY: Prior infrastructure failure was supervisor's insufficient contiguous-subnet preflight, not product behavior.
+ATTEMPTS: Child product repairs 0/2; infrastructure recoveries 1/1 (this is the single recovery run).
+NEXT ACTION: Collect exact-SHA full-gate outcome and owned-resource cleanup; no additional infrastructure retry after this run.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:43Z corrected diagnosis: existing subnet 10.31.238/24 fell inside first run's consecutive E2E spec range.
+
+TASK: IL-P4-UI-CITATION-SCROLL-E2E
+AGENT: independent exact-SHA tester; supervisor integrating
+PREVIOUS STATE: TESTING
+NEW STATE: INTEGRATING
+CANDIDATE SHA: 656b1a0bbc6ba7d4d86e07dc05b58e6785f32251
+VERIFICATION: PASS; `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 0, 2026-12-03T15:46:31Z–15:53:22Z; all seven Compose E2E suites and backend/frontend gates passed. Evidence: `docs/engineering/evidence/IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/tester/recovery-r1/`. Reviewer APPROVED same SHA: `.../reviewer/REVIEW.md`.
+FAILURE CATEGORY: Initial verification infrastructure overlap (10.31.238.0/24 occupied), recovered using preflighted isolated 10.31.240–246 /24s; no product repair consumed.
+ATTEMPTS: product 0/2; infrastructure 1/1; parent chat repair 2/2 and infrastructure 1/1 remain exhausted.
+NEXT ACTION: Squash the approved six-file diff on accepted base 00448f32140a33b6b6b2eabf175c683267311e26; then run full post-integration gate because compose.e2e.yaml changed.
+LAST MEANINGFUL PROGRESS: 2026-12-03T15:53:22Z independent full gate passed on exact candidate SHA.
+
+TASK: IL-P4-CHAT-DETERMINISTIC-CITATION / IL-P4-UI-CITATION-SCROLL-E2E
+AGENT: supervisor integrated; exact-SHA independent tester and reviewer complete
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: 656b1a0bbc6ba7d4d86e07dc05b58e6785f32251
+VERIFICATION: Exact candidate tester PASS (full gate exit 0, 2026-12-03T15:46:31Z–15:53:22Z) and reviewer APPROVED. Squash integration `8d15f8d42d60954d22dee98cf1f79fce492111db` has identical product tree to the tested/reviewed candidate (`git diff` empty). Mandatory post-integration full gate on the integration SHA exited 0 at 2026-12-03T16:03:43Z: format/lint/mypy, 121 unit tests, 60 real PostgreSQL integration tests, frontend lint/typecheck/build, Compose build/config, seven browser suites (chat 1/1, incidents 1/1, investigations 2/2, knowledge-rate-limit 1/1, knowledge 5/5, phase1 1/1, selection-races 2/2), agent workflow validation. Evidence: `docs/engineering/evidence/IL-P4-CHAT-DETERMINISTIC-CITATION/8d15f8d42d60954d22dee98cf1f79fce492111db/post-integration/`; isolated Compose and database network cleanup both exit 0.
+FAILURE CATEGORY: Prior E2E assertion defect and one isolated subnet allocation failure recovered within recorded budgets; no product acceptance criteria weakened.
+ATTEMPTS: Citation parent repairs 2/2 and infrastructure 1/1 remain recorded; recovery child product repairs 0/2, infrastructure 1/1.
+NEXT ACTION: Decompose `IL-P4-UI-RESPONSIVE-LONG-CONTENT` (repair budget exhausted 2/2) into a genuinely distinct element-level overflow diagnosis child, since accepted real citation flow now makes the long-content scenario reachable. Preserve unapproved theme/focus candidates; no reset of historical counters.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:03:43Z integrated SHA full acceptance gate exited 0.
+
+TASK: IL-P4-UI-OVERFLOW-DIAGNOSTICS
+AGENT: architect analysis complete; implementer starting in isolated worktree
+PREVIOUS STATE: PENDING
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base `8d15f8d42d60954d22dee98cf1f79fce492111db`
+VERIFICATION: Architecture analysis found distinct work is justified because prior 2/2 parent repairs never established the overflowing element and the accepted citation path now makes the real long-evidence flow reachable. Criteria include true Compose stack, widths 320/768/1280, both themes, long unbroken URI, >3 KiB JSON, Unicode, empty/missing evidence, resize/theme races, and offending-element diagnostics. No tests were run for architecture. Analysis: `docs/engineering/evidence/IL-P4-UI-OVERFLOW-DIAGNOSTICS/diagnosis/ARCHITECTURE.md`.
+FAILURE CATEGORY: Prior parent failures retained; this new child addresses separately measurable diagnostic and regression work.
+ATTEMPTS: Child repairs 0/2; infrastructure 0/2. Parent long-content stays exhausted 2/2; no reset.
+NEXT ACTION: Implement in `/tmp/incidentlens-p4-ui-overflow-diagnostics` on branch `feat/p4-ui-overflow-diagnostics`; preserve other speculative worktrees. Run focused real Compose browser checks, then freeze exact candidate for independent tester and reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:06Z architect confirmed accepted base and actionable real-flow coverage.
+
+TASK: IL-P4-UI-OVERFLOW-DIAGNOSTICS
+AGENT: overflow diagnostics implementer
+PREVIOUS STATE: IMPLEMENTING (preflight)
+NEW STATE: IMPLEMENTING (scope split)
+CANDIDATE SHA: none; base `8d15f8d42d60954d22dee98cf1f79fce492111db`
+VERIFICATION: Preflight found no theme control or persisted theme in accepted base. The child now covers long content across 320/768/1280 in the accepted appearance, actual resize/navigation, URI/large JSON/Unicode/missing evidence, and detailed overflow diagnostics. Original parent requirement for both themes and persisted state remains unchanged and is now explicitly assigned to distinct `IL-P4-UI-THEME-PREFERENCE` after this child. No test was run for this scope correction.
+FAILURE CATEGORY: Dependency/scope mismatch, corrected by decomposition; no implementation attempt consumed.
+ATTEMPTS: Overflow child 0/2; infrastructure 0/2. Original long-content 2/2 remains exhausted; theme parent 3/3 remains exhausted.
+NEXT ACTION: Complete and commit the real-stack overflow diagnostic child; then implement theme preference from an accepted base and rerun cross-theme combined UI acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:08Z accepted-base theme absence established from source inspection and requirements split into separate task.
+
+TASK: IL-P4-UI-OVERFLOW-DIAGNOSTICS
+AGENT: overflow diagnostics implementer
+PREVIOUS STATE: IMPLEMENTING (first focused Compose run)
+NEW STATE: IMPLEMENTING (test invocation recovery)
+CANDIDATE SHA: none; source candidate not frozen
+VERIFICATION: First isolated Compose run exited 1 at 2026-12-03T16:15:37Z before layout assertions. HAR shows POST to `http://localhost:8000/api/v1/knowledge/sources` failed `ERR_CONNECTION_REFUSED`; direct invocation omitted `VITE_API_BASE_URL=http://api:8000`. API logs showed readiness only. This is test infrastructure configuration, not product behavior. Trace, HAR, logs and metadata preserved under task implementer/precommit/e2e. Compose and owned-network cleanup exit 0. Candidate citation locator has also been corrected to the accepted button/full-evidence-ID contract; it was not reached in this run.
+FAILURE CATEGORY: Infrastructure/test invocation configuration.
+ATTEMPTS: product repairs 0/2; infrastructure recovery 1/2.
+NEXT ACTION: Rerun focused Compose with the E2E API base override set, then evaluate the real responsive outcome.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:15:37Z failure isolated by trace/HAR, environment corrected.
+
+TASK: IL-P4-UI-OVERFLOW-DIAGNOSTICS
+AGENT: overflow diagnostics implementer
+PREVIOUS STATE: IMPLEMENTING (targeted real-stack E2E r2)
+NEW STATE: REPAIRING (test locator correction)
+CANDIDATE SHA: none; source remains unfrozen
+VERIFICATION: r2 failed at 2026-12-03T16:17:41Z after real knowledge ingest 201, search 200, investigation completion, chat evidence persistence 200, and SSE completion. The E2E looked for `.evidence-links button` inside the assistant message, but chat citations are actual `a[href="#evidence-<uuid>"]` elements; finding citation buttons are a separate control. This incorrect test locator prevented viewport assertions; no overflow outcome claimed. Exact real flow and failure trace are preserved in `implementer/precommit/e2e-r2/`; Compose and owned-network cleanup exited 0. The first r1 invocation failure remains recorded as infrastructure. No app defect identified.
+FAILURE CATEGORY: Verification coverage implementation defect.
+ATTEMPTS: Product/test repairs 1/2; infrastructure 1/2. Original long-content 2/2 remains exhausted.
+NEXT ACTION: Correct the assistant locator, map `href` to exact chat evidence article, rerun with a fresh unique E2E project/subnet and inspect actual width diagnostics.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:17:41Z real-stack knowledge/investigation/chat path reached persisted evidence successfully.
+
+TASK: IL-P4-UI-OVERFLOW-DIAGNOSTICS
+AGENT: overflow diagnostics implementer
+PREVIOUS STATE: IMPLEMENTING (real Compose r3)
+NEW STATE: REPAIRING (confirmed responsive product defect)
+CANDIDATE SHA: none; candidate not frozen
+VERIFICATION: Real Compose r3 exited 1 at 2026-12-03T16:20:19Z because diagnostics confirmed a 320px document overflow: `documentWidth=19781`, viewport 320. Top offender was the chat citation evidence article; its JSON `<pre>` was ~19,714px wide with computed `white-space=pre` and `overflow-wrap=normal`. Accepted CSS lacks the wrapping rule present for finding evidence cards. Evidence including exact selector metrics and trace is in `implementer/precommit/e2e-r3/`; Compose and owned-network cleanup 0/0. This is a real product defect. Do not hide/clip page overflow; add narrow readable wrapping and retain test.
+FAILURE CATEGORY: Product implementation defect.
+ATTEMPTS: Child repair budget 2/2 consumed (first test locator mismatch, second actual CSS defect); infrastructure 1/2. Parent original task stays exhausted at 2/2. If another product failure occurs, decompose or diagnose without resetting.
+NEXT ACTION: Apply confirmed chat citation JSON wrapping fix and rerun real Compose test across 320/768/1280; if full gate later fails, classify before acting and honor exhausted local repair budget.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:20:19Z exact overflowing element identified in real stack.
+
+TASK: IL-P4-UI-OVERFLOW-DIAGNOSTICS
+AGENT: overflow diagnostics implementer
+PREVIOUS STATE: REPAIRING (CSS fix reached viewport checks)
+NEW STATE: REPAIRING (test data order correction)
+CANDIDATE SHA: none; changes remain unfrozen
+VERIFICATION: r4 passed the full real long-content flow and 320/768/1280 viewport assertions after the narrow `.chat article pre` wrapping rule. It then exited 1 only because the test expected `[]` after ingesting a source; hybrid retrieval correctly returned the existing source. Move the empty-result check before ingesting on the clean real DB, matching the actual empty-state behavior already used by `knowledge.spec.ts`. This is test data ordering, not another product defect. Preserve r4 logs and measurements. No full gate or independent review has run.
+FAILURE CATEGORY: Test data setup/verification coverage assumption.
+ATTEMPTS: Product repair 1/2 (confirmed CSS defect); verification repairs 2/3 (chat link selector and empty-search ordering); infrastructure recoveries 1/2. A counter classification correction was recorded in tasks.json without deleting failure evidence.
+NEXT ACTION: Move empty-state query before ingestion and rerun the focused real Compose test; inspect all viewport diagnostic results.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:20:19Z 320px offending `<pre>` reproduced; r4 subsequently passed all three viewport checks with the narrow CSS fix.
+
+TASK: IL-P4-UI-OVERFLOW-DIAGNOSTICS
+AGENT: implementer complete; fresh independent tester and reviewer assigned
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `3489018ebc9cdb7a0e46deca29e6587bf30d07a5` based on accepted `8d15f8d42d60954d22dee98cf1f79fce492111db`
+VERIFICATION: Implementer reports final-tree Docker-pinned frontend lint/typecheck/build exit 0. Focused actual Compose E2E exit 0 at 2026-12-03T16:23:14Z–16:23:40Z, with real knowledge ingest/search, investigation, chat evidence, empty-index 200/[], and width checks 320/768/1280; cleanup 0/0. Real r3 diagnostic before CSS change established overflow 19,781px at 320px in chat citation JSON `<pre>`, with `white-space: pre` and `overflow-wrap: normal`; CSS now wraps long text and bounds local scrolling. Candidate contains only `frontend/src/styles.css` and `frontend/e2e/overflow.spec.ts`. Evidence: `docs/engineering/evidence/IL-P4-UI-OVERFLOW-DIAGNOSTICS/3489018ebc9cdb7a0e46deca29e6587bf30d07a5/implementer/`.
+FAILURE CATEGORY: Prior test invocation/configuration and test assertion issues recorded; actual responsive defect fixed in this candidate.
+ATTEMPTS: Product repairs 1/2; verification harness repairs 2/3; infra recovery 1/2. No independent rejection yet. Original parent remains 2/2 exhausted.
+NEXT ACTION: Fresh independent reviewer and exact-SHA full-gate tester run concurrently in isolated worktrees; integrate only if both approve and `scripts/verify.sh` exits 0.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:23:40Z real-stack r5 passed all viewport boundaries with cleanup exit 0.
+
+TASK: IL-P4-UI-OVERFLOW-DIAGNOSTICS
+AGENT: independent reviewer complete; exact-SHA tester running
+PREVIOUS STATE: REVIEWING
+NEW STATE: APPROVED (review gate only; task remains TESTING)
+CANDIDATE SHA: `3489018ebc9cdb7a0e46deca29e6587bf30d07a5`
+VERIFICATION: Reviewer APPROVED with no findings for exact SHA. Complete diff from accepted `8d15f8d` contains only CSS and new E2E test; CSS is scoped to chat `<pre>`, E2E calls real APIs without mocked responses; `git diff --check` exit 0. Reviewer did not run tests. Report: `docs/engineering/evidence/IL-P4-UI-OVERFLOW-DIAGNOSTICS/3489018ebc9cdb7a0e46deca29e6587bf30d07a5/reviewer/REVIEW.md`. Independent full gate remains pending.
+FAILURE CATEGORY: None.
+ATTEMPTS: Product 1/2; verification harness 2/3; infrastructure 1/2; no independent rejection.
+NEXT ACTION: Collect the exact-SHA full gate and cleanup evidence; do not integrate until exit 0.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:26Z independent review approval received.
+
+TASK: IL-P4-UI-OVERFLOW-DIAGNOSTICS
+AGENT: independent tester and reviewer complete; supervisor integrating
+PREVIOUS STATE: TESTING
+NEW STATE: INTEGRATING
+CANDIDATE SHA: `3489018ebc9cdb7a0e46deca29e6587bf30d07a5`
+VERIFICATION: Independent tester PASS on exact SHA; `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 0, 2026-12-03T16:28:52Z–16:36:44Z. 121 unit, 60 PostgreSQL integration, frontend checks/build, Compose checks/build, all eight actual Compose browser suites (overflow 1/1), workflow docs; cleanup exits 0/0. Reviewer APPROVED same SHA with no findings. Reports: `docs/engineering/evidence/IL-P4-UI-OVERFLOW-DIAGNOSTICS/3489018ebc9cdb7a0e46deca29e6587bf30d07a5/{tester/full-gate/RESULT.md,reviewer/REVIEW.md}`. Candidate descends from accepted base `8d15f8d`; diff contains only `frontend/src/styles.css` and `frontend/e2e/overflow.spec.ts`.
+FAILURE CATEGORY: None for candidate acceptance. Separate test-report formatting incident and cleanup are disclosed in tester report; the successful gate evidence remains intact.
+ATTEMPTS: Product 1/2; verification harness 2/3; infrastructure 1/2; no independent rejection.
+NEXT ACTION: Fast-forward exact candidate to integration; then resume persisted theme and keyboard UI tasks while preserving parent exhausted budgets.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:36:44Z exact-SHA independent full gate exited 0.
+
+TASK: IL-P4-UI-OVERFLOW-DIAGNOSTICS
+AGENT: supervisor reconciliation
+PREVIOUS STATE: INTEGRATING (stale registry state)
+NEW STATE: COMPLETED
+CANDIDATE SHA: `3489018ebc9cdb7a0e46deca29e6587bf30d07a5`
+VERIFICATION: Reconciled registry with actual integration branch HEAD and preserved independent exact-SHA tester PASS, reviewer APPROVED, and full gate exit 0 evidence at `docs/engineering/evidence/IL-P4-UI-OVERFLOW-DIAGNOSTICS/3489018ebc9cdb7a0e46deca29e6587bf30d07a5/`. Candidate is an ancestor of current integration HEAD.
+FAILURE CATEGORY: Stale task registry.
+ATTEMPTS: Existing counters preserved; no retry consumed.
+NEXT ACTION: Dispatch implementation of `IL-P4-UI-THEME-PREFERENCE` from accepted SHA 3489018, then obtain independent exact-SHA testing and review.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:45:00Z registry reconciled against Git and verification artifacts.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: theme preference implementer (dispatching)
+PREVIOUS STATE: PENDING
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base `3489018ebc9cdb7a0e46deca29e6587bf30d07a5`
+VERIFICATION: Isolated worktree `/tmp/incidentlens-p4-ui-theme-preference`, branch `feat/p4-ui-theme-preference`, created from the accepted integration SHA. Acceptance criteria remain those persisted in tasks.json, including corrupt storage, rapid toggles, keyboard operation, real theme contrast pairs, and real Compose E2E across 320/768/1280.
+FAILURE CATEGORY: None.
+ATTEMPTS: product 0/2; infrastructure 0/2.
+NEXT ACTION: Implement theme preference in the isolated worktree; freeze exact candidate for independent tester and reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-03T16:46:00Z isolated accepted-base worktree established.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: implementer complete; independent tester and reviewer assigned
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `218b312f215c481d538cd96507f34b2d3edc2387` based on accepted `3489018ebc9cdb7a0e46deca29e6587bf30d07a5`
+VERIFICATION: Implementer reports pinned frontend lint/typecheck/build exit 0 and real isolated Compose Playwright theme E2E exit 0 (1/1); owned resources cleaned. Test covers missing/corrupt storage, persistence, keyboard Enter/Space, rapid toggles, both-theme contrast, and 320/768/1280. Evidence copied to `docs/engineering/evidence/IL-P4-UI-THEME-PREFERENCE/218b312f215c481d538cd96507f34b2d3edc2387/implementer/`; independent exact-SHA full gate and review pending. Candidate is a focused three-file commit and worktree is clean.
+FAILURE CATEGORY: Initial Docker subnet allocation failure, recovered with isolated owned subnet; no product repair consumed.
+ATTEMPTS: Product 0/2; infra 1/2.
+NEXT ACTION: Independent tester runs full required gate on exact SHA; reviewer reviews exact same SHA. Do not integrate until both pass and full verify exits 0.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:00:00Z exact candidate frozen with focused real-stack E2E passing.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: independent reviewer complete; tester remains active on frozen SHA 218b312; implementer assigned narrow repair
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: rejected candidate `218b312f215c481d538cd96507f34b2d3edc2387` preserved
+VERIFICATION: Reviewer CHANGES_REQUIRED: (1) theme E2E does not exercise real knowledge, investigation, and chat under persisted selected theme; (2) error contrast compares against root background rather than actual rendered panel surface. Diff check exit 0. Report: `docs/engineering/evidence/IL-P4-UI-THEME-PREFERENCE/218b312f215c481d538cd96507f34b2d3edc2387/reviewer/REVIEW.md`. Tester full gate is still running on the frozen rejected SHA and must be collected, but cannot change the review result. Repair must preserve the theme implementation and add only missing required coverage/correction.
+FAILURE CATEGORY: Missing mandatory verification coverage.
+ATTEMPTS: product repair 1/2; infrastructure 1/2. No budget reset.
+NEXT ACTION: Add real workflow operations to theme E2E and measure error contrast against actual section background; freeze new SHA, then obtain fresh tester and reviewer evidence.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:05:00Z actionable independent review findings persisted.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: repair implementer complete; independent tester and reviewer for new SHA assigned
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `933d2d8fb55fa630e0be1bf1b6dfef2224d8f01a` (repair of rejected `218b312f215c481d538cd96507f34b2d3edc2387`)
+VERIFICATION: Addressed reviewer findings by exercising real Compose knowledge ingestion, incident creation/investigation, chat and citation with persisted light theme, and measuring error contrast on rendered incident section; tests assert both themes. Implementer reports focused E2E 2/2 exit 0 and frontend lint/typecheck/build exit 0; results JSON copied under candidate evidence. Fresh independent exact-SHA full gate/review pending. The old candidate's independent full gate continues independently and cannot approve the repaired SHA.
+FAILURE CATEGORY: Missing mandatory coverage addressed; one product repair consumed.
+ATTEMPTS: Product 1/2; infrastructure 1/2.
+NEXT ACTION: Verify exact SHA 933d2d8 independently; integrate only after full gate exit 0 and reviewer APPROVED.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:10:00Z repaired candidate frozen.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: reviewer r2 complete; independent testers on old and repaired frozen SHAs
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (review gate approved)
+CANDIDATE SHA: `933d2d8fb55fa630e0be1bf1b6dfef2224d8f01a`
+VERIFICATION: Independent reviewer APPROVED exact SHA, confirmed prior findings addressed and diff-check exit 0. Report stored at candidate reviewer evidence path. Independent full gate on repaired SHA remains pending; separate tester on old rejected SHA is collecting diagnostic evidence only.
+FAILURE CATEGORY: None for repaired candidate review.
+ATTEMPTS: product 1/2; infrastructure 1/2.
+NEXT ACTION: Collect repaired-SHA tester full gate; only integrate after exit 0.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:15:00Z exact-SHA independent review approved.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: tester completed on rejected SHA 218b312; implementer assigned final budgeted repair; tester r2 still testing 933d2d8
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `933d2d8fb55fa630e0be1bf1b6dfef2224d8f01a` remains frozen for its tester; rejected ancestor `218b312f215c481d538cd96507f34b2d3edc2387` preserved
+VERIFICATION: Exact-SHA full gate on 218b312 failed at existing `frontend/e2e/knowledge.spec.ts` focus-order assertion because theme controls before navigation changed the first Tab target from Incidents link. Backend/unit/integration and frontend build checks had passed before E2E. Failure evidence copied to rejected candidate tester directory. This is a product regression; preserve navigation-first focus order. Tester r2 on 933d2d8 independently hit invalid E2E subnet range (9 subnets starting at .249); infrastructure-only and being retried with valid disjoint range 10.31.210–218, separate from base 10.31.247.
+FAILURE CATEGORY: Product implementation defect (focus order) plus distinct infrastructure configuration failure on current tester run.
+ATTEMPTS: Product repair 2/2 (final attempt); infrastructure 2/2. No counters reset.
+NEXT ACTION: Keep navigation first in tab order while retaining accessible theme control; obtain fresh exact-SHA review and full gate for the fixed candidate. Product repair budget is exhausted after this attempt; any new product failure requires diagnosis/decomposition, not reset.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:20:00Z independent test exposed focus regression and recovery target identified.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: implementer complete; independent tester and reviewer assigned for final repair candidate
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `ce7299cd6f3057ed37df2d03938b6e1875964e28`, based on accepted 3489018 and repairing 933d2d8
+VERIFICATION: Final repair moves theme controls after navigation, preserving Incidents as first tabbable link, while retaining accessible controls. Implementer reports frontend lint/typecheck/build exit 0, real Compose theme tests 2/2 and existing knowledge tests 5/5; worktree clean. Exact independent full gate and reviewer pending. Product repair budget 2/2 is exhausted; preserve all history, and any further failure requires diagnosis/decomposition, not retry-counter reset.
+FAILURE CATEGORY: Focus-order regression fixed in final budgeted repair.
+ATTEMPTS: Product 2/2; infrastructure 2/2.
+NEXT ACTION: Independently test and review exact SHA ce7299c; do not integrate absent full-gate exit 0 and reviewer approval.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:25:00Z final repair candidate committed and targeted regressions pass.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: independent final reviewer complete; exact-SHA full-gate tester active
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (review gate approved)
+CANDIDATE SHA: `ce7299cd6f3057ed37df2d03938b6e1875964e28`
+VERIFICATION: Independent reviewer APPROVED exact SHA after inspecting full diff, prior findings, focus sequence, theme/storage behavior, contrast assertions, and actual workflow coverage; diff-check exit 0. Report copied under candidate reviewer evidence. Full independent verify.sh gate pending.
+FAILURE CATEGORY: None for final candidate review.
+ATTEMPTS: Product 2/2 exhausted; infrastructure 2/2 exhausted.
+NEXT ACTION: Collect final tester's exact-SHA gate. Integrate only if gate exits 0; otherwise diagnose/decompose without resetting budgets.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:30:00Z final reviewer approved.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: independent tester r2 terminal on 933d2d8; final candidate tester still running
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (intermediate candidate rejected; final candidate under test)
+CANDIDATE SHA: final `ce7299cd6f3057ed37df2d03938b6e1875964e28`; prior `933d2d8fb55fa630e0be1bf1b6dfef2224d8f01a` rejected
+VERIFICATION: Exact-SHA full gate on 933d2d8 exited 1 due first-tab focus regression. Focused real Compose theme E2E also exited 1 on the knowledge workflow: timed out waiting for POST `/api/v1/knowledge/sources` after Add runbook click. Tester report, log and Playwright trace copied under that candidate tester evidence. Implementer reported 2/2 pass in own run, so discrepancy must be resolved from evidence if it recurs. Final candidate ce729 moves nav before theme controls; its full gate remains live.
+FAILURE CATEGORY: Prior candidate UI focus regression and real workflow verification discrepancy.
+ATTEMPTS: Product 2/2 exhausted; infrastructure 2/2 exhausted.
+NEXT ACTION: Await final candidate full-gate result. If workflow POST failure recurs, diagnose trace/backend request logs and use a distinct recovery decomposition without resetting budget; if all gates pass, integrate exact approved candidate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:35:00Z additional independent failure evidence persisted and exact final candidate gate continues.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: source candidate tester/reviewer terminal; squash candidate tester/reviewer active
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (clean-history squash candidate)
+CANDIDATE SHA: `9f9ec374af5ec83b6ec8ff33e4150f89a6788290`, squashed from approved source candidate `ce7299cd6f3057ed37df2d03938b6e1875964e28` onto accepted base 3489018
+VERIFICATION: Source SHA ce7299c has independent full-gate PASS (9 actual Compose browser suites, 16 tests) and reviewer APPROVED. To avoid bringing rejected intermediate candidate commits into integration history, created an exact-tree squash candidate with only the three intended frontend files. Since SHA changed, fresh exact-SHA full gate and review are running; do not reuse source candidate approvals as final approvals.
+FAILURE CATEGORY: Git integration hygiene/history containment.
+ATTEMPTS: Product repair 2/2 exhausted; infrastructure 2/2 exhausted.
+NEXT ACTION: Collect tester/reviewer results for squash SHA 9f9ec37, then fast-forward accepted integration only if both approve and full gate exits 0.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:40:00Z clean-history squash candidate committed from accepted base.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: squash reviewer complete; squash tester active
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (review approved)
+CANDIDATE SHA: `9f9ec374af5ec83b6ec8ff33e4150f89a6788290`
+VERIFICATION: Independent reviewer APPROVED exact squash SHA; confirmed accepted base parent and only intended three frontend paths, prior findings resolved, and `git diff --check` exit 0. Report copied under SHA-specific reviewer evidence. Fresh full gate remains pending.
+FAILURE CATEGORY: None for review.
+ATTEMPTS: Product 2/2 exhausted; infrastructure 2/2 exhausted.
+NEXT ACTION: Collect tester's exact-SHA `scripts/verify.sh`; integrate if exit 0.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:45:00Z squash candidate independently reviewed.
+
+TASK: IL-P4-UI-THEME-PREFERENCE
+AGENT: supervisor integrated exact independently approved squash candidate
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: `9f9ec374af5ec83b6ec8ff33e4150f89a6788290`
+VERIFICATION: Independent reviewer APPROVED exact SHA; independent tester PASS exact SHA. `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 0 at 2026-12-03T17:22:58Z; 121 unit, 60 real PostgreSQL integration, frontend lint/typecheck/unit/build, Compose builds, all nine actual isolated Compose browser suites (16 tests), including theme, real knowledge/investigation/chat, and navigation focus order. Evidence in `docs/engineering/evidence/IL-P4-UI-THEME-PREFERENCE/9f9ec374af5ec83b6ec8ff33e4150f89a6788290/`. Fast-forward integrated exact SHA into `feat/phase2-planning`; integration HEAD matches. Squash parent is accepted `3489018`, excludes rejected intermediate ancestry.
+FAILURE CATEGORY: None for accepted candidate. Prior candidates and test failures remain recorded; budgets preserved at product 2/2, infrastructure 2/2.
+ATTEMPTS: Product repair budget exhausted; child task complete without reset.
+NEXT ACTION: Reconstruct the keyboard-flow child from accepted 9f9ec37; then complete umbrella UI acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:22:58Z full gate passed; exact approved candidate integrated.
+
+TASK: IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER
+AGENT: keyboard-flow implementer assigned
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; accepted base `9f9ec374af5ec83b6ec8ff33e4150f89a6788290`
+VERIFICATION: Theme preference has been integrated at 9f9ec37 after independent exact-SHA PASS/APPROVED and full gate exit 0. Keyboard-flow acceptance criteria specify the theme control as first focusable before Incidents, forward/reverse Tab checks, keyboard activation, and preserved real knowledge workflow. Dedicated worktree `/tmp/incidentlens-p4-ui-accessibility-focus-order-clean` created. Prior repair count 1/2 retained; prior candidates preserved and not imported.
+FAILURE CATEGORY: None.
+ATTEMPTS: Existing product repair count 1/2; infrastructure 0/1.
+NEXT ACTION: Implement the specified focus-order E2E and theme keyboard activation without changing acceptance criteria; run targeted real Compose E2E, then fresh exact-SHA independent test/review.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:45:00Z isolated accepted-base task worktree established.
+
+TASK: IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER
+AGENT: implementer running corrected focused Compose E2E
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (targeted verification)
+CANDIDATE SHA: none; source changes are uncommitted in isolated task worktree
+VERIFICATION: Pinned frontend lint/typecheck/build exit 0. First Compose attempt did not discover tests because `E2E_SPEC_FILE` was an absolute path; owned resources cleaned. Classified as test invocation/infrastructure issue, counted 1/1 infrastructure recoveries. Corrected to relative `e2e/knowledge.spec.ts` with isolated subnet 10.88.38.0/24 and bounded run; pending.
+FAILURE CATEGORY: Test infrastructure/invocation configuration.
+ATTEMPTS: Product repair 1/2 preserved; infra recovery 1/1 consumed.
+NEXT ACTION: Collect current real Compose knowledge run; then run theme suite, freeze candidate for independent exact-SHA test/review.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:50:00Z invocation error fixed and actual targeted run started.
+
+TASK: IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER
+AGENT: implementer's focused Compose command exited; candidate commit pending
+PREVIOUS STATE: IMPLEMENTING (targeted verification)
+NEW STATE: IMPLEMENTING (candidate preparation)
+CANDIDATE SHA: none yet; changes remain isolated/uncommitted
+VERIFICATION: Actual run used isolated network 10.88.38.0/24 and correct relative spec. Knowledge browser tests failed on API calls because invocation omitted `VITE_API_BASE_URL=http://api:8000`; Playwright trace shows GET `http://localhost:8000/...` ERR_CONNECTION_REFUSED and API log had readiness only. Full output `/tmp/il-focus-knowledge-e2e2.log`, traces `/tmp/il-focus-e2e-artifacts2`; owned cleanup outputs `/tmp/il-focus-compose-clean2.log` and `/tmp/il-focus-network-clean2.log`. Theme suite skipped after knowledge exit 1. This is test invocation infrastructure, not a product result. No implementer retry will be launched because local infrastructure budget is exhausted; independent full gate will use correct Compose API base.
+FAILURE CATEGORY: Infrastructure configuration; second distinct invocation issue discovered after the one allowed recovery.
+ATTEMPTS: Product repair count remains 1/2; infrastructure budget exhausted 1/1; do not reset.
+NEXT ACTION: Commit candidate changes after clean-diff checks; independent tester/reviewer verify exact SHA, with explicit VITE_API_BASE_URL and isolated resources.
+LAST MEANINGFUL PROGRESS: 2026-12-03T17:55:00Z failure root cause established from HTTP trace and recorded.
+
+TASK: IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER
+AGENT: implementer complete; independent tester and reviewer assigned
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `2840c110be1432435e4c198ba19f25a2f5a41f66`, based on accepted 9f9ec37
+VERIFICATION: Candidate moves theme group first and adds forward/reverse tab assertions, keyboard Enter activation, persisted theme checks after navigation, and real knowledge workflow assertions. Pinned frontend lint/typecheck/build exit 0; real Compose run BLOCKED by invocation config because `VITE_API_BASE_URL=http://api:8000` was omitted; trace confirms localhost refusal. No E2E pass is claimed. Implementer evidence under SHA-specific path. Historical speculative 706097d and prior rejected SHA remain preserved.
+FAILURE CATEGORY: Prior missing coverage repaired; focused E2E invocation configuration failure.
+ATTEMPTS: Product repairs 2/2 exhausted; infrastructure 1/1 exhausted. No reset.
+NEXT ACTION: Fresh independent exact-SHA tester runs full gate with explicit API base and isolated subnets; independent reviewer reviews exact SHA. If any product defect remains, diagnose/decompose without resetting budgets.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:00:00Z candidate frozen and independent acceptance dispatched.
+
+TASK: IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER
+AGENT: independent reviewer complete; exact-SHA tester active
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (review approved)
+CANDIDATE SHA: `2840c110be1432435e4c198ba19f25a2f5a41f66`
+VERIFICATION: Independent reviewer APPROVED exact SHA; checked theme-first and reverse focus order, keyboard activation/persistence, unchanged knowledge flow, and diff check exit 0. Review copied to SHA evidence. Tester full gate is pending with explicitly corrected E2E API base.
+FAILURE CATEGORY: None for reviewer.
+ATTEMPTS: Product 2/2 exhausted; infrastructure 1/1 exhausted.
+NEXT ACTION: Collect exact-SHA tester outcome; do not integrate unless full gate exit 0.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:05:00Z independent review approved.
+
+TASK: IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER
+AGENT: independent tester terminal; supervisor diagnosing and decomposing
+PREVIOUS STATE: TESTING
+NEW STATE: DIAGNOSING
+CANDIDATE SHA: rejected `2840c110be1432435e4c198ba19f25a2f5a41f66` preserved, not integrated
+VERIFICATION: Exact full gate exit 1 at 2026-12-03T17:46:57Z. Backend/unit/PG/frontend checks/build, theme-first knowledge browser workflow, and theme real knowledge/investigation/chat workflow passed. Only theme.spec.ts line 35 failed: assertion checked Light button outline after focus advanced to Knowledge link; actual unfocused outline was 2px rather than expected 3px. Tester report, log, trace and cleanup exit 0 are preserved under candidate SHA. Independent reviewer had APPROVED code. This is a test assertion defect, not product behavior. Repair budget on parent is exhausted at 2/2 and is preserved.
+FAILURE CATEGORY: Verification test assertion defect.
+ATTEMPTS: Parent product repair 2/2 exhausted; infra 1/1 exhausted.
+NEXT ACTION: Execute distinct child `IL-P4-UI-THEME-FOCUS-ASSERTION` with a bounded test-only correction, then exact-SHA full gate/review; squash onto accepted integration base before integration.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:15:00Z precise assertion failure diagnosed and distinct recovery child persisted.
+
+TASK: IL-P4-UI-THEME-FOCUS-ASSERTION
+AGENT: bounded recovery implementer assigned
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; child starts from preserved rejected source 2840c11 in isolated worktree `/tmp/incidentlens-p4-ui-theme-focus-assertion`
+VERIFICATION: Scope is only the stale outline assertion at theme.spec.ts:35; preserve all original behavior and workflow coverage. Final integration must squash from accepted base 9f9ec37 so rejected ancestry is excluded. Child budget 0/1; parent counters unchanged.
+FAILURE CATEGORY: Recovery decomposition for distinct test-assertion defect.
+ATTEMPTS: Child repair 0/1; infra budget inherited as 0/1.
+NEXT ACTION: Correct assertion to inspect focused element or sample while light control is focused; run local frontend checks and commit.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:20:00Z child worktree created from preserved evidence candidate.
+
+TASK: IL-P4-UI-THEME-FOCUS-ASSERTION
+AGENT: implementer complete; squash candidate prepared for independent verification
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `5118539bae136f428431056b1c9c8742d5ae0fb5`, squashed from source `9465d8dd7a366f0bd51edc48d8f8b806c406a941` onto accepted 9f9ec37
+VERIFICATION: Implementer corrected only the outline assertion location and pinned frontend checks passed. Squash includes theme-first controls and full knowledge workflow changes reconstructed onto accepted base; rejected source ancestry excluded. Fresh exact-SHA full gate/review pending.
+FAILURE CATEGORY: Distinct child test assertion recovery.
+ATTEMPTS: Child 0/1; parent repairs remain exhausted 2/2; infrastructure budget exhausted 1/1.
+NEXT ACTION: Independent full verification with explicit `VITE_API_BASE_URL=http://api:8000` and review exact SHA 5118539.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:25:00Z clean-history candidate produced for fresh acceptance.
+
+TASK: IL-P4-UI-THEME-FOCUS-ASSERTION
+AGENT: independent reviewer complete; exact-SHA tester active
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (review approved)
+CANDIDATE SHA: `5118539bae136f428431056b1c9c8742d5ae0fb5`
+VERIFICATION: Independent reviewer APPROVED exact squash SHA against accepted base; confirmed corrected outline measured while Light is focused, theme-first forward/reverse order, real API workflow, no weakened checks; diff-check exit 0. Report copied under SHA reviewer evidence. Full gate pending with VITE_API_BASE_URL explicitly configured.
+FAILURE CATEGORY: None for review.
+ATTEMPTS: Child 0/1; parent product budget 2/2 exhausted.
+NEXT ACTION: Collect exact full-gate result; integrate only after exit 0.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:30:00Z recovery candidate reviewed.
+
+TASK: IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER + IL-P4-UI-THEME-FOCUS-ASSERTION
+AGENT: supervisor integrated exact independently accepted squash candidate
+PREVIOUS STATE: INTEGRATING
+NEW STATE: COMPLETED
+CANDIDATE SHA: `5118539bae136f428431056b1c9c8742d5ae0fb5`
+VERIFICATION: Independent reviewer APPROVED exact SHA; independent tester PASS. Full `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 0 at 2026-12-03T18:01:38Z, 121 unit, 60 real PostgreSQL, frontend checks/build, Compose checks/build, all nine isolated real browser suites (16 tests) passed, including theme-first forward/reverse keyboard order, corrected focused outline assertion, actual knowledge APIs, theme persistence, investigation and chat. Evidence in `docs/engineering/evidence/IL-P4-UI-THEME-FOCUS-ASSERTION/5118539bae136f428431056b1c9c8742d5ae0fb5/`. Fast-forward integrated exact SHA on `feat/phase2-planning`; squash parent is accepted 9f9ec37 and excludes rejected intermediate candidate history.
+FAILURE CATEGORY: None for accepted integrated candidate; rejected candidate 2840c11 and test assertion findings remain in history.
+ATTEMPTS: Original focus task remains at product repair 2/2, infra 1/1; recovery child 0/1. No counter reset.
+NEXT ACTION: Complete umbrella IL-P4-UI acceptance, then proceed to roles dashboard, seven-scenario demo, release docs and final acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:01:38Z exact full gate passed and integration completed.
+
+TASK: IL-P4-UI-CROSS-THEME-OVERFLOW
+AGENT: pending implementation dispatch
+PREVIOUS STATE: not present
+NEW STATE: READY
+CANDIDATE SHA: none; base is accepted integration `5118539bae136f428431056b1c9c8742d5ae0fb5`
+VERIFICATION: Reconciliation of the original responsive/theme criteria against actual tests found a coverage gap: `overflow.spec.ts` verifies real long knowledge/investigation/chat evidence at 320/768/1280 only in default dark appearance; `theme.spec.ts` checks basic width and contrast but does not retain the same long content across themes. The exhausted parent repair budget is preserved at 3/3; this distinct child adds cross-theme coverage without resetting it.
+FAILURE CATEGORY: Missing mandatory verification coverage.
+ATTEMPTS: Child 0/1; infrastructure 0/1; parent repair budget exhausted unchanged.
+NEXT ACTION: Implement a theme-by-width loop in the existing real overflow workflow, preserving all current checks; run focused Compose E2E and obtain independent exact-SHA test/review/full gate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:10:00Z source-level acceptance gap verified and decomposition recorded.
+
+TASK: IL-P4-UI-CROSS-THEME-OVERFLOW
+AGENT: implementation candidate 6a3d66e committed; squash candidate 0cb74a2 prepared; independent gates assigned
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `0cb74a2245a254eb39f3dbade7e80e0588bbd447`, squashed onto accepted integration base `5118539bae136f428431056b1c9c8742d5ae0fb5`
+VERIFICATION: Extends real long-content knowledge/investigation/chat workflow to toggle dark and light, assert DOM/storage/pressed state, and verify no document/off-page overflow plus inspectable finding/chat content at 320/768/1280 in each theme. Implementer real Compose E2E on identical source tree passed 1/1 at `/tmp/il-cross-theme-overflow-compose.log`; owned compose cleanup and network removal logs preserved. Implementer reports pinned frontend checks pass, but no dedicated log was retained. New squash SHA excludes rejected ancestry and now requires fresh exact-SHA review/full gate.
+FAILURE CATEGORY: Missing cross-theme responsive coverage decomposed from exhausted parent.
+ATTEMPTS: Child 0/1; infrastructure 0/1; original responsive parent remains exhausted at 3/3.
+NEXT ACTION: Run full independent gate and review on exact squash SHA 0cb74a2, then assess umbrella UI acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:15:00Z cross-theme real workflow committed and clean squash candidate produced.
+
+TASK: IL-P4-UI-CROSS-THEME-OVERFLOW
+AGENT: independent reviewer complete; tester remains active on frozen 0cb74a2; narrow repair requested
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `0cb74a2245a254eb39f3dbade7e80e0588bbd447` preserved as changes-required
+VERIFICATION: Reviewer CHANGES_REQUIRED: `offPage` assertion is calculated from `overflowing` only after `.slice(0,12)`, so off-page elements beyond the diagnostic cap are omitted. Full diff otherwise has real workflows and both themes. Review report copied to candidate SHA evidence. Tester continues on frozen SHA; its result is diagnostic, not acceptance.
+FAILURE CATEGORY: Test diagnostic assertion defect.
+ATTEMPTS: Child repair 1/1; parent responsive repair budget 3/3 remains exhausted; infra 0/1.
+NEXT ACTION: Compute full off-page element set before truncating diagnostic details; fresh exact-SHA review and full gate. No further repair reset allowed.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:20:00Z reviewer identified precise diagnostic omission and repair scope.
+
+TASK: IL-P4-UI-CROSS-THEME-OVERFLOW
+AGENT: implementer repair complete; final squash tester/reviewer dispatched; old SHA 0cb tester still running diagnostically
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `e1b3c46c7553891b8b712502e11c2920feb7d3d0`, squashed onto accepted 5118539
+VERIFICATION: Reviewer fix computes the complete off-page set/count before truncating diagnostic detail; asserts count zero while limiting detail to 12. Source repair SHA 9dcac98 has implementer frontend checks/diff-check exit 0. Final squash SHA excludes changes-required 0cb candidate ancestry; fresh exact-SHA full gate and review pending. Initial 0cb tester continues but cannot approve due review finding.
+FAILURE CATEGORY: Test diagnostic defect corrected within child budget.
+ATTEMPTS: Child repair 1/1 consumed; original parent repair budget exhausted 3/3; infra 0/1.
+NEXT ACTION: Independently test/review exact squash SHA e1b3c46; integrate only if full gate exits 0 and reviewer approves.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:25:00Z corrected diagnostic candidate committed and clean-history squash ready.
+
+TASK: IL-P4-UI-CROSS-THEME-OVERFLOW
+AGENT: final reviewer complete; final exact-SHA tester and diagnostic old-SHA tester active
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (review approved)
+CANDIDATE SHA: `e1b3c46c7553891b8b712502e11c2920feb7d3d0`
+VERIFICATION: Independent reviewer APPROVED exact clean squash SHA; confirmed only overflow E2E changed, complete off-page set/count computed before truncation, and real long content checked in dark/light at 320/768/1280. `git diff --check` exit 0. Full gate pending on e1b3c46. Old 0cb74a2 tester is collecting diagnostic evidence only and cannot accept due prior review finding.
+FAILURE CATEGORY: None for final candidate review.
+ATTEMPTS: Child product repair 1/1 exhausted; parent repair budget 3/3 exhausted.
+NEXT ACTION: Collect tester exact-SHA full gate; integrate only on exit 0.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:30:00Z final review approved.
+
+TASK: IL-P4-UI-CROSS-THEME-OVERFLOW
+AGENT: independent tester and reviewer; supervisor integrated
+PREVIOUS STATE: TESTING
+NEW STATE: COMPLETED
+CANDIDATE SHA: `e1b3c46c7553891b8b712502e11c2920feb7d3d0`
+VERIFICATION: Independent tester PASS exact SHA; `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 0 at 2026-12-03T18:23:51Z. Full gate included 121 unit tests, 60 PostgreSQL integration tests, frontend checks/build, Compose checks/build, and nine real browser suites (16 tests). Independent reviewer APPROVED exact SHA. Evidence: `docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/`.
+FAILURE CATEGORY: Prior candidate diagnostic assertion defect was corrected; no remaining finding on accepted candidate.
+ATTEMPTS: Child repair 1/1 consumed; original responsive parent remains exhausted at 3/3; no budgets reset.
+NEXT ACTION: Audit and complete umbrella IL-P4-UI acceptance, then begin IL-P4-ROLES-DASHBOARD.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:23:51Z full gate exited 0; candidate fast-forward integrated.
+
+TASK: IL-P4-UI
+AGENT: independent umbrella reviewer; supervisor integrated
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: COMPLETED
+CANDIDATE SHA: `e1b3c46c7553891b8b712502e11c2920feb7d3d0`
+VERIFICATION: Exact-SHA full gate PASS at 2026-12-03T18:23:51Z; 121 unit tests, 60 PostgreSQL integration tests, frontend/Compose checks, nine real Compose browser suites (16 tests). Independent umbrella review APPROVED the four task criteria at exact SHA. Tester evidence `docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/tester/`; review `docs/engineering/evidence/IL-P4-UI/e1b3c46c7553891b8b712502e11c2920feb7d3d0/final-review/REPORT.md`. External Grafana service remains unverified; local real-HTTP fixture is covered.
+FAILURE CATEGORY: None for accepted UI integration.
+ATTEMPTS: Prior child and parent repair counts preserved; no counters reset.
+NEXT ACTION: Scope and implement IL-P4-ROLES-DASHBOARD, then IL-P5-DEMO and IL-P5-RELEASE-DOCS.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:23:51Z exact gate passed; umbrella audit approved at 18:29 UTC.
+
+TASK: IL-P4-ROLES-DASHBOARD
+AGENT: independent architect complete; supervisor scoped
+PREVIOUS STATE: PENDING
+NEW STATE: READY
+CANDIDATE SHA: none; base `e1b3c46c7553891b8b712502e11c2920feb7d3d0`
+VERIFICATION: Architect confirmed the roadmap SHOULD scope is underspecified. Current bearer auth maps token to workspace only; Grafana discovery is already workspace-scoped and allowlisted; API metrics use raw request paths. Bounded token→workspace→role config avoids database migration/IdP but creates a new authorization contract. Criteria define viewer/responder/owner matrix, server-derived roles, API enforcement, role-aware UI, normalized metrics, provisioned dashboard and real HTTP/Compose regressions. No source changes or tests by architect.
+FAILURE CATEGORY: Specification ambiguity resolved using existing static workspace-token architecture and explicit SHOULD scope; no product repair consumed.
+ATTEMPTS: Product 0/3; infrastructure 0/2.
+NEXT ACTION: Preflight and implement from isolated worktree on accepted base e1b3c46; preserve existing identity and security guarantees.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:31Z umbrella UI acceptance approved; role task criteria established.
+
+TASK: IL-P4-ROLES-DASHBOARD
+AGENT: roles dashboard implementer
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; isolated branch `feat/p4-roles-dashboard`, worktree `/tmp/incidentlens-p4-roles-dashboard-impl`, explicit base `e1b3c46c7553891b8b712502e11c2920feb7d3d0`
+VERIFICATION: Host preflight: 23 GB free disk, 2.7 GiB available memory, Docker daemon and Compose 5.5 available; branch name unused; worktree clean at the accepted base. Isolated Compose network/subnets/ports remain required for verification.
+FAILURE CATEGORY: none.
+ATTEMPTS: Product 0/3; infrastructure 0/2.
+NEXT ACTION: Implement task criteria and commit a clean candidate; no integration until independent tester and reviewer approve exact SHA and full gate exits 0.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:32Z isolated worktree created from e1b3c46.
+
+TASK: IL-P4-ROLES-DASHBOARD
+AGENT: implementer
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (infrastructure recovery)
+CANDIDATE SHA: none; isolated worktree `feat/p4-roles-dashboard` from e1b3c46
+VERIFICATION: First isolated Grafana E2E fixture attempt exited 1 before tests because Docker could not create a nested datasource mount beneath a read-only provisioning mount. Second attempt hit the same class for nested dashboard mount. Each run cleaned its owned project resources. Implementer changed approach to mirror the provisioned JSON into the fixture and add a byte-equality contract test; third bounded fixture attempt remains.
+FAILURE CATEGORY: Infrastructure / Compose fixture mount configuration; no product behavior tested, no product repair consumed.
+ATTEMPTS: Product 0/3; infrastructure 2/3.
+NEXT ACTION: Execute changed flat-mount Grafana fixture configuration; if it still fails, diagnose within remaining infrastructure budget and continue only if a distinct safe recovery exists.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:35Z fixture strategy changed after the second pre-test startup failure.
+
+TASK: IL-P4-UI-INVESTIGATIONS historical chat reconnect verification diagnosis
+AGENT: supervisor (read-only trace and result inspection)
+PREVIOUS STATE: COMPLETED at integrated `c3a3209`; historical timeout diagnosis unresolved in notes
+NEW STATE: COMPLETED; historical failure classified, current accepted replay test passed
+CANDIDATE SHA: failed evidence candidate `899a14bb048c41f8a30b24bca14d7256e44e63b9`; current accepted SHA `e1b3c46c7553891b8b712502e11c2920feb7d3d0`
+VERIFICATION: Inspection of persisted Playwright error context and trace showed the `page.waitForRequest` listener was installed before clicking Reconnect chat; initial chat event GET returned 200 without cursor, then replay GET carried `Last-Event-ID: 1` and returned 200. The later 20-second assertion for `Finding:` failed because the actual assistant text was the valid insufficiency response. No reconnect implementation defect is evidenced. On accepted e1b3c46, full-gate chat E2E passed 1/1; full gate exit 0 at 2026-12-03T18:23:51Z. Diagnosis: `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/diagnosis/chat-reconnect-timeout.md`.
+FAILURE CATEGORY: Historical E2E expectation/fixture-data mismatch, not reconnect transport failure.
+ATTEMPTS: No implementation repair consumed; existing task repair counters/history unchanged.
+NEXT ACTION: Evaluate per-workspace E2E quota isolation, then capture fixed-window boundary evidence.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:23:51Z accepted SHA chat E2E passed; trace diagnosis recorded 2026-12-03T18:40Z.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION strategy re-evaluation
+AGENT: supervisor (read-only source and task-history inspection)
+PREVIOUS STATE: COMPLETED at `80d12ff`
+NEW STATE: COMPLETED; new one-stack strategy evaluated, not implemented or verified
+CANDIDATE SHA: accepted strategy SHA `80d12ff58d1a8b429d9ec073a5a7e5407203c9fd`; no new candidate
+VERIFICATION: Source shows per-workspace quota key; `DEV_WORKSPACE_TOKENS` accepts multiple token:slug mappings and auth creates missing workspaces. One-stack separation is feasible with per-spec auth-header fixtures, but the frontend and API E2E helpers currently hardcode shared tokens. No one-stack run was executed, so this option remains unverified. Existing fresh project/database per spec is the accepted verified strategy. `tasks.json` and historical ledger record repair 2/2 and COMPLETED; current user text says 1/2. Counter preserved; no state reset or code change.
+FAILURE CATEGORY: none; implementation not attempted.
+ATTEMPTS: existing repair 2/2 preserved.
+NEXT ACTION: Continue fixed-window diagnosis evidence and keep one-stack option explicitly unverified; do not claim accepted or open a parallel redesign.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:42Z source and evidence evaluation completed.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY
+AGENT: supervisor (read-only independent evidence reconciliation)
+PREVIOUS STATE: VERIFYING, exact candidate 7066 focused PASS/reviewer APPROVED
+NEW STATE: VERIFYING; boundary root cause and focused evidence recorded
+CANDIDATE SHA: `7066ec53aeeac41e602ab01a34e6f00b5e9e30ed`
+VERIFICATION: Focused real PostgreSQL run exited 0: 1 passed/9 deselected in 31.85s. The DB minute was 11:30:00 UTC; post-test query at 11:30:18.687 UTC showed `demo/general` count 121 and same minute window. HTTP distribution asserted by the test was 120×200 and 5×429. Counter saturates at 121 (quota+1). Diagnosis: previous 121×200 observation was a burst crossing DB minute boundary; the code semantics are unchanged. Evidence: `docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/diagnosis/focused-postgres-evidence.md` and SHA-specific tester logs. Candidate full gate on combined exact SHA still pending.
+FAILURE CATEGORY: verification nondeterminism across minute boundary; no product defect evidenced.
+ATTEMPTS: repair count 0/2 preserved; no new test run or counter change.
+NEXT ACTION: Carry the deterministic test change into a combined candidate only with accepted UI and verify exact combined SHA; fresh full gate and independent acceptance are still mandatory.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:42Z focused evidence reconciled.
+
+TASK: IL-P4-ROLES-DASHBOARD
+AGENT: roles dashboard implementer completed; supervisor reconciled candidate and recovery findings
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `fd12e002123b5b8a5f5a63024ccdd8663d919b80` on `feat/p4-roles-dashboard`, base `e1b3c46c7553891b8b712502e11c2920feb7d3d0`; candidate preserved unintegrated
+VERIFICATION: Targeted Ruff, strict mypy, 34 auth/Grafana tests, frontend lint/TypeScript/build, Compose config, shell syntax and dashboard JSON checks reported PASS by implementer. Exact focused outputs under candidate worktree `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/diagnosis/`. Compose diagnostic 1: 3 PostgreSQL integration setup errors `UndefinedTableError: chat_events` because script ran tests before API migration readiness. Diagnostic 2 after migrations: 4 passed/1 failed; metrics assertion assumed label order `route,method,status` while Prometheus emits `method,route,status`. Corrected attempt was stopped and is not a pass. Grafana browser E2E and full gate remain unrun. Candidate also manually selects/creates custom subnets, contrary to the new default per-project network policy.
+FAILURE CATEGORY: Verification harness readiness and brittle metrics assertion; additional infrastructure-policy nonconformance.
+ATTEMPTS: Product repair 1/3; infrastructure attempts 4/3 recorded (one diagnostic occurred after the limit; no reset). No independent acceptance attempted; SHA not rejected by tester/reviewer and is unapproved.
+NEXT ACTION: On the same feature branch, fix API readiness, make the metrics assertion order-independent, and replace subnet management with default Compose project networks/dynamic loopback ports. Then freeze a new SHA and schedule exact-SHA independent review/full gate only after supervisor confirms the single required verification run.
+LAST MEANINGFUL PROGRESS: 2026-12-03T18:47Z candidate findings reconciled.
+
+
+TASK: IL-P4-ROLES-DASHBOARD
+AGENT: implementer completed; independent tester and reviewer pending
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7` (base `e1b3c46c7553891b8b712502e11c2920feb7d3d0`; repair parent `fd12e002123b5b8a5f5a63024ccdd8663d919b80`)
+VERIFICATION: Static implementer checks report exit 0: `bash -n scripts/test-grafana-e2e.sh`; Ruff check/format; `mypy backend`; focused auth/Grafana pytest (34 passed); frontend lint, TypeScript check, build; Compose config/YAML checks; `git diff --check`. Log: `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/diagnosis/repair1-static-checks.log` in candidate worktree. No Compose, PostgreSQL integration, Grafana Playwright, full gate, independent test, or independent review has run for this SHA. Ancestry: rejected historical SHAs `4711f1d21c5eb07b5b7d620d1077ca5edca2f98b` and `c3ab51fc3cefa574940754036639d9d823755a3a` are ancestors only through accepted base e1b3c46; neither is in the candidate's new diff. Reviewer must inspect this claim and ensure no rejected/unreviewed code is added.
+FAILURE CATEGORY: Prior fixture readiness and metrics assertion defects addressed in candidate; no result yet on repaired real Compose fixture.
+ATTEMPTS: Product repair 1/3; infrastructure attempts 4/3 retained (historical overrun preserved; no reset).
+NEXT ACTION: Independent exact-SHA full gate and review; no integration until both pass.
+LAST MEANINGFUL PROGRESS: 2026-12-03T19:20:31+00:00 repair candidate frozen and handed to independent verification.
+
+
+TASK: IL-P4-ROLES-DASHBOARD
+AGENT: independent exact-SHA tester and reviewer; supervisor reconciled
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7` preserved, unintegrated; repair parent remains `fd12e002123b5b8a5f5a63024ccdd8663d919b80` on isolated feature branch
+VERIFICATION: Independent tester BLOCKED: `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 2 at 2026-12-03T19:22:00Z after 130 unit tests passed. `make test-integration` did not start tests because Docker said `all predefined address pools have been fully subnetted`; no containers/network were created; no Grafana browser tests ran. Evidence copied to `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7/tester/`. Independent reviewer CHANGES_REQUIRED: HIGH viewer sees Resolve incident in detail view (`frontend/src/main.tsx:798`); MEDIUM raw `request.method` metric label unbounded (`backend/app/main.py:86`). Review evidence: `.../reviewer/REPORT.md`. Ancestry finding confirmed: rejected `4711f1d21c5eb07b5b7d620d1077ca5edca2f98b` and `c3ab51fc3cefa574940754036639d9d823755a3a` are inherited through accepted e1b3c46, neither appears in the new diff.
+FAILURE CATEGORY: Product implementation defects (review); independent full-gate infrastructure failure (Docker address-pool exhaustion).
+ATTEMPTS: Product repair 2/3; infrastructure attempts remain 4/3, no reset and no further Docker retry authorized without a materially changed external condition.
+NEXT ACTION: Repair only the two reviewer findings on `feat/p4-roles-dashboard`, add focused regressions, freeze a new SHA.
+LAST MEANINGFUL PROGRESS: 2026-12-03T19:24:00+00:00 independent review and tester results persisted.
+
+
+TASK: IL-P4-ROLES-DASHBOARD
+AGENT: roles dashboard implementer completed; fresh exact-SHA tester and reviewer pending
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `458bb0a1a48588e5280dfc0562101c3275666daf` (parent `b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7`, accepted base `e1b3c46c7553891b8b712502e11c2920feb7d3d0`)
+VERIFICATION: Implementer targeted checks report exit 0: Ruff check/format, strict mypy, `PYTHONPATH=backend uv run pytest tests/test_metrics.py tests/test_auth_security.py tests/test_grafana.py -q` (35 passed), frontend lint/typecheck/build, `git diff --check`; log `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/diagnosis/repair2-static-checks.log` in candidate worktree. These are not independent. The previous SHA full gate was BLOCKED at Docker project network creation; integration/browser tests did not run. Full gate is not rerun while Docker address-pool exhaustion is unchanged.
+FAILURE CATEGORY: Prior candidate reviewer defects repaired; full mandatory verification blocked by external Docker network pool exhaustion.
+ATTEMPTS: Product repair 2/3; infrastructure 4/3 preserved.
+NEXT ACTION: Fresh exact-SHA focused independent tests and review; retain full Compose/PostgreSQL/browser/full-gate blocker for later recovery.
+LAST MEANINGFUL PROGRESS: 2026-12-03T19:27:32+00:00 repair candidate frozen with both review findings addressed.
+
+
+TASK: IL-P4-ROLES-DASHBOARD
+AGENT: independent tester and reviewer; supervisor reconciled
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `458bb0a1a48588e5280dfc0562101c3275666daf` preserved, unintegrated
+VERIFICATION: Fresh exact-SHA focused independent command `PYTHONPATH=backend timeout --signal=TERM --kill-after=10s 600s uv run pytest tests/test_metrics.py tests/test_auth_security.py tests/test_grafana.py -q` exited 0 (35 passed in 4.25s); evidence `.../458bb0a1a48588e5280dfc0562101c3275666daf/tester/REPORT.md`. Independent reviewer CHANGES_REQUIRED: stale custom-subnet instructions in `docs/GRAFANA.md:26`; dashboard scrape age lacks explicit stale threshold/status and test coverage, see `.../reviewer/REPORT.md`. Full Compose/PostgreSQL/browser/full gate remain blocked by Docker address-pool exhaustion observed on parent SHA; no retry.
+FAILURE CATEGORY: Documentation mismatch and dashboard reliability-state gap; external infrastructure failure blocks full acceptance.
+ATTEMPTS: Product repair 3/3; infrastructure 4/3 retained. No counter reset.
+NEXT ACTION: Complete the narrow third repair on the existing candidate branch, obtain fresh exact-SHA review/focused testing, then classify the full-gate Docker blocker without merging.
+LAST MEANINGFUL PROGRESS: 2026-12-03T19:32:26+00:00 independent targeted test and review persisted.
+
+
+TASK: IL-P4-ROLES-DASHBOARD
+AGENT: implementer completed final in-budget repair; independent focused tester and reviewer pending
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `690478792ec63b2d508704430bb44a6a031ee89b` (parent `458bb0a1a48588e5280dfc0562101c3275666daf`, accepted base `e1b3c46c7553891b8b712502e11c2920feb7d3d0`)
+VERIFICATION: Implementer reports exit 0 for Ruff check/format, mypy (44 files), 35 focused tests, dashboard JSON validity/mirror, frontend lint/typecheck/build, Playwright spec TypeScript check and `git diff --check`; log `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/diagnosis/repair3-static-checks.log` in candidate worktree. No Compose, PostgreSQL HTTP, browser execution, or full `scripts/verify.sh` on this SHA. Rejected SHAs `4711f1d21c5eb07b5b7d620d1077ca5edca2f98b` and `c3ab51fc3cefa574940754036639d9d823755a3a` are ancestors via accepted e1b3c46 only; neither is newly introduced.
+FAILURE CATEGORY: Prior findings corrected in final repair; required full acceptance still blocked by Docker project-network pool exhaustion.
+ATTEMPTS: Product repair 3/3 exhausted; infrastructure 4/3 preserved.
+NEXT ACTION: Fresh exact-SHA focused independent test and review; do not merge; no further same-task repair without a genuinely distinct recovery child.
+LAST MEANINGFUL PROGRESS: 2026-12-03T19:41:27+00:00 final in-budget candidate committed and frozen.
+
+
+TASK: IL-P4-ROLES-DASHBOARD
+AGENT: independent exact-SHA tester and reviewer; supervisor reconciled
+PREVIOUS STATE: TESTING
+NEW STATE: BLOCKED
+CANDIDATE SHA: `690478792ec63b2d508704430bb44a6a031ee89b`, preserved unintegrated on `feat/p4-roles-dashboard`; rejected ancestors inherited via accepted base: `4711f1d21c5eb07b5b7d620d1077ca5edca2f98b`, `c3ab51fc3cefa574940754036639d9d823755a3a`
+VERIFICATION: Fresh exact-SHA tester focused command `PYTHONPATH=backend timeout --signal=TERM --kill-after=10s 600s uv run pytest tests/test_auth_security.py tests/test_grafana.py tests/test_metrics.py -q` exit 0 (35 passed), plus dashboard JSON parity; report `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/690478792ec63b2d508704430bb44a6a031ee89b/tester/REPORT.md`. Independent reviewer APPROVED code review; report at `.../reviewer/REPORT.md`. Required Compose/PostgreSQL/Playwright/full verify remains unverified. Parent-SHA full command `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exited 2 before integration tests because Docker reported all predefined address pools fully subnetted. Infra counter 4/3 exhausted; no retries or custom network bypass.
+FAILURE CATEGORY: External Docker network-pool exhaustion; acceptance evidence unavailable.
+ATTEMPTS: Product repairs 3/3 exhausted; infrastructure attempts 4/3 preserved.
+NEXT ACTION: Continue dependency-ready IL-P5-DEMO from accepted base e1b3c46; revisit candidate only after a safe Docker network allocation condition exists.
+LAST MEANINGFUL PROGRESS: 2026-12-03T19:48:20+00:00 exact-SHA review and focused test persisted; acceptance blocker recorded.
+
+
+TASK: IL-P5-DEMO
+AGENT: supervisor scoped from independent architect findings; implementer dispatched
+PREVIOUS STATE: PENDING
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base `e1b3c46c7553891b8b712502e11c2920feb7d3d0`; isolated branch `feat/p5-demo`, worktree `/tmp/incidentlens-p5-demo-impl`
+VERIFICATION: Criteria now specify exactly seven runnable scenarios, actual Compose/API/telemetry and SSE flow, deterministic authorized seed/reset, negative/race/boundary cases, independent exact-SHA tester/reviewer, and full gate. No tests run yet. Architect found roadmap detail in `docs/ROADMAP.md` Phase 5; no authoritative names for the seven scenarios exist, so the implementation must choose names consistent with existing supported capabilities and disclose deterministic provider behavior.
+FAILURE CATEGORY: none.
+ATTEMPTS: Product 0/3; infrastructure 0/3.
+NEXT ACTION: Implement and commit a clean candidate from accepted e1b3c46; keep blocked roles candidate out of its ancestry.
+LAST MEANINGFUL PROGRESS: 2026-12-03T19:48:20+00:00 dependency graph reconciled and demo implementation started.
+
+
+TASK: IL-P5-DEMO
+AGENT: implementer completed; independent exact-SHA tester and reviewer dispatched
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `3113585ff5cc3730ffae13c351a741e1ed63bdc8` (product code commit `cc988116065f3a376d94d8e5c7e023c4d72a34a6`, documentation-only evidence commit is HEAD; base `e1b3c46c7553891b8b712502e11c2920feb7d3d0`)
+VERIFICATION: Implementer evidence `docs/engineering/evidence/IL-P5-DEMO/cc988116065f3a376d94d8e5c7e023c4d72a34a6/implementer/VERIFICATION.md`: Ruff/format/mypy, shell syntax, 4 local/fault tests, Compose config parse, Python compileall and diff check report exit 0. Real PostgreSQL, Docker seven-scenario/outage Playwright, frontend lint/build, and full gate were not run. Docker pool exhaustion is documented on prior exact run; Node 22/corepack may be available for fresh independent frontend checks. Ancestry: prior rejected `4711f1d21c5eb07b5b7d620d1077ca5edca2f98b` and `c3ab51fc3cefa574940754036639d9d823755a3a` are inherited through accepted base; blocked/rejected role candidates `b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7`, `458bb0a1a48588e5280dfc0562101c3275666daf`, and `690478792ec63b2d508704430bb44a6a031ee89b` are absent from this branch's ancestry.
+FAILURE CATEGORY: None reported for implementer focused checks; required real-stack verification unavailable due shared Docker network-pool condition.
+ATTEMPTS: Product repair 0/3; task-specific infrastructure retries 0/3. Historical Docker failure evidence preserved; no global/config workaround attempted.
+NEXT ACTION: Fresh exact-SHA tester and reviewer; record focused results and full-gate/real-stack limits accurately.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:21:53+00:00 candidate frozen and independent verification started.
+
+
+TASK: IL-P5-DEMO
+AGENT: independent exact-SHA tester and reviewer; supervisor reconciled
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `3113585ff5cc3730ffae13c351a741e1ed63bdc8` preserved unintegrated; product code SHA `cc988116065f3a376d94d8e5c7e023c4d72a34a6`
+VERIFICATION: Independent focused tester PASS at exact SHA: 22 tests plus Ruff/format/mypy, shell/Python checks, Compose config parse, frontend frozen install/lint/typecheck/build, and both Playwright spec TS checks all exit 0; report `docs/engineering/evidence/IL-P5-DEMO/3113585ff5cc3730ffae13c351a741e1ed63bdc8/tester/REPORT.md`. Independent reviewer CHANGES_REQUIRED: (1) reset can race with investigation creation, then cascade-delete new active work (`backend/app/main.py` reset/start routes); (2) in-memory workload `PUBLISHED` loses seed idempotency after workload restart; (3) repeated/concurrent `scripts/demo.sh up` overwrites one `current` pointer and leaves an earlier project untracked. Review report `docs/engineering/evidence/IL-P5-DEMO/3113585ff5cc3730ffae13c351a741e1ed63bdc8/reviewer/REPORT.md`. PostgreSQL, Compose E2E, and full gate remain not run due known Docker pool exhaustion.
+FAILURE CATEGORY: Product implementation defects (race/idempotency/project ownership); shared Docker infrastructure remains a separate verification blocker.
+ATTEMPTS: Product repair 1/3; task-specific infrastructure 0/3.
+NEXT ACTION: Repair exactly the three findings on existing `feat/p5-demo`, add deterministic regressions, obtain fresh exact-SHA tester/reviewer; no Docker retry.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:27:18+00:00 independent review findings and focused tester evidence persisted.
+
+
+TASK: IL-P5-DEMO
+AGENT: implementer completed repair 1; fresh independent exact-SHA tester and reviewer pending
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `2203f44db7aaa3e1d74490a12228604f279e01b0` (code fixes `49d457424775dc01cef00713dc9bf5c87b70a1e4`, `1a81f0b379dc25d15c2686461e87e9030736bde9`; evidence-only commit is current HEAD)
+VERIFICATION: Repair report `docs/engineering/evidence/IL-P5-DEMO/1a81f0b379dc25d15c2686461e87e9030736bde9/implementer/REPAIR-1.md` records eight local tests PASS, Ruff/format/mypy/shell/compile/Compose-config/diff checks exit 0. Real PostgreSQL race test and Compose E2E/full gate remain unrun due shared Docker pool exhaustion. Ancestry: rejected candidate `3113585ff5cc3730ffae13c351a741e1ed63bdc8` remains in ancestry by same-branch repair; findings are fixed in `49d4574` and `1a81f0b`, with reviewer required to verify the full final diff. Rejected historical `4711f1d...` and `c3ab51f...` are inherited through accepted base; blocked role candidate `6904787` is not an ancestor.
+FAILURE CATEGORY: Prior product race/idempotence/lifecycle defects addressed in repair; full acceptance infrastructure remains unavailable.
+ATTEMPTS: Product repair 1/3; task-specific infrastructure 0/3.
+NEXT ACTION: Fresh exact-SHA independent focused test and review; keep unintegrated until required real-stack/full gate passes.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:38:02+00:00 repair candidate frozen with report and clean worktree.
+
+
+TASK: IL-P5-DEMO
+AGENT: independent reviewer; supervisor reconciled; prior tester still running
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `2203f44db7aaa3e1d74490a12228604f279e01b0` preserved unintegrated
+VERIFICATION: Independent reviewer CHANGES_REQUIRED: concurrent workspace reset can return 404 when its `SELECT ... FOR UPDATE` returns no row after another reset deleted the workspace, contradicting the reset idempotency criterion and concurrent-reset integration assertion. Finding `backend/app/main.py:120-124`; exact report `docs/engineering/evidence/IL-P5-DEMO/2203f44db7aaa3e1d74490a12228604f279e01b0/reviewer/REPORT.md`. Previous three findings are assessed corrected by reviewer. Independent focused tester result is still in progress. No PostgreSQL/Compose/full gate run.
+FAILURE CATEGORY: Product idempotency defect under concurrent reset.
+ATTEMPTS: Product repair 2/3; infrastructure 0/3.
+NEXT ACTION: Repair the concurrent reset response/transaction contract and add focused assertion; then fresh exact-SHA tester/reviewer.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:41:17+00:00 independent review finding persisted.
+
+TASK: IL-P5-DEMO
+AGENT: Independent focused tester and reviewer; supervisor coordinating repair 2
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `2203f44db7aaa3e1d74490a12228604f279e01b0` (preserved unintegrated)
+VERIFICATION: Independent exact-SHA focused tester PASS: `PYTHONPATH=backend uv run --frozen pytest -q tests/test_demo_cli.py tests/test_demo_workload.py tests/test_demo_lock.py tests/test_auth_security.py` exit 0 (26 passed); Ruff check/format, mypy, shell syntax, Python compile, and demo Compose config-only exit 0. Evidence under `docs/engineering/evidence/IL-P5-DEMO/2203f44db7aaa3e1d74490a12228604f279e01b0/tester/`. Full acceptance remains NOT RUN/BLOCKED: PostgreSQL concurrency, seven-scenario/outage browser E2E, and `verify.sh` due previously recorded Docker address-pool exhaustion. Independent reviewer CHANGES_REQUIRED for concurrent reset returning 404 after another reset deletes the workspace; evidence under matching `reviewer/` path. Rejected SHA `3113585ff5cc3730ffae13c351a741e1ed63bdc8` is an ancestor and remains recorded; reviewer inspected the prior repairs and found no other blocking issue. No ancestry rewrite.
+FAILURE CATEGORY: Product idempotency defect under concurrent reset; infrastructure blocks full acceptance.
+ATTEMPTS: Product repair 2/3; infrastructure 4/3 (preserved; no retry).
+NEXT ACTION: Finish narrow repair 2/3 on existing `feat/p5-demo`, then obtain fresh exact-SHA focused tester and reviewer; full gate still requires Docker availability.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:40:31Z independent focused checks completed.
+
+TASK: IL-P5-DEMO
+AGENT: Implementer repair 2 complete; fresh independent tester and reviewer dispatched
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `9e070dd449d09f79b00ca473e5b01f85eac226d5` (product fix `25202eb6bfafcaaa471b329c593f15efbe52e8b5`; evidence-only commit on top)
+VERIFICATION: Implementer reports `PYTHONPATH=backend uv run pytest tests/test_demo_cli.py tests/test_demo_workload.py tests/test_demo_lock.py tests/test_demo_reset_route.py tests/test_auth_security.py -q` exit 0 (29 passed), Ruff/format/mypy/compile/diff checks exit 0; evidence `docs/engineering/evidence/IL-P5-DEMO/9e070dd449d09f79b00ca473e5b01f85eac226d5/implementer/REPAIR-2.md`. Fresh independent tester and reviewer are running against exact SHA. PostgreSQL concurrency, seven-scenario Compose/browser E2E, and full gate remain unrun/blocked under the unchanged Docker pool exhaustion; no retry. Rejected `3113585ff5cc3730ffae13c351a741e1ed63bdc8` is an ancestor preserved as same-branch repair history; blocked roles candidate `6904787` is not an ancestor.
+FAILURE CATEGORY: Concurrent-reset product idempotency repaired; full-stack verification infrastructure blocker persists.
+ATTEMPTS: Product repair 2/3; infrastructure 4/3 (preserved).
+NEXT ACTION: Collect fresh exact-SHA tester/reviewer results; if focused approval is clean, keep candidate unintegrated until real PostgreSQL, browser E2E, and full gate become runnable. Continue to release docs only after demo acceptance, or explicitly speculative if dependency remains blocked.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:48:00Z repair 2 candidate frozen.
+
+TASK: IL-P5-DEMO
+AGENT: Fresh independent exact-SHA tester; reviewer still running
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING
+CANDIDATE SHA: `9e070dd449d09f79b00ca473e5b01f85eac226d5`
+VERIFICATION: Independent tester focused PASS: 29 focused tests; Ruff check/format; mypy; shell syntax; compileall; demo Compose config-only all exit 0. Exact commands/logs: `docs/engineering/evidence/IL-P5-DEMO/9e070dd449d09f79b00ca473e5b01f85eac226d5/tester/`. PostgreSQL race, browser E2E, and full gate NOT RUN/BLOCKED by the existing Docker pool exhaustion. Reviewer is still running exact-SHA review. Rejected `3113585ff5cc3730ffae13c351a741e1ed63bdc8` is an ancestor and remains preserved.
+FAILURE CATEGORY: Full acceptance infrastructure blocker; focused test pass.
+ATTEMPTS: Product repair 2/3; infrastructure 4/3 (preserved).
+NEXT ACTION: Collect independent review. Do not integrate because required real PostgreSQL/Compose/full-gate evidence is missing.
+LAST MEANINGFUL PROGRESS: Fresh exact-SHA focused tester completed 2026-12-03T20:52 UTC.
+
+TASK: IL-P5-DEMO
+AGENT: Fresh independent tester PASS; fresh independent reviewer CHANGES_REQUIRED; implementer assigned final product repair
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `9e070dd449d09f79b00ca473e5b01f85eac226d5` preserved unintegrated
+VERIFICATION: Tester focused PASS on exact SHA: 29 focused tests plus Ruff/format/mypy/shell/compile/Compose config-only exit 0; logs under matching `tester/` evidence. Reviewer CHANGES_REQUIRED (MEDIUM): workspace may be deleted after route lookup but before `enforce_general_limit`, so the FK upsert can fail before missing-row handling; exact report under matching `reviewer/`. Rejected `3113585ff5cc3730ffae13c351a741e1ed63bdc8` remains ancestral. No PostgreSQL/Compose/full gate run.
+FAILURE CATEGORY: Product race in quota/reset sequencing; separate Docker infrastructure blocker remains.
+ATTEMPTS: Product repair 3/3 (final); infrastructure 4/3 (preserved; no retry).
+NEXT ACTION: Narrowly recover only a quota upsert FK failure after rollback when the configured demo workspace is confirmed absent; propagate errors if it remains. Add regression, then fresh exact-SHA tester/reviewer. Full acceptance still requires real PostgreSQL, seven-scenario Compose browser E2E, and `timeout 1200 ./scripts/verify.sh`.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:53 UTC independent review completed; repair 3 assigned.
+
+TASK: IL-P5-DEMO
+AGENT: Implementer repair 3/3 complete; fresh independent tester and reviewer dispatched
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `35668bf9f08ccb02d50d2dec92b7b31546021bb7` (product fix `c44807131f2d9a160f615f8adeaa36d8183c091d`; evidence-only commit atop)
+VERIFICATION: Implementer focused checks: 32 tests passed; Ruff check/format, mypy, compileall, diff check exit 0; exact record `docs/engineering/evidence/IL-P5-DEMO/35668bf9f08ccb02d50d2dec92b7b31546021bb7/implementer/REPAIR-3.md`. Fresh independent exact-SHA tester and reviewer dispatched. PostgreSQL concurrency, seven-scenario browser E2E, and full gate NOT RUN/BLOCKED by recorded Docker pool exhaustion. Rejected `3113585`, `4711f1d`, and `c3ab51f` are ancestors; blocked roles candidates `6904787`, `b51c54f`, and `458bb0a` are not.
+FAILURE CATEGORY: Prior product race addressed in final repair; infrastructure blocks full acceptance.
+ATTEMPTS: Product repair 3/3 exhausted; infrastructure 4/3 exhausted.
+NEXT ACTION: Collect exact-SHA independent results; if approved, preserve candidate as verified-unintegrated until mandatory PostgreSQL/Compose/full gate can run. If rejected, diagnose distinct recovery without resetting budgets. Continue product work safely.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:55 UTC final repair candidate frozen.
+
+TASK: IL-P5-DEMO
+AGENT: Fresh independent exact-SHA tester PASS; reviewer still running
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING
+CANDIDATE SHA: `35668bf9f08ccb02d50d2dec92b7b31546021bb7`
+VERIFICATION: Independent focused tester PASS: 32 tests and Ruff/format/mypy/shell/compile/Compose config-only all exit 0. Per-command logs and metadata in `docs/engineering/evidence/IL-P5-DEMO/35668bf9f08ccb02d50d2dec92b7b31546021bb7/tester/`. PostgreSQL race, browser E2E, and full `verify.sh` NOT RUN/BLOCKED by Docker pool exhaustion; no Docker retry. Rejected `3113585`, `4711f1d`, and `c3ab51f` are ancestors; roles rejected candidates `6904787`, `b51c54f`, `458bb0a` are not.
+FAILURE CATEGORY: Full acceptance infrastructure blocker.
+ATTEMPTS: Product repairs 3/3 exhausted; infrastructure 4/3 exhausted.
+NEXT ACTION: Collect reviewer. Candidate remains unintegrated pending all mandatory real-stack gates.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:56 UTC exact-SHA tester finished.
+
+TASK: IL-P5-DEMO
+AGENT: Fresh independent reviewer; supervisor decomposing distinct acceptance gap
+PREVIOUS STATE: TESTING
+NEW STATE: DECOMPOSING
+CANDIDATE SHA: `35668bf9f08ccb02d50d2dec92b7b31546021bb7` preserved as CHANGES_REQUIRED and unmerged
+VERIFICATION: Exact-SHA focused tester PASS: 32 tests and local static/config checks exit 0. Independent reviewer CHANGES_REQUIRED: MEDIUM acceptance gap—`demo/scenarios.json` lacks per-scenario expected alert/incident outcome, investigation outcome, and seed/reset semantics. Report: `docs/engineering/evidence/IL-P5-DEMO/35668bf9f08ccb02d50d2dec92b7b31546021bb7/reviewer/REVIEW.md`. Rejected `3113585`, `4711f1d`, `c3ab51f` are ancestors; role candidates `6904787`, `b51c54f`, `458bb0a` are not. PostgreSQL/Compose/full gate remain NOT RUN/BLOCKED by Docker pool exhaustion.
+FAILURE CATEGORY: Missing mandatory manifest acceptance coverage; infrastructure failure blocks full-stack verification.
+ATTEMPTS: Parent product repair 3/3 exhausted; infrastructure 4/3 exhausted. Parent counters preserved.
+NEXT ACTION: Execute distinct recovery child `IL-P5-DEMO-SCENARIO-MANIFEST` (repair budget 0/2) from preserved candidate SHA 35668bf; test and review its exact candidate. Parent remains unaccepted and unmerged until child and mandatory full acceptance gates pass.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:57 UTC reviewer result persisted; decomposition created.
+
+TASK: IL-P5-DEMO-SCENARIO-MANIFEST
+AGENT: `/root/p5_demo_implementer`
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: Base `35668bf9f08ccb02d50d2dec92b7b31546021bb7` (parent candidate preserved as rejected/unmerged)
+VERIFICATION: Independent reviewer finding identifies only the mandatory manifest gap; implementation is scoped to seven scenario entries and focused contract tests. No tests run yet. Parent IL-P5-DEMO remains DECOMPOSING with repair 3/3 exhausted; this child is a distinct recovery task with repair budget 0/2.
+FAILURE CATEGORY: Missing mandatory acceptance artifact.
+ATTEMPTS: Child repairs 0/2; parent repairs 3/3 (unchanged).
+NEXT ACTION: Complete per-scenario expected metric/log, alert/incident, investigation, seed and reset contract fields and schema regressions; freeze SHA for independent verification.
+LAST MEANINGFUL PROGRESS: 2026-12-03T20:57 UTC recovery child dispatched.
+
+TASK: IL-P5-DEMO-SCENARIO-MANIFEST
+AGENT: Implementer complete; fresh independent tester and reviewer dispatched
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: Product implementation `65bc9d5767fcdee43bbe3d6f57a7db7ec6677705`; frozen branch HEAD `af86b951d53d1b534a7e513eb3b7f65489380693` including evidence-only commit
+VERIFICATION: Implementer commands all exit 0: Ruff check/format, `PYTHONPATH=backend uv run pytest tests/test_demo_manifest.py tests/test_demo_cli.py tests/test_demo_workload.py tests/test_demo_lock.py -q` (18 passed), mypy, compileall, `bash -n scripts/demo.sh`, and diff check. Evidence under `docs/engineering/evidence/IL-P5-DEMO-SCENARIO-MANIFEST/65bc9d5767fcdee43bbe3d6f57a7db7ec6677705/implementer/`. Frontend E2E and Docker/full gate not run; Node/pnpm absent and Docker pool exhausted. Fresh tester/reviewer now verify exact HEAD af86b95. Rejected history remains ancestral and preserved; no history rewriting.
+FAILURE CATEGORY: Missing manifest acceptance artifact addressed in distinct recovery child.
+ATTEMPTS: Child repairs 0/2; parent IL-P5-DEMO repairs 3/3 exhausted and unchanged.
+NEXT ACTION: Collect exact-SHA child tester/reviewer results; if approved, produce a new parent candidate incorporating this child and freshly review it. Parent integration still requires real PostgreSQL race, seven-scenario browser E2E, and full gate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:13 UTC child implementation candidate frozen.
+
+TASK: IL-P5-DEMO-SCENARIO-MANIFEST
+AGENT: Fresh independent exact-SHA tester PASS; reviewer still running
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING
+CANDIDATE SHA: `af86b951d53d1b534a7e513eb3b7f65489380693`
+VERIFICATION: Independent focused test PASS, 18 tests; Ruff check/format, mypy, compileall, shell syntax, diff checks and per-scenario manifest assertions passed. Evidence and logs: `docs/engineering/evidence/IL-P5-DEMO-SCENARIO-MANIFEST/af86b951d53d1b534a7e513eb3b7f65489380693/tester/RESULT.md`. Frontend E2E, Docker image/runtime, PostgreSQL concurrency, and full gate NOT RUN/UNVERIFIED; Node/pnpm absent and Docker pool remains exhausted. Fresh reviewer still running. Parent IL-P5-DEMO remains DECOMPOSING and unaccepted.
+FAILURE CATEGORY: None in focused verification; container-backed acceptance remains blocked.
+ATTEMPTS: Child repairs 0/2; parent repairs 3/3 exhausted.
+NEXT ACTION: Collect fresh reviewer result for exact SHA af86b95, then decide child approval. Do not integrate the parent candidate without its full required acceptance gate.
+LAST MEANINGFUL PROGRESS: Independent focused result received 2026-12-03T21:16 UTC.
+
+TASK: IL-P5-DEMO-SCENARIO-MANIFEST
+AGENT: Independent tester and reviewer complete
+PREVIOUS STATE: TESTING
+NEW STATE: APPROVED
+CANDIDATE SHA: `af86b951d53d1b534a7e513eb3b7f65489380693`
+VERIFICATION: Independent focused tester PASS (18 tests and static/schema checks); independent reviewer APPROVED for this distinct manifest child only. Reviewer confirmed required per-scenario metrics/logs, alert/incident outcomes, investigation uncertainty/evidence outcomes, seed/reset semantics, validator, consumers and E2E assertions. Evidence: `docs/engineering/evidence/IL-P5-DEMO-SCENARIO-MANIFEST/af86b951d53d1b534a7e513eb3b7f65489380693/{tester,reviewer}/`. This does not accept parent IL-P5-DEMO. Rejected ancestors retained and documented.
+FAILURE CATEGORY: None for child criteria; parent container-backed gates remain blocked.
+ATTEMPTS: Child repairs 0/2; parent product repairs 3/3 exhausted.
+NEXT ACTION: Reconcile the approved child into parent candidate af86b95 and obtain fresh independent full-focused testing and review of the exact combined SHA; preserve it unmerged until PostgreSQL/Compose/full gate pass.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:16:50Z reviewer approved child.
+
+TASK: IL-P5-DEMO
+AGENT: Supervisor and fresh independent tester/reviewer
+PREVIOUS STATE: DECOMPOSING
+NEW STATE: TESTING
+CANDIDATE SHA: `af86b951d53d1b534a7e513eb3b7f65489380693`
+VERIFICATION: Distinct child `IL-P5-DEMO-SCENARIO-MANIFEST` approved at exact SHA af86b95; parent full candidate tester and reviewer are now dispatched. Parent repair count stays 3/3. Docker-backed PostgreSQL, seven-scenario/outage browser E2E and full verify remain blocked; no retry.
+FAILURE CATEGORY: Manifest gap resolved via distinct recovery child; infrastructure gate blocker remains.
+ATTEMPTS: Parent product repair 3/3; infrastructure 4/3. No counters reset.
+NEXT ACTION: Collect parent-level exact-SHA tester/reviewer; do not integrate before mandatory real-stack gates.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:17 UTC child approval recorded.
+
+TASK: IL-P5-RELEASE-DOCS
+AGENT: `/root/p5_demo_implementer` on isolated documentation worktree
+PREVIOUS STATE: PENDING
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: Base `af86b951d53d1b534a7e513eb3b7f65489380693` on speculative branch `feat/p5-release-docs`
+VERIFICATION: Product docs task is proceeding speculatively because P5 demo implementation is blocked from acceptance by Docker pool exhaustion. The worktree is `/tmp/incidentlens-p5-release-docs`. Root README is currently title-only and this release-docs task is scheduled. Documentation must state actual implementation and verified/unverified status; parent demo remains unaccepted. Docs-only change will not run product tests per current cadence; exact-SHA independent review/source cross-check required.
+FAILURE CATEGORY: Upstream demo full gate infrastructure-blocked; documentation remains safely actionable.
+ATTEMPTS: Release docs 0/2; upstream parent demo repairs remain 3/3.
+NEXT ACTION: Write accurate README and deployment/troubleshooting/release status docs only; commit atomically, inspect changed paths, then obtain exact-SHA reviewer. Clean-clone validation is deferred to final acceptance and remains unverified.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:17 UTC speculative docs work dispatched.
+
+TASK: IL-P5-DEMO
+AGENT: Fresh independent exact-SHA tester PASS; full-diff reviewer still running
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING
+CANDIDATE SHA: `af86b951d53d1b534a7e513eb3b7f65489380693`
+VERIFICATION: Combined focused tester PASS: 42 tests; Ruff, format, mypy, compileall, demo shell syntax, Compose config-only and diff check exit 0. Exact evidence/logs under `docs/engineering/evidence/IL-P5-DEMO/af86b951d53d1b534a7e513eb3b7f65489380693/tester/`. PostgreSQL races, browser E2E, frontend typecheck, and full gate NOT RUN; candidate not accepted. Reviewer is running a fresh review of the full candidate diff. Rejected SHA ancestry retained: 35668/3113585/4711f1d/c3ab51f ancestors; role candidates 6904787/b51c54f/458bb0a not ancestors.
+FAILURE CATEGORY: Container-backed acceptance infrastructure blocked.
+ATTEMPTS: Parent product repairs 3/3 exhausted; infrastructure 4/3 exhausted.
+NEXT ACTION: Collect exact-SHA full-diff reviewer result; keep candidate unmerged pending real DB/browser/full gate.
+LAST MEANINGFUL PROGRESS: Independent combined-candidate test finished 2026-12-03T21:18 UTC.
+
+TASK: IL-P5-DEMO
+AGENT: Fresh independent full-diff reviewer; supervisor decomposing a distinct persistence requirement gap
+PREVIOUS STATE: TESTING
+NEW STATE: DECOMPOSING
+CANDIDATE SHA: `af86b951d53d1b534a7e513eb3b7f65489380693` remains CHANGES_REQUIRED and unmerged
+VERIFICATION: Exact-SHA parent tester PASS focused: 42 tests plus Ruff/format/mypy/compile/shell/Compose config-only/diff checks. Parent reviewer CHANGES_REQUIRED: MEDIUM, workload state does not store scenario/seed version or manifest digest, so a changed seed under same run ID and surviving volume can be suppressed without identifying its source version. Full report `docs/engineering/evidence/IL-P5-DEMO/af86b951d53d1b534a7e513eb3b7f65489380693/reviewer/REVIEW.md`. Manifest child remains APPROVED. Docker/PostgreSQL/browser/full gate not run.
+FAILURE CATEGORY: Missing mandatory seed reproducibility metadata; full acceptance infrastructure blocker.
+ATTEMPTS: Parent repairs 3/3 exhausted; manifest child 0/2 (APPROVED); distinct seed-version child 0/2. Infrastructure 4/3 exhausted, unchanged.
+NEXT ACTION: Implement child `IL-P5-DEMO-SEED-VERSION` from af86b95 with digest/version-aware idempotency and explicit legacy-state handling, then fresh test/review; parent remains blocked/unmerged.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:19 UTC parent review finding persisted and child worktree created.
+
+TASK: IL-P5-DEMO-SEED-VERSION
+AGENT: Implementer complete; fresh independent tester and reviewer dispatched
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: Product commit `47ca7ba9138bed51e48b7c30ea71a0e6788cf0cc`; frozen exact branch HEAD `cc2590c69c85569f5470ab348deb3365be56acd2`
+VERIFICATION: Implementer checks all exit 0: `timeout 600 env PYTHONPATH=backend uv run pytest tests/test_demo_workload.py tests/test_demo_manifest.py -q` (17 passed); Ruff check/format, mypy, compileall, manifest JSON parse and `git show --check`. Evidence `docs/engineering/evidence/IL-P5-DEMO-SEED-VERSION/47ca7ba/implementer/`. Fresh exact-HEAD tester/reviewer dispatched. Docker/PostgreSQL/browser/full gate not run. Ancestry: af86b95/35668bf/rejected 3113585/4711f1d/c3ab51f are ancestors; blocked role candidates are not.
+FAILURE CATEGORY: Missing seed-version reproducibility requirement addressed in distinct child; parent full-gate infra blocker persists.
+ATTEMPTS: Seed-version child repairs 0/2; parent product repairs 3/3 exhausted; infrastructure 4/3 exhausted.
+NEXT ACTION: Collect fresh exact-SHA tester/reviewer. If child accepted, integrate its code into the unaccepted P5 candidate and request fresh parent-level exact-SHA acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:31 UTC child candidate frozen.
+
+TASK: IL-P5-DEMO-SEED-VERSION
+AGENT: Independent tester and reviewer complete; supervisor integrated approved child into candidate branch
+PREVIOUS STATE: TESTING
+NEW STATE: APPROVED
+CANDIDATE SHA: `cc2590c69c85569f5470ab348deb3365be56acd2`
+VERIFICATION: Independent tester PASS focused (46 tests plus Ruff/format/mypy/compile/manifest/shell/commit checks); independent reviewer APPROVED for child only. Evidence `docs/engineering/evidence/IL-P5-DEMO-SEED-VERSION/cc2590c69c85569f5470ab348deb3365be56acd2/{tester,reviewer}/`. Fast-forwarded `feat/p5-demo` from af86b95 to exact child SHA cc2590c; no tree changes. Parent demo still unaccepted, real PostgreSQL/Compose/browser/full gate not run.
+FAILURE CATEGORY: None for child criteria; parent infrastructure blocker remains.
+ATTEMPTS: Child repairs 0/2; parent repairs 3/3 exhausted; infra 4/3 exhausted.
+NEXT ACTION: Obtain fresh parent-level full-diff review and focused tester exact cc2590c. Do not integrate to accepted product branch without full gates.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:32 UTC child approval and candidate fast-forward recorded.
+
+TASK: IL-P5-DEMO
+AGENT: Supervisor fast-forwarded approved distinct recovery children; fresh independent parent tester/reviewer dispatched
+PREVIOUS STATE: DECOMPOSING
+NEW STATE: TESTING
+CANDIDATE SHA: `cc2590c69c85569f5470ab348deb3365be56acd2` on isolated `feat/p5-demo` candidate branch
+VERIFICATION: Approved manifest and seed-version children are both present. Fresh parent exact-SHA tester/reviewer are pending. Candidate remains unmerged. PostgreSQL concurrent reset tests, seven-scenario/outage browser E2E, and full verify remain blocked by Docker address-pool exhaustion. Rejected ancestor set explicitly retained: 35668/3113585/4711f1d/c3ab51f; role candidates 6904787/b51c54f/458bb0a are not ancestors.
+FAILURE CATEGORY: Container-backed verification infrastructure blocker.
+ATTEMPTS: Parent product repairs 3/3; infrastructure 4/3; distinct manifest child 0/2 approved; seed-version child 0/2 approved.
+NEXT ACTION: Collect exact-SHA parent test/review. If clean, preserve as unintegrated until full acceptance infra is recovered; continue scheduled docs task.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:32 UTC approved seed child fast-forwarded.
+
+TASK: IL-P5-RELEASE-DOCS
+AGENT: Implementer complete; supervisor reconciled snapshot; fresh independent docs verifier/reviewer pending
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `d495607531cae61b98947a4e1c2c018d3e2c56fe` on `feat/p5-release-docs`, based on speculative demo history af86b95
+VERIFICATION: Docs-only diff checks exit 0; implementation and reconciliation evidence under `docs/engineering/evidence/IL-P5-RELEASE-DOCS/`. Exact docs include README, demo, deployment, release status, troubleshooting and product status. No product tests were run per docs-only cadence. The exact accepted e1b3 baseline full gate is cited; speculative P5 demo and fresh-clone deployment remain unverified. Independent exact-SHA doc/source cross-check pending. No executable product files changed.
+FAILURE CATEGORY: None for documentation content; upstream demo and clean-clone acceptance remain pending/blocked.
+ATTEMPTS: Release docs repairs 0/2; P5 demo parent repair 3/3.
+NEXT ACTION: Dispatch fresh independent docs tester/reviewer for exact d495607 after capacity frees; review actual commands, source claims, evidence and status accuracy. Preserve branch as speculative until demo parent acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:34 UTC docs snapshot reconciliation committed.
+
+TASK: IL-P5-DEMO
+AGENT: Fresh combined-candidate tester PASS; parent-level reviewer still running
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING
+CANDIDATE SHA: `cc2590c69c85569f5470ab348deb3365be56acd2`
+VERIFICATION: Independent combined focused tester PASS: 46 tests, Ruff, format, mypy, compile, shell syntax, Compose config-only and diff checks exit 0. Exact logs/metadata under `docs/engineering/evidence/IL-P5-DEMO/cc2590c69c85569f5470ab348deb3365be56acd2/tester/`. PostgreSQL race, seven-scenario/outage browser E2E, frontend checks and full `verify.sh` NOT RUN/BLOCKED; parent reviewer still running. Rejected ancestry remains recorded.
+FAILURE CATEGORY: Full acceptance infrastructure blocked.
+ATTEMPTS: Parent product repair 3/3 exhausted; infrastructure 4/3 exhausted; distinct recovery children approved.
+NEXT ACTION: Collect exact-SHA parent reviewer result. Preserve candidate unmerged pending real PostgreSQL, browser and full gate.
+LAST MEANINGFUL PROGRESS: Independent combined-candidate test result 2026-12-03T21:35 UTC.
+
+TASK: IL-P5-DEMO
+AGENT: Independent parent-level reviewer; supervisor decomposing an E2E citation-coverage gap
+PREVIOUS STATE: TESTING
+NEW STATE: DECOMPOSING
+CANDIDATE SHA: `cc2590c69c85569f5470ab348deb3365be56acd2` remains CHANGES_REQUIRED and unmerged
+VERIFICATION: Independent parent tester PASS focused (46 tests plus static/Compose-config checks). Fresh full-diff reviewer CHANGES_REQUIRED (MEDIUM): demo Playwright verifies evidence cards but not that persisted fact/recommendation citation IDs resolve to evidence IDs and rendered targets. Exact report `docs/engineering/evidence/IL-P5-DEMO/cc2590c69c85569f5470ab348deb3365be56acd2/reviewer/REPORT.md`. Reviewed repairs for concurrent reset/quota race, manifest, seed version and prior issues appear correct. Full PostgreSQL/browser/full gate remains unrun due Docker pool exhaustion.
+FAILURE CATEGORY: Missing mandatory end-to-end citation referential-coverage assertion; full-stack infrastructure blocker.
+ATTEMPTS: Parent repairs 3/3 exhausted; manifest child 0/2 approved; seed-version child 0/2 approved; new citation E2E child 0/2. Infra 4/3 exhausted.
+NEXT ACTION: Implement distinct child `IL-P5-DEMO-CITATION-E2E` from `cc2590c` in `/tmp/incidentlens-p5-demo-citation-e2e`, test/review exact candidate, then run fresh parent-level acceptance. Do not reset parent counters or integrate rejected parent SHA.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:36 UTC parent review finding persisted and child worktree created.
+
+TASK: IL-P5-RELEASE-DOCS
+AGENT: Independent exact-SHA tester FAIL and reviewer CHANGES_REQUIRED; supervisor repair 1/2
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `d495607531cae61b98947a4e1c2c018d3e2c56fe` preserved unmerged/speculative
+VERIFICATION: `git diff --check af86b95..d495607` exit 0. Tester FAIL findings: cumulative branch diff includes unaccepted demo executable changes; stale QUALITY_GATES; stale docs SHA; contradictory seed child status; referenced e1b3 artifacts absent from candidate tree. Full tester report `docs/engineering/evidence/IL-P5-RELEASE-DOCS/d495607531cae61b98947a4e1c2c018d3e2c56fe/tester/RESULT.md`. Reviewer CHANGES_REQUIRED: e1b3 evidence unreachable, stale candidate SHA, conflicting DEMO/RELEASE status. Review report under matching `reviewer/`. No product tests, clean-clone, full gate or deployment run. Secret-pattern scan of proposed e1b3 evidence files found no listed credential/key patterns; full log is 100 KB and will be included only after path/source inspection.
+FAILURE CATEGORY: Documentation/status evidence defects; speculative upstream makes cumulative tree ineligible for docs-only integration.
+ATTEMPTS: Docs repair 1/2; upstream demo parent remains 3/3 exhausted with distinct recovery children.
+NEXT ACTION: Copy verified e1b3 gate/review artifacts into docs candidate tree; correct QUALITY_GATES and seed status; do not claim speculative branch is docs-only relative to e1b3. Reverify and review exact candidate. Reconstruct docs onto accepted upstream only after demo acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:42 UTC independent docs results persisted.
+
+TASK: IL-P5-RELEASE-DOCS
+AGENT: Supervisor completed docs repair 1; fresh independent tester and reviewer dispatched
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `8c32338201b8f775b21142fb820218e5850a4fb6` on `feat/p5-release-docs`; branch remains speculative
+VERIFICATION: `git diff --cached --check -- . ':(exclude)*.log'` exit 0 before commit; candidate changes are documentation/evidence only. The 2,506-line accepted e1b3 verify log is preserved verbatim; raw Compose output contains trailing spaces, so the generic whole-diff whitespace check reports those existing output bytes. Exact e1b3 tester/full-gate/reviewer evidence is now present in the branch. Independent exact-SHA tester and reviewer pending. No product tests run per docs-only cadence.
+FAILURE CATEGORY: Prior docs evidence/status defects repaired; speculative upstream remains an integration blocker.
+ATTEMPTS: Docs repair 1/2; parent demo repair remains exhausted 3/3.
+NEXT ACTION: Collect exact-SHA independent docs results; preserve candidate unmerged until upstream demo acceptance, then reconstruct documentation onto accepted product history and reverify.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:50 UTC docs repair candidate committed.
+
+TASK: IL-P5-RELEASE-DOCS
+AGENT: Independent docs tester
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (tester result collected; reviewer pending)
+CANDIDATE SHA: `8c32338201b8f775b21142fb820218e5850a4fb6`
+VERIFICATION: Fresh exact-SHA docs tester PASS at 2026-12-03T21:49Z. Exact report copied to `docs/engineering/evidence/IL-P5-RELEASE-DOCS/8c32338201b8f775b21142fb820218e5850a4fb6/tester/RESULT.md`. Scoped docs/evidence diff check exit 0; required e1b3 baseline artifacts exist and match stated SHA/exit 0. Tester verified rejected SHAs 3113585, 2203f44, 9e070dd, 35668bf, d495607, 4711f1d, c3ab51f remain ancestors; branch is speculative and not integration/publication eligible. No product tests, full gate, or clean-clone run.
+FAILURE CATEGORY: None for docs-only scope; speculative upstream remains blocker.
+ATTEMPTS: Docs repair 1/2.
+NEXT ACTION: Collect independent docs reviewer; then preserve as speculative until demo parent accepted, reconstruct on accepted base and freshly verify.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:49 UTC tester PASS recorded.
+
+TASK: IL-P5-DEMO-CITATION-E2E
+AGENT: Implementer complete; fresh independent exact-SHA tester and reviewer dispatched
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `5cb92f0c2f93c688686d5c2505c0dc44034d1eac` on `feat/p5-demo-citation-e2e`
+VERIFICATION: Candidate changes only `frontend/e2e/demo.spec.ts`; adds persisted evidence-ID uniqueness/subset checks for observed facts, hypothesis support/contradiction, and recommendation rationale; checks browser citation labels and target ID/provenance/content after clicks. Implementer `git diff --check` and staged diff checks exit 0. Node/pnpm are unavailable so TypeScript/Playwright was NOT_RUN; Docker/full verify are NOT_RUN under unchanged exhausted pool blocker. Candidate ancestry includes rejected demo SHAs 3113585, 2203f44, 9e070dd, 35668bf, 4711f1d, c3ab51f, 5a2774a; preserved and unmerged. Exact independent reports pending.
+FAILURE CATEGORY: Verification infrastructure/toolchain unavailable; no product defect established.
+ATTEMPTS: Child repair budget 0/2; parent product repair 3/3 exhausted; infrastructure 4/3 exhausted.
+NEXT ACTION: Collect fresh exact-SHA tester and reviewer; do not integrate without required runtime evidence. Parent acceptance remains blocked by Docker/full browser and PostgreSQL gate.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:51 UTC candidate frozen and independent verification dispatched.
+
+TASK: IL-P5-RELEASE-DOCS
+AGENT: Fresh independent docs tester and reviewer
+PREVIOUS STATE: TESTING
+NEW STATE: BLOCKED (candidate docs accepted; upstream integration dependency pending)
+CANDIDATE SHA: `8c32338201b8f775b21142fb820218e5850a4fb6` on speculative `feat/p5-release-docs`
+VERIFICATION: Exact-SHA docs tester PASS at 2026-12-03T21:49Z; independent reviewer APPROVED at 21:51:36Z. Reports preserved under matching tester/reviewer evidence paths. No executable paths changed and no product tests run. Both reports explicitly list rejected/unaccepted ancestors. Candidate is not eligible for integration/publication; after parent demo acceptance, reconstruct docs on accepted history and obtain fresh exact-SHA acceptance. Clean-clone validation still pending.
+FAILURE CATEGORY: Dependency/speculative ancestry blocker, not documentation defect.
+ATTEMPTS: Docs repair 1/2; no counters reset.
+NEXT ACTION: Defer docs integration until IL-P5-DEMO accepted; then reconstruct and reverify on accepted base.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:51:36Z exact-SHA docs reviewer approved.
+
+TASK: IL-P5-DEMO-CITATION-E2E
+AGENT: Fresh independent tester; reviewer pending
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (tester result BLOCKED; review pending)
+CANDIDATE SHA: `5cb92f0c2f93c688686d5c2505c0dc44034d1eac`
+VERIFICATION: Fresh exact-SHA tester BLOCKED at 2026-12-03T21:51:33Z. `git diff --check cc2590..5cb92f0` exit 0; only `frontend/e2e/demo.spec.ts` changed. `node --version` and `pnpm --version` both exit 127, so focused Playwright/TypeScript was NOT_RUN. Docker/full gate NOT_RUN under exhausted pool recovery. Source inspection matches persisted citation fields to frontend controls but is not execution proof. All seven rejected SHAs in child criteria are ancestors; preserved and unmerged. Report at `docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/5cb92f0c2f93c688686d5c2505c0dc44034d1eac/tester/RESULT.md`.
+FAILURE CATEGORY: Toolchain/infrastructure verification unavailable; no confirmed product defect.
+ATTEMPTS: Child repair 0/2; parent repair 3/3 and infrastructure recovery 4/3 remain exhausted.
+NEXT ACTION: Collect independent reviewer. Assess whether pinned Node/pnpm can be supplied in task-local `/tmp` without changing host configuration; if available, retest exact SHA. Do not attempt Docker/full gate until a material infrastructure change.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:51:33Z independent tester report collected.
+
+TASK: IL-P5-DEMO-CITATION-E2E
+AGENT: Independent reviewer CHANGES_REQUIRED; supervisor starts narrow repair
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `5cb92f0c2f93c688686d5c2505c0dc44034d1eac` preserved unmerged
+VERIFICATION: Fresh independent tester BLOCKED: Node and pnpm unavailable (both exit 127); `git diff --check cc2590..5cb92f0` exit 0. Reviewer CHANGES_REQUIRED (MEDIUM): repeated evidence IDs toggle `<details>` closed, while `toHaveText` may match hidden `<pre>` content. Exact tester/reviewer reports are preserved under the matching SHA evidence directory. All seven specified rejected SHAs are ancestors and remain unmerged. No Playwright/browser or Docker/full gate run.
+FAILURE CATEGORY: Implementation defect in test assertion reliability; separate toolchain provisioning issue.
+ATTEMPTS: Child repair 1/2; parent repair 3/3 exhausted; infrastructure 4/3 remains exhausted for Docker.
+NEXT ACTION: Make details disclosure open and assert `<pre>` visible, then focused checks using repo-pinned Node 22/pnpm 9 installed only under `/tmp`; fresh exact-SHA acceptance afterward.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:54 UTC reviewer finding classified and repair dispatched to supervisor.
+
+TASK: IL-P5-DEMO-CITATION-E2E
+AGENT: Supervisor repaired assertion; candidate frozen; independent tester/reviewer dispatched
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `567bbc2cb241c092ca6553c964a93b449f7b5c52` on `feat/p5-demo-citation-e2e`
+VERIFICATION: Repair ensures repeated citation references leave `<details>` open, requires the content `<pre>` visible, then compares full JSON to persisted response. Task-local official Node `v22.23.5` and pnpm `9.15.4` provisioned under `/tmp`; frozen install exit 0. Focused `pnpm test` (TypeScript build) exit 0; Playwright spec `--list` exit 0 and discovered seven-scenario test; `git diff HEAD^ --check` exit 0. Evidence: `docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/567bbc2cb241c092ca6553c964a93b449f7b5c52/supervisor/FOCUSED-VERIFICATION.md`. Browser/Compose/PostgreSQL/full gate NOT RUN due unchanged exhausted Docker blocker. Candidate ancestry includes prior rejected demo SHAs 3113585, 2203f44, 9e070dd, 35668bf, 4711f1d, 5a2774a; c3ab51f is also ancestor and historically described as accepted auth history. No ancestry was rewritten.
+FAILURE CATEGORY: Prior test assertion defect repaired; parent full-stack infrastructure blocker remains.
+ATTEMPTS: Child repair 1/2; parent repair 3/3 and Docker infra 4/3 remain exhausted.
+NEXT ACTION: Fresh exact-SHA independent tester/reviewer on 567bbc2. Keep branch speculative and unmerged; parent full acceptance requires Docker to become available without violating its exhausted recovery budget.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:56:15Z targeted checks passed on repaired SHA.
+
+TASK: IL-P5-DEMO-CITATION-E2E
+AGENT: Fresh independent exact-SHA tester
+PREVIOUS STATE: TESTING
+NEW STATE: REVIEWING (focused checks passed; browser acceptance blocked)
+CANDIDATE SHA: `567bbc2cb241c092ca6553c964a93b449f7b5c52`
+VERIFICATION: Fresh tester ran frozen pnpm install exit 0, `pnpm test` TypeScript build exit 0, Playwright spec discovery exit 0, and exact diff check exit 0. Report copied to `docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/567bbc2cb241c092ca6553c964a93b449f7b5c52/tester/RESULT.md`. Actual browser/Compose/PostgreSQL/real API and full gate NOT RUN; tester explicitly BLOCKED for real E2E acceptance due unchanged Docker pool blocker. Rejected/change-required ancestry preserved: 3113585, 2203f44, 9e070dd, 35668bf, 4711f1d, 5a2774a; c3ab51f also ancestor but prior reviewer described accepted auth history. No integration.
+FAILURE CATEGORY: External test infrastructure blocker; focused code checks pass.
+ATTEMPTS: Child repair 1/2; parent repair 3/3 and Docker infrastructure 4/3 remain exhausted.
+NEXT ACTION: Collect independent reviewer, keep candidate isolated. Parent full acceptance remains blocked until Docker environment materially changes through an authorized recovery path.
+LAST MEANINGFUL PROGRESS: 2026-12-03T21:58:09Z independent focused test evidence collected.
+
+TASK: IL-P4-UI-LONG-CONTENT-E2E
+AGENT: Supervisor defined scoped recovery criteria; isolated implementer dispatched
+PREVIOUS STATE: PENDING (decomposed from exhausted IL-P4-UI-RESPONSIVE-LONG-CONTENT)
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: Base `e1b3c46c7553891b8b712502e11c2920feb7d3d0`; candidate pending
+VERIFICATION: New distinct child addresses real long URI/evidence responsiveness and diagnostic coverage. Worktree `/tmp/incidentlens-p4-ui-long-content-e2e`, branch `feat/p4-ui-long-content-e2e`, created clean from accepted base. Existing dirty speculative worktree `/tmp/incidentlens-p4-ui-responsive-long-content` remains untouched. Focused frontend checks can run with task-local Node22/pnpm9. Real Compose browser/full gate remains blocked by exhausted Docker pool recovery budget.
+FAILURE CATEGORY: None; distinct test-coverage recovery.
+ATTEMPTS: Child repair 0/2; parent repair remains 2/2 exhausted; Docker infrastructure recovery count remains 4/3.
+NEXT ACTION: Implement narrowly scoped tests on accepted base; freeze SHA; obtain independent testing/review. Do not integrate until real browser and full gate pass.
+LAST MEANINGFUL PROGRESS: 2026-12-03T22:02 UTC child worktree created and implementer dispatched.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY
+AGENT: Supervisor reconciled focused real-PostgreSQL verification against mandatory full-gate requirement
+PREVIOUS STATE: VERIFYING
+NEW STATE: BLOCKED
+CANDIDATE SHA: `7066ec53aeeac41e602ab01a34e6f00b5e9e30ed` preserved unmerged
+VERIFICATION: Focused real-PostgreSQL diagnosis and independent review PASS/APPROVED remain recorded: DB minute window `2026-12-03 11:30:00+00`, elapsed 31.85s, HTTP status distribution 120x200/5x429, persisted counter 121 in the same anchored window. Quota remains 120/min with unchanged cross-boundary semantics. Full `scripts/verify.sh` not run on this exact candidate and is mandatory before integration.
+FAILURE CATEGORY: Infrastructure blocker; Docker address-pool recovery budget is exhausted and environment unchanged.
+ATTEMPTS: Product repair 0/2; infrastructure recovery 4/3 exhausted; no counters reset.
+NEXT ACTION: Preserve candidate and focused evidence. Resume full gate and exact-SHA acceptance only when safe isolated Compose allocation is materially available.
+LAST MEANINGFUL PROGRESS: 2026-12-03T22:05 UTC task status reconciled to full-gate blocker.
+
+TASK: IL-P4-UI-LONG-CONTENT-E2E
+AGENT: Independent reviewer CHANGES_REQUIRED; supervisor applies final bounded repair
+PREVIOUS STATE: REVIEWING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `b1ef26fda3194dc9d78f4c7cfd25fc1ea1843407` preserved
+VERIFICATION: Exact-SHA tester focused checks PASS but actual browser remains BLOCKED. Reviewer confirmed href fix and found MEDIUM diagnostic gap: elements whose own scrollWidth exceeds clientWidth could be omitted when their bounding box remains inside viewport. Report `docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/b1ef26fda3194dc9d78f4c7cfd25fc1ea1843407/reviewer/REVIEW.md`.
+FAILURE CATEGORY: Missing diagnostic coverage.
+ATTEMPTS: Child repair 2/2 (exhausted after this repair); parent repair 2/2 exhausted; Docker infra 4/3 exhausted.
+NEXT ACTION: Include internal overflow elements in diagnostics, commit, and obtain fresh exact-SHA tester/reviewer. Do not reset child repair count if it is rejected again; diagnose/decompose distinct issue or block.
+LAST MEANINGFUL PROGRESS: 2026-12-03T22:17 UTC reviewer finding recorded.
+
+TASK: IL-P4-UI-LONG-CONTENT-E2E
+AGENT: Supervisor repaired diagnostics; final-budget candidate frozen; exact-SHA tester/reviewer dispatched
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `a312471a9fac33eec6745b5b45c031f465ce0221`
+VERIFICATION: Diagnostic offender set now includes constrained elements with `scrollWidth > clientWidth + 1` and ranks internal overflow. Exact candidate TypeScript build, Playwright `--list` (2 tests), ESLint, and diff check from accepted e1b3 all exit 0. Evidence `docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/a312471a9fac33eec6745b5b45c031f465ce0221/supervisor/FOCUSED-VERIFICATION.md`; worktree clean, changed path one E2E test. Actual browser/Compose/PostgreSQL/API and full gate NOT RUN due exhausted Docker blocker. Ancestry same as prior report: rejected theme candidates not ancestors; 4711f1d and c3ab51f inherited through accepted base.
+FAILURE CATEGORY: Diagnostic coverage finding repaired; infrastructure blocker remains.
+ATTEMPTS: Child repair 2/2 exhausted; parent 2/2 exhausted; Docker infra 4/3 exhausted.
+NEXT ACTION: Fresh exact-SHA tester/reviewer on a312471. If rejected, do not reset repair budget; diagnose/decompose only genuinely distinct issue, while keeping task unaccepted until browser gate runs.
+LAST MEANINGFUL PROGRESS: 2026-12-03T22:24:34Z focused checks passed on repair 2 candidate.
+
+TASK: IL-P4-UI-LONG-CONTENT-E2E
+AGENT: Fresh independent exact-SHA tester
+PREVIOUS STATE: TESTING
+NEW STATE: REVIEWING (focused checks pass; actual browser acceptance blocked)
+CANDIDATE SHA: `a312471a9fac33eec6745b5b45c031f465ce0221`
+VERIFICATION: Fresh detached tester reports frozen pnpm install, TypeScript build, Playwright discovery (2 tests), ESLint and accepted-base diff check all exit 0. Report at `docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/a312471a9fac33eec6745b5b45c031f465ce0221/tester/RESULT.md`. Actual browser/Compose/PostgreSQL/API/full gate NOT RUN due exhausted Docker blocker. Only `frontend/e2e/theme.spec.ts` differs from e1b3. Rejected theme candidates absent; 4711f1d and c3ab51f inherited through accepted base.
+FAILURE CATEGORY: External infrastructure blocker.
+ATTEMPTS: Child repair 2/2 exhausted; parent 2/2 exhausted; Docker infra 4/3 exhausted.
+NEXT ACTION: Collect independent reviewer; no integration until real browser/full gate pass.
+LAST MEANINGFUL PROGRESS: 2026-12-03T22:26 UTC independent focused tester result collected.
+
+TASK: IL-P4-UI-LONG-CONTENT-E2E
+AGENT: Independent tester BLOCKED for browser; reviewer APPROVED test diff only
+PREVIOUS STATE: REVIEWING
+NEW STATE: BLOCKED
+CANDIDATE SHA: `a312471a9fac33eec6745b5b45c031f465ce0221` remains unmerged
+VERIFICATION: Independent focused tester PASS (frozen install, TypeScript, Playwright discovery, ESLint, diff check); actual Compose/browser/PostgreSQL/API and full verify NOT RUN due exhausted Docker blocker. Fresh reviewer APPROVED the exact test diff only; report `docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/a312471a9fac33eec6745b5b45c031f465ce0221/reviewer/REVIEW.md`. No full product acceptance or integration is claimed.
+FAILURE CATEGORY: External Docker infrastructure blocker.
+ATTEMPTS: Child repair 2/2 exhausted; parent repair 2/2 exhausted; Docker recovery 4/3 exhausted; no counters reset.
+NEXT ACTION: Resume real Compose browser and full gate only after isolated Docker network allocation is available through an authorized recovery path; keep candidate unmerged.
+LAST MEANINGFUL PROGRESS: 2026-12-03T22:27:55Z independent reviewer approved test diff.
+
+TASK: IL-P4-UI-LONG-CONTENT-E2E
+AGENT: Independent tester BLOCKED for browser; reviewer APPROVED test diff only
+PREVIOUS STATE: REVIEWING
+NEW STATE: BLOCKED
+CANDIDATE SHA: `a312471a9fac33eec6745b5b45c031f465ce0221` remains unmerged
+VERIFICATION: Independent focused tester checks PASS; reviewer APPROVED the exact test diff/design. Actual Compose/browser/PostgreSQL/API and full gate NOT RUN due exhausted Docker blocker. Reviewer report at `docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/a312471a9fac33eec6745b5b45c031f465ce0221/reviewer/REVIEW.md`; tester report under matching tester path. No full acceptance/integration is claimed.
+FAILURE CATEGORY: External Docker infrastructure blocker.
+ATTEMPTS: Child repair 2/2 exhausted; parent repair 2/2 exhausted; Docker recovery 4/3 exhausted.
+NEXT ACTION: Keep candidate unmerged; resume real browser and full gate only after isolated Docker network allocation is safely available.
+LAST MEANINGFUL PROGRESS: 2026-12-03T22:27:55Z independent reviewer approved the test diff.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Architect analysis complete; isolated implementer next
+PREVIOUS STATE: PENDING (distinct child after accepted parent task)
+NEW STATE: READY
+CANDIDATE SHA: Base accepted `e1b3c46c7553891b8b712502e11c2920feb7d3d0`; candidate pending
+VERIFICATION: Source assessment confirms `DEV_WORKSPACE_TOKENS` maps credentials to workspace slugs and `auth._resolve_workspace` auto-creates missing workspaces. The frontend hardcodes `dev-owner-token`; a Playwright header fixture can route real HTTP/SSE using per-spec tokens, while direct API calls use the matching fixture credential. Compose E2E currently creates custom external networks/subnets; child must use the native project default network and derive its exact CIDR for the embedding SSRF allowlist if required. Full architect criteria are in `docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/architecture/analysis.md`.
+FAILURE CATEGORY: Distinct new test-isolation strategy; no product failure asserted.
+ATTEMPTS: Parent IL-TEST-E2E-SPEC-ISOLATION repair 2/2 remains preserved; child repair budget 0/2; Docker infra 4/3 exhausted.
+NEXT ACTION: Implement one shared Compose stack with unique per-spec workspace tokens, real API calls, exact default-network isolation, bounded cleanup. Run focused checks; real Compose/browser remains blocked pending Docker recovery.
+LAST MEANINGFUL PROGRESS: 2026-12-03T22:31 UTC architect assessment and child criteria recorded.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Architect analysis complete; isolated implementer dispatched
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: Base e1b3c46; candidate pending
+VERIFICATION: Clean isolated worktree `/tmp/incidentlens-e2e-single-stack-workspaces`, branch `feat/e2e-single-stack-workspaces`, from accepted `e1b3c46c7553891b8b712502e11c2920feb7d3d0`. Parent task and 2/2 repair count unchanged.
+FAILURE CATEGORY: None; distinct requested one-stack workspace recovery.
+ATTEMPTS: Child 0/2; parent 2/2 preserved; Docker recovery 4/3 exhausted.
+NEXT ACTION: Implement all spec auth/quotas on a single default-network project; focused static/test checks only until Docker blocker changes.
+LAST MEANINGFUL PROGRESS: 2026-12-03T22:32 UTC clean child worktree created.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Implementer complete; fresh independent tester and reviewer requested
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `b253d07e09db199a704f1fd8a12e2ee88b33a46d` (branch `feat/e2e-single-stack-workspaces`, worktree `/tmp/incidentlens-e2e-single-stack-workspaces`)
+VERIFICATION: Implementer reports exit 0 for `timeout 15s bash -n scripts/run-e2e.sh && git diff --check`; `timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py` (4 passed); Node 22/pnpm 9 frontend typecheck, lint, frozen install, and Playwright listing (18 tests/11 specs). Docker/browser/real PostgreSQL one-stack run and `scripts/verify.sh` NOT RUN due exhausted Docker network-pool recovery budget. Candidate delta is 17 source/config/test paths and worktree is clean. Rejected-ancestor statement: candidate inherits `5a2774a39fed859807e8bff0a57c7e1b339cc309` and `4711f1d21c5eb07b5b7d620d1077ca5edca2f98b` through accepted base e1b3; also inherits pending-auth candidate `c3ab51fc3cefa574940754036639d9d823755a3a`; no rejected commits transplanted. Checked refs `f481396`, `e3f2c881`, `244edba5`, `b4a5c078`, `61ee9b9`, `b6791a8`, `83727c1`, `dd0b19f`, and `706097d` are not ancestors. Exact independent evidence pending.
+FAILURE CATEGORY: External infrastructure blocker for real Compose/full gate; no product failure asserted.
+ATTEMPTS: Child repair 0/2; parent `IL-TEST-E2E-SPEC-ISOLATION` remains COMPLETED at 2/2; Docker recovery 4/3 preserved.
+NEXT ACTION: Fresh independent exact-SHA tester/reviewer; do not integrate until real one-stack browser/full gate is possible and passes.
+LAST MEANINGFUL PROGRESS: Candidate `b253d07` committed and focused checks passed, 2026-12-03 UTC.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Independent reviewer complete; exact-SHA tester still running; supervisor owns narrow repair
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `b253d07e09db199a704f1fd8a12e2ee88b33a46d` rejected and preserved unmerged
+VERIFICATION: Reviewer returned CHANGES_REQUIRED HIGH at exact SHA. `frontend/e2e/chat.spec.ts` currently treats an insufficient-evidence response as success in the sole positive citation scenario, allowing citation coverage to silently disappear. The replay `Last-Event-ID` check remains separately useful. Reviewer evidence: `docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/b253d07e09db199a704f1fd8a12e2ee88b33a46d/reviewer/REVIEW.md`. Independent tester of frozen SHA is still pending. Real Compose/browser/full gate not run due exhausted Docker network-pool budget.
+FAILURE CATEGORY: Missing mandatory positive citation coverage / test weakening.
+ATTEMPTS: Child repair 1/2; parent task repair 2/2 preserved; Docker recovery 4/3 preserved.
+NEXT ACTION: Collect frozen-SHA tester result, repair only deterministic citation evidence and explicit insufficient-evidence scenario, then freeze and independently test/review a new candidate.
+LAST MEANINGFUL PROGRESS: Independent reviewer reported HIGH finding on b253d07, 2026-12-03 UTC.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Independent exact-SHA tester complete (BLOCKED); reviewer CHANGES_REQUIRED HIGH; supervisor repair next
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `b253d07e09db199a704f1fd8a12e2ee88b33a46d` remains rejected/unmerged
+VERIFICATION: Tester independently ran `timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py` (4 passed), `timeout 15s bash -n scripts/run-e2e.sh` (exit 0), and `git diff --check e1b3... b253...` (exit 0). Node/Corepack missing in tester shell (both command exit 127), so frontend checks were NOT independently run; real Compose/browser/full gate NOT RUN by instruction/infrastructure blocker. Tester report `docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/b253d07e09db199a704f1fd8a12e2ee88b33a46d/tester/RESULT.md`. Reviewer HIGH citation-test finding remains the repair cause.
+FAILURE CATEGORY: Review rejection: weakened positive citation coverage. Independent test BLOCKED by missing toolchain and Docker.
+ATTEMPTS: Child repair 1/2; parent 2/2 preserved; Docker 4/3 preserved.
+NEXT ACTION: Make a narrow correction in the candidate branch, commit a new SHA, then obtain fresh exact-SHA review and testing; never integrate before Compose/full gate.
+LAST MEANINGFUL PROGRESS: Independent tester completed and report persisted, 2026-12-03 UTC.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Supervisor repaired review finding; fresh independent tester/reviewer next
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `b448c1ad94f72f10f67cb2809f67c080333170df` on `feat/e2e-single-stack-workspaces`
+VERIFICATION: Narrow repair restores the positive citation E2E assertion and verifies the cited ID belongs to available evidence persisted for the investigation. The insufficient-evidence behavior remains covered separately by `tests/test_chat.py` (15 passed). Focused checks exit 0: pinned Node22/pnpm9 frontend typecheck (`corepack pnpm@9.15.4 test`), lint, Playwright list (18 tests/11 files); `PYTHONPATH=backend timeout 120s uv run pytest tests/test_chat.py -q` (15 passed); `timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py` (4 passed); `timeout 15s bash -n scripts/run-e2e.sh`; `git diff --check e1b3... b448...`. Logs at `docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/b448c1ad94f72f10f67cb2809f67c080333170df/supervisor/`. Docker/browser/full gate NOT RUN due exhausted address-pool recovery. Prior b253d07 reviewer rejection, tester block, and all rejected SHAs remain recorded.
+FAILURE CATEGORY: Prior missing positive citation coverage corrected; no product defect established.
+ATTEMPTS: Child repair 1/2; parent 2/2 preserved; Docker recovery 4/3 preserved.
+NEXT ACTION: Fresh independent exact-SHA tester and reviewer; no integration without real one-stack Compose/browser and full gate.
+LAST MEANINGFUL PROGRESS: Repair committed and focused verification passed at 2026-12-03T23:07Z.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Independent reviewer r2 complete; exact-SHA tester pending; supervisor owns final bounded repair attempt
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `b448c1ad94f72f10f67cb2809f67c080333170df` rejected/preserved unmerged
+VERIFICATION: Reviewer returned CHANGES_REQUIRED HIGH. `frontend/e2e/fixtures.ts` replaces every page API Authorization header with owner credentials. `frontend/e2e/chat.spec.ts` supplies the secondary token in a browser `fetch`, but the route changes it to owner, so the supposed cross-workspace 404 assertion is invalid. Repair narrowly: route only the frontend default bearer token, preserve explicit secondary/missing/unknown credentials, and add a regression asserting the secondary header reaches the API and cross-workspace access is denied. Reviewer evidence: `docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/b448c1ad94f72f10f67cb2809f67c080333170df/reviewer/REVIEW.md`. Tester r2 still collecting the frozen SHA.
+FAILURE CATEGORY: Missing workspace-isolation verification caused by test-fixture transport defect.
+ATTEMPTS: Child repair 2/2 (final); parent repair 2/2 unchanged; Docker recovery 4/3 unchanged.
+NEXT ACTION: Collect tester result, apply the narrow authorization-preservation regression, freeze a new SHA and obtain fresh independent tester/reviewer. Real Compose/full gate remains blocked and integration is prohibited.
+LAST MEANINGFUL PROGRESS: Independent reviewer identified high-severity E2E isolation flaw at b448c1a, 2026-12-03 UTC.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Supervisor completed final bounded repair; fresh independent tester/reviewer requested
+PREVIOUS STATE: REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: `f7bff28195a258b845df926d04749ba7e8d533b5` on `feat/e2e-single-stack-workspaces`
+VERIFICATION: Playwright auth fixture now rewrites only the app's default `Bearer dev-owner-token`; explicit secondary, unknown, and absent credentials remain unchanged. Added a real browser-routed secondary-token regression: create owner incident, fetch it with secondary credentials, assert HTTP 404 and assert the observed request still contains the secondary token. Targeted checks pass at the exact tree: Node22/pnpm9 typecheck, lint, Playwright listing (18 tests/11 specs), runner cleanup tests (4 passed), shell syntax, and `git diff --check`; logs under `docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/supervisor/`. Prior chat unit suite passed 15 at b448; unchanged by this repair. Actual Compose/browser/full gate remain NOT RUN due exhausted Docker recovery budget.
+FAILURE CATEGORY: Prior fixture transport defect repaired; final candidate has not yet been independently assessed.
+ATTEMPTS: Child repair 2/2 exhausted; parent repair 2/2 unchanged; Docker recovery 4/3 unchanged.
+NEXT ACTION: Obtain fresh independent exact-SHA tester/reviewer. Rejected ancestry includes b253d07 and b448c1a directly; do not fast-forward. If accepted later, squash/reconstruct only as integration requires and freshly verify exact resulting tree.
+LAST MEANINGFUL PROGRESS: f7bff28 committed and focused checks passed at 2026-12-03T23:11Z.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Fresh independent tester complete (BLOCKED for acceptance); reviewer still running
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING
+CANDIDATE SHA: `f7bff28195a258b845df926d04749ba7e8d533b5`
+VERIFICATION: Independent exact-SHA tester ran frozen install, frontend typecheck/lint, Playwright list (18 tests/11 specs), `PYTHONPATH=backend timeout 180s uv run pytest tests/test_chat.py -q` (15 passed), runner tests (4 passed), shell syntax and diff check, all exit 0. Real Compose/browser quota and full gate NOT RUN; overall task acceptance remains blocked. Evidence/logs `docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/tester/RESULT.md`. Ancestry includes rejected b253d07/b448c1a as direct repair ancestors, plus rejected 5a2774a/4711f1d and pending-auth c3ab51f through accepted e1b3; no fast-forward.
+FAILURE CATEGORY: Required real-stack verification blocked by exhausted Docker infrastructure budget.
+ATTEMPTS: Child repair 2/2; parent repair 2/2; Docker 4/3 preserved.
+NEXT ACTION: Collect reviewer; preserve candidate; proceed to next safe product task while waiting for Docker environment to change.
+LAST MEANINGFUL PROGRESS: Independent focused verification completed at 2026-12-03T23:13Z.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Independent tester BLOCKED for required stack acceptance; independent reviewer CHANGES_REQUIRED; supervisor decomposed remaining coverage
+PREVIOUS STATE: TESTING
+NEW STATE: DECOMPOSING
+CANDIDATE SHA: `f7bff28195a258b845df926d04749ba7e8d533b5` rejected/preserved unmerged
+VERIFICATION: Tester focused PASS at exact SHA but reported BLOCKED for acceptance because Compose/browser/full verify were not run. Reviewer CHANGES_REQUIRED MEDIUM for two distinct issues: (1) no same-marker data written under both workspace identities to prove scoped list/search and 404 isolation, and (2) `tests/test_run_e2e_cleanup.py` fixed sentinel path can unconditionally remove a pre-existing directory. Review report at `docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/reviewer/REVIEW.md`; tester at matching tester path.
+FAILURE CATEGORY: Missing negative/boundary test coverage and destructive test cleanup risk.
+ATTEMPTS: Parent child repair budget 2/2 exhausted and unchanged; two distinct recovery children each begin 0/2; Docker recovery 4/3 unchanged.
+NEXT ACTION: Implement `IL-TEST-E2E-REPEATED-MARKER-ISOLATION`, then `IL-TEST-E2E-ARTIFACT-PATH-SAFETY`; independently test/review each. Do not integrate or run Docker/full gate.
+LAST MEANINGFUL PROGRESS: Recovery decomposition persisted from exact reviewer evidence at 2026-12-03T23:17Z.
+
+TASK: IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: Supervisor
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: Parent candidate `f7bff28195a258b845df926d04749ba7e8d533b5`; child candidate pending
+VERIFICATION: Architect/reviewer criteria persisted. Will add identical marker in owner/secondary workspaces with different IDs and verify each workspace lists only its own object and cross-workspace GET returns 404.
+FAILURE CATEGORY: Required negative/boundary coverage gap.
+ATTEMPTS: Child repair 0/2; parent repair 2/2 remains exhausted; Docker 4/3 unchanged.
+NEXT ACTION: Add scoped real-API regression in `frontend/e2e/workspace-identities.spec.ts`, run focused checks, commit exact child candidate.
+LAST MEANINGFUL PROGRESS: Child accepted as distinct recovery task at 2026-12-03T23:18Z.
+
+TASK: IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: Supervisor implemented distinct recovery child; independent tester/reviewer next
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `e04459b` on `feat/e2e-single-stack-workspaces`
+VERIFICATION: `frontend/e2e/workspace-identities.spec.ts` writes the identical randomized title marker under owner and secondary workspaces with distinct labels/IDs, asserts each list returns only its own ID, and preserves the existing browser-routed secondary-token/404 check. Frontend TypeScript build, lint, Playwright discovery (18 tests/11 specs), and diff check exited 0. Actual browser/Compose remains blocked.
+FAILURE CATEGORY: Required negative/boundary coverage child.
+ATTEMPTS: Child 0/2; parent one-stack repair 2/2 exhausted; Docker recovery 4/3 unchanged.
+NEXT ACTION: Persist exact-SHA evidence and obtain independent focused test/review; no Docker/full gate.
+LAST MEANINGFUL PROGRESS: e04459b committed and focused checks passed, 2026-12-03 UTC.
+
+TASK: IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: Supervisor implementation complete; fresh independent test/review requested
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `e04459b002d94d7518afe37f329287d95ce9656a`
+VERIFICATION: Exact tree passes Node22/pnpm9 frontend typecheck/lint, Playwright listing (18 tests/11 specs), and `git diff --check`; logs at `docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/supervisor/`. Real browser/Compose not run due exhausted Docker budget.
+FAILURE CATEGORY: None in focused checks; actual real-stack verification remains external infrastructure blocked.
+ATTEMPTS: Child repair 0/2; parent 2/2 exhausted; Docker 4/3 unchanged.
+NEXT ACTION: Fresh independent test/review on exact e04459b; then implement the separate artifact-path safety child.
+LAST MEANINGFUL PROGRESS: e04459b committed and exact-tree focused checks passed at 2026-12-03T23:21Z.
+
+TASK: SUSPENSION CHECKPOINT
+AGENT: Supervisor
+PREVIOUS STATE: Product delivery active; one-stack task decomposed
+NEW STATE: PAUSED BY USER REQUEST (mission incomplete)
+CANDIDATE SHA: accepted product e1b3c46; one-stack parent rejected f7bff28; repeated-marker child e04459b002d94d7518afe37f329287d95ce9656a; artifact-path child has no candidate
+VERIFICATION: Reconciled Git/worktrees, completed agent registry, evidence reports, and task states. Repeated-marker independent tester reports BLOCKED (no Node dependencies in fresh tester worktree); review not dispatched. Actual browser/full gate not run. No Docker or Compose action in this suspension turn; no active subprocesses or agent executions remain. See `docs/engineering/RESUME_CHECKPOINT.md` for exact next sequence, evidence paths, blockers and budgets.
+FAILURE CATEGORY: User-requested suspension; no task failure inferred.
+ATTEMPTS: one-stack parent repair 2/2; repeated-marker 0/2; artifact-path 0/2; original E2E parent 2/2; Docker recovery 4/3; all historical counters preserved.
+NEXT ACTION: On explicit resume, rerun repeated-marker independent focused verification with pinned Node22/frozen install, obtain reviewer; then artifact-path safety child. Do not run Docker until environment changes.
+LAST MEANINGFUL PROGRESS: Checkpoint recorded 2026-12-03T23:24Z.

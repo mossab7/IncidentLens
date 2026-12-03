@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T10:52:38Z",
+  "updated_at": "2026-12-03T23:25:15.214522+00:00",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -383,39 +383,200 @@
       "id": "IL-P4-UI",
       "title": "Accessible responsive operations UI",
       "priority": "P1",
-      "state": "DECOMPOSING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
         "IL-P3-GRAFANA"
       ],
       "base_commit": "454fee76642aa4e90fbd8eeb455344c3fe03ef6b",
-      "candidate_commit": null,
+      "candidate_commit": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
       "repair_count": 0,
       "blockers": [],
-      "next_action": "IL-INFRA-DB-READINESS is completed at d384ef0. Reconstruct and freshly verify IL-P4-UI-INVESTIGATIONS from current accepted base, then finish remaining mandatory knowledge/runbook UI, accessibility/theme, responsiveness, and final browser flows.",
-      "assigned_agent": "supervisor",
+      "next_action": "UI acceptance complete; select IL-P4-ROLES-DASHBOARD as next task per current product sequence.",
+      "assigned_agent": "supervisor (integrated)",
       "acceptance_criteria": [
         "Users can operate the mandatory incident and investigation workflow through the real frontend and backend without developer-only API commands.",
         "Incident detail, investigation history/live progress/findings/evidence/provenance/citations/recommendations/unknowns, knowledge/runbook management, chat, and Grafana links are reachable and reflect persisted backend state.",
         "Loading, empty, error, disconnected, replay/reconnect, responsive, keyboard, visible-focus, and persisted theme behavior are accessible and tested.",
         "Essential workflows have Playwright coverage against the actual Compose frontend and backend without mocked API responses; final product verification includes the documented full gate."
-      ]
+      ],
+      "verification": {
+        "tester": "PASS exact SHA e1b3c46c7553891b8b712502e11c2920feb7d3d0; timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh exit 0 at 2026-12-03T18:23:51Z; 121 unit, 60 PostgreSQL integration, frontend/Compose checks, 9 real browser suites/16 tests. Evidence: docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/tester/.",
+        "reviewer": "APPROVED exact SHA e1b3c46c7553891b8b712502e11c2920feb7d3d0 after umbrella acceptance audit. Evidence: docs/engineering/evidence/IL-P4-UI/e1b3c46c7553891b8b712502e11c2920feb7d3d0/final-review/REPORT.md.",
+        "integration": "Exact SHA e1b3c46 is feat/phase2-planning HEAD."
+      }
     },
     {
       "id": "IL-P5-DEMO",
       "title": "Reproducible instrumented seven-scenario demo",
       "priority": "P1",
-      "state": "PENDING",
+      "state": "DECOMPOSING",
       "dependencies": [
         "IL-P4-UI",
         "IL-P4-SECURITY"
       ],
-      "base_commit": null,
-      "candidate_commit": null,
-      "repair_count": 0,
-      "blockers": [],
-      "next_action": "Implement service instrumentation, documented scenario seeds/reset and deterministic end-to-end flow after Phase 4."
+      "base_commit": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+      "candidate_commit": "cc2590c69c85569f5470ab348deb3365be56acd2",
+      "repair_count": 3,
+      "blockers": [
+        "Parent repair budget exhausted at 3/3. Exact-SHA review found missing browser regression assertions: frontend/e2e/demo.spec.ts verifies evidence cards but not that persisted fact/recommendation citation IDs resolve to finding evidence IDs and rendered citation targets. Full PostgreSQL/Compose/browser/full gate remains infrastructure-blocked (Docker infra 4/3)."
+      ],
+      "next_action": "Implement distinct child IL-P5-DEMO-CITATION-E2E from cc2590c to assert persisted finding evidence references and their UI targets; then obtain fresh exact-SHA tester/reviewer and reconstruct parent candidate.",
+      "branch": "feat/p5-demo",
+      "worktree": "/tmp/incidentlens-p5-demo-impl",
+      "assigned_agent": null,
+      "acceptance_criteria": [
+        "A versioned manifest documents exactly seven runnable scenarios; each has stable id/name, deterministic inputs, expected metrics/log signals, expected alert/incident and investigation outcome, and seed/reset behavior. Names must describe current product behavior and not claim external model quality.",
+        "A documented demo command starts an isolated local stack with an instrumented workload plus real local telemetry endpoints using the existing Prometheus/Loki provider adapters. Deterministic local telemetry/model fixtures are identified accurately; do not mock IncidentLens HTTP APIs or fabricate investigation results.",
+        "Seed/reset is idempotent and deterministic, scoped to an explicitly authorized demo workspace, repeatable after restart, and never deletes unrelated workspace data. Persist scenario/seed versions so results can be reproduced.",
+        "Automated real-HTTP/Compose coverage exercises alert ingestion, deduplication, incident lifecycle, investigation creation/execution, real telemetry retrieval, persisted evidence/citations/uncertainty, and live SSE progress for the required demo flow.",
+        "Negative and boundary coverage includes unknown scenario IDs, malformed inputs, duplicate alert delivery, unauthorized and cross-workspace reset, repeated and concurrent seed/reset, interrupted setup/reset, empty evidence, and unavailable telemetry/model providers with safe explicit outcomes.",
+        "Demonstrate all seven scenarios through the actual frontend/backend using bounded timeouts and deterministic synchronization. Assert expected persisted state and evidence; no manual/fake investigation result is accepted.",
+        "Document exact setup/run/reset/cleanup commands and limitations. Candidate has clean Git hygiene, exact-SHA independent tester PASS and reviewer APPROVED, and the applicable full verify gate before integration."
+      ],
+      "verification_commands": [
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "uv run pytest (focused demo seed/reset/unit and API integration tests as applicable)",
+        "isolated real Compose/API/telemetry/Playwright seven-scenario demo run with unique project and default project networks",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "expected_artifacts": [
+        "versioned seven-scenario manifest and deterministic seed/reset tooling",
+        "isolated local instrumented workload and real telemetry fixture configuration",
+        "real HTTP/Compose/browser end-to-end and race/negative tests",
+        "reproducible demo usage documentation and exact-SHA test evidence"
+      ],
+      "required_infrastructure": [
+        "unique Compose project and default project-scoped networks",
+        "dynamic loopback-only published ports or no host publication",
+        "isolated PostgreSQL, telemetry, deterministic decision provider and instrumented workload"
+      ],
+      "verification": {
+        "candidate_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+        "product_code_sha": "c44807131f2d9a160f615f8adeaa36d8183c091d",
+        "status": "Combined candidate focused tester PASS; full parent reviewer CHANGES_REQUIRED for citation-resolution E2E coverage; parent budget exhausted 3/3; decomposing distinct test-coverage recovery child; full gate blocked",
+        "ancestry": "Rejected 3113585ff5cc3730ffae13c351a741e1ed63bdc8, 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b, and c3ab51fc3cefa574940754036639d9d823755a3a are ancestors (3113585 via same-branch repair; historical two through accepted base e1b3c46). Blocked roles candidates 6904787, b51c54f, and 458bb0a are not ancestors.",
+        "implementer_evidence": "docs/engineering/evidence/IL-P5-DEMO/35668bf9f08ccb02d50d2dec92b7b31546021bb7/implementer/REPAIR-3.md",
+        "implementer_summary": "Ruff/format/mypy, shell syntax, 4 local/fault tests, Compose config parse, Python compileall, git diff --check passed. Docker E2E, real PostgreSQL reset tests, frontend lint/build, and full verify.sh not run.",
+        "pending": [
+          "Distinct child IL-P5-DEMO-CITATION-E2E, own budget 0/2",
+          "Fresh parent tester/reviewer after child incorporation",
+          "Real PostgreSQL reset races, real browser E2E and full verify after safe infra availability"
+        ],
+        "independent_tester": {
+          "result": "FOCUSED PASS; FULL ACCEPTANCE NOT RUN/BLOCKED",
+          "exact_sha": "3113585ff5cc3730ffae13c351a741e1ed63bdc8",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO/3113585ff5cc3730ffae13c351a741e1ed63bdc8/tester/REPORT.md",
+          "summary": "22 tests passed; Ruff, format, mypy, shell, Python compile, Compose config, frontend lockfile install/lint/typecheck/build, and both Playwright spec TypeScript checks exited 0. PostgreSQL integration, Compose seven-scenario/outage browser tests, and full verify.sh not run."
+        },
+        "reviewer": {
+          "result": "CHANGES_REQUIRED",
+          "exact_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO/cc2590c69c85569f5470ab348deb3365be56acd2/reviewer/REPORT.md",
+          "finding": "MEDIUM: demo browser flow checks evidence cards but does not assert persisted fact/recommendation citation IDs resolve to evidence IDs or rendered citation controls target the correct evidence."
+        },
+        "tester": {
+          "result": "FOCUSED PASS; parent full acceptance NOT RUN/BLOCKED",
+          "exact_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO/cc2590c69c85569f5470ab348deb3365be56acd2/tester/RESULT.md",
+          "summary": "46 tests, Ruff/format/mypy/compile/shell/Compose config-only/diff checks exit 0. PostgreSQL races, seven-scenario/outage E2E, frontend checks and full verify not run."
+        },
+        "recovery_children": [
+          {
+            "id": "IL-P5-DEMO-SCENARIO-MANIFEST",
+            "state": "APPROVED",
+            "candidate_sha": "af86b951d53d1b534a7e513eb3b7f65489380693",
+            "base_sha": "35668bf9f08ccb02d50d2dec92b7b31546021bb7",
+            "budget": "0/2",
+            "tester": "PASS focused; 18 tests",
+            "reviewer": "APPROVED for child",
+            "evidence": "docs/engineering/evidence/IL-P5-DEMO-SCENARIO-MANIFEST/af86b951d53d1b534a7e513eb3b7f65489380693/"
+          },
+          {
+            "id": "IL-P5-DEMO-CITATION-E2E",
+            "state": "IMPLEMENTING",
+            "candidate_sha": null,
+            "base_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+            "budget": "0/2",
+            "scope": "assert persisted citation references resolve to evidence and visible UI targets"
+          }
+        ]
+      },
+      "candidate_history": [
+        {
+          "sha": "3113585ff5cc3730ffae13c351a741e1ed63bdc8",
+          "product_code_sha": "cc988116065f3a376d94d8e5c7e023c4d72a34a6",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "status": "CHANGES_REQUIRED by independent reviewer; defects corrected in same-branch repair candidate 2203f44; preserved unintegrated",
+          "ancestry": "Rejected SHAs 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b and c3ab51fc3cefa574940754036639d9d823755a3a are inherited only through accepted base e1b3c46; rejected roles candidates b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7, 458bb0a1a48588e5280dfc0562101c3275666daf, and 690478792ec63b2d508704430bb44a6a031ee89b are not in this candidate ancestry."
+        },
+        {
+          "sha": "2203f44db7aaa3e1d74490a12228604f279e01b0",
+          "product_code_commits": [
+            "49d457424775dc01cef00713dc9bf5c87b70a1e4",
+            "1a81f0b379dc25d15c2686461e87e9030736bde9"
+          ],
+          "evidence_commit": "2203f44db7aaa3e1d74490a12228604f279e01b0",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "status": "CHANGES_REQUIRED by independent reviewer; focused independent tester PASS; full acceptance blocked; repair 2 underway on same branch",
+          "ancestry": "Rejected candidate 3113585ff5cc3730ffae13c351a741e1ed63bdc8 is in ancestry because repair followed its existing branch as directed. Its three review findings are corrected in repair commits 49d4574 and 1a81f0b; reviewer must inspect the full final diff and confirm no rejected defect remains. Historical rejected SHAs 4711f1d... and c3ab51f... are inherited via accepted base. Blocked roles candidate 6904787 is not an ancestor.",
+          "tester_evidence": "docs/engineering/evidence/IL-P5-DEMO/2203f44db7aaa3e1d74490a12228604f279e01b0/tester/RESULT.md",
+          "reviewer_evidence": "docs/engineering/evidence/IL-P5-DEMO/2203f44db7aaa3e1d74490a12228604f279e01b0/reviewer/REPORT.md"
+        },
+        {
+          "sha": "9e070dd449d09f79b00ca473e5b01f85eac226d5",
+          "product_code_sha": "25202eb6bfafcaaa471b329c593f15efbe52e8b5",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "parent": "2203f44db7aaa3e1d74490a12228604f279e01b0",
+          "repair_attempt": 2,
+          "status": "CHANGES_REQUIRED by independent reviewer (repair attempt 3/3); focused tester PASS; final repair underway; full acceptance remains infrastructure-blocked",
+          "ancestry": "Rejected 3113585ff5cc3730ffae13c351a741e1ed63bdc8 is ancestor by same-branch repair. Historical rejected 4711f1d/c3ab51f inherited through accepted base. Rejected roles candidate 6904787 is not an ancestor.",
+          "reviewer_evidence": "docs/engineering/evidence/IL-P5-DEMO/9e070dd449d09f79b00ca473e5b01f85eac226d5/reviewer/REVIEW.md",
+          "finding": "Quota upsert FK race if concurrent reset deletes workspace between initial lookup and enforce_general_limit; preserve this rejected SHA."
+        },
+        {
+          "sha": "35668bf9f08ccb02d50d2dec92b7b31546021bb7",
+          "product_code_sha": "c44807131f2d9a160f615f8adeaa36d8183c091d",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "parent": "9e070dd449d09f79b00ca473e5b01f85eac226d5",
+          "repair_attempt": 3,
+          "status": "CHANGES_REQUIRED by independent reviewer; repair budget exhausted 3/3; preserved unmerged; distinct manifest recovery task required",
+          "ancestry": "Rejected 3113585ff5cc3730ffae13c351a741e1ed63bdc8, 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b, and c3ab51fc3cefa574940754036639d9d823755a3a are ancestors (3113585 via same-branch repair; historical two through accepted base e1b3c46). Blocked roles candidates 6904787, b51c54f, and 458bb0a are not ancestors.",
+          "reviewer_evidence": "docs/engineering/evidence/IL-P5-DEMO/35668bf9f08ccb02d50d2dec92b7b31546021bb7/reviewer/REVIEW.md",
+          "finding": "Manifest omits expected alert/incident and investigation outcomes and per-scenario seed/reset semantics."
+        },
+        {
+          "sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+          "product_code_sha": "47ca7ba9138bed51e48b7c30ea71a0e6788cf0cc",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "parent": "af86b951d53d1b534a7e513eb3b7f65489380693",
+          "status": "Candidate includes approved manifest and seed-version recovery children; parent exact-SHA test/review pending; real stack/full gate blocked; unmerged",
+          "ancestry": "Rejected 35668/3113585/4711f1d/c3ab51f are ancestors; roles candidate SHAs 6904787/b51c54f/458bb0a are not."
+        }
+      ],
+      "recovery_children": [
+        {
+          "id": "IL-P5-DEMO-SCENARIO-MANIFEST",
+          "state": "APPROVED",
+          "candidate_sha": "af86b951d53d1b534a7e513eb3b7f65489380693",
+          "base_sha": "35668bf9f08ccb02d50d2dec92b7b31546021bb7",
+          "budget": "0/2",
+          "tester": "PASS focused; 18 tests",
+          "reviewer": "APPROVED for child",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO-SCENARIO-MANIFEST/af86b951d53d1b534a7e513eb3b7f65489380693/"
+        },
+        {
+          "id": "IL-P5-DEMO-SEED-VERSION",
+          "state": "READY",
+          "candidate_sha": null,
+          "base_sha": "af86b951d53d1b534a7e513eb3b7f65489380693",
+          "budget": "0/2",
+          "scope": "persisted scenario/seed version and manifest digest with backward-safe state migration"
+        }
+      ]
     },
     {
       "id": "IL-P5-INVESTIGATION-EVAL",
@@ -499,17 +660,82 @@
       "id": "IL-P5-RELEASE-DOCS",
       "title": "Clean-clone release and verified/unverified report",
       "priority": "P1",
-      "state": "PENDING",
+      "state": "BLOCKED",
       "dependencies": [
         "IL-P5-DEMO",
         "IL-P5-RETRIEVAL-EVAL",
         "IL-P5-INVESTIGATION-EVAL"
       ],
-      "base_commit": null,
-      "candidate_commit": null,
-      "repair_count": 0,
-      "blockers": [],
-      "next_action": "Write and independently verify deployment/troubleshooting/final acceptance docs after feature completion."
+      "base_commit": "af86b951d53d1b534a7e513eb3b7f65489380693",
+      "candidate_commit": "8c32338201b8f775b21142fb820218e5850a4fb6",
+      "repair_count": 1,
+      "blockers": [
+        "The docs diff is verified, but candidate ancestry contains rejected/unaccepted demo implementation. Wait for IL-P5-DEMO acceptance, reconstruct docs on accepted product base, then repeat exact-SHA acceptance. Clean-clone validation remains a final release requirement."
+      ],
+      "next_action": "Wait on the dependency task IL-P5-DEMO; after it is accepted, reconstruct docs on latest accepted base, obtain fresh exact-SHA docs acceptance, and run documented clean-clone release check.",
+      "branch": "feat/p5-release-docs",
+      "worktree": "/tmp/incidentlens-p5-release-docs",
+      "assigned_agent": null,
+      "speculative_upstream": "P5 demo parent remains unaccepted; docs branch is based on unintegrated candidate history and must not be promoted until upstream acceptance.",
+      "repair_budget": 2,
+      "acceptance_criteria": [
+        "Root README and release docs accurately describe only source-observed functionality, current status, architecture, technology stack, local prerequisites/startup, environment configuration, DB migration, demo run/reset/cleanup, tests and evaluations.",
+        "Clearly distinguish deterministic local provider behavior, real local Prometheus/Loki/API/PostgreSQL integrations, and unverified external LLM/provider behavior; disclose known limitations, unfinished/blocked features, and non-production-ready boundaries.",
+        "Document security boundaries, workspace authentication/isolation, provider destination restrictions, secrets/configuration handling, and troubleshooting using the actual implementation and examples without exposing credentials.",
+        "Add a human-readable verified/unverified release status summary that cites exact SHAs and existing evidence; do not claim gates passed without recorded exit 0 evidence and do not claim clean-clone or production verification that has not run.",
+        "Use only documentation/evidence/task-record files. Do not modify backend, frontend, scripts, migrations, Compose, CI or executable config. No product tests are required for a docs-only change; use independent review/source cross-check."
+      ],
+      "verification_commands": [
+        "git diff --check",
+        "Review all README and release-document statements against exact source symbols and evidence paths"
+      ],
+      "verification": {
+        "status": "Exact-SHA docs tester PASS and reviewer APPROVED. Blocked only because speculative upstream demo ancestry is unaccepted; docs must be reconstructed on accepted base after demo acceptance.",
+        "candidate_sha": "8c32338201b8f775b21142fb820218e5850a4fb6",
+        "repair_scope": "Documentation/evidence/status consistency only; no executable paths changed",
+        "checks": {
+          "git diff --cached --check": "exit 0 for non-log files; captured verify.log retained byte-for-byte with original tool-output trailing spaces"
+        },
+        "tester": {
+          "result": "PASS (docs-only)",
+          "exact_sha": "8c32338201b8f775b21142fb820218e5850a4fb6",
+          "evidence": "docs/engineering/evidence/IL-P5-RELEASE-DOCS/8c32338201b8f775b21142fb820218e5850a4fb6/tester/RESULT.md",
+          "limitations": [
+            "No product tests/full gate/clean-clone run; candidate is speculative and not integration eligible",
+            "raw verify.log preserved and whole-diff whitespace check reports log-only trailing spaces"
+          ]
+        },
+        "reviewer": {
+          "result": "APPROVED (documentation content only)",
+          "exact_sha": "8c32338201b8f775b21142fb820218e5850a4fb6",
+          "evidence": "docs/engineering/evidence/IL-P5-RELEASE-DOCS/8c32338201b8f775b21142fb820218e5850a4fb6/reviewer/REVIEW.md",
+          "limitations": [
+            "No tests run; clean-clone/full release gate remain pending",
+            "Speculative rejected/unaccepted ancestors; cannot integrate/publish"
+          ]
+        },
+        "pending": [
+          "Independent reviewer exact SHA",
+          "Reconstruct docs onto accepted product base only after demo acceptance",
+          "Clean-clone final acceptance"
+        ]
+      },
+      "implementation_commit": "7f10c1a90186d8ce13d26a7fb47a66895230bdc7",
+      "candidate_history": [
+        {
+          "sha": "d495607531cae61b98947a4e1c2c018d3e2c56fe",
+          "status": "CHANGES_REQUIRED/TESTER_FAIL; preserved speculative and unmerged",
+          "repair_attempt": 1,
+          "reviewer_evidence": "docs/engineering/evidence/IL-P5-RELEASE-DOCS/d495607531cae61b98947a4e1c2c018d3e2c56fe/reviewer/REVIEW.md",
+          "tester_evidence": "docs/engineering/evidence/IL-P5-RELEASE-DOCS/d495607531cae61b98947a4e1c2c018d3e2c56fe/tester/RESULT.md"
+        },
+        {
+          "sha": "8c32338201b8f775b21142fb820218e5850a4fb6",
+          "status": "FROZEN; independent docs testing/review pending; speculative and unmerged",
+          "repair_attempt": 1,
+          "parent_candidate": "d495607531cae61b98947a4e1c2c018d3e2c56fe"
+        }
+      ]
     },
     {
       "id": "IL-P5-RETRIEVAL-EVAL",
@@ -742,17 +968,181 @@
       "id": "IL-P4-ROLES-DASHBOARD",
       "title": "Expanded roles and self-monitoring dashboard",
       "priority": "P2",
-      "state": "PENDING",
+      "state": "BLOCKED",
       "dependencies": [
         "IL-P4-UI",
         "IL-P4-SECURITY",
         "IL-P3-GRAFANA"
       ],
-      "base_commit": null,
-      "candidate_commit": null,
-      "repair_count": 0,
-      "blockers": [],
-      "next_action": "Implement approved SHOULD scope after Phase 4 core."
+      "base_commit": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+      "candidate_commit": "690478792ec63b2d508704430bb44a6a031ee89b",
+      "repair_count": 3,
+      "blockers": [
+        "Mandatory exact-SHA full gate cannot start integration services: Docker reports all predefined address pools fully subnetted. Tester full gate on parent b51c54f exited 2 before integration tests; infrastructure attempts 4/3 exhausted. Final candidate 6904787 has focused tester PASS and independent reviewer APPROVED, but Compose/PostgreSQL/Playwright/full gate remain unverified. Preserve candidate; do not integrate or retry until Docker pool availability changes safely."
+      ],
+      "next_action": "Continue dependency-ready IL-P5-DEMO from accepted base e1b3c46. Revisit this preserved roles candidate only after Docker can allocate a unique default Compose project network; full exact-SHA gate remains mandatory.",
+      "assigned_agent": null,
+      "acceptance_criteria": [
+        "Define and document a compact viewer/responder/owner permission matrix for existing workspace operations. Roles are deployment-configured alongside bearer credentials and are derived only from the authenticated credential; never trust role/workspace values supplied by the client. Existing token-to-workspace configuration remains compatible with a documented legacy role mapping, or any compatibility change is explicitly tested.",
+        "Enforce the permission matrix in the API. Viewer is read-only; responder can perform incident/investigation/chat operations but cannot ingest workspace knowledge; owner can perform all currently supported workspace operations. Alertmanager credentials remain separate and cannot be used as user credentials. All reads and writes retain workspace filtering and existing missing/foreign-object response behavior.",
+        "Add a small authenticated session/identity response or equivalent mechanism so the real frontend can show the effective workspace and role. The UI hides or disables unavailable actions accessibly, but backend authorization remains authoritative and denied requests never show fake success.",
+        "Provision a self-monitoring Grafana dashboard for actual IncidentLens API request rate and request latency, using the existing trusted Grafana origin and UID allowlist. Dashboard panels clearly show no-data/stale/provider failure. Metrics use bounded normalized route/method/status labels, never raw identifiers, tokens, incident content, or unbounded path labels.",
+        "Automated real HTTP tests cover each role allow/deny decision for every mutating API operation, missing/invalid credentials and role mapping, conflicting/duplicate mappings, client-supplied role/workspace overrides, cross-workspace object IDs, and separate webhook credentials. Include boundary and concurrent authorization cases where permission lookup and operation can race.",
+        "Tests confirm metrics increment after known API requests and route labels remain bounded; dashboard provisioning and query contract are validated against the configured local Grafana/Prometheus fixture. Cover missing/stale metrics, invalid dashboard UID/query/redirect, provider outage, and safe errors.",
+        "Real Compose Playwright verifies effective role/workspace display, available/blocked actions for viewer/responder/owner, denial behavior, and usable responsive desktop/mobile layouts. Preserve all accepted Phase 4 UI flows."
+      ],
+      "repair_budget": 3,
+      "infrastructure_repair_count": 4,
+      "infrastructure_repair_budget": 3,
+      "verification_commands": [
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "PYTHONPATH=backend uv run pytest tests/test_auth_security.py tests/test_grafana.py -q",
+        "TEST_DATABASE_URL=<isolated postgres URL> PYTHONPATH=backend uv run pytest tests/integration/test_role_authorization.py -q",
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend run test (TypeScript project check)",
+        "pnpm --dir frontend build",
+        "isolated real Compose Grafana/Prometheus and role Playwright E2E fixtures",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "unique Compose project names and default project-scoped networks; no custom subnet/network creation",
+        "dynamically allocated loopback host ports for services that require host access; do not publish E2E-only API/frontend ports",
+        "isolated Compose PostgreSQL, Grafana and Prometheus fixture"
+      ],
+      "expected_artifacts": [
+        "documented token/workspace/role configuration and permission matrix",
+        "API-side authorization and role-aware frontend state",
+        "bounded self-monitoring metrics and provisioned Grafana dashboard",
+        "unit, HTTP integration, and real Compose Playwright regressions",
+        "exact SHA independent tester/reviewer evidence"
+      ],
+      "verification": {
+        "architect": "Read-only analysis: a static token\u2192workspace\u2192role mapping requires no database migration or IdP, but is a new small authorization contract. Existing Grafana discovery is workspace-scoped and allowlisted. Normalize raw path metric labels to bounded route templates. Keep account administration/SSO/invitations out of scope.",
+        "infrastructure_failures": [
+          {
+            "attempt": 1,
+            "category": "compose fixture mount error",
+            "signature": "grafana nested datasource mountpoint | Docker could not create nested mount beneath read-only provisioning parent",
+            "result": "E2E exited 1 before tests; owned Compose resources and scratch directory cleaned."
+          },
+          {
+            "attempt": 2,
+            "category": "compose fixture mount error",
+            "signature": "grafana nested dashboard mountpoint | Docker could not create nested mount beneath read-only dashboard parent",
+            "result": "E2E exited 1 before tests; changed strategy to remove nested mount and mirror provisioned JSON with equality contract test."
+          }
+        ],
+        "candidate_fd12e00": {
+          "status": "IMPLEMENTED_UNVERIFIED; no independent tester/reviewer; not integrated",
+          "candidate_sha": "fd12e002123b5b8a5f5a63024ccdd8663d919b80",
+          "ancestry": "Based directly on accepted e1b3c46. No rejected candidate SHA in ancestry.",
+          "targeted": "Ruff check/format and strict mypy passed; 34 focused auth/Grafana tests passed; frontend lint, TypeScript check and build passed; Compose config, shell syntax and dashboard JSON validation passed. Evidence and exact outputs are in candidate worktree docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/diagnosis/.",
+          "failed_verification": "One fixture diagnostic had 3 integration setup errors because Compose returned before API migrations completed; a readiness rerun after migrations had 4 passed and 1 metrics-label assertion failure. The corrected retry was stopped; no Grafana Playwright or full verify.sh result exists.",
+          "policy_gap": "scripts/test-grafana-e2e.sh manually inspects/creates custom Docker subnets. Latest user directive requires default Compose project networks; candidate must be repaired before independent verification."
+        },
+        "infrastructure_budget_note": "Observed four Compose fixture attempts (budget 3); the fourth ran as a durable diagnostic after the limit, so the count is preserved as 4/3 and not reset. No additional infra recovery run until the fixture is materially changed and the supervisor explicitly schedules exact acceptance.",
+        "candidate_b51c54f": {
+          "status": "CHANGES_REQUIRED / TESTER_BLOCKED",
+          "candidate_sha": "b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7",
+          "ancestry": "Direct repair descendant of fd12e002123b5b8a5f5a63024ccdd8663d919b80, based on accepted e1b3c46. Rejected historical ancestors 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b and c3ab51fc3cefa574940754036639d9d823755a3a are inherited through e1b3c46; not introduced in the candidate diff. Reviewer must confirm diff contains no rejected/unreviewed code.",
+          "static_checks": "Implementer log reports exit 0 for shell syntax, Ruff check/format, strict mypy, 34 auth/Grafana tests, frontend lint/typecheck/build, Compose config assertions, YAML parse, and diff check. These are implementer-run checks, not independent acceptance.",
+          "pending": [
+            "Independent exact-SHA tester full scripts/verify.sh exit 0",
+            "Independent exact-SHA reviewer APPROVED",
+            "Post-integration full gate if integrated (auth/security/Compose/verify script changed)"
+          ],
+          "tester": {
+            "result": "BLOCKED",
+            "command": "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh",
+            "exit_code": 2,
+            "timestamp_utc": "2026-12-03T19:22:00Z",
+            "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7/tester/REPORT.md",
+            "detail": "130 unit tests passed; integration gate stopped before tests because Docker could not allocate its unique project network: all predefined address pools have been fully subnetted. No integration/Grafana Playwright/full gate completion."
+          },
+          "reviewer": {
+            "result": "CHANGES_REQUIRED",
+            "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7/reviewer/REPORT.md",
+            "findings": [
+              "HIGH: viewer sees Resolve incident in detail panel; frontend/src/main.tsx:798",
+              "MEDIUM: request.method used directly as metric label; backend/app/main.py:86"
+            ]
+          }
+        },
+        "candidate_458bb0a": {
+          "status": "CHANGES_REQUIRED / focused tests PASS / full gate BLOCKED",
+          "candidate_sha": "458bb0a1a48588e5280dfc0562101c3275666daf",
+          "implementer_checks": "Ruff check/format, strict mypy, 35 focused tests, frontend lint/typecheck/build and diff check reported exit 0; log docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/diagnosis/repair2-static-checks.log in candidate worktree.",
+          "tester_previous_sha": "b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7 full gate BLOCKED exit 2 at Docker network creation; do not reuse as test of this SHA.",
+          "reviewer_previous_sha": "b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7 CHANGES_REQUIRED; defects addressed in this candidate but fresh review required.",
+          "pending": [
+            "Fresh exact-SHA focused independent regression tests",
+            "Fresh exact-SHA independent review",
+            "Required Compose/PostgreSQL/Grafana browser and full scripts/verify.sh gate when Docker address-pool condition changes"
+          ],
+          "reviewer": {
+            "result": "CHANGES_REQUIRED",
+            "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/458bb0a1a48588e5280dfc0562101c3275666daf/reviewer/REPORT.md",
+            "findings": [
+              "LOW docs/GRAFANA.md:26 has stale custom-subnet instructions",
+              "MEDIUM scrape-age dashboard has no stale threshold/status; contract only checks no-data"
+            ]
+          },
+          "tester": {
+            "result": "focused PASS; full acceptance BLOCKED",
+            "command": "PYTHONPATH=backend timeout --signal=TERM --kill-after=10s 600s uv run pytest tests/test_metrics.py tests/test_auth_security.py tests/test_grafana.py -q",
+            "exit_code": 0,
+            "summary": "35 passed in 4.25s; Compose/PostgreSQL/browser/full gate not run on this SHA",
+            "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/458bb0a1a48588e5280dfc0562101c3275666daf/tester/REPORT.md"
+          }
+        },
+        "candidate_6904787": {
+          "status": "BLOCKED from integration: exact-SHA focused tester PASS (35 tests), independent reviewer APPROVED, but mandatory Compose/PostgreSQL/Grafana Playwright/full gate not run due Docker pool exhaustion.",
+          "candidate_sha": "690478792ec63b2d508704430bb44a6a031ee89b",
+          "ancestry": "Rejected SHAs 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b and c3ab51fc3cefa574940754036639d9d823755a3a inherited through accepted base e1b3c46; neither introduced by candidate delta.",
+          "implementer_checks": "Ruff, format, mypy, focused 35 tests, JSON/mirror/config assertions, frontend lint/typecheck/build, Playwright spec typecheck and diff check report exit 0; evidence diagnosis/repair3-static-checks.log in candidate worktree.",
+          "pending": [
+            "Independent exact-SHA focused test",
+            "Independent exact-SHA review",
+            "Real Compose/PostgreSQL/Grafana browser coverage and full scripts/verify.sh when Docker network pool allows project allocation"
+          ],
+          "budget": "Product repair 3/3 exhausted; infrastructure attempts 4/3; no counters reset.",
+          "tester_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/690478792ec63b2d508704430bb44a6a031ee89b/tester/REPORT.md",
+          "reviewer_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD/690478792ec63b2d508704430bb44a6a031ee89b/reviewer/REPORT.md"
+        }
+      },
+      "branch": "feat/p4-roles-dashboard",
+      "worktree": "/tmp/incidentlens-p4-roles-dashboard-impl",
+      "candidate_history": [
+        {
+          "sha": "fd12e002123b5b8a5f5a63024ccdd8663d919b80",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "status": "IMPLEMENTED_UNVERIFIED; preserved on feat/p4-roles-dashboard; requires harness repair before independent testing/review",
+          "ancestry": "No rejected candidate SHA in ancestry."
+        },
+        {
+          "sha": "b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "parent": "fd12e002123b5b8a5f5a63024ccdd8663d919b80",
+          "status": "CHANGES_REQUIRED by reviewer; full gate TESTER_BLOCKED by Docker address-pool exhaustion; preserved unintegrated",
+          "ancestry": "Contains rejected historical ancestors 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b and c3ab51fc3cefa574940754036639d9d823755a3a through already-accepted base e1b3c46 only; neither is introduced by the e1b3c46..b51c54f candidate diff. Review must confirm no rejected or unreviewed code is added by this candidate."
+        },
+        {
+          "sha": "458bb0a1a48588e5280dfc0562101c3275666daf",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "parent": "b51c54f6d5ff5542d2aaa6dee4090d176fb8d1f7",
+          "status": "CHANGES_REQUIRED by independent reviewer; focused tester PASS; repaired in exhausted repair 3/3 candidate 6904787; full gate remains Docker-blocked",
+          "ancestry": "Rejected historical SHAs 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b and c3ab51fc3cefa574940754036639d9d823755a3a are inherited only through accepted base e1b3c46; not introduced by candidate delta."
+        },
+        {
+          "sha": "690478792ec63b2d508704430bb44a6a031ee89b",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "parent": "458bb0a1a48588e5280dfc0562101c3275666daf",
+          "status": "IMPLEMENTED_UNVERIFIED; exact-SHA independent focused test/review pending; full gate BLOCKED by Docker pool exhaustion; not integrated",
+          "ancestry": "Rejected SHAs 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b and c3ab51fc3cefa574940754036639d9d823755a3a are ancestors through accepted base e1b3c46 only; neither is introduced by candidate delta."
+        }
+      ]
     },
     {
       "id": "ORCH-STATE-SNAPSHOT-RECOVERY",
@@ -1477,7 +1867,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "DECOMPOSING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API",
@@ -1485,7 +1875,7 @@
       ],
       "parent": "IL-P4-UI",
       "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
-      "candidate_commit": "47bfe239d8711e862d161232fcd5fbe1beccf0c0",
+      "candidate_commit": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
       "repair_count": 3,
       "repair_budget": 3,
       "blockers": [
@@ -1568,13 +1958,14 @@
           "summary": "Independent Compose E2E exited 1 with 6/7 passing; loading status check failed because the role=status paragraph is queried by name. The held-SSE selection test passed. Full verify exited 2: 113 backend unit tests passed, 58/59 PostgreSQL integration tests passed; test_general_fixed_window_is_shared_atomic_and_saturates_at_quota observed 121 HTTP 200 responses vs the expected 120. Result does not show whether the rate-limit finding is a product defect or load-sensitive test failure. Later full-gate stages were not reached. Reviewer approved exact SHA without running tests."
         }
       ],
-      "next_action": "Complete exact-SHA verification/review for IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION; diagnose IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY before the integrated full gate.",
-      "assigned_agent": "ui_detail_error_implementer",
+      "next_action": "Continue remaining mandatory IL-P4-UI work, beginning with real knowledge/runbook management UI.",
+      "assigned_agent": null,
       "verification": {
-        "status": "FAIL",
-        "candidate_sha": "47bfe239d8711e862d161232fcd5fbe1beccf0c0",
-        "tester": "FAIL: independent exact-SHA real Compose E2E exit 1, 6/7 passed; loading status assertion matched no role name. Full gate unit tests passed 113; PostgreSQL integrations 58 passed/1 failed because fixed-window quota test saw 121 successes vs 120; gate stopped before later checks. Evidence docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/47bfe239d8711e862d161232fcd5fbe1beccf0c0/tester/.",
-        "reviewer": "APPROVED exact SHA; read-only review, no tests executed; evidence recorded in PROGRESS.md."
+        "status": "PASS_INTEGRATED",
+        "candidate_sha": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
+        "tester": "PASS exact SHA; full gate exit 0; 7/7 real Compose browser tests; Grafana fixture 8/8.",
+        "reviewer": "APPROVED exact SHA.",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/c3a32097261bc55e8e9cb1e09290abcb337a4668/"
       },
       "candidate_history": [
         {
@@ -1627,7 +2018,17 @@
           "base": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
           "status": "REJECTED: independent reviewer CHANGES_REQUIRED P1 for invisible detail error/missing loading/retry; tester run interrupted before E2E due incorrect test port configuration, not counted as pass or product fail."
         }
-      ]
+      ],
+      "integration_sha": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
+      "diagnostics": {
+        "chat_reconnect_timeout": {
+          "status": "RESOLVED_AS_TEST_EXPECTATION_MISMATCH; no reconnect defect evidenced",
+          "historical_candidate": "899a14bb048c41f8a30b24bca14d7256e44e63b9",
+          "current_accepted_sha": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "finding": "page.waitForRequest was registered before reconnect click; trace shows initial event GET 200 without Last-Event-ID followed by replay GET 200 with Last-Event-ID: 1. Later expect(Finding:) timed out because the assistant correctly returned the insufficient-evidence response. Current accepted chat E2E passes 1/1 in full gate exit 0.",
+          "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/diagnosis/chat-reconnect-timeout.md"
+        }
+      }
     },
     {
       "id": "IL-INFRA-DB-READINESS",
@@ -1708,7 +2109,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION",
       "title": "Correct real-browser assertion for investigation detail live status",
       "priority": "P1",
-      "state": "PENDING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API",
@@ -1717,12 +2118,12 @@
         "IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY"
       ],
       "parent": "IL-P4-UI-INVESTIGATIONS",
-      "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
-      "candidate_commit": "3fff808965886041c71cf3b6d22db868aa7d559a",
+      "base_commit": "80d12ff58d1a8b429d9ec073a5a7e5407203c9fd",
+      "candidate_commit": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
       "repair_count": 0,
       "repair_budget": 2,
       "blockers": [
-        "Candidate 3fff808965886041c71cf3b6d22db868aa7d559a has only local focused-suite evidence: the detail loading/error/retry test passed, but the full E2E suite failed in chat reconnect and held-SSE history cases. Independent testing must wait until E2E per-spec isolation and rate-limit boundary tasks are integrated."
+        "Current candidate assembly reuses independently reviewed 80b44787330ade293236fbc28739b7cef6f5b8a9 frontend changes on accepted integration base 80d12ff. Fresh independent tester/reviewer and the complete scripts/verify.sh gate are required; previous 80b tester failure was missing tables in Compose and was not attributed to UI correctness."
       ],
       "acceptance_criteria": [
         "Reconstruct the investigation history/detail UI changes on the accepted base without rejected candidate ancestry.",
@@ -1751,20 +2152,44 @@
           "summary": "Five of seven real Compose E2Es passed, including the corrected detail loading/error/retry regression. Chat reconnect timed out; API logs show successful chat event GETs, so cause is undetermined. Held-SSE test lacked history row and a final history API request returned 429 after shared quota consumption. No independent acceptance claimed."
         }
       ],
-      "next_action": "Wait for accepted E2E isolation and deterministic DB quota tasks; then rebuild a clean UI candidate and obtain independent exact-SHA verification/review.",
-      "assigned_agent": "supervisor implementer; independent reviewer dispatched; independent tester pending local focused result",
+      "next_action": "none; approved candidate integrated at exact SHA c3a32097261bc55e8e9cb1e09290abcb337a4668.",
+      "assigned_agent": null,
       "verification": {
-        "status": "FOCUSED_LOCAL_PASS_FULL_SUITE_FAIL",
-        "candidate_sha": "3fff808965886041c71cf3b6d22db868aa7d559a",
-        "implementer": "timeout 900s ./scripts/run-e2e.sh exit 1, 5/7 tests passed; detail loading/error/retry test passed. Chat reconnect timed out waiting for Last-Event-ID request; held-SSE test history row missing after API 429 at final history request. Evidence docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/3fff808965886041c71cf3b6d22db868aa7d559a/implementer/.",
-        "reviewer": "APPROVED exact SHA; did not run tests."
-      }
+        "status": "PASS_INTEGRATED",
+        "candidate_sha": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
+        "tester": "PASS exact SHA; timeout 1200 ./scripts/verify.sh exit 0 with 115 unit tests, 59 PostgreSQL integration tests, 7/7 real Compose browser tests; dedicated Grafana fixture E2E exit 0, 8/8. Evidence: docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/c3a32097261bc55e8e9cb1e09290abcb337a4668/tester/.",
+        "reviewer": "APPROVED exact SHA with no findings. Evidence: docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/c3a32097261bc55e8e9cb1e09290abcb337a4668/reviewer/REVIEW.md",
+        "full_gate_command": "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh",
+        "full_gate_exit_code": 0
+      },
+      "worktree": "/tmp/incidentlens-p4-ui-investigations-recovery",
+      "branch": "feat/p4-ui-investigations-recovery",
+      "candidate_history": [
+        {
+          "sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
+          "status": "preserved source candidate; reviewer APPROVED; tester full gate FAIL due missing tables/Compose infrastructure; not accepted",
+          "base": "e2561025287789aa9237af1334f121689dbce552"
+        },
+        {
+          "sha": "5ccb1db9e8f6ef71844a922838c55017d7a368a6",
+          "status": "isolated merge candidate from accepted integration 80d12ff plus preserved source 80b4478; detail loading/error/retry fix and fresh gates pending",
+          "base": "80d12ff58d1a8b429d9ec073a5a7e5407203c9fd",
+          "source_candidate": "80b44787330ade293236fbc28739b7cef6f5b8a9"
+        },
+        {
+          "sha": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
+          "base": "80d12ff58d1a8b429d9ec073a5a7e5407203c9fd",
+          "source_candidate": "80b44787330ade293236fbc28739b7cef6f5b8a9",
+          "status": "APPROVED: independent tester PASS and reviewer APPROVED exact SHA; full gate exit 0; integration pending"
+        }
+      ],
+      "integration_sha": "c3a32097261bc55e8e9cb1e09290abcb337a4668"
     },
     {
       "id": "IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY",
       "title": "Diagnose and make fixed-window quota verification deterministic",
       "priority": "P1",
-      "state": "TESTING_PENDING",
+      "state": "BLOCKED",
       "dependencies": [
         "IL-P4-SEC-LIMITS"
       ],
@@ -1772,7 +2197,9 @@
       "candidate_commit": "7066ec53aeeac41e602ab01a34e6f00b5e9e30ed",
       "repair_count": 0,
       "repair_budget": 2,
-      "blockers": [],
+      "blockers": [
+        "Focused real-PostgreSQL diagnosis/review are complete; mandatory full scripts/verify.sh on candidate 7066ec53 is pending and blocked by exhausted Docker pool recovery budget."
+      ],
       "acceptance_criteria": [
         "Measure actual database window and counter behavior under the 125-request real-PostgreSQL concurrency test.",
         "Distinguish a same-window over-admission product defect from a batch crossing the minute boundary; do not infer from aggregate statuses alone.",
@@ -1801,33 +2228,46 @@
           "summary": "The integration gate failed once; source inspection shows date_trunc(minute, clock_timestamp()), so a boundary crossing can explain the aggregate. This is not proven; same-window product race remains possible."
         }
       ],
-      "next_action": "After the E2E-isolation implementer finishes and cleans only its owned Compose resources, run the exact focused integration test against disposable PostgreSQL; then obtain fresh independent test/review and run the full gate.",
-      "assigned_agent": "supervisor",
+      "next_action": "Preserve candidate/evidence and resume full isolated gate only after Docker can safely allocate a network; fresh tester/reviewer then required before integration.",
+      "assigned_agent": null,
       "worktree": "/tmp/incidentlens-ratelimit-window",
       "branch": "fix/ratelimit-window-test-determinism",
       "verification": {
-        "status": "IMPLEMENTED_UNVERIFIED",
+        "status": "Focused exact-SHA real-PostgreSQL diagnosis PASS and reviewer APPROVED; full gate pending and blocked by Docker.",
         "candidate_sha": "7066ec53aeeac41e602ab01a34e6f00b5e9e30ed",
-        "implementer": "Supervisor added an explicit DB-clock boundary anchor and same-window assertions; no tests run yet.",
-        "reviewer": "PENDING",
-        "tester": "PENDING"
+        "implementer": "Supervisor exact-candidate real PostgreSQL run PASS: focused 125-request test exit 0; 1 passed, 9 deselected. DB query after test showed demo/general request_count=121, window_started_at=2026-12-03 11:24:00+00; test window assertion passed. Setup first failed from wrong Alembic working directory (exit 255, no schema changes); corrected migration in the Compose API container succeeded (exit 0). Evidence under docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/7066ec53aeeac41e602ab01a34e6f00b5e9e30ed/implementer/.",
+        "tester": "PASS exact SHA 7066ec53aeeac41e602ab01a34e6f00b5e9e30ed: focused real-PostgreSQL test 1 passed/9 deselected; persisted counter 121 in anchored UTC minute; report and logs in docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/7066ec53aeeac41e602ab01a34e6f00b5e9e30ed/tester/. Full gate on combined current integration candidate remains pending.",
+        "reviewer": "APPROVED exact SHA 7066ec53aeeac41e602ab01a34e6f00b5e9e30ed. Report docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/7066ec53aeeac41e602ab01a34e6f00b5e9e30ed/reviewer/REVIEW.md. No test run by reviewer; product-vs-boundary diagnosis remains pending real PostgreSQL.",
+        "integrated_base_gate": "PASS on 80d12ff at 2026-12-03T11:33:13Z\u201311:37:41Z, but this SHA does not include candidate 7066 test change; not a substitute for the required exact-candidate full gate."
+      },
+      "diagnostics": {
+        "focused_postgres_boundary": {
+          "candidate_sha": "7066ec53aeeac41e602ab01a34e6f00b5e9e30ed",
+          "test_elapsed": "31.85s",
+          "db_minute_window": "2026-12-03 11:30:00+00",
+          "post_test_db_time": "2026-12-03 11:30:18.687419+00",
+          "http_status_distribution": "120 HTTP 200; 5 HTTP 429 (asserted in test)",
+          "persisted_counter": 121,
+          "persisted_window_started_at": "2026-12-03 11:30:00+00",
+          "diagnosis": "Previous excess successes came from the burst crossing a DB minute boundary; fixed-window behavior was correct. Counter saturates at quota+1.",
+          "full_gate": "PENDING on exact combined candidate; focused evidence is not full acceptance.",
+          "evidence": "docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/diagnosis/focused-postgres-evidence.md"
+        }
       }
     },
     {
       "id": "IL-TEST-E2E-SPEC-ISOLATION",
       "title": "Isolate Compose browser E2E specs from shared workspace quota",
       "priority": "P1",
-      "state": "REPAIRING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-INFRA-DB-READINESS"
       ],
       "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
-      "candidate_commit": "82d608746aa867c9a55424c1ca0a434a90d75c9e",
-      "repair_count": 1,
+      "candidate_commit": "80d12ff58d1a8b429d9ec073a5a7e5407203c9fd",
+      "repair_count": 2,
       "repair_budget": 2,
-      "blockers": [
-        "Reviewer rejected candidate 82d608746aa867c9a55424c1ca0a434a90d75c9e pending cross-invocation port isolation, bounded network creation, and strict subnet validation. Tester for exact rejected SHA is still collecting independent evidence."
-      ],
+      "blockers": [],
       "acceptance_criteria": [
         "Run every selected Playwright spec against the actual frontend, API, worker and PostgreSQL Compose services with a fresh disposable database per spec so one spec cannot consume another spec\u2019s quota.",
         "Preserve the default Grafana skip behavior and explicit RUN_GRAFANA_E2E opt-in.",
@@ -1857,19 +2297,1606 @@
           "candidate_sha": "82d608746aa867c9a55424c1ca0a434a90d75c9e",
           "evidence": "docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/82d608746aa867c9a55424c1ca0a434a90d75c9e/reviewer/REVIEW.md",
           "summary": "Reviewer confirmed accepted base and expected five-file clean candidate, but required: no cross-run published-port collisions; timeout network create/removal; validate custom IPv4 /24 and per-spec subnet bounds. Independent tester remains active. Implementation run passed 3 specs, but candidate is not accepted."
+        },
+        {
+          "category": "independent review finding / cleanup reliability",
+          "signature": "Compose E2E passes but teardown or owned network removal fails | cleanup errors suppressed",
+          "candidate_sha": "5a2774a39fed859807e8bff0a57c7e1b339cc309",
+          "evidence": "/tmp/incidentlens-e2e-isolation-review-5a/docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/5a2774a39fed859807e8bff0a57c7e1b339cc309/reviewer/REVIEW.md",
+          "summary": "Independent review found one MEDIUM issue at scripts/run-e2e.sh:86-90: cleanup masks Compose teardown and network removal errors. Earlier findings for cross-run ports, bounded Docker CLI, and subnet validation appear addressed. Independent tester real Compose E2E remains active."
+        },
+        {
+          "category": "independent review changes required / cleanup reliability",
+          "signature": "task-owned cleanup fails | cleanup error is suppressed and runner returns success",
+          "candidate_sha": "5a2774a39fed859807e8bff0a57c7e1b339cc309",
+          "evidence": "/tmp/incidentlens-e2e-isolation-review-5a/docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/5a2774a39fed859807e8bff0a57c7e1b339cc309/reviewer/REVIEW.md",
+          "summary": "Independent tester passed the actual Compose E2E in all three specs. Independent reviewer CHANGES_REQUIRED because Compose teardown/network removal failures could be masked. Repair attempt 2 adds explicit failure propagation and automated regressions."
+        },
+        {
+          "category": "infrastructure / Docker automatic address-pool exhaustion",
+          "signature": "docker network create default bridge | all predefined address pools have been fully subnetted",
+          "candidate_sha": "80d12ff58d1a8b429d9ec073a5a7e5407203c9fd",
+          "summary": "Integrated exact-SHA real Compose suite initially required an explicit verified unused subnet because this host automatic address pool is exhausted. The E2E suite passed with explicit subnet; unrelated networks were preserved. Default automatic pool allocation was not exercised. No product repair attempt consumed."
         }
       ],
-      "next_action": "Repair only the three reviewer findings in a fresh clean worktree from accepted base; preserve 82d608 and do not use it as an ancestor. Wait for independent tester result before starting another full Compose run.",
-      "assigned_agent": "e2e_per_spec_isolation_repair1",
-      "worktree": "/tmp/incidentlens-e2e-isolation-r1",
-      "branch": "fix/e2e-per-spec-isolation-r1",
+      "next_action": "Completed for current integrated SHA 80d12ff. Continue UI investigation recovery and include a fresh full gate before its candidate integration.",
+      "assigned_agent": null,
+      "worktree": "/tmp/incidentlens-integrate-e2e-f5",
+      "branch": "integrate/e2e-isolation-f5",
       "verification": {
-        "status": "REVIEW_CHANGES_REQUIRED_TESTER_RUNNING",
-        "candidate_sha": "82d608746aa867c9a55424c1ca0a434a90d75c9e",
-        "implementer": "docker compose config --quiet exit 0; bash -n scripts/run-e2e.sh exit 0; timeout 900s ./scripts/run-e2e.sh exit 0, 3/3 real Compose specs passed. Evidence docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/82d608746aa867c9a55424c1ca0a434a90d75c9e/implementer/.",
-        "reviewer": "CHANGES_REQUIRED: concurrent host port collisions; docker network create lacks timeout; custom subnet format/range unvalidated. Evidence reviewer/REVIEW.md.",
-        "tester": "RUNNING exact SHA in fresh worktree with isolated project/subnet/ports; independent evidence pending."
+        "status": "ACCEPTED_INTEGRATED_FULL_GATE_PASS",
+        "candidate_sha": "f5e0a2951c9363b647da3d7f3d755f44270c400d",
+        "implementer": "bash -n, ruff check, ruff format --check, focused cleanup regression tests, and git diff --check exited 0; 2 cleanup failure tests passed. Evidence docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/f5e0a2951c9363b647da3d7f3d755f44270c400d/implementer/.",
+        "tester": "PASS exact integrated SHA; actual Compose frontend/API/worker/PostgreSQL E2E chat, incidents, Phase1/SSE each 1/1; focused cleanup tests 2 passed; Compose config and resource cleanup passed. Evidence docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/80d12ff58d1a8b429d9ec073a5a7e5407203c9fd/tester/. Explicit subnet used due exhausted host automatic pool.",
+        "reviewer": "APPROVED exact integrated SHA; evidence docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/80d12ff58d1a8b429d9ec073a5a7e5407203c9fd/reviewer/REVIEW.md. One LOW direct-compose default E2E path observation; required runner overrides.",
+        "source_candidate": "f5e0a2951c9363b647da3d7f3d755f44270c400d independently passed; source report/evidence paths remain preserved.",
+        "integration_sha": "80d12ff58d1a8b429d9ec073a5a7e5407203c9fd",
+        "full_gate": "PASS exact integrated SHA 80d12ff58d1a8b429d9ec073a5a7e5407203c9fd; `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 0, 2026-12-03T11:33:13Z\u201311:37:41Z. Backend unit 115 passed, PostgreSQL integration 59 passed, frontend lint/test/build, Compose config/build, real Compose chat/incidents/phase1 each 1/1, verify-agent-setup passed. Evidence docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/80d12ff58d1a8b429d9ec073a5a7e5407203c9fd/post-merge-verify/."
+      },
+      "candidate_history": [
+        {
+          "sha": "5a2774a39fed859807e8bff0a57c7e1b339cc309",
+          "status": "TESTER PASS; REVIEW CHANGES_REQUIRED; preserved unmerged",
+          "base": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
+          "repair_cycle": 1
+        },
+        {
+          "sha": "f5e0a2951c9363b647da3d7f3d755f44270c400d",
+          "status": "candidate; independent real Compose test and review pending",
+          "base": "5a2774a39fed859807e8bff0a57c7e1b339cc309",
+          "repair_cycle": 2
+        },
+        {
+          "sha": "80d12ff58d1a8b429d9ec073a5a7e5407203c9fd",
+          "status": "integrated verification candidate; fresh exact-SHA tester/reviewer pending",
+          "base": "7af0adcb4ab953f07d38641ebd7a80ef49329df6",
+          "source_candidate": "f5e0a2951c9363b647da3d7f3d755f44270c400d"
+        }
+      ],
+      "reevaluation": {
+        "single_stack_workspace_quota": {
+          "status": "ASSESSED_FEASIBLE_BUT_UNVERIFIED",
+          "accepted_fallback": "fresh Compose project/database per E2E spec at 80d12ff",
+          "provisioning": "DEV_WORKSPACE_TOKENS comma-separated token:workspace-slug map; auth creates workspace on first valid use",
+          "required_harness_change": "Playwright per-spec token fixture for page and direct API requests; frontend currently hardcodes dev-owner-token",
+          "repair_budget_reconciliation": "task registry and history show COMPLETED repair_count 2/2; current user specified 1/2. Preserve recorded 2/2; do not reset or reopen.",
+          "evidence": "docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/reevaluation/single-stack-workspace-quota.md"
+        }
+      },
+      "recovery_children": [
+        "IL-TEST-E2E-ONE-STACK-WORKSPACES"
+      ]
+    },
+    {
+      "id": "IL-P4-UI-KNOWLEDGE",
+      "title": "Workspace knowledge and runbook management UI",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P4-UI-INCIDENTS",
+        "IL-P4-UI-INVESTIGATIONS",
+        "IL-P2-RAG",
+        "IL-P4-SECURITY"
+      ],
+      "parent": "IL-P4-UI",
+      "base_commit": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
+      "candidate_commit": "00448f32140a33b6b6b2eabf175c683267311e26",
+      "repair_count": 2,
+      "repair_budget": 3,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Provide an accessible knowledge/runbook screen reachable in the operational workflow, using only the authenticated workspace context already used by the frontend.",
+        "Submit source title, content, and optional URI/author/license through the real POST /api/v1/knowledge/sources API; display the returned persisted source identity and metadata, and distinguish busy, success, validation, provider, and network-error states.",
+        "Search through the real GET /api/v1/knowledge/search API and render returned chunk text, source title, provenance metadata, and score as escaped text; empty results are explicit and do not display stale results from an older query.",
+        "Enforce API field boundaries in the UI (title 1\u2013240, content 1\u2013500000 characters and at most 500000 UTF-8 bytes, source URI up to 2048, author up to 240, license up to 120, and query/top_k server bounds); blank, whitespace-only, and over-limit inputs cannot be submitted.",
+        "Prevent duplicate concurrent ingestion submissions; stale search responses cannot replace newer results after query changes or component unmount; errors/retries preserve safe user input without falsely claiming persistence.",
+        "Workspace-scoped APIs must not allow selecting another workspace through UI parameters; unauthorized, rate-limited, embedding-provider-unavailable, malformed, and oversized requests must fail visibly and safely without exposing secrets or raw provider errors.",
+        "Add real Compose browser coverage that ingests deterministic runbook content through POST, then retrieves persisted chunks through GET; cover empty state, input boundaries, duplicate-submit prevention, query race ordering, and a bounded transport/provider failure path without fabricating API success.",
+        "Maintain keyboard operation, visible focus, labeled controls, semantic status/error announcements, and usable layouts at 320, 768, and 1280 CSS pixel widths."
+      ],
+      "verification_commands": [
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test",
+        "pnpm --dir frontend build",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Node 22 / pnpm 9",
+        "Docker Compose",
+        "real frontend/API/PostgreSQL stack with deterministic embedding provider"
+      ],
+      "expected_artifacts": [
+        "workspace knowledge/runbook management UI",
+        "Compose Playwright tests exercising actual ingestion and search APIs",
+        "independent exact-SHA tester and reviewer evidence"
+      ],
+      "failure_history": [
+        {
+          "category": "infrastructure/configuration failure",
+          "signature": "Compose browser POST /api/v1/knowledge/sources | route.fetch ECONNREFUSED localhost:8000",
+          "summary": "First focused E2E omitted VITE_API_BASE_URL=http://api:8000; browser and held real API request targeted localhost. Owned project/network cleanup succeeded. Corrected base URL; no product repair consumed."
+        },
+        {
+          "category": "infrastructure/fixture dependency failure",
+          "signature": "valid knowledge ingest | embedding_unconfigured / 503",
+          "summary": "Compose E2E has no Ollama endpoint by default, so source POST failed before application-level validation. Add deterministic Ollama-compatible test fixture only to E2E Compose override, allowlist only the isolated subnet, and label provider evidence as fixture-only. No production backend change or product repair consumed."
+        },
+        {
+          "category": "verification failure / assertion did not match specified behavior",
+          "signature": "Compose Playwright stale-query test | 60s timeout waiting for non-required query label",
+          "summary": "With real frontend/API/PostgreSQL and deterministic Ollama-compatible fixture, first two knowledge E2E cases passed. The stale-query case timed out waiting for UI text `for \u201c<query>\u201d`, which is not an acceptance requirement and is not rendered. Replace assertion with distinct persisted source markers: hold the first actual API search response, assert the second source renders, release the first, and assert second remains while first source never appears."
+        },
+        {
+          "category": "verification failure / code formatting",
+          "signature": "scripts/verify.sh | ruff format --check | tests/fixtures/ollama-embeddings/server.py needs formatting",
+          "summary": "Independent full gate on exact SHA 4711f1d exited 1 at first formatting gate; later gates did not run. Format fixture code; tester is collecting additional focused E2E evidence on immutable SHA."
+        },
+        {
+          "category": "implementation defect / Unicode field boundary mismatch",
+          "signature": "frontend title and query | HTML maxLength truncates code points at half the API limit",
+          "summary": "Independent reviewer found HTML maxLength counts UTF-16 code units while API and UI code-point validation count code points. Valid supplementary-plane Unicode title/query values are cut short; remove incompatible DOM truncation and add exact supplementary-plane boundary tests."
+        },
+        {
+          "category": "verification assertion mismatch / test fixture state",
+          "signature": "real Compose empty knowledge search | non-empty workspace returns nearest vector result",
+          "summary": "r6 tested the empty state after inserting knowledge; hybrid retrieval correctly returned a nearest chunk. Move the empty-query test before ingestion on the fresh per-spec database; no product defect."
+        },
+        {
+          "category": "verification assertion mismatch / API contract expectation",
+          "signature": "embedding fixture HTTP 503 | ingest API responds HTTP 502",
+          "summary": "The Ollama adapter ProviderError is intentionally translated to HTTP 502 by ingest_document. Update test to assert 502 and ensure the UI maps both configured-provider 503 and in-request provider-failure 502 to safe user guidance."
+        }
+      ],
+      "assigned_agent": "independent tester and reviewer",
+      "next_action": "Select and scope the next dependency-ready remaining IL-P4-UI task; preserve accepted SHA 00448f32140a33b6b2eabf175c683267311e26 and post-integration full-gate evidence.",
+      "architecture_note": "Current backend exposes only workspace-authenticated POST /api/v1/knowledge/sources and GET /api/v1/knowledge/search. Workspace derives from bearer auth; no workspace selector, list/delete API. Ingestion deduplicates by workspace+source URI, or content hash without URI. Preserve scope to ingest/replace/search and persisted confirmation; do not add API surface unless original acceptance requires inventory CRUD.",
+      "worktree": "/tmp/incidentlens-p4-ui-knowledge",
+      "branch": "feat/p4-ui-knowledge",
+      "preflight": {
+        "base_sha": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
+        "worktree_clean": true,
+        "worktree_created": true,
+        "node_on_host": "unavailable; use repository Docker fallback",
+        "docker_server": "29.9.3",
+        "tmp_free_space_gib": 25
+      },
+      "infrastructure_repair_count": 2,
+      "infrastructure_repair_budget": 3,
+      "verification": {
+        "status": "ACCEPTED_INTEGRATED_FULL_GATE_PASS",
+        "candidate_sha": "00448f32140a33b6b6b2eabf175c683267311e26",
+        "implementer": "Pinned frontend lint/typecheck/build PASS; Ruff format/check PASS; Compose validation and diff hygiene PASS; real Compose knowledge E2E 5/5; separate fresh-DB actual rate-limit E2E 1/1 (20 actual 200 API searches, UI request 21 actual 429). Evidence under docs/engineering/evidence/IL-P4-UI-KNOWLEDGE/00448f32140a33b6b6b2eabf175c683267311e26/implementer/.",
+        "tester": "PASS exact candidate SHA 00448f32140a33b6b2eabf175c683267311e26; timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh exit 0, 2026-12-03T12:55:49Z. Tester report/log/meta under docs/engineering/evidence/IL-P4-UI-KNOWLEDGE/00448f32140a33b6b2eabf175c683267311e26/tester/.",
+        "reviewer": "APPROVED exact SHA 00448f32140a33b6b6b2eabf175c683267311e26 with no blocking findings; read-only review at docs/engineering/evidence/IL-P4-UI-KNOWLEDGE/00448f32140a33b6b6b2eabf175c683267311e26/reviewer/REVIEW.md.",
+        "integration": "Fast-forward integrated exact approved SHA 00448f32140a33b6b2eabf175c683267311e26 on feat/phase2-planning. Post-integration timeout 1200 ./scripts/verify.sh exit 0 at 2026-12-03T13:07:55Z; evidence under docs/engineering/evidence/IL-P4-UI-KNOWLEDGE/00448f32140a33b6b2eabf175c683267311e26/integration/attempt-2/."
+      },
+      "candidate_history": [
+        {
+          "sha": "4711f1d21c5eb07b5b7d620d1077ca5edca2f98b",
+          "base": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
+          "status": "REJECTED: independent reviewer CHANGES_REQUIRED (Unicode truncation); independent full gate FAIL at Ruff format. Preserve SHA and evidence; no integration."
+        },
+        {
+          "sha": "00448f32140a33b6b6b2eabf175c683267311e26",
+          "base": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
+          "repair_cycle": 2,
+          "status": "INDEPENDENT TEST PASS (full gate exit 0); independent reviewer APPROVED; ready for supervisor integration; post-merge full gate required because Compose E2E override changed."
+        }
+      ]
+    },
+    {
+      "id": "IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME",
+      "title": "Persisted theme and responsive accessible UI coverage",
+      "priority": "P1",
+      "state": "DECOMPOSING",
+      "dependencies": [
+        "IL-P4-UI-KNOWLEDGE",
+        "IL-P4-UI-INVESTIGATIONS"
+      ],
+      "parent": "IL-P4-UI",
+      "base_commit": "c3a32097261bc55e8e9cb1e09290abcb337a4668",
+      "candidate_commit": "706097d15c260ccb259d46fb28fc676391617d1b",
+      "repair_count": 3,
+      "repair_budget": 3,
+      "infrastructure_repair_count": 3,
+      "infrastructure_repair_budget": 3,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Provide labeled light and dark theme controls; apply consistently to page, form, link, status, error, disabled states with readable contrast and visible focus.",
+        "Persist selection across reload/navigation; missing or corrupt storage uses the documented safe default without errors, rapid toggles persist final choice.",
+        "Real Compose Playwright covers incident list/detail, expanded investigation/chat, knowledge views at 320, 768, and 1280 CSS px; no horizontal overflow or clipped primary actions.",
+        "Keyboard-only users reach theme toggle and primary actions with Tab/Shift+Tab; Enter/Space activate; visible focus, labels/headings/landmarks, status/error announcements remain intact.",
+        "Negative/boundary coverage includes absent/invalid storage, long IDs/URIs/evidence at 320px, disabled/busy actions, and reduced-motion preference if animations are introduced; theme changes do not imply backend mutation.",
+        "Preserve existing workflows and real API calls; no mocked frontend responses or authorization/data contract changes."
+      ],
+      "verification_commands": [
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test --run",
+        "pnpm --dir frontend build",
+        "isolated real Compose Playwright theme/responsive/keyboard E2E",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Pinned Node 22/pnpm 9 via Docker fallback",
+        "Docker Compose with isolated per-project networks/subnets/ports",
+        "Real frontend, backend, and isolated PostgreSQL"
+      ],
+      "expected_artifacts": [
+        "Theme preference control and persistence",
+        "Accessible responsive styles",
+        "Compose Playwright regressions",
+        "Independent exact-SHA test and review evidence",
+        "Committed E2E-only worker embedding fixture configuration using isolated subnet allowlist, if needed for real workflow"
+      ],
+      "failure_history": [
+        {
+          "category": "infrastructure/resource exhaustion",
+          "signature": "Docker Compose network creation | default address pools exhausted",
+          "summary": "Existing default Docker subnet pools are occupied; implementer is preflighting an explicit isolated /24 on a free subnet. No product attempt consumed."
+        },
+        {
+          "category": "test harness/assertion plus infrastructure cleanup",
+          "signature": "Theme Playwright reload | invalid-theme init query reapplied corrupt localStorage; list-item locator mismatch",
+          "summary": "Diagnosis established no theme product defect: page.reload retained ?invalid-theme=1 and the Playwright init script rewrote corrupt localStorage before React read it. The incident locator also needed an explicit stable role/text selection. Corrected both test setups; second run passed storage cases and full flow through viewport checks, then exposed only a redundant focus assertion after viewport resizing; removed it. Third isolated E2E run is active. This verification-harness issue does not consume product repair budget."
+        },
+        {
+          "category": "verification assertion mismatch",
+          "signature": "theme E2E busy status | getByRole(status) strict selector matched unrelated live region",
+          "summary": "r5 passed storage/persistence and other theme cases (2/3) but busy-state assertion queried every role=status region; actual UI correctly rendered Saving and indexing source while other live/status regions were also present. Narrow the assertion to the busy ingest status region, then rerun the same exact spec. No product defect; no product repair consumed."
+        },
+        {
+          "category": "missing mandatory verification coverage",
+          "signature": "review criteria | long-evidence 320px overflow absent; error/status contrast pairs unasserted",
+          "summary": "Independent reviewer CHANGES_REQUIRED on exact SHA 61ee9b904dd56f1726dff7e17c0d79c93b89d3a9. MEDIUM: E2E covers long title/URI but not long evidence at 320px; contrast tests omit error and warning/status foreground/background pairs. LOW: toggle action-name plus aria-pressed conflates action and state. Repair only these findings and request fresh exact-SHA tester/reviewer. Preserve candidate and report."
+        },
+        {
+          "category": "infrastructure/fixture dependency failure",
+          "signature": "real worker search_knowledge | embedding_unconfigured because Compose E2E worker lacks fixture endpoint",
+          "summary": "Long-evidence workflow exposed that compose.e2e.yaml configures the deterministic embedding fixture only for API, while worker search_knowledge has no OLLAMA_URL/allowlist/dependency and returns available=false. Repair the shared test Compose overlay to give worker the fixture URL and the same E2E-subnet-only OLLAMA_ALLOWED_CIDRS plus health-gated depends_on. No backend/production change. This is infrastructure recovery 3/3 and must be reproducibly covered in standard runner."
+        },
+        {
+          "category": "missing mandatory verification coverage",
+          "signature": "review criteria | actual inconclusive status badge pair (--text-on-raised on --warning-raised) untested",
+          "summary": "Independent review of exact SHA b6791a8c6f92266c9b064af5af12b1ac3f596946 APPROVED earlier findings but CHANGES_REQUIRED one remaining MEDIUM: `.finding-inconclusive` badge uses `--text-on-raised` with `--warning-raised`; tests cover `--text` against warning colors and text-on-raised against surface-raised but not actual pair. Add exact contrast ratio assertion in both themes. Preserve candidate/evidence, no integration."
+        },
+        {
+          "category": "verification failure / preexisting E2E assertion exposed by fixture",
+          "signature": "investigations citation E2E | .evidence-card:target absent after scrollIntoView click",
+          "summary": "Independent full gate on 83727c12d101d2c71ce7ace5a8ecf39ea08cf558 exited 1. `investigations.spec.ts:171` clicks a citation button; app `citeEvidence` calls `scrollIntoView` but does not set URL hash, so `.evidence-card:target` is absent. The new worker embedding fixture made this previously conditional citation path produce evidence. This is an E2E assertion mismatch, not an application failure; correct test to assert evidence scrolls into viewport (and retain the real click/scroll behavior). Preserve full tester logs."
+        },
+        {
+          "category": "verification failure / stale keyboard focus assertion",
+          "signature": "knowledge.spec keyboard order | first Tab expected Incidents but theme control now precedes navigation",
+          "summary": "Independent full gate on dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b exited 1 at `frontend/e2e/knowledge.spec.ts:29`; the new theme toggle is the first tabbable control, followed by Incidents. 4/5 knowledge tests passed, all prior E2Es passed, theme suite not reached. Correct the test to include the theme toggle explicitly and verify continued navigation order; do not weaken keyboard coverage. The theme parent repair budget is exhausted 3/3 and will not reset."
+        }
+      ],
+      "assigned_agent": "independent exact-SHA tester and reviewer",
+      "branch": "feat/p4-ui-accessibility-theme",
+      "worktree": "/tmp/incidentlens-p4-ui-accessibility-theme",
+      "next_action": "After responsive-overflow diagnosis, combine approved responsive and keyboard-flow changes on the current accepted base, then independently verify exact SHA.",
+      "verification": {
+        "candidate_sha": "dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b",
+        "implementer": "Pinned Node22 frontend lint/typecheck/build PASS; standard isolated Compose investigations E2E 2/2 and theme E2E 3/3 PASS, cleanup 0 for both. E2E citation test now checks actual scroll into view. Evidence under docs/engineering/evidence/IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME/dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b/implementer/.",
+        "tester": "FAIL exact SHA dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b; full verify exit 1 at 2026-12-03T14:13:22Z. 115 unit, 59 PostgreSQL, frontend, chat/incidents/investigations/rate-limit pass; knowledge 4/5; keyboard test first Tab expected Incidents but theme toggle precedes. Theme spec not reached. Cleanup all owned resources 0. Evidence tester/RESULT.md and full-gate.log/meta.",
+        "reviewer": "APPROVED exact SHA dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b; no findings; reviewer/REVIEW.md"
+      },
+      "candidate_history": [
+        {
+          "sha": "61ee9b904dd56f1726dff7e17c0d79c93b89d3a9",
+          "base": "00448f32140a33b6b6b2eabf175c683267311e26",
+          "status": "REJECTED: independent reviewer CHANGES_REQUIRED; missing long evidence overflow coverage at 320px and error/status contrast pair assertions; low semantic toggle naming concern. Preserve; do not integrate."
+        },
+        {
+          "sha": "b6791a8c6f92266c9b064af5af12b1ac3f596946",
+          "base": "61ee9b904dd56f1726dff7e17c0d79c93b89d3a9",
+          "repair_cycle": 1,
+          "status": "REJECTED: independent reviewer CHANGES_REQUIRED; missing actual inconclusive badge contrast pair (--text-on-raised vs --warning-raised). Preserve; do not integrate."
+        },
+        {
+          "sha": "83727c12d101d2c71ce7ace5a8ecf39ea08cf558",
+          "base": "b6791a8c6f92266c9b064af5af12b1ac3f596946",
+          "repair_cycle": 2,
+          "status": "REJECTED: independent reviewer APPROVED but independent full gate FAIL exit 1; existing investigations.spec.ts citation assertion expected CSS :target though click behavior scrolls without setting URL hash. Preserve; do not integrate."
+        },
+        {
+          "sha": "dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b",
+          "base": "83727c12d101d2c71ce7ace5a8ecf39ea08cf558",
+          "repair_cycle": 3,
+          "status": "REJECTED: reviewer APPROVED but independent full gate FAIL exit 1; existing knowledge.spec keyboard test expected Incidents on first Tab and now theme toggle correctly precedes it. Preserve; do not integrate."
+        }
+      ],
+      "recovery_children": [
+        "IL-P4-UI-THEME-PREFERENCE"
+      ]
+    },
+    {
+      "id": "IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER",
+      "title": "Recover keyboard E2E focus ordering after theme control addition",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P4-UI-THEME-PREFERENCE",
+        "IL-P4-UI-OVERFLOW-DIAGNOSTICS"
+      ],
+      "parent": "IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME",
+      "base_commit": "9f9ec374af5ec83b6ec8ff33e4150f89a6788290",
+      "candidate_commit": "5118539bae136f428431056b1c9c8742d5ae0fb5",
+      "repair_count": 2,
+      "repair_budget": 2,
+      "infrastructure_repair_count": 1,
+      "infrastructure_repair_budget": 1,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Update the real Compose Playwright keyboard flow in frontend/e2e/knowledge.spec.ts to include the newly added theme toggle as the first focusable control before the Incidents navigation link.",
+        "Assert forward Tab and reverse Shift+Tab order through theme toggle and navigation; retain keyboard operation for knowledge inputs/buttons and do not remove or skip any existing workflow/assertion.",
+        "Activate theme control with keyboard in the flow, confirm UI state responds, and verify real knowledge APIs and persisted content still work after navigation.",
+        "Use actual frontend/backend Compose stack, deterministic E2E embedding fixture, isolated unique subnet/network and bounded timeouts; capture logs and cleanup exits.",
+        "Do not modify product behavior solely to preserve an obsolete test order; no URL/API/workspace contract changes."
+      ],
+      "verification_commands": [
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test --run",
+        "pnpm --dir frontend build",
+        "isolated standard Compose E2E for knowledge.spec.ts and theme.spec.ts",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Pinned Node 22/pnpm 9 via Docker",
+        "Docker Compose standard e2e overlay with isolated networks/subnets/ports",
+        "Real API/worker/PostgreSQL and deterministic embedding test fixture"
+      ],
+      "expected_artifacts": [
+        "corrected keyboard-order E2E",
+        "focused test evidence",
+        "independent exact-SHA full gate and reviewer evidence"
+      ],
+      "failure_history": [
+        {
+          "category": "missing acceptance coverage",
+          "signature": "child criterion 3 | knowledge browser flow focus traversal did not keyboard-activate theme toggle and assert state",
+          "summary": "Independent reviewer CHANGES_REQUIRED exact SHA eb8f6ec5281f0a04153af79311d1bc80c76f885e. Focus order and real API flow are covered, but only the separate theme test activates by keyboard; knowledge flow uses pointer toggles. Add keyboard activation and state assertion in the knowledge flow before API actions. One repair cycle consumed; child budget 1/2."
+        },
+        {
+          "category": "test infrastructure/invocation failure",
+          "signature": "Playwright no tests found | absolute E2E_SPEC_FILE path",
+          "summary": "First focused Compose invocation used absolute E2E_SPEC_FILE and Playwright discovered no tests. Owned stack/network/volume cleaned successfully. Corrected to relative e2e/knowledge.spec.ts and rerun is active; no product repair consumed."
+        },
+        {
+          "category": "test infrastructure/invocation failure",
+          "signature": "frontend API request refused at localhost:8000 | missing VITE_API_BASE_URL",
+          "summary": "Corrected E2E_SPEC_FILE path launched all five knowledge tests but each API-dependent path failed because Compose invocation omitted VITE_API_BASE_URL=http://api:8000. Trace shows GET localhost:8000 ERR_CONNECTION_REFUSED; API logs show readiness only. Owned Compose resources are being cleaned. Infrastructure budget remains exhausted at 1/1; no further implementer retry. Fresh independent tester must use the correct API base."
+        },
+        {
+          "category": "verification test assertion defect",
+          "signature": "theme.spec.ts:35 | queried Light outline after focus moved to Knowledge link; actual 2px",
+          "summary": "Independent full gate exit 1. Backend, unit, PG, frontend checks/build, and knowledge/theme real workflow passed. Only diagnostic asserted 3px on unfocused Light button after tab advanced to Knowledge; should inspect current focused element or assert Light focus before moving onward. Candidate 2840c11 not integrated."
+        }
+      ],
+      "assigned_agent": null,
+      "branch": "feat/p4-ui-accessibility-focus-order-clean",
+      "worktree": "/tmp/incidentlens-p4-ui-accessibility-focus-order-clean",
+      "next_action": "Recovery/focus requirement accepted and integrated at 5118539; proceed to umbrella Phase 4 UI acceptance.",
+      "verification": {
+        "tester": "PASS exact squash SHA 5118539 full gate exit 0",
+        "reviewer": "APPROVED exact squash SHA",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-THEME-FOCUS-ASSERTION/5118539bae136f428431056b1c9c8742d5ae0fb5/"
+      },
+      "candidate_history": [
+        {
+          "sha": "eb8f6ec5281f0a04153af79311d1bc80c76f885e",
+          "base": "dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b",
+          "status": "REJECTED: independent reviewer CHANGES_REQUIRED; knowledge flow did not activate theme control by keyboard and assert resulting theme before real APIs. Preserve; do not integrate."
+        },
+        {
+          "sha": "706097d15c260ccb259d46fb28fc676391617d1b",
+          "status": "prior speculative unapproved candidate preserved",
+          "note": "Do not transplant wholesale; historical repair count retained."
+        },
+        {
+          "sha": "2840c110be1432435e4c198ba19f25a2f5a41f66",
+          "status": "REJECTED: independent full gate failed test assertion at theme.spec.ts:35",
+          "base": "9f9ec374af5ec83b6ec8ff33e4150f89a6788290"
+        }
+      ],
+      "integration_commit": "5118539bae136f428431056b1c9c8742d5ae0fb5"
+    },
+    {
+      "id": "IL-P4-UI-RESPONSIVE-LONG-CONTENT",
+      "title": "Recover narrow-screen overflow for long persisted evidence and knowledge URIs",
+      "priority": "P1",
+      "state": "DECOMPOSING",
+      "dependencies": [
+        "IL-P4-UI-KNOWLEDGE",
+        "IL-P4-UI-INVESTIGATIONS"
+      ],
+      "parent": "IL-P4-UI",
+      "base_commit": "706097d15c260ccb259d46fb28fc676391617d1b",
+      "candidate_commit": null,
+      "repair_count": 2,
+      "repair_budget": 2,
+      "infrastructure_repair_count": 0,
+      "infrastructure_repair_budget": 1,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Reproduce the real Compose workflow that ingests a long knowledge URI and evidence text, starts an investigation, and expands evidence/chat/knowledge surfaces.",
+        "At 320, 768, and 1280 CSS px in both themes, document scrollWidth must not exceed viewport width after layout settles; test reports the actual offending elements/widths on failure.",
+        "Long URI and JSON evidence remain readable and inspectable with wrapping or local bounded scrolling; do not hide page overflow globally or clip the content.",
+        "Cover long evidence in the investigation finding and chat citation detail, as well as long source metadata displayed in knowledge results, where those elements participate in the overflow.",
+        "Use committed standard Compose E2E with real API, PostgreSQL, worker, and deterministic embedding fixture restricted to isolated E2E subnet; no mocked response. Repeat width assertion after viewport resize with deterministic bounded synchronization to distinguish layout timing from a stable regression.",
+        "Preserve theme keyboard flow tests, theme persistence, contrast checks, real incident/investigation/chat/knowledge API calls, and all prior boundary/security assertions."
+      ],
+      "verification_commands": [
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test --run",
+        "pnpm --dir frontend build",
+        "isolated standard Compose E2E for theme.spec.ts and relevant knowledge/investigations specs",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Pinned Node 22 / pnpm Docker image",
+        "Docker Compose with separate unique isolated networks/subnets/ports",
+        "Real frontend/API/worker/PostgreSQL and deterministic E2E embedding fixture"
+      ],
+      "expected_artifacts": [
+        "narrow-screen long-content fix",
+        "deterministic Playwright regression with overflow diagnostics",
+        "fresh exact-SHA independent full-gate and review evidence"
+      ],
+      "failure_history": [
+        {
+          "category": "product layout defect or layout-test nondeterminism diagnosis",
+          "signature": "theme Compose E2E 320px layout | document.scrollWidth 19680 vs viewport 320",
+          "summary": "At `/tmp/incidentlens-p4-ui-focus-order-r1/evidence/theme-compose.log` on 2026-12-03T14:23:51Z, actual real-stack test reported expanded view document scrollWidth 19680 at 320px with long runbook URI/evidence. A diagnostic rerun at 14:25:58Z passed 3/3 without production CSS change. Root cause is unresolved; reproduce and identify exact overflowing element before selecting CSS correction or synchronization. This is speculative over the unaccepted focus-order candidate 706097d."
+        },
+        {
+          "category": "diagnosis in progress",
+          "signature": "theme layout trace | no overflowing-element metadata captured",
+          "summary": "Preserved Playwright trace only records viewport/content scrollWidth; it lacks per-element computed style and dimensions. Source inspection identifies chat citation detail <pre> default white-space:pre as a candidate but not confirmed. Add bounded diagnostics and reproduce before making CSS change."
+        },
+        {
+          "category": "verification harness implementation defect",
+          "signature": "Playwright discovery | No tests found after duplicate helper declarations",
+          "summary": "First instrumented Compose attempt stopped before any E2E test executed because repeated patch context inserted three duplicate helper declarations in frontend/e2e/theme.spec.ts. No layout result or test pass is claimed. Failed log is preserved; implementer is deduplicating helpers before rerun."
+        },
+        {
+          "category": "missing mandatory verification coverage / deterministic fixture mismatch",
+          "signature": "theme E2E chat citation | first chronological evidence is unavailable metrics/logs, not long knowledge payload",
+          "summary": "After removing duplicate helpers, real-stack chat returned a citation for the deterministic responder\u2019s first chronological evidence item (query_metrics), whose provider is unconfigured in E2E. The attempted long-runbook citation assertion failed before viewport checks. Do not weaken the explicit long-content-in-chat-citation criterion; identify a legitimate real-stack deterministic setup or decompose if the acceptance cannot be covered in this scope. No product behavior defect established."
+        },
+        {
+          "category": "dependency resolved; original repair budget exhausted",
+          "signature": "long-content flow | citation now reaches persisted evidence on accepted integration",
+          "summary": "The upstream deterministic citation defect is fixed and accepted at integrated 8d15f8d42d60954d22dee98cf1f79fce492111db. This enables the previously unreachable real-stack long citation workflow. Original repair budget remains 2/2; decomposition is required. Existing speculative 706097d worktree and evidence remain preserved and unaccepted."
+        }
+      ],
+      "assigned_agent": "supervisor; implementer completing bounded diagnosis",
+      "branch": "feat/p4-ui-responsive-long-content",
+      "worktree": "/tmp/incidentlens-p4-ui-responsive-long-content",
+      "speculative_upstream": "IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER candidate 706097d15c260ccb259d46fb28fc676391617d1b; do not integrate unless upstream accepted or final exact diff independently covers it.",
+      "next_action": "After diagnostic child integration, implement theme persistence/contrast child and keyboard flow; then verify all original long-content criteria across themes and widths. Parent repairs remain exhausted 2/2.",
+      "recovery_children": [
+        "IL-P4-UI-OVERFLOW-DIAGNOSTICS",
+        "IL-P4-UI-LONG-CONTENT-E2E"
+      ]
+    },
+    {
+      "id": "IL-P4-CHAT-DETERMINISTIC-CITATION",
+      "title": "Cite available evidence in deterministic investigation chat",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P4-UI-INVESTIGATIONS"
+      ],
+      "parent": "IL-P4-UI",
+      "base_commit": "00448f32140a33b6b6b2eabf175c683267311e26",
+      "candidate_commit": "8d15f8d42d60954d22dee98cf1f79fce492111db",
+      "repair_count": 2,
+      "repair_budget": 2,
+      "infrastructure_repair_count": 1,
+      "infrastructure_repair_budget": 1,
+      "acceptance_criteria": [
+        "In deterministic chat mode, a response citation must point to evidence whose persisted content explicitly has available=true; unavailable telemetry results must not be cited as support.",
+        "When evidence contains unavailable items before an available knowledge item, cite the available item and preserve authorized evidence ID validation.",
+        "When no evidence item is available, return the existing explicit insufficient-evidence response without citations.",
+        "Cover empty evidence, all-unavailable evidence, unavailable-before-available ordering, multiple available items, and unknown/malformed availability values with automated tests.",
+        "Keep production configured-provider behavior, workspace authorization, bounded streaming, persisted turn state, and evidence fetching unchanged.",
+        "Use real service-level tests for responder selection and retain real HTTP/browser E2E for responsive long evidence after this accepted fix; no mocked frontend responses."
+      ],
+      "verification_commands": [
+        "targeted deterministic chat tests",
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test --run",
+        "pnpm --dir frontend build",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Python 3.11 / uv",
+        "PostgreSQL-backed test suite",
+        "Pinned Node 22 / pnpm 9"
+      ],
+      "expected_artifacts": [
+        "deterministic responder selects only available evidence",
+        "regression tests for unavailable and available evidence order",
+        "independent exact-SHA tester and reviewer evidence"
+      ],
+      "failure_history": [
+        {
+          "category": "infrastructure failure",
+          "signature": "make test-integration Docker network create | all predefined address pools have been fully subnetted",
+          "summary": "Independent full gate exited 2 before PostgreSQL integration. The mandatory unit stage passed 121 tests; Docker failed creating the test-integration default Compose network due exhausted automatic address pools. No product failure or full-gate pass. Dedicated E2E subnet env did not apply to this earlier base Compose network. Tester evidence preserved at the candidate tester/REPORT.md and verify.log. The run also created a labeled empty project volume; it was inspected (no project containers) and only that owned volume was removed."
+        },
+        {
+          "category": "verification failure / stale real browser fixture",
+          "signature": "chat Playwright E2E | deterministic responder returns insufficiency because all three provider results unavailable",
+          "summary": "Exact-SHA full gate with isolated subnet exited 1 after 121 unit and 60 real PostgreSQL integration tests passed. `frontend/e2e/chat.spec.ts` expected a Finding and citation, but the default stack had no available metrics/logs/knowledge, so the corrected responder correctly returned explicit insufficiency. This exposes a stale fixture that previously passed by citing unavailable evidence. Add a real available knowledge source through the actual UI/API before investigation and retain Last-Event-ID replay, authorized citation, and cross-workspace checks. Preserve candidate 899a14b and its tester/reviewer evidence; candidate is rejected for full-gate acceptance."
+        },
+        {
+          "category": "missing mandatory verification coverage / E2E fixture configuration",
+          "signature": "chat Compose Playwright | search_knowledge evidence unavailable because worker embedding endpoint not configured",
+          "summary": "After the test added a real runbook through the UI and preserved reconnect/cross-workspace checks, actual Compose chat still returned explicit insufficiency. Trace identified `search_knowledge` unavailable with `embedding_unconfigured`: accepted `compose.e2e.yaml` configured the deterministic embedding fixture only for API, while the worker performs investigation retrieval. Repair requires test-only worker OLLAMA_URL, the same E2E-subnet CIDR allowlist, and health-gated dependency; no production source changes."
+        },
+        {
+          "category": "agent execution / verification command configuration",
+          "signature": "focused Compose chat E2E | frontend requests localhost API and times out",
+          "summary": "A second manual Compose run at 15:09:08Z failed before source creation because that direct invocation omitted VITE_API_BASE_URL=http://api:8000; the canonical scripts/run-e2e.sh exports it. This run is not product evidence and does not consume a product repair attempt. Remove the redundant frontend Compose override and rerun the focused test with the canonical API-base environment and worker fixture correction."
+        },
+        {
+          "category": "agent execution failure",
+          "signature": "verification runner environment | E2E network/project/port overrides missing, default Docker IPAM exhausted",
+          "summary": "Independent tester run at 15:20:45Z\u201315:22:15Z passed 121 unit, 60 PostgreSQL integration, frontend checks/build and image builds, but `scripts/run-e2e.sh` failed before browser E2E because the tester invocation omitted the assigned E2E isolation overrides. This is explicitly documented as tester command configuration error; no browser coverage or overall gate pass. The run and report are preserved under tester/initial-misconfigured-run. Fresh tester dispatched with every required DB and E2E variable listed in the command; no product/infra budget reset."
+        }
+      ],
+      "assigned_agent": null,
+      "branch": "feat/p4-chat-citation-e2e-r1",
+      "worktree": "/tmp/incidentlens-p4-chat-citation-e2e-r1",
+      "next_action": "Continue remaining mandatory UI acceptance work; repair counters remain exhausted at 2/2 and infra 1/1.",
+      "verification": {
+        "candidate_sha": "656b1a0bbc6ba7d4d86e07dc05b58e6785f32251",
+        "integrated_sha": "8d15f8d42d60954d22dee98cf1f79fce492111db",
+        "tester": "PASS exact candidate SHA; full gate exit 0 at 2026-12-03T15:46:31Z\u201315:53:22Z; evidence IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/tester/recovery-r1/",
+        "reviewer": "APPROVED exact candidate SHA; evidence IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/reviewer/REVIEW.md",
+        "post_integration_gate": "PASS integrated SHA; full gate exit 0 at 2026-12-03T15:53:43Z\u201316:03:43Z; evidence IL-P4-CHAT-DETERMINISTIC-CITATION/8d15f8d42d60954d22dee98cf1f79fce492111db/post-integration/"
+      },
+      "candidate_history": [
+        {
+          "sha": "899a14bb048c41f8a30b24bca14d7256e44e63b9",
+          "base": "00448f32140a33b6b6b2eabf175c683267311e26",
+          "status": "REJECTED_FULL_GATE: reviewer approved; tester full gate exit 1 at chat E2E because no available evidence fixture; preserve."
+        },
+        {
+          "sha": "ecf5b866fe062448351429274f931f2fbdeace17",
+          "base": "899a14bb048c41f8a30b24bca14d7256e44e63b9",
+          "status": "REJECTED_FULL_GATE: exact independent gate failed investigations E2E citation navigation assertion; preserve all evidence."
+        }
+      ],
+      "recovery_children": [
+        "IL-P4-UI-CITATION-SCROLL-E2E"
+      ],
+      "integrated_commit": "8d15f8d42d60954d22dee98cf1f79fce492111db",
+      "blockers": []
+    },
+    {
+      "id": "IL-P4-UI-CITATION-SCROLL-E2E",
+      "title": "Assert actual citation scroll behavior in investigations browser E2E",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [],
+      "parent": "IL-P4-CHAT-DETERMINISTIC-CITATION",
+      "base_commit": "ecf5b866fe062448351429274f931f2fbdeace17",
+      "candidate_commit": "656b1a0bbc6ba7d4d86e07dc05b58e6785f32251",
+      "repair_count": 0,
+      "repair_budget": 2,
+      "infrastructure_repair_count": 1,
+      "infrastructure_repair_budget": 1,
+      "acceptance_criteria": [
+        "In frontend/e2e/investigations.spec.ts, activate the existing real evidence citation and verify that the exact authorized evidence card identified by its href is visible in the viewport after the UI scroll action completes.",
+        "Do not require a URL fragment target: current citeEvidence behavior uses scrollIntoView and does not mutate location.hash; preserve this actual product contract unless separate requirements explicitly require hash navigation.",
+        "Keep the real API/worker/PostgreSQL flow and deterministic E2E embedding fixture; no mocked frontend responses or synthetic UI-only evidence.",
+        "Negative/boundary coverage: assert href resolves to one exact evidence card; bounded wait for smooth-scroll completion; retain failure behavior when target is absent or evidence unauthorized through existing API/security tests.",
+        "Do not change application navigation behavior, weaken citation authorization, remove the actual click, or remove existing workspace-isolation assertions.",
+        "Run focused real Compose investigations E2E on unique network/subnet/ports; then fresh exact-SHA independent full gate and review for the combined candidate before integration."
+      ],
+      "verification_commands": [
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test --run",
+        "pnpm --dir frontend build",
+        "isolated real Compose Playwright investigations.spec.ts",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Pinned Node 22 / pnpm 9",
+        "Real frontend/API/worker/PostgreSQL",
+        "E2E embedding fixture restricted to isolated subnet",
+        "separate Compose network/subnet/ports"
+      ],
+      "expected_artifacts": [
+        "focused exact-citation viewport regression",
+        "independent full-gate test and review evidence at final combined SHA"
+      ],
+      "failure_history": [
+        {
+          "category": "infrastructure failure",
+          "signature": "scripts/run-e2e.sh Docker network create | invalid pool request overlaps existing 10.31.238.0/24",
+          "summary": "Independent exact-SHA full gate at 15:39:24Z\u201315:43:08Z exited 1 after 121 unit, 60 PostgreSQL integration, frontend checks/build, chat E2E 1/1, incidents 1/1, and investigations E2E 2/2 passed. Next knowledge-rate-limit browser test never started; Docker refused a later E2E subnet because assigned consecutive 10.31.235+ range included existing unrelated `il-knowledge-00448-base-net` at 10.31.238.0/24. Candidate code had no failing test. Preserve tester/first-overlap-run. Compose/DB and network cleanup initially returned 1 due missing interpolation env but corrected retries both returned 0; only own resources removed. Fix scheduling with an explicitly checked eight-subnet free range 10.31.240\u2013247 and new unique ports/projects."
+        }
+      ],
+      "assigned_agent": null,
+      "branch": "fix/p4-ui-citation-scroll-e2e",
+      "worktree": "/tmp/incidentlens-p4-ui-citation-scroll-e2e",
+      "speculative_upstream": "Parent candidate ecf5b866fe062448351429274f931f2fbdeace17 is not accepted because its tester full gate failed; the final combined candidate must be freshly reviewed/tested and integrated by squash from accepted base.",
+      "next_action": "Resume remaining Phase 4 UI work, beginning with bounded long-content overflow diagnosis on the newly accepted real chat citation workflow.",
+      "verification": {
+        "candidate_sha": "656b1a0bbc6ba7d4d86e07dc05b58e6785f32251",
+        "tester": "PASS exact SHA; timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh; exit 0; 2026-12-03T15:46:31Z\u201315:53:22Z; all seven E2E suites passed; evidence evidence/IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/tester/recovery-r1/.",
+        "reviewer": "APPROVED exact SHA; report evidence/IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/reviewer/REVIEW.md.",
+        "integrated_sha": "8d15f8d42d60954d22dee98cf1f79fce492111db",
+        "post_integration_gate": "PASS exit 0; timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh; 2026-12-03T15:53:43Z\u201316:03:43Z; evidence docs/engineering/evidence/IL-P4-CHAT-DETERMINISTIC-CITATION/8d15f8d42d60954d22dee98cf1f79fce492111db/post-integration/."
+      },
+      "candidate_history": [
+        {
+          "sha": "656b1a0bbc6ba7d4d86e07dc05b58e6785f32251",
+          "base": "ecf5b866fe062448351429274f931f2fbdeace17",
+          "status": "FROZEN_PENDING_EXACT_SHA_INDEPENDENT_TEST_AND_REVIEW; child recovery candidate for parent full-gate failure."
+        },
+        {
+          "sha": "656b1a0bbc6ba7d4d86e07dc05b58e6785f32251",
+          "base": "00448f32140a33b6b6b2eabf175c683267311e26",
+          "status": "APPROVED exact-SHA independent full gate and review; integration pending",
+          "rejected_ancestor": "ecf5b866fe062448351429274f931f2fbdeace17"
+        }
+      ],
+      "integrated_commit": "8d15f8d42d60954d22dee98cf1f79fce492111db"
+    },
+    {
+      "id": "IL-P4-UI-OVERFLOW-DIAGNOSTICS",
+      "title": "Isolate and correct real long-content responsive overflow",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P4-UI-KNOWLEDGE",
+        "IL-P4-UI-INVESTIGATIONS",
+        "IL-P4-CHAT-DETERMINISTIC-CITATION"
+      ],
+      "parent": "IL-P4-UI-RESPONSIVE-LONG-CONTENT",
+      "base_commit": "8d15f8d42d60954d22dee98cf1f79fce492111db",
+      "candidate_commit": "3489018ebc9cdb7a0e46deca29e6587bf30d07a5",
+      "repair_count": 1,
+      "repair_budget": 2,
+      "infrastructure_repair_count": 1,
+      "infrastructure_repair_budget": 2,
+      "execution_budget_seconds": 5400,
+      "acceptance_criteria": [
+        "Exercise long runbook URI and persisted long JSON evidence through real Compose frontend/API/PostgreSQL/worker/embedding services; no mocked frontend responses.",
+        "At 320, 768, and 1280 CSS px in the currently accepted appearance, assert document scrollWidth <= clientWidth after deterministic bounded layout settle; repeat after viewport resize and navigation.",
+        "Cover whitespace-free URI, >3 KiB JSON, Unicode, and missing/empty evidence; preserve the accepted available-evidence citation and source provenance behavior.",
+        "On any overflow, emit actionable top offending element selector/ID, bounding rect, clientWidth/scrollWidth, and computed white-space/overflow-wrap/word-break values.",
+        "If a real overflow reproduces, fix only the confirmed narrow cause; do not hide/clip document overflow globally. If it does not reproduce, retain the real regression proving reachable behavior and include diagnosis evidence.",
+        "Use unique isolated Compose project, DB network, per-spec E2E networks/subnets, ports, bounded timeouts, and owned-resource cleanup; test empty/missing data and repeated viewport transitions without races.",
+        "Independent tester and reviewer assess the exact frozen SHA; full scripts/verify.sh gate passes before integration; preserve prior candidates and repair history."
+      ],
+      "verification_commands": [
+        "Focused real Compose Playwright for investigations/chat/knowledge long-content flow",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Docker Compose",
+        "real frontend/API/PostgreSQL/worker",
+        "deterministic embedding fixture isolated to E2E CIDRs",
+        "separate isolated DB and per-spec E2E networks"
+      ],
+      "expected_artifacts": [
+        "overflow regression with bounded diagnostics",
+        "narrow responsive fix if a real defect is confirmed",
+        "exact-SHA independent tester/reviewer evidence",
+        "full-gate evidence"
+      ],
+      "failure_history": [
+        {
+          "category": "acceptance scope dependency discovered during preflight",
+          "signature": "accepted base | theme controls absent",
+          "summary": "The accepted base has no theme toggle or persisted theme state; those exist only in unapproved candidate 706097d. Child scope is limited to real long-content diagnosis on accepted appearance. The unchanged mandatory parent criteria still require both themes and persistence, assigned to a distinct theme task. No acceptance requirement is dropped."
+        },
+        {
+          "category": "infrastructure/test invocation configuration",
+          "signature": "Playwright POST /api/v1/knowledge/sources | net::ERR_CONNECTION_REFUSED at localhost:8000",
+          "summary": "First focused real Compose run exited 1 at 2026-12-03T16:15:37Z: the direct Compose invocation omitted VITE_API_BASE_URL=http://api:8000, so the browser called localhost:8000 outside the service network. API logs showed readiness only; form submission was not defective and no overflow assertion was reached. Trace/HAR, compose log, and metadata are preserved at docs/engineering/evidence/IL-P4-UI-OVERFLOW-DIAGNOSTICS/implementer/precommit/e2e/; compose and owned network cleanup exited 0. Infrastructure recovery 1/2; no product repair consumed."
+        },
+        {
+          "category": "verification harness assertion defect",
+          "signature": "chat citation lookup | no .evidence-links button in assistant article",
+          "summary": "Focused real Compose run r2 exited 1 at 2026-12-03T16:17:41Z after knowledge ingest POST 201, search 200, real investigation completion, chat evidence persistence 200, and SSE completion with an evidence ID. The test reused the finding EvidenceLinks button selector for the distinct chat citation anchor, so it failed before viewport assertions. Accepted main.tsx renders chat evidence IDs as anchors with #evidence-<uuid>, consistent with existing chat.spec.ts. Correct only the locator to follow href to the exact chat detail card. Product behavior worked; no overflow result was obtained. This consumes verification-harness repair 1/3; no product repair consumed. Logs/results/trace are preserved in implementer/precommit/e2e-r2; cleanup exits 0/0."
+        },
+        {
+          "category": "product implementation defect",
+          "signature": "chat citation detail JSON <pre> | documentWidth 19781 at 320px",
+          "summary": "Focused real Compose E2E r3 exited 1 at 2026-12-03T16:20:19Z because the new diagnostic assertion reproduced an actual 320px overflow: documentWidth 19,781 vs viewport 320. The top offender was chat citation detail article #evidence-19ed50ab-ad04-4a59-947e-efb3b7e1b982; its pre measured about 19,714px with computed white-space=pre and overflow-wrap=normal. Accepted CSS has no matching wrapping rule for chat detail JSON (unlike finding evidence cards). Exact selector metrics and Playwright trace are in implementer/precommit/e2e-r3. This is a product defect, not harness failure; make a narrow wrapping fix and retain the regression. Compose and owned network cleanup both exit 0."
+        },
+        {
+          "category": "counter reconciliation",
+          "signature": "repair counter classification | local verification defects are not product repairs",
+          "summary": "Supervisor initially counted the r2 chat-link selector defect against product repair_count. Reconciled that classification: product repair_count is 1/2 for the confirmed CSS overflow; verification_repair_count is 2/3 for the locator mismatch and empty-search ordering assumption. No candidate gate was rejected, no consumed product repair was removed, and all raw logs/failure records remain preserved."
+        }
+      ],
+      "assigned_agent": "supervisor",
+      "branch": "feat/p4-ui-overflow-diagnostics",
+      "worktree": "/tmp/incidentlens-p4-ui-overflow-diagnostics",
+      "next_action": "Integrated exactly at feat/phase2-planning HEAD; continue IL-P4-UI-THEME-PREFERENCE from this accepted base.",
+      "verification": {
+        "tester": "PASS",
+        "reviewer": "APPROVED",
+        "full_gate": "PASS",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-OVERFLOW-DIAGNOSTICS/3489018ebc9cdb7a0e46deca29e6587bf30d07a5/"
+      },
+      "candidate_history": [
+        {
+          "sha": "3489018ebc9cdb7a0e46deca29e6587bf30d07a5",
+          "base": "8d15f8d42d60954d22dee98cf1f79fce492111db",
+          "status": "APPROVED exact-SHA tester PASS and reviewer APPROVED; integration pending."
+        }
+      ],
+      "verification_repair_count": 2,
+      "verification_repair_budget": 3,
+      "integration_commit": "3489018ebc9cdb7a0e46deca29e6587bf30d07a5"
+    },
+    {
+      "id": "IL-P4-UI-THEME-PREFERENCE",
+      "title": "Implement persistent accessible light/dark theme preference",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P4-UI-OVERFLOW-DIAGNOSTICS",
+        "IL-P4-UI-KNOWLEDGE",
+        "IL-P4-UI-INVESTIGATIONS"
+      ],
+      "parent": "IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME",
+      "base_commit": "3489018ebc9cdb7a0e46deca29e6587bf30d07a5",
+      "candidate_commit": "9f9ec374af5ec83b6ec8ff33e4150f89a6788290",
+      "repair_count": 2,
+      "repair_budget": 2,
+      "infrastructure_repair_count": 0,
+      "infrastructure_repair_budget": 2,
+      "execution_budget_seconds": 5400,
+      "acceptance_criteria": [
+        "Provide labeled light/dark theme controls with visible keyboard focus and accessible current-state semantics; keyboard users can navigate and activate by Enter/Space.",
+        "Persist the selected theme across reload and navigation; missing/corrupt storage falls back safely; rapid toggles leave final DOM and persisted value consistent.",
+        "Apply tokens consistently to page, form, link, status, error, warning, disabled, and focus states; test the actual foreground/background pairs used by error and inconclusive badges in both themes for readable contrast.",
+        "Real Compose E2E covers theme persistence and real knowledge/investigation/chat flows without mocked frontend responses; include 320/768/1280 and invalid storage boundaries.",
+        "Theme selection does not mutate backend state; preserve workspace authorization and all existing user-facing workflows."
+      ],
+      "verification_commands": [
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test --run",
+        "pnpm --dir frontend build",
+        "isolated real Compose Playwright theme/knowledge/investigation/chat E2E",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Docker Compose isolated project/subnets/ports",
+        "real frontend/API/PostgreSQL/worker",
+        "deterministic embedding fixture isolated to E2E CIDRs"
+      ],
+      "expected_artifacts": [
+        "light/dark theme control and persistence",
+        "contrast and keyboard coverage",
+        "exact-SHA independent test/review and full-gate evidence"
+      ],
+      "failure_history": [
+        {
+          "category": "preserved prior candidate history",
+          "signature": "706097d theme/focus combined candidate | not independently accepted",
+          "summary": "Speculative code and previous findings remain preserved under existing parent/focus tasks; this fresh task starts from accepted base and has a distinct repair budget."
+        },
+        {
+          "category": "missing mandatory verification coverage",
+          "signature": "reviewer: workflow integration absent + error contrast background mismatch",
+          "summary": "Exact-SHA independent review requires theme persistence to be verified alongside real knowledge/investigation/chat flows, and error contrast measured against its rendered panel surface."
+        },
+        {
+          "category": "product implementation defect",
+          "signature": "frontend/e2e/knowledge.spec.ts first-tab focus | expected Incidents link, got theme button",
+          "summary": "Independent full gate on rejected candidate 218b312 exposed regression: theme controls precede navigation and change established first-tab focus order. Preserve nav-first keyboard order."
+        },
+        {
+          "category": "verification coverage defect / product workflow uncertainty",
+          "signature": "theme E2E POST /api/v1/knowledge/sources timeout after Add runbook click",
+          "summary": "Independent focused Compose E2E on 933d2d8 timed out waiting for runbook POST. Exact logs/trace retained. Implementer claimed same test passed in isolated E2E; discrepancy must be diagnosed from trace/API logs before considering current candidate."
+        }
+      ],
+      "assigned_agent": null,
+      "branch": "integrate/p4-ui-theme-squash",
+      "worktree": "/tmp/incidentlens-p4-ui-theme-squash",
+      "next_action": "Theme preference accepted and integrated; continue responsive/accessibility keyboard-flow child.",
+      "verification": {
+        "tester": "PASS exact 9f9ec37 full gate exit 0",
+        "reviewer": "APPROVED exact 9f9ec37",
+        "full_gate": "PASS exit 0 at 2026-12-03T17:22:58Z",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-THEME-PREFERENCE/9f9ec374af5ec83b6ec8ff33e4150f89a6788290/"
+      },
+      "candidate_history": [
+        {
+          "sha": "218b312f215c481d538cd96507f34b2d3edc2387",
+          "status": "CHANGES_REQUIRED_AND_TEST_FAIL",
+          "base": "3489018ebc9cdb7a0e46deca29e6587bf30d07a5",
+          "reviewer_report": "docs/engineering/evidence/IL-P4-UI-THEME-PREFERENCE/218b312f215c481d538cd96507f34b2d3edc2387/reviewer/REVIEW.md"
+        },
+        {
+          "sha": "933d2d8fb55fa630e0be1bf1b6dfef2224d8f01a",
+          "status": "CHANGES_REQUIRED_AND_TEST_FAIL",
+          "base": "3489018ebc9cdb7a0e46deca29e6587bf30d07a5",
+          "repairs_from": "218b312f215c481d538cd96507f34b2d3edc2387",
+          "tester_report": "docs/engineering/evidence/IL-P4-UI-THEME-PREFERENCE/933d2d8fb55fa630e0be1bf1b6dfef2224d8f01a/tester/RESULT.md"
+        },
+        {
+          "sha": "ce7299cd6f3057ed37df2d03938b6e1875964e28",
+          "status": "candidate",
+          "base": "3489018ebc9cdb7a0e46deca29e6587bf30d07a5",
+          "repair_of": "933d2d8fb55fa630e0be1bf1b6dfef2224d8f01a"
+        },
+        {
+          "sha": "9f9ec374af5ec83b6ec8ff33e4150f89a6788290",
+          "status": "squash candidate; testing",
+          "base": "3489018ebc9cdb7a0e46deca29e6587bf30d07a5",
+          "source_candidate": "ce7299cd6f3057ed37df2d03938b6e1875964e28",
+          "reason": "Keep rejected intermediate candidate commits out of integrated history."
+        }
+      ],
+      "integration_commit": "9f9ec374af5ec83b6ec8ff33e4150f89a6788290"
+    },
+    {
+      "id": "IL-P4-UI-THEME-FOCUS-ASSERTION",
+      "title": "Correct theme focus-outline E2E assertion after theme-first tab order",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER"
+      ],
+      "parent": "IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER",
+      "base_commit": "2840c110be1432435e4c198ba19f25a2f5a41f66",
+      "candidate_commit": "5118539bae136f428431056b1c9c8742d5ae0fb5",
+      "repair_count": 0,
+      "repair_budget": 1,
+      "infrastructure_repair_count": 0,
+      "infrastructure_repair_budget": 1,
+      "acceptance_criteria": [
+        "Correct only the stale focus-outline assertion so it measures the actually focused theme control while that control is focused; preserve theme-first order, reverse Tab, keyboard activation, persistence, and all existing knowledge API workflow assertions.",
+        "Run exact real Compose theme and knowledge browser specs with correct VITE_API_BASE_URL and isolated network/subnet/ports; no mocks or weakened assertions.",
+        "Candidate must pass full verify.sh and fresh exact-SHA independent review/test before integration; integration must exclude rejected candidate ancestry."
+      ],
+      "verification_commands": [
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test --run",
+        "isolated real Compose E2E knowledge.spec.ts and theme.spec.ts with VITE_API_BASE_URL=http://api:8000",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Docker Compose real API/frontend/PostgreSQL/worker",
+        "isolated per-project and per-spec networks/subnets/ports"
+      ],
+      "expected_artifacts": [
+        "corrected focus-outline assertion",
+        "exact SHA evidence"
+      ],
+      "failure_history": [],
+      "assigned_agent": null,
+      "branch": "integrate/p4-ui-theme-focus-assertion",
+      "worktree": "/tmp/incidentlens-p4-ui-theme-focus-squash",
+      "next_action": "Recovery/focus requirement accepted and integrated at 5118539; proceed to umbrella Phase 4 UI acceptance.",
+      "verification": {
+        "tester": "PASS exact SHA; full verify.sh exit 0, 9 browser suites/16 tests",
+        "reviewer": "APPROVED exact SHA",
+        "full_gate": "PASS 0 at 2026-12-03T18:01:38Z",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-THEME-FOCUS-ASSERTION/5118539bae136f428431056b1c9c8742d5ae0fb5/"
+      },
+      "candidate_history": [
+        {
+          "sha": "2840c110be1432435e4c198ba19f25a2f5a41f66",
+          "status": "preserved rejected upstream candidate; not to integrate directly"
+        },
+        {
+          "sha": "5118539bae136f428431056b1c9c8742d5ae0fb5",
+          "status": "squash candidate; exact-SHA verification pending",
+          "base": "9f9ec374af5ec83b6ec8ff33e4150f89a6788290",
+          "source_candidate": "9465d8dd7a366f0bd51edc48d8f8b806c406a941",
+          "reason": "Exclude rejected candidate ancestry from eventual integrated history."
+        }
+      ],
+      "integration_commit": "5118539bae136f428431056b1c9c8742d5ae0fb5"
+    },
+    {
+      "id": "IL-P4-UI-CROSS-THEME-OVERFLOW",
+      "title": "Verify long-content responsive UI in both persisted themes",
+      "priority": "P1",
+      "state": "COMPLETED",
+      "dependencies": [
+        "IL-P4-UI-THEME-PREFERENCE",
+        "IL-P4-UI-OVERFLOW-DIAGNOSTICS",
+        "IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER"
+      ],
+      "parent": "IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME",
+      "base_commit": "5118539bae136f428431056b1c9c8742d5ae0fb5",
+      "candidate_commit": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+      "repair_count": 1,
+      "repair_budget": 1,
+      "infrastructure_repair_count": 0,
+      "infrastructure_repair_budget": 1,
+      "acceptance_criteria": [
+        "Extend the real Compose Playwright long-evidence workflow so the same persisted knowledge/investigation/chat citation content is checked in both dark and light themes at 320, 768, and 1280 CSS px.",
+        "For every theme/viewport combination, assert no document or offending element horizontal overflow, long URI/JSON/Unicode remains inspectable, and primary evidence/chat controls remain reachable.",
+        "Use actual frontend/API/PostgreSQL/worker and no mocked frontend API responses; toggle via actual theme controls and assert selected DOM/storage state.",
+        "Retain existing empty-index, ingestion, investigation, evidence citation, chat citation, and diagnostic assertions."
+      ],
+      "verification_commands": [
+        "pnpm --dir frontend lint",
+        "pnpm --dir frontend test --run",
+        "isolated real Compose Playwright overflow.spec.ts with VITE_API_BASE_URL=http://api:8000",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "isolated Compose project, base subnet, separate per-spec E2E subnet/ports",
+        "real frontend/API/PostgreSQL/worker and deterministic embedding fixture"
+      ],
+      "expected_artifacts": [
+        "cross-theme long-content responsive regression",
+        "exact SHA independent tester/reviewer and full-gate evidence"
+      ],
+      "failure_history": [
+        {
+          "category": "test diagnostic defect",
+          "signature": "offPage computed after .slice(0,12) | relevant overflow offenders can be omitted",
+          "summary": "Reviewer CHANGES_REQUIRED: off-page diagnostic data is truncated before filter/count, so an offender beyond first 12 can escape the assertion. Compute the full off-page set/count before truncation; keep bounded detail output."
+        }
+      ],
+      "assigned_agent": "supervisor (integrated after independent gates)",
+      "branch": "integrate/p4-ui-cross-theme-overflow-final",
+      "worktree": "/tmp/incidentlens-p4-ui-cross-theme-overflow-final",
+      "next_action": "Completed and fast-forward integrated at e1b3c46; proceed with umbrella IL-P4-UI acceptance audit.",
+      "verification": {
+        "tester": "PASS exact SHA e1b3c46c7553891b8b712502e11c2920feb7d3d0; timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh exit 0 from 2026-12-03T18:15:15Z through 2026-12-03T18:23:51Z; 121 unit tests, 60 PostgreSQL integration tests, frontend checks/build, Compose checks/build, 9 real browser suites/16 tests. Evidence: docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/tester/.",
+        "reviewer": "APPROVED exact SHA e1b3c46c7553891b8b712502e11c2920feb7d3d0; full off-page set/count checked before diagnostic truncation, both themes at 320/768/1280. Evidence: docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/reviewer/REVIEW.md.",
+        "integration": "Fast-forward integrated exact approved SHA e1b3c46c7553891b8b712502e11c2920feb7d3d0 to feat/phase2-planning; it is current HEAD."
+      },
+      "candidate_history": [
+        {
+          "sha": "0cb74a2245a254eb39f3dbade7e80e0588bbd447",
+          "status": "CHANGES_REQUIRED; tester PASS on exact SHA but reviewer rejected; preserved unmerged",
+          "base": "5118539bae136f428431056b1c9c8742d5ae0fb5",
+          "source_candidate": "6a3d66e796cb80df28aa9e8dc823ca03235510f5",
+          "reason": "Exclude rejected intermediate history from eventual integration.",
+          "reviewer_report": "docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/0cb74a2245a254eb39f3dbade7e80e0588bbd447/reviewer/REVIEW.md"
+        },
+        {
+          "sha": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "status": "APPROVED_AND_INTEGRATED",
+          "base": "5118539bae136f428431056b1c9c8742d5ae0fb5",
+          "source_candidate": "9dcac98564786220d541539ce162c0e268a7f109",
+          "reason": "Exclude changes-required diagnostic candidate ancestry.",
+          "reviewer_report": "docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/reviewer/REVIEW.md",
+          "tester_report": "docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/tester/TESTER.md"
+        }
+      ]
+    },
+    {
+      "id": "IL-P5-DEMO-SCENARIO-MANIFEST",
+      "title": "Complete per-scenario demo manifest outcome and reset contract",
+      "priority": "P1",
+      "state": "APPROVED",
+      "dependencies": [
+        "IL-P4-UI",
+        "IL-P4-SECURITY"
+      ],
+      "decomposes": "IL-P5-DEMO",
+      "base_commit": "35668bf9f08ccb02d50d2dec92b7b31546021bb7",
+      "candidate_commit": "af86b951d53d1b534a7e513eb3b7f65489380693",
+      "speculative_upstream": "IL-P5-DEMO candidate 35668bf; parent is not accepted or integrated",
+      "repair_count": 0,
+      "repair_budget": 2,
+      "assigned_agent": null,
+      "branch": "feat/p5-demo",
+      "worktree": "/tmp/incidentlens-p5-demo-impl",
+      "acceptance_criteria": [
+        "The versioned manifest contains exactly seven scenarios and, for each, a stable id/name, deterministic inputs, expected metric and log signals, expected alert/incident outcome, expected investigation outcome, and explicit seed/reset semantics.",
+        "Expected outcomes match the actual instrumented workload, alert routing/deduplication, investigation/provider behavior, and browser assertions; no unsupported external-model quality claims.",
+        "Automated tests validate exact scenario count, required per-scenario fields, unique identifiers, and outcome/seed/reset contract; malformed or missing fields fail clearly.",
+        "No production quota, auth, or runtime behavior is changed by this child task. Parent candidate remains unintegrated; this child only resolves the independent manifest acceptance gap."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_demo_workload.py -q",
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend/app",
+        "python3 -m json.tool demo/scenarios.json",
+        "git diff --check"
+      ],
+      "required_infrastructure": [],
+      "expected_artifacts": [
+        "Updated demo/scenarios.json with full outcome and reset semantics for all seven scenarios",
+        "Focused manifest contract regression tests"
+      ],
+      "failure_history": [],
+      "blockers": [],
+      "next_action": "Use approved manifest child in parent candidate af86b95; obtain fresh independent full focused testing and full-diff review at exact SHA; full product gate remains Docker-blocked.",
+      "implementation_commit": "65bc9d5767fcdee43bbe3d6f57a7db7ec6677705",
+      "verification": {
+        "status": "Child independently tested and APPROVED; parent acceptance remains pending",
+        "candidate_sha": "af86b951d53d1b534a7e513eb3b7f65489380693",
+        "product_code_sha": "65bc9d5767fcdee43bbe3d6f57a7db7ec6677705",
+        "implementer_evidence": "docs/engineering/evidence/IL-P5-DEMO-SCENARIO-MANIFEST/65bc9d5767fcdee43bbe3d6f57a7db7ec6677705/implementer/VERIFICATION.md",
+        "ancestry": "Recovery base 35668bf is an ancestor; rejected 3113585, 4711f1d, c3ab51f are ancestors through same-branch history/accepted base; roles candidates 6904787/b51c54f/458bb0a are not ancestors. Evidence-only exact candidate HEAD af86b95.",
+        "tester": {
+          "result": "PASS focused; container-backed checks NOT RUN/BLOCKED",
+          "exact_sha": "af86b951d53d1b534a7e513eb3b7f65489380693",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO-SCENARIO-MANIFEST/af86b951d53d1b534a7e513eb3b7f65489380693/tester/RESULT.md",
+          "summary": "18 tests passed plus Ruff/format/mypy/compileall/shell/diff and per-scenario manifest checks. Frontend E2E, Docker image/runtime, PostgreSQL and full gate unverified."
+        },
+        "reviewer": {
+          "result": "APPROVED for manifest recovery child only",
+          "exact_sha": "af86b951d53d1b534a7e513eb3b7f65489380693",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO-SCENARIO-MANIFEST/af86b951d53d1b534a7e513eb3b7f65489380693/reviewer/REVIEW.md",
+          "findings": "No blocking findings for child. Parent IL-P5-DEMO remains unaccepted pending full PostgreSQL/Compose/E2E/full-gate verification."
+        },
+        "pending": [
+          "fresh exact-SHA focused tester",
+          "fresh exact-SHA reviewer",
+          "parent full PostgreSQL concurrency, seven-scenario browser E2E and full verify gate remain infrastructure-blocked"
+        ]
       }
+    },
+    {
+      "id": "IL-P5-DEMO-SEED-VERSION",
+      "title": "Persist versioned deterministic demo seed identity",
+      "priority": "P1",
+      "state": "APPROVED",
+      "dependencies": [
+        "IL-P4-UI",
+        "IL-P4-SECURITY"
+      ],
+      "decomposes": "IL-P5-DEMO",
+      "base_commit": "af86b951d53d1b534a7e513eb3b7f65489380693",
+      "candidate_commit": "cc2590c69c85569f5470ab348deb3365be56acd2",
+      "implementation_commit": "47ca7ba9138bed51e48b7c30ea71a0e6788cf0cc",
+      "branch": "feat/p5-demo-seed-version",
+      "worktree": "/tmp/incidentlens-p5-demo-seed-version",
+      "speculative_upstream": "IL-P5-DEMO parent unaccepted; af86b95 contains approved manifest child and rejected parent candidate history",
+      "assigned_agent": null,
+      "repair_count": 0,
+      "repair_budget": 2,
+      "acceptance_criteria": [
+        "Persist a stable per-scenario seed version or content digest with each `(run_id, scenario_id)` published-state record so a surviving volume identifies which seed definition produced telemetry.",
+        "When seed inputs/version change while a volume survives and the run ID is unchanged, the new seed version is not incorrectly treated as already published; same-version retries remain idempotent across workload restart.",
+        "Handle existing schema-v1 state explicitly and safely. Preserve valid old records or cause a deterministic versioned reseed with documented behavior; malformed/unknown versions fail closed without silently discarding state.",
+        "Update validator/tests and demo docs with migration/replay semantics; preserve project scoping, atomic persistence, auth, workspace isolation, and bounded metric labels.",
+        "Add deterministic tests for same-version dedupe, changed-version publication, process restart persistence, v1 migration and malformed state. No Docker/runtime changes unless needed for copied module."
+      ],
+      "verification_commands": [
+        "uv run pytest tests/test_demo_workload.py tests/test_demo_manifest.py -q",
+        "uv run ruff check backend tests demo_manifest.py demo/workload.py",
+        "uv run ruff format --check backend tests demo_manifest.py demo/workload.py",
+        "uv run mypy backend/app",
+        "python3 -m compileall -q demo_manifest.py demo/workload.py",
+        "git diff --check"
+      ],
+      "expected_artifacts": [
+        "Versioned seed identity in scenario manifest and persisted demo workload state",
+        "Migration/compatibility handling for prior state format",
+        "Focused deterministic persistence/version regression tests",
+        "Accurate seed-version documentation"
+      ],
+      "required_infrastructure": [],
+      "verification": {
+        "status": "Child independently tested and APPROVED; parent candidate branch fast-forwarded to exact child SHA.",
+        "candidate_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+        "product_code_sha": "47ca7ba9138bed51e48b7c30ea71a0e6788cf0cc",
+        "implementer_evidence": "docs/engineering/evidence/IL-P5-DEMO-SEED-VERSION/47ca7ba/implementer/VERIFICATION.md",
+        "ancestry": "Base af86b95, recovery base 35668bf and rejected 3113585/4711f1d/c3ab51f are ancestors; blocked role candidates 6904787/b51c54f/458bb0a are not.",
+        "tester": {
+          "result": "PASS focused",
+          "exact_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO-SEED-VERSION/cc2590c69c85569f5470ab348deb3365be56acd2/tester/RESULT.md",
+          "summary": "46 focused tests; Ruff/format/mypy/compile/manifest JSON/shell/commit checks exit 0. Docker/Postgres/browser/full gate not run."
+        },
+        "reviewer": {
+          "result": "APPROVED for child only",
+          "exact_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO-SEED-VERSION/cc2590c69c85569f5470ab348deb3365be56acd2/reviewer/REVIEW.md",
+          "summary": "No blocking findings on schema-v2 version/digest state, v1 migration, persistence or tests. Parent remains unaccepted."
+        },
+        "pending": [
+          "Fresh exact-HEAD independent focused testing",
+          "Fresh exact-HEAD independent review",
+          "Parent real PostgreSQL/Compose/browser/full gate remains blocked"
+        ]
+      },
+      "blockers": [],
+      "next_action": "Child integrated into unaccepted feat/p5-demo candidate branch; parent fresh exact-SHA tester/reviewer required."
+    },
+    {
+      "id": "IL-P5-DEMO-CITATION-E2E",
+      "title": "Assert demo finding citation IDs resolve in persisted evidence and UI",
+      "priority": "P1",
+      "state": "BLOCKED",
+      "dependencies": [
+        "IL-P4-UI",
+        "IL-P4-SECURITY"
+      ],
+      "decomposes": "IL-P5-DEMO",
+      "base_commit": "cc2590c69c85569f5470ab348deb3365be56acd2",
+      "candidate_commit": "567bbc2cb241c092ca6553c964a93b449f7b5c52",
+      "branch": "feat/p5-demo-citation-e2e",
+      "worktree": "/tmp/incidentlens-p5-demo-citation-e2e",
+      "speculative_upstream": "IL-P5-DEMO parent candidate remains unaccepted; base cc2590c contains approved manifest/seed recovery children but parent full acceptance is pending",
+      "assigned_agent": null,
+      "repair_count": 1,
+      "repair_budget": 2,
+      "acceptance_criteria": [
+        "In the actual demo Playwright flow, fetch and assert persisted finding observed-fact evidence_ids, hypothesis supporting/contradicting evidence IDs, and recommendation rationale_evidence_ids are all members of persisted finding evidence IDs (including empty optional lists where valid).",
+        "For every rendered citation control in the demonstrated investigation, assert the target reference resolves to the matching rendered evidence record/element and the displayed provenance/content belongs to that exact evidence ID; fail on missing, duplicate, foreign, or dangling IDs.",
+        "Assertions use actual persisted API response and actual frontend UI; do not mock HTTP responses or fabricate findings.",
+        "No backend/product runtime, auth, or acceptance criteria changes; child is scoped to automated citation regression coverage and necessary test-type definitions only."
+      ],
+      "verification_commands": [
+        "git diff --check",
+        "Typecheck or focused Playwright spec validation if Node/pnpm is available; otherwise record NOT_RUN",
+        "Relevant local demo source checks if available; do not start Docker/full gate under unchanged pool exhaustion"
+      ],
+      "expected_artifacts": [
+        "Playwright assertions for persisted citation-ID subset and evidence target linkage",
+        "Focused evidence report with exact-SHA commands and limitations"
+      ],
+      "required_infrastructure": [],
+      "verification": {
+        "status": "Reviewer APPROVED focused test repair; tester focused checks PASS but BLOCKED for real browser acceptance.",
+        "candidate_sha": "567bbc2cb241c092ca6553c964a93b449f7b5c52",
+        "supervisor_focused_evidence": "docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/567bbc2cb241c092ca6553c964a93b449f7b5c52/supervisor/FOCUSED-VERIFICATION.md",
+        "checks": {
+          "pnpm install --frozen-lockfile": "exit 0, 123 cached packages",
+          "pnpm test (tsc -b --pretty false)": "exit 0",
+          "Playwright spec --list": "exit 0, seven-scenario test discovered",
+          "git diff HEAD^ --check": "exit 0"
+        },
+        "tester": {
+          "result": "BLOCKED for real browser acceptance; focused checks PASS",
+          "exact_sha": "567bbc2cb241c092ca6553c964a93b449f7b5c52",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/567bbc2cb241c092ca6553c964a93b449f7b5c52/tester/RESULT.md",
+          "commands": {
+            "pnpm install --frozen-lockfile": "exit 0",
+            "pnpm test (tsc -b --pretty false)": "exit 0",
+            "Playwright --list": "exit 0; seven-scenario test found",
+            "git diff cc2590..HEAD --check": "exit 0"
+          },
+          "not_run": [
+            "Actual Playwright browser/Compose/PostgreSQL/real API",
+            "Full scripts/verify.sh"
+          ],
+          "ancestry": "Rejected/change-required SHAs 3113585, 2203f44, 9e070dd, 35668bf, 4711f1d, and 5a2774a are ancestors; c3ab51f is also ancestor but prior reviewer identifies accepted auth history. Candidate remains speculative/unmerged."
+        },
+        "reviewer": {
+          "result": "APPROVED for focused test repair only",
+          "exact_sha": "567bbc2cb241c092ca6553c964a93b449f7b5c52",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/567bbc2cb241c092ca6553c964a93b449f7b5c52/reviewer/REPORT.md",
+          "limitations": [
+            "No actual browser/Compose run; parent demo not approved"
+          ]
+        },
+        "not_run": [
+          "Actual Playwright browser scenario, Compose/PostgreSQL/real API: Docker infrastructure blocker",
+          "Full verify.sh: Docker infrastructure blocker"
+        ],
+        "pending": [
+          "Actual real browser run through isolated Compose stack",
+          "Parent full scripts/verify.sh"
+        ]
+      },
+      "blockers": [
+        "Docker pool recovery budget exhausted; real API/PostgreSQL/browser acceptance cannot run."
+      ],
+      "next_action": "Preserve candidate and reports. Resume real browser verification only after Docker infrastructure can safely allocate an isolated stack; meanwhile continue remaining independent product tasks.",
+      "candidate_history": [
+        {
+          "sha": "5cb92f0c2f93c688686d5c2505c0dc44034d1eac",
+          "status": "FROZEN; independent testing/review pending; speculative and unmerged",
+          "repair_attempt": 0,
+          "parent_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+          "rejected_ancestry": [
+            "3113585ff5cc3730ffae13c351a741e1ed63bdc8",
+            "2203f44db7aaa3e1d74490a12228604f279e01b0",
+            "9e070dd449d09f79b00ca473e5b01f85eac226d5",
+            "35668bf9f08ccb02d50d2dec92b7b31546021bb7",
+            "4711f1d21c5eb07b5b7d620d1077ca5edca2f98b",
+            "c3ab51fc3cefa574940754036639d9d823755a3a",
+            "5a2774a39fed859807e8bff0a57c7e1b339cc309"
+          ]
+        },
+        {
+          "sha": "5cb92f0c2f93c688686d5c2505c0dc44034d1eac",
+          "status": "CHANGES_REQUIRED by independent reviewer; tester BLOCKED; preserved unmerged",
+          "repair_attempt": 0,
+          "reviewer_evidence": "docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/5cb92f0c2f93c688686d5c2505c0dc44034d1eac/reviewer/REPORT.md",
+          "tester_evidence": "docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/5cb92f0c2f93c688686d5c2505c0dc44034d1eac/tester/RESULT.md"
+        },
+        {
+          "sha": "567bbc2cb241c092ca6553c964a93b449f7b5c52",
+          "status": "FROZEN; focused checks passed; independent verification pending; speculative and unmerged",
+          "repair_attempt": 1,
+          "parent_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+          "rejected_ancestry": [
+            "3113585ff5cc3730ffae13c351a741e1ed63bdc8",
+            "2203f44db7aaa3e1d74490a12228604f279e01b0",
+            "9e070dd449d09f79b00ca473e5b01f85eac226d5",
+            "35668bf9f08ccb02d50d2dec92b7b31546021bb7",
+            "4711f1d21c5eb07b5b7d620d1077ca5edca2f98b",
+            "5a2774a39fed859807e8bff0a57c7e1b339cc309"
+          ],
+          "historical_ancestor_c3ab51fc3cefa574940754036639d9d823755a3a": "also described in earlier reviewer report as accepted auth history"
+        },
+        {
+          "sha": "567bbc2cb241c092ca6553c964a93b449f7b5c52",
+          "status": "Focused reviewer APPROVED; tester BLOCKED for actual browser; preserved unmerged",
+          "repair_attempt": 1,
+          "reviewer_evidence": "docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/567bbc2cb241c092ca6553c964a93b449f7b5c52/reviewer/REPORT.md",
+          "tester_evidence": "docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/567bbc2cb241c092ca6553c964a93b449f7b5c52/tester/RESULT.md"
+        }
+      ]
+    },
+    {
+      "id": "IL-P4-UI-LONG-CONTENT-E2E",
+      "title": "Real browser coverage for long content at responsive widths",
+      "priority": "P1",
+      "state": "BLOCKED",
+      "dependencies": [
+        "IL-P4-UI-KNOWLEDGE",
+        "IL-P4-UI-INVESTIGATIONS"
+      ],
+      "decomposes": "IL-P4-UI-RESPONSIVE-LONG-CONTENT",
+      "base_commit": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+      "candidate_commit": "a312471a9fac33eec6745b5b45c031f465ce0221",
+      "branch": "feat/p4-ui-long-content-e2e",
+      "worktree": "/tmp/incidentlens-p4-ui-long-content-e2e",
+      "assigned_agent": null,
+      "repair_count": 2,
+      "repair_budget": 2,
+      "blockers": [
+        "Docker address-pool recovery budget exhausted; no safe isolated stack can be started on current host."
+      ],
+      "acceptance_criteria": [
+        "On accepted base e1b3, add real Playwright coverage to existing real API/Compose workflow; do not mock HTTP. Exercise long knowledge source URI/content, long persisted investigation evidence and chat citation detail with deterministic E2E data.",
+        "At 320, 768, and 1280 CSS px in light and dark themes, after bounded deterministic layout settling and resize, assert document scrollWidth <= viewport. On failure report offending selectors/tags, bounding box, scroll/client widths and wrapping/overflow styles.",
+        "Long URI and JSON evidence remain readable and inspectable by wrapping or local bounded scrolling; do not hide global page overflow or clip content. Cover finding, chat citation detail and knowledge result metadata.",
+        "Preserve theme persistence/contrast, keyboard focus, real API flows and authorization boundaries. No runtime behavior change unless an actual layout defect is reproduced and separately scoped.",
+        "Focused TypeScript and Playwright spec collection pass. Actual isolated Compose/PostgreSQL/API/browser tests, independent tester/reviewer, and full verify.sh before integration remain mandatory. If infrastructure prevents execution, keep task unaccepted."
+      ],
+      "verification_commands": [
+        "corepack pnpm@9.15.4 install --frozen-lockfile",
+        "corepack pnpm@9.15.4 test",
+        "DEMO_SCENARIOS_PATH=../demo/scenarios.json corepack pnpm@9.15.4 exec playwright test e2e/theme.spec.ts --list",
+        "Isolated actual Compose/PostgreSQL/API/Playwright run using unique project name/default network",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "expected_artifacts": [
+        "Long-content real Playwright coverage and responsive diagnostic output",
+        "Focused exact-SHA verification evidence",
+        "Independent tester and reviewer results"
+      ],
+      "required_infrastructure": [
+        "Node 22 and pnpm 9",
+        "Isolated PostgreSQL and Compose stack with default unique project network",
+        "Real API/worker/frontend and deterministic embedding fixture"
+      ],
+      "candidate_history": [
+        {
+          "sha": "19d27ff115d569f701982acfbc64e8f77422ab8b",
+          "status": "Frozen; focused implementer checks passed; independent acceptance pending; unmerged",
+          "repair_attempt": 0,
+          "base_sha": "e1b3c46c7553891b8b712502e11c2920feb7d3d0"
+        },
+        {
+          "sha": "19d27ff115d569f701982acfbc64e8f77422ab8b",
+          "status": "CHANGES_REQUIRED by independent reviewer; tester BLOCKED for browser; preserved unmerged",
+          "repair_attempt": 0,
+          "reviewer_evidence": "docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/19d27ff115d569f701982acfbc64e8f77422ab8b/reviewer/REVIEW.md",
+          "tester_evidence": "docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/19d27ff115d569f701982acfbc64e8f77422ab8b/tester/RESULT.md"
+        },
+        {
+          "sha": "b1ef26fda3194dc9d78f4c7cfd25fc1ea1843407",
+          "status": "Repair 1 candidate frozen; focused checks PASS; exact-SHA independent gates pending; unmerged",
+          "repair_attempt": 1,
+          "base_sha": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "parent_candidate": "19d27ff115d569f701982acfbc64e8f77422ab8b",
+          "repair": "assert exact chat citation href targets persisted evidence ID"
+        },
+        {
+          "sha": "b1ef26fda3194dc9d78f4c7cfd25fc1ea1843407",
+          "status": "CHANGES_REQUIRED by reviewer; tester BLOCKED for browser; preserved unmerged",
+          "repair_attempt": 1,
+          "reviewer_evidence": "docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/b1ef26fda3194dc9d78f4c7cfd25fc1ea1843407/reviewer/REVIEW.md",
+          "tester_evidence": "docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/b1ef26fda3194dc9d78f4c7cfd25fc1ea1843407/tester/RESULT.md"
+        },
+        {
+          "sha": "a312471a9fac33eec6745b5b45c031f465ce0221",
+          "status": "Repair 2 candidate frozen; focused checks PASS; fresh independent gates pending; unmerged",
+          "repair_attempt": 2,
+          "base_sha": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "parent_candidate": "b1ef26fda3194dc9d78f4c7cfd25fc1ea1843407",
+          "repair": "include constrained element internal scrollWidth overflow in diagnostics"
+        }
+      ],
+      "verification": {
+        "status": "Focused independent tester checks PASS and reviewer APPROVED exact test diff only; actual browser/full stack remains blocked.",
+        "pending": [
+          "Actual Compose/browser/PostgreSQL/API",
+          "Full scripts/verify.sh"
+        ],
+        "candidate_sha": "a312471a9fac33eec6745b5b45c031f465ce0221",
+        "tester": {
+          "result": "BLOCKED for actual browser acceptance; focused checks PASS",
+          "exact_sha": "a312471a9fac33eec6745b5b45c031f465ce0221",
+          "evidence": "docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/a312471a9fac33eec6745b5b45c031f465ce0221/tester/RESULT.md",
+          "commands_exit_0": [
+            "Frozen install",
+            "TypeScript build",
+            "Playwright spec discovery",
+            "ESLint",
+            "Exact diff check"
+          ],
+          "not_run": [
+            "Browser/Compose/PostgreSQL/API",
+            "Full scripts/verify.sh"
+          ],
+          "ancestry": "Rejected UI candidate SHAs absent; inherited 4711f1d historical rejected ancestry and c3ab51f accepted auth history via e1b3."
+        },
+        "reviewer": {
+          "result": "APPROVED for test diff/design only",
+          "exact_sha": "a312471a9fac33eec6745b5b45c031f465ce0221",
+          "evidence": "docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/a312471a9fac33eec6745b5b45c031f465ce0221/reviewer/REVIEW.md",
+          "limitations": [
+            "No tests/browser/Docker; no integration approval"
+          ]
+        },
+        "focused_evidence": "docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-E2E/a312471a9fac33eec6745b5b45c031f465ce0221/supervisor/FOCUSED-VERIFICATION.md",
+        "checks": {
+          "pnpm test TypeScript build": "exit 0",
+          "Playwright spec discovery": "exit 0; 2 tests",
+          "ESLint changed spec": "exit 0",
+          "diff check from e1b3": "exit 0"
+        },
+        "not_run": [
+          "Actual Compose browser/PostgreSQL/API scenario",
+          "Full scripts/verify.sh"
+        ],
+        "ancestry": "Rejected theme SHAs 61ee9b9,b6791a8,83727c1,dd0b19f,706097d not ancestors. Accepted e1b3 history includes 4711f1d and c3ab51f; candidate delta only frontend/e2e/theme.spec.ts."
+      },
+      "next_action": "Preserve candidate. Resume actual browser/full gate only after Docker network availability changes via authorized recovery."
+    },
+    {
+      "id": "IL-TEST-E2E-ONE-STACK-WORKSPACES",
+      "title": "One-stack Playwright suite with per-spec workspace quota isolation",
+      "priority": "P1",
+      "state": "DECOMPOSING",
+      "dependencies": [
+        "IL-P4-SEC-LIMITS",
+        "IL-TEST-E2E-SPEC-ISOLATION"
+      ],
+      "decomposes": "IL-TEST-E2E-SPEC-ISOLATION",
+      "base_commit": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+      "candidate_commit": "f7bff28195a258b845df926d04749ba7e8d533b5",
+      "branch": "feat/e2e-single-stack-workspaces",
+      "worktree": "/tmp/incidentlens-e2e-single-stack-workspaces",
+      "assigned_agent": null,
+      "repair_count": 2,
+      "repair_budget": 2,
+      "blockers": [
+        "Final repair budget exhausted at 2/2. Reviewer found missing repeated-marker workspace isolation coverage and a destructive test cleanup risk. Exact candidate f7b remains unmerged; actual Compose/browser/full gate also blocked by Docker recovery budget 4/3."
+      ],
+      "parent_reconciliation": "The accepted parent task remains COMPLETED at 80d12ff with its historical repair count 2/2 preserved. User-provided repair count 1/2 conflicts with durable ledger and evidence; no historical counter was reset. This distinct child implements the newly directed one-stack workspace strategy.",
+      "acceptance_criteria": [
+        "Run the selected Playwright E2E specs sequentially against one real Compose project and one PostgreSQL database/volume; do not create a fresh Compose project/network/database per spec. Playwright workers remain sequential. Keep default Grafana skip and explicit RUN_GRAFANA_E2E opt-in.",
+        "Provision unique owner workspace slug and auth token per E2E spec through test-only DEV_WORKSPACE_TOKENS mappings. Authentication must auto-create or explicitly seed each workspace; evidence must state the token-to-slug mapping and provisioning mechanism. Add a distinct secondary token/workspace per spec where cross-workspace assertions require it.",
+        "Route real frontend API/SSE requests to each spec\u2019s configured bearer token and use the same spec identity for direct API test requests. Do not mock or fabricate API responses. Existing targeted transport/provider failure tests may retain their explicit negative fixtures, but core workflows must use the real API.",
+        "Verify quota isolation is by workspace and leave production semantics unchanged: 120/min general and 20/min expensive request limits, including the intentional rate-limit boundary spec. Negative/boundary cases include missing/unknown token, wrong secondary workspace, duplicate specs, repeated data markers, workspace auto-provision races, and a deliberate over-quota test that still receives 429 only for its own workspace.",
+        "Use unique Compose project name and default project network; do not create/customize a network or subnet. Do not publish host ports for E2E. If OLLAMA SSRF allowlisting needs the assigned project CIDR, discover it from the Compose-created default network and validate it before passing it to API/worker; do not broaden allowlists. Bound Compose/inspect commands and timeouts.",
+        "Persist traces/results outside the repo in a caller-selected evidence directory; cleanup only this project\u2019s containers/volumes/network on success and failure. Verify cleanup does not touch other projects.",
+        "Run focused script/fixture/config tests and exact-SHA independent tester/reviewer. Actual real Compose/browser full suite and full scripts/verify.sh are required before integration. If Docker infrastructure prevents them, preserve the candidate as unaccepted; do not treat mocks, spec listing, or focused checks as E2E passes.",
+        "Use the per-spec Compose project fallback only if actual one-stack tests with unique workspaces reproduce shared quota interference despite correct token mapping; record the exact spec, request counts, workspace IDs, and HTTP status distribution before considering fallback. Do not use the fallback for Docker resource failures."
+      ],
+      "verification_commands": [
+        "corepack pnpm@9.15.4 install --frozen-lockfile",
+        "corepack pnpm@9.15.4 test",
+        "Playwright spec discovery and focused auth fixture tests",
+        "bash -n scripts/run-e2e.sh and focused script cleanup tests",
+        "isolated real one-stack Compose/PostgreSQL/API/frontend/worker/embedding/Playwright suite with unique project and default network",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "expected_artifacts": [
+        "Per-spec workspace/token fixture and mapping",
+        "Single-stack runner with bounded lifecycle and default project network",
+        "Real Compose browser logs/results proving all specs pass without cross-workspace 429 interference",
+        "Independent tester/reviewer evidence and exact ancestry statement"
+      ],
+      "required_infrastructure": [
+        "Node22/pnpm9",
+        "Docker Compose stack with project default network",
+        "PostgreSQL, embedding fixture, API, worker, frontend and Playwright E2E runner"
+      ],
+      "candidate_history": [
+        {
+          "sha": "b253d07e09db199a704f1fd8a12e2ee88b33a46d",
+          "status": "CANDIDATE; focused implementer checks pass; independent exact-SHA testing and review pending; real Compose/full gate blocked",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "repair_cycle": 0,
+          "rejected_ancestor_statement": "The candidate inherits accepted base ancestry including rejected historical SHAs 5a2774a39fed859807e8bff0a57c7e1b339cc309 and 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b, and pending-auth candidate c3ab51fc3cefa574940754036639d9d823755a3a. These were not transplanted. The delta from e1b3 contains the scoped one-stack E2E workspace/token and chat assertion changes. Checked rejected refs f481396, e3f2c881, 244edba5, b4a5c078, 61ee9b9, b6791a8, 83727c1, dd0b19f, and 706097d are not ancestors."
+        },
+        {
+          "sha": "b253d07e09db199a704f1fd8a12e2ee88b33a46d",
+          "status": "REJECTED: reviewer CHANGES_REQUIRED HIGH; tester BLOCKED (missing Node/Corepack and Docker); preserve unmerged.",
+          "base": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+          "repair_cycle": 1
+        },
+        {
+          "sha": "b448c1ad94f72f10f67cb2809f67c080333170df",
+          "status": "NEW REPAIR CANDIDATE; focused supervisor checks pass; exact-SHA independent test/review pending; real Compose/full gate blocked",
+          "base": "b253d07e09db199a704f1fd8a12e2ee88b33a46d",
+          "repair_cycle": 1,
+          "rejected_ancestor_statement": "Inherits rejected historical SHAs 5a2774a39fed859807e8bff0a57c7e1b339cc309 and 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b, and pending-auth SHA c3ab51fc3cefa574940754036639d9d823755a3a, only through accepted base e1b3c46c7553891b8b712502e11c2920feb7d3d0. These are not transplanted in the task delta. Current repair delta changes only chat E2E to require available persisted evidence, preserve positive citation assertions, and verify cited ID membership. All other checked rejected SHAs listed in b253 report remain non-ancestors."
+        },
+        {
+          "sha": "b448c1ad94f72f10f67cb2809f67c080333170df",
+          "status": "REJECTED: independent reviewer CHANGES_REQUIRED HIGH; preserve unmerged. Tester report pending.",
+          "base": "b253d07e09db199a704f1fd8a12e2ee88b33a46d",
+          "repair_cycle": 2
+        },
+        {
+          "sha": "f7bff28195a258b845df926d04749ba7e8d533b5",
+          "status": "REJECTED: fresh reviewer CHANGES_REQUIRED MEDIUM for missing repeated-marker isolation case and unsafe fixed-path test cleanup; tester focused PASS, real stack BLOCKED. Preserve unmerged.",
+          "base": "b448c1ad94f72f10f67cb2809f67c080333170df",
+          "repair_cycle": 2,
+          "rejected_ancestor_statement": "Candidate descends through rejected repair commits b253d07e09db199a704f1fd8a12e2ee88b33a46d and b448c1ad94f72f10f67cb2809f67c080333170df. It also inherits rejected historical SHAs 5a2774a39fed859807e8bff0a57c7e1b339cc309 and 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b, plus pending-auth c3ab51fc3cefa574940754036639d9d823755a3a, through accepted base e1b3c46c7553891b8b712502e11c2920feb7d3d0. No rejected commit should be fast-forwarded into integration; if this final tree is later approved, use a squash from accepted base and freshly verify the exact resulting tree. Other checked refs f481396, e3f2c881, 244edba5, b4a5c078, 7066ec53, 61ee9b9, b6791a8, 83727c1, dd0b19f are not ancestors."
+        }
+      ],
+      "verification": {
+        "status": "DECOMPOSING; repair budget 2/2 exhausted",
+        "candidate_sha": "f7bff28195a258b845df926d04749ba7e8d533b5",
+        "supervisor_focused_checks": "PASS exact commit tree. Node22/pnpm9 typecheck, lint, Playwright listing (18 tests/11 specs); Python runner tests (4 passed); bash syntax; git diff check. Logs under docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/supervisor/. Prior chat unit tests at b448 SHA passed 15 and source unchanged by final repair.",
+        "tester": "BLOCKED for acceptance on exact SHA; focused independent checks pass: frozen pnpm install, frontend typecheck/lint, Playwright list 18/11, 15 chat tests, 4 runner tests, bash syntax, diff check. Real Compose/browser quota and full gate NOT RUN because Docker recovery exhausted. See docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/tester/RESULT.md.",
+        "reviewer": "CHANGES_REQUIRED MEDIUM: missing same-marker cross-workspace regression and fixed-path test may delete pre-existing directory. See docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/reviewer/REVIEW.md",
+        "real_stack": "NOT RUN; exhausted Docker network-pool recovery budget.",
+        "ancestry": "Candidate descends through rejected repair commits b253d07e09db199a704f1fd8a12e2ee88b33a46d and b448c1ad94f72f10f67cb2809f67c080333170df. It also inherits rejected historical SHAs 5a2774a39fed859807e8bff0a57c7e1b339cc309 and 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b, plus pending-auth c3ab51fc3cefa574940754036639d9d823755a3a, through accepted base e1b3c46c7553891b8b712502e11c2920feb7d3d0. No rejected commit should be fast-forwarded into integration; if this final tree is later approved, use a squash from accepted base and freshly verify the exact resulting tree. Other checked refs f481396, e3f2c881, 244edba5, b4a5c078, 7066ec53, 61ee9b9, b6791a8, 83727c1, dd0b19f are not ancestors.",
+        "evidence": "docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/"
+      },
+      "next_action": "Resume the repeated-marker child: independently rerun Node22/pnpm checks after frozen install, obtain exact-SHA review; then complete artifact-path-safety child. Preserve parent repair budget 2/2 and do not integrate until real Compose/browser/full gate can pass.",
+      "failure_history": [
+        {
+          "category": "missing mandatory positive citation coverage / test weakening",
+          "signature": "chat E2E accepts insufficient evidence in citation scenario | citation path can silently stop being tested",
+          "candidate_sha": "b253d07e09db199a704f1fd8a12e2ee88b33a46d",
+          "reviewer": "CHANGES_REQUIRED HIGH",
+          "evidence": "docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/b253d07e09db199a704f1fd8a12e2ee88b33a46d/reviewer/REVIEW.md",
+          "summary": "Reconnect cursor assertion is useful, but accepting an insufficient-evidence answer as success in the only positive citation scenario removes its cited-evidence guarantee. Repair should make the positive citation case deterministic and retain a separate explicit insufficient-evidence check. Tester for the same frozen SHA is still running; its result must be collected, but this candidate is rejected regardless of its verdict."
+        },
+        {
+          "category": "missing workspace-isolation regression / test transport defect",
+          "signature": "Playwright fixture rewrites explicit secondary token to owner token | cross-workspace request receives owner authorization",
+          "candidate_sha": "b448c1ad94f72f10f67cb2809f67c080333170df",
+          "reviewer": "CHANGES_REQUIRED HIGH",
+          "evidence": "docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/b448c1ad94f72f10f67cb2809f67c080333170df/reviewer/REVIEW.md",
+          "summary": "The page route unconditionally replaces Authorization on all /api requests. The chat cross-workspace check calls fetch with secondaryAuthorization, but Playwright route injects ownerAuthorization, invalidating the regression. Fix by replacing only the frontend default owner token and preserving explicit auth; add a browser-routed secondary-token regression asserting 404 and request header."
+        },
+        {
+          "category": "missing required negative/boundary coverage and test data-safety defect",
+          "signature": "same marker not tested across workspaces | fixed sentinel cleanup may delete pre-existing directory",
+          "candidate_sha": "f7bff28195a258b845df926d04749ba7e8d533b5",
+          "reviewer": "CHANGES_REQUIRED MEDIUM",
+          "evidence": "docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/reviewer/REVIEW.md",
+          "summary": "Budget exhausted after 2/2 repairs; preserve all candidate history. Create two genuinely distinct verification recovery children: repeated marker data isolation across owner/secondary workspaces, and safe artifact-path regression that preserves a unique pre-existing sentinel directory."
+        }
+      ],
+      "recovery_children": [
+        "IL-TEST-E2E-REPEATED-MARKER-ISOLATION",
+        "IL-TEST-E2E-ARTIFACT-PATH-SAFETY"
+      ]
+    },
+    {
+      "id": "IL-TEST-E2E-REPEATED-MARKER-ISOLATION",
+      "title": "Verify identical data markers remain workspace isolated",
+      "priority": "P1",
+      "state": "BLOCKED",
+      "dependencies": [
+        "IL-TEST-E2E-ONE-STACK-WORKSPACES"
+      ],
+      "decomposes": "IL-TEST-E2E-ONE-STACK-WORKSPACES",
+      "base_commit": "f7bff28195a258b845df926d04749ba7e8d533b5",
+      "candidate_commit": "e04459b002d94d7518afe37f329287d95ce9656a",
+      "branch": "feat/e2e-single-stack-workspaces",
+      "worktree": "/tmp/incidentlens-e2e-single-stack-workspaces",
+      "assigned_agent": null,
+      "repair_count": 0,
+      "repair_budget": 2,
+      "blockers": [
+        "User suspended execution at checkpoint before reviewer dispatch. Independent tester report is BLOCKED because its clean worktree had no node_modules and no install was run; pinned Node22 exists at /tmp/incidentlens-node22/bin for a fresh bounded run. Actual Compose/browser/full gate remains blocked by Docker recovery budget 4/3."
+      ],
+      "acceptance_criteria": [
+        "Against the one-stack harness, create distinct owner and secondary workspace objects using the exact same unique data marker, with distinguishable payloads and different IDs.",
+        "Real API list/search scoped to each token returns only that workspace's object; cross-workspace GET of the other ID returns 404.",
+        "Use explicit Authorization credentials and assert the secondary token reaches the server unchanged.",
+        "Do not alter quotas, fixtures into fake API responses, or per-spec stack strategy. Negative: duplicate marker across workspaces, unknown/missing token, wrong workspace resource ID.",
+        "Focused frontend typecheck/lint/Playwright discovery and independent exact-SHA review/test; actual one-stack browser/full gate required before parent integration."
+      ],
+      "verification_commands": [
+        "corepack pnpm@9.15.4 test",
+        "corepack pnpm@9.15.4 lint",
+        "corepack pnpm@9.15.4 exec playwright test --list",
+        "timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py",
+        "isolated real one-stack Compose Playwright suite (blocked until Docker recovery)",
+        "timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh"
+      ],
+      "expected_artifacts": [
+        "Repeated-marker cross-workspace regression in frontend/e2e/workspace-identities.spec.ts",
+        "Fresh exact-SHA tester and reviewer reports"
+      ],
+      "required_infrastructure": [
+        "Node 22/pnpm 9",
+        "One isolated Compose project with PostgreSQL/API/frontend/worker/embedding/browser"
+      ],
+      "candidate_history": [
+        {
+          "sha": "e04459b002d94d7518afe37f329287d95ce9656a",
+          "status": "UNACCEPTED; supervisor focused frontend checks passed; independent tester BLOCKED (deps absent), reviewer not run; real browser not run",
+          "base": "f7bff28195a258b845df926d04749ba7e8d533b5",
+          "repair_cycle": 0
+        }
+      ],
+      "verification": {
+        "status": "FOCUSED_SUPERVISOR_PASS; INDEPENDENT_TEST_BLOCKED; REVIEW_NOT_RUN; REAL_STACK_BLOCKED",
+        "candidate_sha": "e04459b002d94d7518afe37f329287d95ce9656a",
+        "supervisor": "PASS exit 0: pinned Node22/pnpm9 typecheck, lint, Playwright discovery 18 tests/11 specs, git diff check. Logs under docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/supervisor/.",
+        "tester": "BLOCKED: exact diff check and source inspection passed; frontend checks NOT RUN because independent worktree lacked node_modules; no Docker/browser. See docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/tester/RESULT.md.",
+        "reviewer": "NOT DISPATCHED before user suspension.",
+        "evidence": "docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/"
+      },
+      "next_action": "Fresh independent tester: clean worktree at e04459b; install frozen Node22/pnpm deps using PATH=/tmp/incidentlens-node22/bin:$PATH; rerun typecheck/lint/Playwright listing. Then exact-SHA reviewer. Do not run Docker."
+    },
+    {
+      "id": "IL-TEST-E2E-ARTIFACT-PATH-SAFETY",
+      "title": "Ensure E2E artifact-path regression never deletes user data",
+      "priority": "P1",
+      "state": "READY",
+      "dependencies": [
+        "IL-TEST-E2E-ONE-STACK-WORKSPACES"
+      ],
+      "decomposes": "IL-TEST-E2E-ONE-STACK-WORKSPACES",
+      "base_commit": "f7bff28195a258b845df926d04749ba7e8d533b5",
+      "candidate_commit": null,
+      "branch": "feat/e2e-single-stack-workspaces",
+      "worktree": "/tmp/incidentlens-e2e-single-stack-workspaces",
+      "assigned_agent": null,
+      "repair_count": 0,
+      "repair_budget": 2,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Use a unique, non-shared artifact path under the repository for the rejection regression.",
+        "Create a sentinel directory/file owned by the test, invoke the runner with that path, and prove the runner rejects it before any Docker call while preserving the sentinel contents.",
+        "Only remove the uniquely created test directory when this test created it; never unconditionally delete a fixed path.",
+        "Focused Python regression tests and independent exact-SHA test/review; no Docker needed for this child."
+      ],
+      "verification_commands": [
+        "timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py",
+        "git diff --check"
+      ],
+      "expected_artifacts": [
+        "Safe unique artifact-path regression in tests/test_run_e2e_cleanup.py",
+        "Fresh exact-SHA tester and reviewer reports"
+      ],
+      "required_infrastructure": [
+        "Python 3.11 / pytest"
+      ],
+      "candidate_history": [],
+      "verification": {
+        "status": "PENDING",
+        "pending": [
+          "Implementation",
+          "focused tests",
+          "independent test/review"
+        ]
+      },
+      "next_action": "After repeated-marker child verification, change fixed sentinel path to a unique UUID path, create a sentinel file, prove runner rejects it before Docker and preserves content; cleanup only test-created path."
     }
   ]
 }
