@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T10:31:07Z",
+  "updated_at": "2026-12-03T10:52:38Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1751,7 +1751,7 @@
           "summary": "Five of seven real Compose E2Es passed, including the corrected detail loading/error/retry regression. Chat reconnect timed out; API logs show successful chat event GETs, so cause is undetermined. Held-SSE test lacked history row and a final history API request returned 429 after shared quota consumption. No independent acceptance claimed."
         }
       ],
-      "next_action": "After isolated E2E and deterministic rate-limit fixes integrate, rebuild a clean candidate and obtain independent full testing/review with host-persisted traces.",
+      "next_action": "Wait for accepted E2E isolation and deterministic DB quota tasks; then rebuild a clean UI candidate and obtain independent exact-SHA verification/review.",
       "assigned_agent": "supervisor implementer; independent reviewer dispatched; independent tester pending local focused result",
       "verification": {
         "status": "FOCUSED_LOCAL_PASS_FULL_SUITE_FAIL",
@@ -1817,15 +1817,17 @@
       "id": "IL-TEST-E2E-SPEC-ISOLATION",
       "title": "Isolate Compose browser E2E specs from shared workspace quota",
       "priority": "P1",
-      "state": "IMPLEMENTING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-INFRA-DB-READINESS"
       ],
       "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
-      "candidate_commit": null,
-      "repair_count": 0,
+      "candidate_commit": "82d608746aa867c9a55424c1ca0a434a90d75c9e",
+      "repair_count": 1,
       "repair_budget": 2,
-      "blockers": [],
+      "blockers": [
+        "Reviewer rejected candidate 82d608746aa867c9a55424c1ca0a434a90d75c9e pending cross-invocation port isolation, bounded network creation, and strict subnet validation. Tester for exact rejected SHA is still collecting independent evidence."
+      ],
       "acceptance_criteria": [
         "Run every selected Playwright spec against the actual frontend, API, worker and PostgreSQL Compose services with a fresh disposable database per spec so one spec cannot consume another spec\u2019s quota.",
         "Preserve the default Grafana skip behavior and explicit RUN_GRAFANA_E2E opt-in.",
@@ -1848,11 +1850,26 @@
         "host-persisted Playwright artifacts",
         "independent tester and reviewer results"
       ],
-      "failure_history": [],
-      "next_action": "Implement and locally run the full actual Compose E2E suite sequentially with a fresh DB/project per spec and host-persisted traces.",
-      "assigned_agent": "e2e_per_spec_isolation_implementer",
-      "worktree": "/tmp/incidentlens-e2e-isolation",
-      "branch": "fix/e2e-per-spec-isolation"
+      "failure_history": [
+        {
+          "category": "independent review changes required / Git candidate recovery",
+          "signature": "concurrent run host-port collision | unbounded docker network create | invalid custom subnet can wrap",
+          "candidate_sha": "82d608746aa867c9a55424c1ca0a434a90d75c9e",
+          "evidence": "docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/82d608746aa867c9a55424c1ca0a434a90d75c9e/reviewer/REVIEW.md",
+          "summary": "Reviewer confirmed accepted base and expected five-file clean candidate, but required: no cross-run published-port collisions; timeout network create/removal; validate custom IPv4 /24 and per-spec subnet bounds. Independent tester remains active. Implementation run passed 3 specs, but candidate is not accepted."
+        }
+      ],
+      "next_action": "Repair only the three reviewer findings in a fresh clean worktree from accepted base; preserve 82d608 and do not use it as an ancestor. Wait for independent tester result before starting another full Compose run.",
+      "assigned_agent": "e2e_per_spec_isolation_repair1",
+      "worktree": "/tmp/incidentlens-e2e-isolation-r1",
+      "branch": "fix/e2e-per-spec-isolation-r1",
+      "verification": {
+        "status": "REVIEW_CHANGES_REQUIRED_TESTER_RUNNING",
+        "candidate_sha": "82d608746aa867c9a55424c1ca0a434a90d75c9e",
+        "implementer": "docker compose config --quiet exit 0; bash -n scripts/run-e2e.sh exit 0; timeout 900s ./scripts/run-e2e.sh exit 0, 3/3 real Compose specs passed. Evidence docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/82d608746aa867c9a55424c1ca0a434a90d75c9e/implementer/.",
+        "reviewer": "CHANGES_REQUIRED: concurrent host port collisions; docker network create lacks timeout; custom subnet format/range unvalidated. Evidence reviewer/REVIEW.md.",
+        "tester": "RUNNING exact SHA in fresh worktree with isolated project/subnet/ports; independent evidence pending."
+      }
     }
   ]
 }

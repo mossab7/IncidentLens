@@ -2553,3 +2553,14 @@ FAILURE CATEGORY: deterministic verification recovery; product implementation un
 ATTEMPTS: 0/2
 NEXT ACTION: Wait for current E2E-isolation Compose run to finish and clean owned resources; then run the focused real-PostgreSQL test, inspect its result, and dispatch independent reviewer/tester.
 LAST MEANINGFUL PROGRESS: 2026-12-03 10:46 UTC; candidate test SHA frozen.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: repair implementer active; independent tester active on prior candidate
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: REPAIRING
+CANDIDATE SHA: rejected-by-review candidate `82d608746aa867c9a55424c1ca0a434a90d75c9e` preserved unmerged; repair branch `fix/e2e-per-spec-isolation-r1` is a clean reconstruction from accepted base a1274a5.
+VERIFICATION: Implementer `docker compose config --quiet` exit 0, `bash -n scripts/run-e2e.sh` exit 0, and `timeout 900s ./scripts/run-e2e.sh` exit 0 with chat, incidents, phase1 each passing in fresh Compose projects/databases. Evidence `docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/82d608746aa867c9a55424c1ca0a434a90d75c9e/implementer/`. Independent reviewer returned CHANGES_REQUIRED: host ports collide between concurrent invocations; `docker network create` is unbounded; custom /24 subnet parsing and per-spec increment bounds are unchecked. Reviewer evidence is under candidate `reviewer/`; independent tester remains active on exact 82d SHA.
+FAILURE CATEGORY: review findings / execution-safety edge cases
+ATTEMPTS: repair 1/2; no counters reset
+NEXT ACTION: Preserve tester execution; in clean repair worktree remove E2E host port publication or otherwise ensure cross-run uniqueness, bound network CLI operations, validate /24 and spec index bounds. Run full E2E only after prior tester releases Compose resources; then fresh exact-SHA review/test.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:52 UTC; independent review collected and narrow repair dispatched.
