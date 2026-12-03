@@ -9,27 +9,29 @@ db_base="${INCIDENTLENS_E2E_DB_PORT:-15433}"
 api_base="${INCIDENTLENS_E2E_API_PORT:-18000}"
 frontend_base="${INCIDENTLENS_E2E_FRONTEND_PORT:-15173}"
 network_base="${INCIDENTLENS_E2E_NETWORK:-incidentlens-e2e}-${BASHPID}-${RANDOM}"
-subnet_base="${INCIDENTLENS_E2E_SUBNET:-10.31.$(( RANDOM % 254 + 1 )).0/24}"
+subnet_base="${INCIDENTLENS_E2E_SUBNET-}"
 export VITE_API_BASE_URL="http://api:8000"
 
-# Accept only a canonical IPv4 /24 network. Incrementing the third octet must
-# remain a valid subnet for every selected spec.
-if [[ ! "$subnet_base" =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.0/24$ ]]; then
-  echo "Invalid INCIDENTLENS_E2E_SUBNET '$subnet_base'; expected IPv4 network A.B.C.0/24" >&2
-  exit 2
-fi
-subnet_a="${BASH_REMATCH[1]}"
-subnet_b="${BASH_REMATCH[2]}"
-subnet_c="${BASH_REMATCH[3]}"
-for octet in "$subnet_a" "$subnet_b" "$subnet_c"; do
-  if ((10#$octet > 255)); then
-    echo "Invalid INCIDENTLENS_E2E_SUBNET '$subnet_base'; octets must be between 0 and 255" >&2
+if [[ -n "$subnet_base" ]]; then
+  # Accept only a canonical IPv4 /24 network. Incrementing the third octet
+  # must remain a valid subnet for every selected spec.
+  if [[ ! "$subnet_base" =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.0/24$ ]]; then
+    echo "Invalid INCIDENTLENS_E2E_SUBNET '$subnet_base'; expected IPv4 network A.B.C.0/24" >&2
     exit 2
   fi
-done
-subnet_a=$((10#$subnet_a))
-subnet_b=$((10#$subnet_b))
-subnet_c=$((10#$subnet_c))
+  subnet_a="${BASH_REMATCH[1]}"
+  subnet_b="${BASH_REMATCH[2]}"
+  subnet_c="${BASH_REMATCH[3]}"
+  for octet in "$subnet_a" "$subnet_b" "$subnet_c"; do
+    if ((10#$octet > 255)); then
+      echo "Invalid INCIDENTLENS_E2E_SUBNET '$subnet_base'; octets must be between 0 and 255" >&2
+      exit 2
+    fi
+  done
+  subnet_a=$((10#$subnet_a))
+  subnet_b=$((10#$subnet_b))
+  subnet_c=$((10#$subnet_c))
+fi
 
 # Each spec gets a new project, database volume, and owned bridge network.
 specs=("$repo_root"/frontend/e2e/*.spec.ts)
@@ -44,7 +46,7 @@ if ((${#specs[@]} == 0)); then
   echo "No Playwright specs selected" >&2
   exit 2
 fi
-if ((subnet_c + ${#specs[@]} - 1 > 255)); then
+if [[ -n "$subnet_base" ]] && ((subnet_c + ${#specs[@]} - 1 > 255)); then
   echo "INCIDENTLENS_E2E_SUBNET '$subnet_base' has too few consecutive /24 subnets for ${#specs[@]} specs" >&2
   exit 2
 fi
@@ -57,10 +59,16 @@ for index in "${!specs[@]}"; do
   network="$network_base-$name"
   artifact_dir="$artifacts_root/$name"
   mkdir -p "$artifact_dir"
-  subnet="$subnet_a.$subnet_b.$((subnet_c + index)).0/24"
   export COMPOSE_PROJECT_NAME="$project"
   export INCIDENTLENS_E2E_NETWORK="$network"
-  export INCIDENTLENS_E2E_SUBNET="$subnet"
+  network_args=(--driver bridge)
+  if [[ -n "$subnet_base" ]]; then
+    subnet="$subnet_a.$subnet_b.$((subnet_c + index)).0/24"
+    export INCIDENTLENS_E2E_SUBNET="$subnet"
+    network_args+=(--subnet "$subnet")
+  else
+    unset INCIDENTLENS_E2E_SUBNET
+  fi
   export INCIDENTLENS_DB_PORT=$((db_base + index))
   export INCIDENTLENS_API_PORT=$((api_base + index))
   export INCIDENTLENS_FRONTEND_PORT=$((frontend_base + index))
@@ -83,7 +91,7 @@ for index in "${!specs[@]}"; do
   }
   trap cleanup_spec EXIT
 
-  timeout --signal=TERM --kill-after=5s 10s docker network create --driver bridge --subnet "$subnet" "$network" >/dev/null
+  timeout --signal=TERM --kill-after=5s 10s docker network create "${network_args[@]}" "$network" >/dev/null
   owned_network=1
   echo "Running $name in project $project (artifacts: $artifact_dir)"
   set +e
