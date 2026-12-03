@@ -80,16 +80,44 @@ for index in "${!specs[@]}"; do
 
   cleanup_spec() {
     local status="${1:-$?}"
+    local cleanup_status=0
     if ((status != 0)); then
       timeout --signal=TERM --kill-after=5s 20s "${compose[@]}" logs --no-color > "$artifact_dir/compose.log" 2>&1 || true
     fi
-    timeout --signal=TERM --kill-after=5s 30s "${compose[@]}" down --remove-orphans --volumes || true
-    if ((owned_network)); then
-      timeout --signal=TERM --kill-after=5s 10s docker network rm "$network" >/dev/null 2>&1 || true
+    if timeout --signal=TERM --kill-after=5s 30s "${compose[@]}" down --remove-orphans --volumes > "$artifact_dir/cleanup-compose.log" 2>&1; then
+      :
+    else
+      cleanup_status=$?
+      echo "Compose cleanup failed for project $project (exit $cleanup_status); see $artifact_dir/cleanup-compose.log" >&2
     fi
-    return "$status"
+    if ((owned_network)); then
+      if timeout --signal=TERM --kill-after=5s 10s docker network rm "$network" > "$artifact_dir/cleanup-network.log" 2>&1; then
+        :
+      else
+        local network_status=$?
+        echo "Owned network cleanup failed for $network (exit $network_status); see $artifact_dir/cleanup-network.log" >&2
+        if ((cleanup_status == 0)); then
+          cleanup_status=$network_status
+        fi
+      fi
+    fi
+    if ((status != 0)); then
+      return "$status"
+    fi
+    return "$cleanup_status"
   }
-  trap cleanup_spec EXIT
+  cleanup_on_exit() {
+    local status=$?
+    trap - EXIT
+    set +e
+    cleanup_spec "$status"
+    local cleanup_status=$?
+    if ((status == 0 && cleanup_status != 0)); then
+      exit "$cleanup_status"
+    fi
+    exit "$status"
+  }
+  trap cleanup_on_exit EXIT
 
   timeout --signal=TERM --kill-after=5s 10s docker network create "${network_args[@]}" "$network" >/dev/null
   owned_network=1
@@ -99,9 +127,13 @@ for index in "${!specs[@]}"; do
     "${compose[@]}" up --build --abort-on-container-exit --exit-code-from e2e e2e
   status=$?
   cleanup_spec "$status"
+  cleanup_status=$?
   trap - EXIT
   set -e
   if ((status != 0)); then
     exit "$status"
+  fi
+  if ((cleanup_status != 0)); then
+    exit "$cleanup_status"
   fi
 done
