@@ -2384,3 +2384,14 @@ FAILURE CATEGORY: none
 ATTEMPTS: budgets preserved
 NEXT ACTION: Resume at the exact integration order in RESUME_CHECKPOINT.md.
 LAST MEANINGFUL PROGRESS: 2026-12-01 20:02 UTC; checkpoint prepared for suspension.
+
+TASK: IL-INFRA-DB-READINESS
+AGENT: supervisor integrated source candidate; fresh independent tester and reviewer running
+PREVIOUS STATE: APPROVED / VERIFIED_UNINTEGRATED
+NEW STATE: INTEGRATING (exact integrated SHA frozen; acceptance pending)
+CANDIDATE SHA: source 421274eeab05878f0c8064612420cbf73eb3810b; integration candidate d384ef06305ee612deea04199dde00ea89c79650
+VERIFICATION: The one-line Compose TCP readiness fix was cherry-picked onto current integration HEAD 21b86d5d970ace1e17a70a0d70b44998cd49a0df as d384ef0. Because intervening branch commits were docs/evidence updates and resulting SHA/tree differs from the approved source candidate, fresh exact-SHA full verification and review are running. The source candidate's independent tester PASS/reviewer APPROVED remain recorded; integrated exact-SHA gate is not yet passed.
+FAILURE CATEGORY: none reported for the integrated candidate
+ATTEMPTS: infra recovery 2/3; product repair count unchanged
+NEXT ACTION: Collect exact-SHA tester and reviewer results. If approved and full gate exits 0, complete this task and unblock IL-P4-UI-INVESTIGATIONS.
+LAST MEANINGFUL PROGRESS: 2026-12-03; approved Compose fix integrated and exact-result verification dispatched.

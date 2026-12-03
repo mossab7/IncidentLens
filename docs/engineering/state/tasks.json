@@ -1593,13 +1593,13 @@
       "id": "IL-INFRA-DB-READINESS",
       "title": "Fresh Compose PostgreSQL TCP readiness",
       "priority": "P1",
-      "state": "APPROVED",
+      "state": "INTEGRATING",
       "dependencies": [
         "IL-INFRA-SETUP"
       ],
       "parent": "IL-INFRA-SETUP",
-      "base_commit": "d55f89e7431b34c3ae69eb31596c53032e0e504e",
-      "candidate_commit": "421274eeab05878f0c8064612420cbf73eb3810b",
+      "base_commit": "21b86d5d970ace1e17a70a0d70b44998cd49a0df",
+      "candidate_commit": "d384ef06305ee612deea04199dde00ea89c79650",
       "repair_count": 0,
       "repair_budget": 3,
       "blockers": [],
@@ -1630,15 +1630,16 @@
           "recovery": "Fresh independent rerun dispatched with distinct per-project external networks and verified effective Compose configurations; no product retry consumed."
         }
       ],
-      "next_action": "Integrate exact approved candidate 421274eeab05878f0c8064612420cbf73eb3810b onto the current integration branch, then run the full post-integration gate with distinct base/E2E networks.",
-      "assigned_agent": null,
+      "next_action": "Collect fresh exact-SHA tester and reviewer results for d384ef0. If both pass and the full gate exits 0, mark the task completed and unblock UI investigation recovery.",
+      "assigned_agent": "independent exact-SHA tester + reviewer",
       "verification": {
-        "status": "VERIFIED_UNINTEGRATED",
-        "candidate_sha": "421274eeab05878f0c8064612420cbf73eb3810b",
+        "status": "PENDING_EXACT_INTEGRATION_SHA_ACCEPTANCE",
+        "candidate_sha": "d384ef06305ee612deea04199dde00ea89c79650",
         "implementer": "Fresh isolated Compose browser run exited 0, 3/3 tests, on candidate SHA; no missing-schema errors. Evidence docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/implementer/.",
-        "tester": "R2 PASS exact SHA 421274eeab05878f0c8064612420cbf73eb3810b: timeout 1200 ./scripts/verify.sh exit 0 at 2026-12-01T19:59:23Z; 113 unit, 59 PostgreSQL, 3 actual Compose Playwright, frontend/static/Compose/workflow gates pass. Distinct per-project networks verified. Evidence docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/tester-r2/. R1 failure retained as invalid shared-network infrastructure setup.",
-        "reviewer": "APPROVED exact candidate 421274eeab05878f0c8064612420cbf73eb3810b; loopback TCP readiness prevents temporary socket-only init server from satisfying health; report docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/reviewer/REVIEW.md",
-        "evidence": "docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/"
+        "tester": "RUNNING full timeout 1200 ./scripts/verify.sh on exact integrated SHA using distinct networks.",
+        "reviewer": "RUNNING read-only exact-SHA review.",
+        "evidence": "docs/engineering/evidence/IL-INFRA-DB-READINESS/d384ef06305ee612deea04199dde00ea89c79650/",
+        "source_candidate_sha": "421274eeab05878f0c8064612420cbf73eb3810b"
       },
       "candidate_history": [
         {
@@ -1651,6 +1652,12 @@
           "base": "d55f89e7431b34c3ae69eb31596c53032e0e504e",
           "status": "APPROVED exact SHA: tester R2 PASS and reviewer APPROVED; R1 network-collision failure preserved as infrastructure evidence",
           "reviewer_sha": "772f272435a3635c4e536b70fa5ff8ad8f07bf6c"
+        },
+        {
+          "sha": "d384ef06305ee612deea04199dde00ea89c79650",
+          "source_candidate_sha": "421274eeab05878f0c8064612420cbf73eb3810b",
+          "base": "21b86d5d970ace1e17a70a0d70b44998cd49a0df",
+          "status": "Cherry-picked by supervisor to integration branch after source candidate acceptance; exact resulting SHA now frozen for fresh independent tester and reviewer."
         }
       ],
       "infrastructure_recovery_count": 2,
