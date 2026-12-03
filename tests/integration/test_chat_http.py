@@ -140,6 +140,80 @@ async def test_chat_idempotency_limits_auth_and_workspace_isolation(
     assert (await api_client.get(event_path, headers=SECONDARY)).status_code == 404
 
 
+async def test_deterministic_chat_http_cites_available_persisted_evidence_only(
+    chat_loopback: str,
+    session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(chat_service, "SessionLocal", session_factory)
+    async with httpx.AsyncClient(base_url=chat_loopback, timeout=5) as client:
+        _, investigation_id = await setup_investigation(client)
+        unavailable_id = uuid4()
+        available_id = uuid4()
+        now = datetime.now(UTC)
+        async with session_factory() as session:
+            investigation = await session.scalar(
+                select(Investigation).where(Investigation.id == investigation_id)
+            )
+            workspace = await session.scalar(select(Workspace).where(Workspace.slug == "demo"))
+            assert investigation is not None and workspace is not None
+            session.add_all(
+                [
+                    Evidence(
+                        id=unavailable_id,
+                        investigation_id=investigation.id,
+                        workspace_id=workspace.id,
+                        tool="query_metrics",
+                        provenance="prometheus_not_configured",
+                        content={"available": False, "reason": "prometheus_not_configured"},
+                        captured_at=now - timedelta(seconds=1),
+                    ),
+                    Evidence(
+                        id=available_id,
+                        investigation_id=investigation.id,
+                        workspace_id=workspace.id,
+                        tool="search_knowledge",
+                        provenance="search_knowledge",
+                        content={
+                            "available": True,
+                            "chunks": [{"content": "Authorized long runbook evidence."}],
+                        },
+                        captured_at=now,
+                    ),
+                ]
+            )
+            investigation.finding = {"summary": "The runbook contains relevant evidence."}
+            await session.commit()
+
+        accepted = await client.post(
+            f"/api/v1/investigations/{investigation_id}/chat/turns",
+            headers=PRIMARY,
+            json={"client_turn_id": str(uuid4()), "message": "What supports the finding?"},
+        )
+        assert accepted.status_code == 202
+        assert await chat_service.process_chat_one() is True
+
+        async with session_factory() as session:
+            turn = await session.scalar(
+                select(ChatTurn).where(ChatTurn.id == accepted.json()["id"])
+            )
+        assert turn is not None and turn.status == "completed"
+        assert turn.evidence_ids == [str(available_id)]
+        assert turn.assistant_text is not None
+        assert f"[evidence:{available_id}]" in turn.assistant_text
+        assert str(unavailable_id) not in turn.assistant_text
+
+        detail = await client.get(
+            f"/api/v1/investigations/{investigation_id}/chat/evidence/{available_id}",
+            headers=PRIMARY,
+        )
+        assert detail.status_code == 200
+        assert detail.json()["content"]["available"] is True
+        assert (
+            detail.json()["content"]["chunks"][0]["content"] == "Authorized long runbook evidence."
+        )
+
+
 async def test_simultaneous_first_auth_creates_one_workspace(
     api_client: httpx.AsyncClient,
     session_factory: async_sessionmaker[AsyncSession],
@@ -175,7 +249,7 @@ async def test_tcp_stream_disconnect_reconnect_replays_only_later_chat_events(
                 workspace_id=workspace.id,
                 tool="query_logs",
                 provenance="demo logs",
-                content={"observation": private_marker},
+                content={"available": True, "observation": private_marker},
             )
             session.add(evidence)
             await session.flush()

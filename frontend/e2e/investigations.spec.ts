@@ -162,12 +162,27 @@ test("shows persisted investigation findings and replays missed SSE events after
   await expect(page.getByRole("heading", { name: "Finding" })).toBeVisible();
   await expect(page.getByText("Insufficient evidence to confirm a root cause.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Supporting evidence and provenance" })).toBeVisible();
-  const evidence = page.locator(".evidence-card").first();
-  await expect(evidence).toBeVisible();
-  await expect(evidence.locator("dt", { hasText: "Provenance" })).toBeVisible();
+  const evidenceCards = page.locator(".evidence-card");
+  await expect(evidenceCards.first()).toBeVisible();
+  await expect(evidenceCards.first().locator("dt", { hasText: "Provenance" })).toBeVisible();
   const citation = page.locator(".evidence-links button").first();
-  if (await citation.count()) {
-    await citation.click();
-    await expect(page.locator(".evidence-card:target")).toBeVisible();
-  }
+  await expect(citation).toBeVisible();
+  const citationPrefix = (await citation.innerText()).match(/Evidence ([0-9a-f]{8})/i)?.[1];
+  if (!citationPrefix) throw new Error("Evidence citation did not expose its ID prefix");
+  const evidenceIds = await evidenceCards.evaluateAll((cards) => cards.map((card) => {
+    const idRow = Array.from(card.querySelectorAll("dl div")).find(
+      (row) => row.querySelector("dt")?.textContent?.trim() === "Evidence ID",
+    );
+    return idRow?.querySelector("dd")?.textContent?.trim();
+  }));
+  const citedEvidenceId = evidenceIds.find((id) => id?.startsWith(citationPrefix));
+  if (!citedEvidenceId) throw new Error(`No evidence card matched citation ${citationPrefix}`);
+  const citedEvidence = page.locator(`[id="finding-evidence-${citedEvidenceId}"]`);
+  await expect(citedEvidence).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await citation.scrollIntoViewIfNeeded();
+  await expect(citation).toBeInViewport();
+  await expect(citedEvidence).not.toBeInViewport();
+  await citation.click();
+  await expect(citedEvidence).toBeInViewport({ timeout: 5_000 });
 });

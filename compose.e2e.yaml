@@ -20,6 +20,11 @@ services:
       embedding: {condition: service_healthy}
   worker:
     networks: [default]
+    environment:
+      OLLAMA_URL: http://embedding:11434
+      OLLAMA_ALLOWED_CIDRS: ${INCIDENTLENS_E2E_SUBNET:?set INCIDENTLENS_E2E_SUBNET to the isolated E2E network CIDR}
+    depends_on:
+      embedding: {condition: service_healthy}
   frontend:
     ports: !reset []
     networks: [default]

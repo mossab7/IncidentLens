@@ -105,21 +105,31 @@ class DeterministicChatResponder:
         finding = parsed.get("finding") if isinstance(parsed, dict) else None
         summary = finding.get("summary") if isinstance(finding, dict) else None
         evidence = parsed.get("evidence") if isinstance(parsed, dict) else None
-        evidence_ids = (
-            [str(row["id"]) for row in evidence if isinstance(row, dict) and "id" in row]
-            if isinstance(evidence, list)
-            else []
-        )
+        available_evidence_ids = _available_evidence_ids(evidence)
         if not isinstance(summary, str) or not summary:
             parts = ["Evidence is insufficient to establish a finding."]
-        elif evidence_ids:
-            parts = ["Finding: ", summary, " Evidence: ", f"[evidence:{evidence_ids[0]}]"]
+        elif available_evidence_ids:
+            parts = ["Finding: ", summary, " Evidence: ", f"[evidence:{available_evidence_ids[0]}]"]
         else:
             parts = ["Evidence is insufficient to support a conclusion."]
         for part in parts:
             if part:
                 yield part
                 await asyncio.sleep(self.chunk_delay_seconds)
+
+
+def _available_evidence_ids(evidence: object) -> list[str]:
+    if not isinstance(evidence, list):
+        return []
+    return [
+        row["id"]
+        for row in evidence
+        if isinstance(row, dict)
+        and isinstance(row.get("id"), str)
+        and bool(row["id"])
+        and isinstance(row.get("content"), dict)
+        and row["content"].get("available") is True
+    ]
 
 
 class ConfiguredChatResponder:

@@ -28,13 +28,100 @@ async def test_deterministic_responder_streams_multiple_evidence_backed_chunks()
     context = json.dumps(
         {
             "finding": {"summary": "queue latency increased"},
-            "evidence": [{"id": "ev-1"}],
+            "evidence": [{"id": "ev-1", "content": {"available": True}}],
         }
     )
     chunks = [chunk async for chunk in responder.stream(context, "why?")]
     assert len(chunks) >= 3
     assert "queue latency increased" in "".join(chunks)
     assert "[evidence:ev-1]" in "".join(chunks)
+
+
+async def _deterministic_answer(evidence: object) -> str:
+    responder = DeterministicChatResponder(chunk_delay_seconds=0)
+    context = json.dumps({"finding": {"summary": "A bounded finding."}, "evidence": evidence})
+    return "".join([chunk async for chunk in responder.stream(context, "What supports this?")])
+
+
+@pytest.mark.asyncio
+async def test_deterministic_responder_skips_unavailable_evidence_before_available_evidence() -> (
+    None
+):
+    answer = await _deterministic_answer(
+        [
+            {"id": "metrics-unavailable", "content": {"available": False}},
+            {"id": "logs-unavailable", "content": {"available": False}},
+            {"id": "knowledge-available", "content": {"available": True}},
+        ]
+    )
+
+    assert "[evidence:knowledge-available]" in answer
+    assert "metrics-unavailable" not in answer
+    assert "logs-unavailable" not in answer
+    assert validate_citations(
+        answer, {"metrics-unavailable", "logs-unavailable", "knowledge-available"}
+    ) == ["knowledge-available"]
+
+
+@pytest.mark.asyncio
+async def test_deterministic_responder_chooses_first_of_multiple_available_evidence_items() -> None:
+    answer = await _deterministic_answer(
+        [
+            {"id": "knowledge-first", "content": {"available": True}},
+            {"id": "knowledge-second", "content": {"available": True}},
+        ]
+    )
+
+    assert "[evidence:knowledge-first]" in answer
+    assert "knowledge-second" not in answer
+    assert validate_citations(answer, {"knowledge-first", "knowledge-second"}) == [
+        "knowledge-first"
+    ]
+
+
+@pytest.mark.asyncio
+async def test_responder_keeps_insufficient_when_summary_missing() -> None:
+    responder = DeterministicChatResponder(chunk_delay_seconds=0)
+    context = json.dumps(
+        {
+            "finding": {},
+            "evidence": [{"id": "knowledge-available", "content": {"available": True}}],
+        }
+    )
+    answer = "".join([chunk async for chunk in responder.stream(context, "What supports this?")])
+
+    assert answer == "Evidence is insufficient to establish a finding."
+    assert validate_citations(answer, set()) == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "evidence",
+    [
+        [],
+        [{"id": "metrics", "content": {"available": False}}],
+        [
+            {"id": "missing-availability", "content": {}},
+            {"id": "integer-availability", "content": {"available": 1}},
+            {"id": "string-availability", "content": {"available": "true"}},
+            {"id": "null-availability", "content": {"available": None}},
+            {"id": "null-content", "content": None},
+            {"id": "not-a-row"},
+            {"content": {"available": True}},
+            {"id": "", "content": {"available": True}},
+            {"id": "top-level-availability", "available": True},
+        ],
+    ],
+    ids=["empty", "all-unavailable", "unknown-and-malformed-availability"],
+)
+async def test_deterministic_responder_states_insufficiency_without_available_citable_evidence(
+    evidence: object,
+) -> None:
+    answer = await _deterministic_answer(evidence)
+
+    assert answer == "Evidence is insufficient to support a conclusion."
+    assert "[evidence:" not in answer
+    assert validate_citations(answer, set()) == []
 
 
 def test_openai_stream_parser_handles_arbitrary_utf8_chunk_boundaries() -> None:
