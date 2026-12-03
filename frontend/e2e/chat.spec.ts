@@ -14,7 +14,7 @@ test("streams, reconnects, and renders authorized investigation citations", asyn
   await incident.getByRole("button", { name: "Investigate" }).click();
   const investigationResponse = await investigationCreated;
   const investigationId = (await investigationResponse.json()).id as string;
-  await expect(page.getByRole("heading", { name: "Investigation" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Investigation [0-9a-f]{8}$/ })).toBeVisible();
   await expect(page.getByLabel("Investigation events")).toContainText("completed", {
     timeout: 20_000,
   });
