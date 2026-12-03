@@ -108,6 +108,8 @@ function App() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [severityFilter, setSeverityFilter] = useState("all");
   const [investigation, setInvestigation] = useState<Investigation | null>(null);
+  const [investigationDetailLoading, setInvestigationDetailLoading] = useState(false);
+  const [investigationDetailError, setInvestigationDetailError] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [historyCursor, setHistoryCursor] = useState<Cursor | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -213,6 +215,8 @@ function App() {
     chatTurn.current = null;
     setChatBusy(false);
     setInvestigation(null);
+    setInvestigationDetailLoading(false);
+    setInvestigationDetailError(null);
     setEvents([]);
     setStreamState("idle");
     setSelectedIncident(incident);
@@ -253,8 +257,30 @@ function App() {
     const detail = await api<Investigation>(`/api/v1/investigations/${id}`);
     if (generation !== selectionGeneration.current || activeInvestigationId.current !== id) return null;
     setInvestigation(detail);
-    setFindingError(null);
+    setInvestigationDetailError(null);
     return detail;
+  }
+
+  async function retryInvestigationDetail() {
+    const id = activeInvestigationId.current;
+    const generation = selectionGeneration.current;
+    if (!id || investigationDetailLoading) return;
+    setInvestigationDetailLoading(true);
+    setInvestigationDetailError(null);
+    try {
+      const detail = await fetchInvestigation(id, generation);
+      if (detail && generation === selectionGeneration.current && activeInvestigationId.current === id) {
+        void connectEvents(detail, generation);
+      }
+    } catch (err) {
+      if (generation === selectionGeneration.current && activeInvestigationId.current === id) {
+        setInvestigationDetailError(err instanceof Error ? err.message : "Unable to load investigation details");
+      }
+    } finally {
+      if (generation === selectionGeneration.current && activeInvestigationId.current === id) {
+        setInvestigationDetailLoading(false);
+      }
+    }
   }
 
   async function connectEvents(item: Investigation, generation = selectionGeneration.current) {
@@ -328,7 +354,8 @@ function App() {
     setEvents([]);
     setStreamState("idle");
     setInvestigation(null);
-    setDetailLoading(false);
+    setInvestigationDetailLoading(true);
+    setInvestigationDetailError(null);
     setChat([]);
     setChatBusy(false);
     setCitationEvidence({});
@@ -344,7 +371,11 @@ function App() {
       }
     } catch (err) {
       if (generation === selectionGeneration.current && activeInvestigationId.current === id) {
-        setFindingError(err instanceof Error ? err.message : "Unable to load investigation");
+        setInvestigationDetailError(err instanceof Error ? err.message : "Unable to load investigation details");
+      }
+    } finally {
+      if (generation === selectionGeneration.current && activeInvestigationId.current === id) {
+        setInvestigationDetailLoading(false);
       }
     }
   }
@@ -358,6 +389,8 @@ function App() {
     chatStream.current?.abort();
     chatTurn.current = null;
     setInvestigation(null);
+    setInvestigationDetailLoading(false);
+    setInvestigationDetailError(null);
     setEvents([]);
     setChat([]);
     setChatBusy(false);
@@ -504,6 +537,8 @@ function App() {
     chatTurn.current = null;
     setSelectedIncident(null);
     setInvestigation(null);
+    setInvestigationDetailLoading(false);
+    setInvestigationDetailError(null);
     setEvents([]);
     setHistory([]);
     setHistoryCursor(null);
@@ -590,6 +625,8 @@ function App() {
           </section>
         </aside>}
       </section>
+      {investigationDetailLoading && <p role="status" aria-busy="true">Loading investigation details…</p>}
+      {investigationDetailError && <p role="alert" className="error">Unable to load investigation details: {investigationDetailError} <button type="button" onClick={() => void retryInvestigationDetail()} disabled={investigationDetailLoading}>Retry investigation details</button></p>}
       {investigation && <section className="investigation-panel" aria-labelledby="investigation-heading">
         <div className="section-heading"><div><p className="eyebrow">INVESTIGATION</p><h2 id="investigation-heading">Investigation {investigation.id.slice(0, 8)}</h2><p>Incident status: {investigation.status}; {investigation.tool_calls} evidence tool call{investigation.tool_calls === 1 ? "" : "s"}.</p></div>
           <div className="actions"><button type="button" className="secondary" onClick={pauseEvents} disabled={streamState === "disconnected"}>Pause live updates</button><button type="button" onClick={reconnect} disabled={streamState === "connected" || streamState === "connecting"}>{streamState === "connecting" ? "Connecting…" : "Reconnect event stream"}</button></div>

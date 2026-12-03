@@ -1,5 +1,64 @@
 import { expect, test } from "@playwright/test";
 
+test("shows investigation detail loading and recovers from a failed history detail request", async ({ page }) => {
+  test.setTimeout(60_000);
+  const title = `Detail retry journey ${Date.now()}`;
+  await page.goto("/");
+  await page.getByLabel("New incident").fill(title);
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  const incident = page.getByRole("listitem").filter({ hasText: title });
+  const acceptedRequest = page.waitForResponse(
+    (response) => response.request().method() === "POST" && /\/api\/v1\/incidents\/[^/]+\/investigations$/.test(response.url()),
+  );
+  await incident.getByRole("button", { name: "Investigate" }).click();
+  const accepted = await acceptedRequest;
+  expect(accepted.status()).toBe(202);
+  const investigationId = (await accepted.json()).id as string;
+  await expect(page.getByLabel("Investigation events")).toContainText("completed", { timeout: 20_000 });
+
+  await incident.getByRole("button", { name: "Details" }).click();
+  const historyEntry = page.getByRole("listitem").filter({ hasText: investigationId.slice(0, 8) });
+  await expect(historyEntry).toBeVisible();
+
+  let releaseDetail!: () => void;
+  let detailStarted!: () => void;
+  const detailGate = new Promise<void>((resolve) => { releaseDetail = resolve; });
+  const started = new Promise<void>((resolve) => { detailStarted = resolve; });
+  let failFirstDetailRequest = true;
+  const detailUrl = `**/api/v1/investigations/${investigationId}`;
+  await page.route(detailUrl, async (route) => {
+    if (route.request().method() !== "GET" || !failFirstDetailRequest) {
+      await route.continue();
+      return;
+    }
+    failFirstDetailRequest = false;
+    const actualResponse = await route.fetch(); // Reach the real Compose API before holding the response.
+    detailStarted();
+    await detailGate;
+    await route.fulfill({
+      response: actualResponse,
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ detail: "Deterministic one-request failure" }),
+    });
+  });
+
+  await historyEntry.getByRole("button", { name: `Open investigation ${investigationId.slice(0, 8)}` }).click();
+  await started;
+  await expect(page.getByRole("status").filter({ hasText: "Loading investigation details…" })).toBeVisible();
+  releaseDetail();
+  const detailError = page.getByRole("alert").filter({ hasText: "Unable to load investigation details" });
+  await expect(detailError).toBeVisible();
+  await expect(detailError.getByRole("button", { name: "Retry investigation details" })).toBeEnabled();
+
+  await detailError.getByRole("button", { name: "Retry investigation details" }).click();
+  await page.unroute(detailUrl);
+  await expect(page.getByRole("heading", { name: `Investigation ${investigationId.slice(0, 8)}` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Finding" })).toBeVisible();
+  await expect(page.getByLabel("Investigation events")).toContainText("completed", { timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Supporting evidence and provenance" })).toBeVisible();
+});
+
 test("shows persisted investigation findings and replays missed SSE events after reconnect", async ({ page }) => {
   const title = `History and replay journey ${Date.now()}`;
   await page.goto("/");
