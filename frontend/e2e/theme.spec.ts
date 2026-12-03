@@ -14,15 +14,25 @@ test("theme preference survives reload, handles invalid storage, keyboard input 
   await expect.poll(() => page.evaluate(() => localStorage.getItem("incidentlens-theme"))).toBe("dark");
 
   await page.keyboard.press("Tab");
+  await expect(light).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dark).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Incidents" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Knowledge and runbooks" })).toBeFocused();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(dark).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
   await expect(light).toBeFocused();
   await expect.poll(() => light.evaluate((el) => getComputedStyle(el).outlineWidth)).toBe("3px");
   await page.keyboard.press("Enter");
   await expect(light).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.keyboard.press("Tab");
+  await expect(dark).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Incidents" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Knowledge and runbooks" })).toBeFocused();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("incidentlens-theme"))).toBe("light");
 
   await page.reload();

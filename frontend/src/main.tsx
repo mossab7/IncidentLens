@@ -744,11 +744,11 @@ function App() {
         <p className="eyebrow">INCIDENTLENS · LOCAL DEMO MODE</p>
         <h1>Incident operations</h1>
         <p>Evidence-backed investigations. Demo telemetry is clearly labeled.</p>
-        <nav className="product-nav" aria-label="Incident operations sections"><a href="#incidents-heading">Incidents</a><a href="#knowledge-heading">Knowledge and runbooks</a></nav>
         <div className="theme-controls" role="group" aria-label="Color theme">
           <button type="button" className="secondary" aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Light</button>
           <button type="button" className="secondary" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Dark</button>
         </div>
+        <nav className="product-nav" aria-label="Incident operations sections"><a href="#incidents-heading">Incidents</a><a href="#knowledge-heading">Knowledge and runbooks</a></nav>
       </header>
       <section aria-labelledby="incidents-heading">
         <div className="section-heading">

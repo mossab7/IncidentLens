@@ -26,6 +26,24 @@ test("ingests a workspace runbook through the API and searches its persisted chu
 
   await page.goto("/");
   await page.keyboard.press("Tab");
+  const lightTheme = page.getByRole("button", { name: "Light", exact: true });
+  const darkTheme = page.getByRole("button", { name: "Dark", exact: true });
+  await expect(lightTheme).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(lightTheme).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("incidentlens-theme"))).toBe("light");
+  await page.keyboard.press("Tab");
+  await expect(darkTheme).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Incidents" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(darkTheme).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(lightTheme).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(darkTheme).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Incidents" })).toBeFocused();
   await page.keyboard.press("Tab");
   const knowledgeLink = page.getByRole("link", { name: "Knowledge and runbooks" });
@@ -33,6 +51,8 @@ test("ingests a workspace runbook through the API and searches its persisted chu
   expect(await knowledgeLink.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe("3px");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#knowledge-heading$/);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("incidentlens-theme"))).toBe("light");
   const initialScriptCount = await page.locator("script").count();
   await page.getByRole("link", { name: "Knowledge and runbooks" }).click();
   const emptyQuery = `empty-${marker}`;
