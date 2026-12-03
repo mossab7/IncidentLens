@@ -22,6 +22,7 @@
 .chat article { padding: .8rem 1rem; border: 1px solid #32404e; border-radius: 8px; background: #101419; }
 .chat article[data-role="user"] { border-color: #57d3a3; }
 .chat article p { white-space: pre-wrap; overflow-wrap: anywhere; margin: .4rem 0; }
+.chat article pre { max-height: 24rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat article a { display: inline-block; margin-right: .75rem; color: #78caff; }
 button:disabled { opacity: .55; cursor: wait; }
 @media (max-width: 700px) {
