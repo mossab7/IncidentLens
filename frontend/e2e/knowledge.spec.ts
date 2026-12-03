@@ -8,7 +8,7 @@ test("ingests a workspace runbook through the API and searches its persisted chu
   test.setTimeout(90_000);
   const marker = unique("knowledge-marker");
   const title = `Runbook ${marker}`;
-  const content = `# Recovery guide\n\nFor ${marker}, restart the worker only after checking the queue depth and database readiness.`;
+  const content = `# Recovery guide\n\nFor ${marker}, restart the worker only after checking the queue depth and database readiness. The literal example is &lt;script&gt;alert('safe')&lt;/script&gt;.`;
   let postCount = 0;
   let releasePost!: () => void;
   let postStarted!: () => void;
@@ -25,7 +25,27 @@ test("ingests a workspace runbook through the API and searches its persisted chu
   });
 
   await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Incidents" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  const knowledgeLink = page.getByRole("link", { name: "Knowledge and runbooks" });
+  await expect(knowledgeLink).toBeFocused();
+  expect(await knowledgeLink.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe("3px");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#knowledge-heading$/);
+  const initialScriptCount = await page.locator("script").count();
   await page.getByRole("link", { name: "Knowledge and runbooks" }).click();
+  const emptyQuery = `empty-${marker}`;
+  const emptyResponsePromise = page.waitForResponse(
+    (response) => response.request().method() === "GET" && response.url().includes(encodeURIComponent(emptyQuery)),
+  );
+  await page.getByLabel("Search runbooks and knowledge").fill(emptyQuery);
+  await page.getByRole("button", { name: "Search knowledge" }).click();
+  const emptyResponse = await emptyResponsePromise;
+  expect(emptyResponse.status()).toBe(200);
+  expect(await emptyResponse.json()).toEqual([]);
+  await expect(page.getByText("No matching knowledge was found in this workspace.")).toBeVisible();
+
   const sourceForm = page.getByRole("form", { name: "Add a knowledge source" });
   const addButton = sourceForm.locator('button[type="submit"]');
   await expect(addButton).toBeDisabled();
@@ -75,7 +95,17 @@ test("ingests a workspace runbook through the API and searches its persisted chu
   expect(searchResponse.status()).toBe(200);
   const results = await searchResponse.json() as { chunk_id: string; source_id: string; content: string }[];
   expect(results.some((row) => row.source_id === source.id && row.content.includes(marker))).toBe(true);
-  await expect(page.getByRole("list", { name: "Knowledge search results" })).toContainText(marker);
+  const displayedResults = page.getByRole("list", { name: "Knowledge search results" });
+  await expect(displayedResults).toContainText(marker);
+  await expect(displayedResults).toContainText("&lt;script&gt;alert('safe')&lt;/script&gt;");
+  expect(await page.locator("script").count()).toBe(initialScriptCount);
+
+  const isolatedSearch = await page.request.get(
+    `http://api:8000/api/v1/knowledge/search?q=${encodeURIComponent(marker)}&top_k=5`,
+    { headers: { Authorization: "Bearer dev-secondary-token" } },
+  );
+  expect(isolatedSearch.status()).toBe(200);
+  expect(JSON.stringify(await isolatedSearch.json())).not.toContain(marker);
   await page.unroute("**/api/v1/knowledge/search?**");
 
   for (const width of [320, 768, 1280]) {
@@ -99,9 +129,10 @@ test("rejects source field boundaries and malformed HTML safely", async ({ page 
   const author = sourceForm.getByLabel("Author (optional)");
   const license = sourceForm.getByLabel("License (optional)");
   await title.fill("x".repeat(241));
-  await expect(title).toHaveValue("x".repeat(240));
+  await expect(title).toHaveValue("x".repeat(241));
+  await expect(addButton).toBeDisabled();
   await content.fill("valid runbook text");
-  await expect(addButton).toBeEnabled();
+  await expect(addButton).toBeDisabled();
 
   await title.fill("x".repeat(240));
   await uri.fill("u".repeat(2048));
@@ -136,8 +167,87 @@ test("rejects source field boundaries and malformed HTML safely", async ({ page 
   await query.fill("q".repeat(1000));
   await expect(searchForm.getByRole("button", { name: "Search knowledge" })).toBeEnabled();
   await query.fill("q".repeat(1001));
-  await expect(query).toHaveValue("q".repeat(1000));
-  await expect(searchForm.getByRole("button", { name: "Search knowledge" })).toBeEnabled();
+  await expect(query).toHaveValue("q".repeat(1001));
+  await expect(searchForm.getByRole("button", { name: "Search knowledge" })).toBeDisabled();
+});
+
+test("validates Unicode code points without truncating or submitting over-limit values", async ({ page }) => {
+  test.setTimeout(60_000);
+  let sourcePosts = 0;
+  let searches = 0;
+  await page.route("**/api/v1/knowledge/sources", async (route) => {
+    if (route.request().method() === "POST") sourcePosts += 1;
+    await route.continue();
+  });
+  await page.route("**/api/v1/knowledge/search?**", async (route) => {
+    searches += 1;
+    await route.continue();
+  });
+  await page.goto("/");
+
+  const sourceForm = page.getByRole("form", { name: "Add a knowledge source" });
+  const title = sourceForm.getByLabel("Source title");
+  await title.fill("😀".repeat(240));
+  await sourceForm.getByLabel("Runbook content").fill("Unicode boundary runbook content.");
+  const sourceResponsePromise = page.waitForResponse(
+    (response) => response.request().method() === "POST" && response.url().endsWith("/api/v1/knowledge/sources"),
+  );
+  await sourceForm.getByRole("button", { name: "Add runbook" }).click();
+  expect((await sourceResponsePromise).status()).toBe(201);
+  await expect(sourceForm.getByRole("status")).toContainText("Source indexed:", { timeout: 20_000 });
+  expect(sourcePosts).toBe(1);
+
+  await title.fill("😀".repeat(241));
+  await expect(title).toHaveValue("😀".repeat(241));
+  const addButton = sourceForm.getByRole("button", { name: "Add runbook" });
+  await expect(addButton).toBeDisabled();
+  await sourceForm.evaluate((form) => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  expect(sourcePosts).toBe(1);
+
+  const searchForm = page.getByRole("form", { name: "Search workspace knowledge" });
+  const query = searchForm.getByLabel("Search runbooks and knowledge");
+  const searchButton = searchForm.getByRole("button", { name: "Search knowledge" });
+  await query.fill("😀".repeat(1000));
+  await expect(query).toHaveValue("😀".repeat(1000));
+  const searchResponsePromise = page.waitForResponse(
+    (response) => response.request().method() === "GET" && response.url().includes("/api/v1/knowledge/search?"),
+  );
+  await searchButton.click();
+  expect((await searchResponsePromise).status()).toBe(200);
+  expect(searches).toBe(1);
+
+  await query.fill("😀".repeat(1001));
+  await expect(query).toHaveValue("😀".repeat(1001));
+  await expect(searchButton).toBeDisabled();
+  await searchForm.evaluate((form) => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  expect(searches).toBe(1);
+});
+
+test("reports an embedding provider outage safely and retries successfully", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  const sourceForm = page.getByRole("form", { name: "Add a knowledge source" });
+  await sourceForm.getByLabel("Source title").fill("Provider retry runbook");
+  await sourceForm.getByLabel("Runbook content").fill("incidentlens-e2e-provider-unavailable-once retry scenario.");
+
+  const failedResponsePromise = page.waitForResponse(
+    (response) => response.request().method() === "POST" && response.url().endsWith("/api/v1/knowledge/sources"),
+  );
+  await sourceForm.getByRole("button", { name: "Add runbook" }).click();
+  expect((await failedResponsePromise).status()).toBe(502);
+  const safeError = sourceForm.getByRole("alert");
+  await expect(safeError).toContainText("knowledge provider is unavailable");
+  await expect(safeError).not.toContainText("Traceback");
+  await expect(safeError).not.toContainText("embedding_upstream");
+
+  const retryResponsePromise = page.waitForResponse(
+    (response) => response.request().method() === "POST" && response.url().endsWith("/api/v1/knowledge/sources"),
+  );
+  await safeError.getByRole("button", { name: "Retry save" }).click();
+  const retryResponse = await retryResponsePromise;
+  expect(retryResponse.status()).toBe(201);
+  const source = await retryResponse.json() as { id: string };
+  await expect(sourceForm.getByRole("status")).toContainText(source.id);
 });
 
 test("a slower earlier search cannot overwrite the newer query result", async ({ page }) => {

@@ -9,6 +9,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from math import sqrt
 
 DIMENSIONS = 768
+RETRY_SENTINEL = "incidentlens-e2e-provider-unavailable-once"
+failed_sentinels: set[str] = set()
 
 
 def embed(text: str) -> list[float]:
@@ -48,8 +50,17 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(inputs, list) or not 1 <= len(inputs) <= 128:
                 self.send_error(422)
                 return
-            if any(not isinstance(value, str) or not value or len(value) > 8000 for value in inputs):
+            if any(
+                not isinstance(value, str) or not value or len(value) > 8000 for value in inputs
+            ):
                 self.send_error(422)
+                return
+            if (
+                any(RETRY_SENTINEL in value for value in inputs)
+                and RETRY_SENTINEL not in failed_sentinels
+            ):
+                failed_sentinels.add(RETRY_SENTINEL)
+                self.send_error(503)
                 return
             body = json.dumps({"embeddings": [embed(value) for value in inputs]}).encode("utf-8")
         except (ValueError, json.JSONDecodeError):

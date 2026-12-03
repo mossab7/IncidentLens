@@ -634,7 +634,7 @@ function App() {
       ? "The source was rejected. Check that it contains valid plain Markdown or text and try again."
       : "The search query was rejected. Use 1 to 1,000 characters and try again.";
     if (status === 429) return "This workspace has reached its request limit. Wait briefly, then retry.";
-    if (status === 503) return "The knowledge provider is unavailable. Check its configuration and retry.";
+    if (status === 502 || status === 503) return "The knowledge provider is unavailable. Check its configuration and retry.";
     return `Could not ${operation === "ingest" ? "save the source" : "search knowledge"}. Your input is still available; check the connection and retry.`;
   }
 
@@ -766,7 +766,7 @@ function App() {
       <section aria-labelledby="knowledge-heading">
         <div className="section-heading"><div><h2 id="knowledge-heading">Knowledge and runbooks</h2><p className="muted">Add workspace runbooks and search persisted knowledge used by investigations.</p></div></div>
         <form className="knowledge-form" aria-label="Add a knowledge source" onSubmit={(event) => { event.preventDefault(); void ingestKnowledge(); }}>
-          <label htmlFor="knowledge-title">Source title<input id="knowledge-title" value={knowledgeTitle} onChange={(event) => { setKnowledgeTitle(event.target.value); setKnowledgeIngestError(null); }} maxLength={240} required aria-invalid={Boolean(knowledgeIngestError && !knowledgeTitle.trim())} /></label>
+          <label htmlFor="knowledge-title">Source title<input id="knowledge-title" value={knowledgeTitle} onChange={(event) => { setKnowledgeTitle(event.target.value); setKnowledgeIngestError(null); }} required aria-invalid={Boolean(knowledgeIngestError && !knowledgeTitle.trim())} /></label>
           <label htmlFor="knowledge-content">Runbook content<textarea id="knowledge-content" value={knowledgeContent} onChange={(event) => { setKnowledgeContent(event.target.value); setKnowledgeIngestError(null); }} rows={7} required aria-describedby="knowledge-content-help" /></label>
           <p id="knowledge-content-help" className="muted">Plain text or Markdown, up to 500,000 characters and bytes. Content is indexed for this workspace.</p>
           <div className="knowledge-metadata">
@@ -780,7 +780,7 @@ function App() {
           {knowledgeSource && <div role="status" className="knowledge-source-result"><strong>Source indexed: {knowledgeSource.title}</strong><dl><div><dt>Source ID</dt><dd>{knowledgeSource.id}</dd></div><div><dt>Content hash</dt><dd>{knowledgeSource.content_hash}</dd></div><div><dt>URI</dt><dd>{knowledgeSource.source_uri ?? "Not provided"}</dd></div><div><dt>Author / license</dt><dd>{knowledgeSource.author ?? "Unknown"} · {knowledgeSource.license ?? "Unspecified"}</dd></div></dl></div>}
         </form>
         <form className="knowledge-search" aria-label="Search workspace knowledge" onSubmit={(event) => { event.preventDefault(); void searchKnowledge(); }}>
-          <label htmlFor="knowledge-query">Search runbooks and knowledge<input id="knowledge-query" type="search" value={knowledgeQuery} onChange={(event) => updateKnowledgeQuery(event.target.value)} maxLength={1000} required /></label>
+          <label htmlFor="knowledge-query">Search runbooks and knowledge<input id="knowledge-query" type="search" value={knowledgeQuery} onChange={(event) => updateKnowledgeQuery(event.target.value)} required /></label>
           <button type="submit" disabled={knowledgeSearchBusy || !knowledgeQuery.trim() || Array.from(knowledgeQuery).length > 1000}>{knowledgeSearchBusy ? "Searching…" : "Search knowledge"}</button>
         </form>
         {knowledgeSearchBusy && <p role="status" aria-busy="true">Searching this workspace…</p>}
