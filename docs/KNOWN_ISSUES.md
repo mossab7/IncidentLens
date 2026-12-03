@@ -16,3 +16,7 @@ use alternate configurable host ports while services communicate over the intern
 ## Frontend test script argument
 
 The contributor-guide example `pnpm --dir frontend test --run` does not match the current frontend package script. The package's `test` script is `tsc -b --pretty false`, so pnpm rejects `--run` as an unknown option. Use `pnpm --dir frontend test` for the configured TypeScript check; browser behavior is covered by the Playwright E2E suite through Compose. The invalid `--run` invocation was not counted as a passing test.
+
+## 2026-12-03: Compose frontend command hit Docker subnet exhaustion
+
+`docker compose -p il-p4-ui-knowledge-focused run --rm --no-deps frontend pnpm lint` could not create Compose's default bridge network because the Docker daemon's predefined address pools are fully subnetted. The equivalent pinned Node image command (`docker run --rm --network none ... pnpm lint/test/build`) passes without creating a network. Real browser E2E runs use an explicitly created isolated bridge subnet.

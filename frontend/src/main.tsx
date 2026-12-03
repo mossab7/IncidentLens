@@ -11,6 +11,27 @@ type Incident = {
   created_at: string;
 };
 type GrafanaDashboard = { uid: string; title: string; href: string };
+type KnowledgeSource = {
+  id: string;
+  title: string;
+  source_uri: string | null;
+  author: string | null;
+  license: string | null;
+  content_hash: string;
+};
+type KnowledgeChunk = {
+  chunk_id: string;
+  source_id: string;
+  title: string;
+  source_uri: string | null;
+  author: string | null;
+  license: string | null;
+  heading: string | null;
+  content: string;
+  embedding_model: string;
+  embedding_version: string;
+  score: number;
+};
 type Investigation = {
   id: string;
   incident_id: string;
@@ -124,8 +145,24 @@ function App() {
   const [chatBusy, setChatBusy] = useState(false);
   const [grafana, setGrafana] = useState<Record<string, GrafanaDashboard[] | null>>({});
   const [grafanaBusy, setGrafanaBusy] = useState<string | null>(null);
+  const [knowledgeTitle, setKnowledgeTitle] = useState("");
+  const [knowledgeContent, setKnowledgeContent] = useState("");
+  const [knowledgeUri, setKnowledgeUri] = useState("");
+  const [knowledgeAuthor, setKnowledgeAuthor] = useState("");
+  const [knowledgeLicense, setKnowledgeLicense] = useState("");
+  const [knowledgeSource, setKnowledgeSource] = useState<KnowledgeSource | null>(null);
+  const [knowledgeIngestBusy, setKnowledgeIngestBusy] = useState(false);
+  const [knowledgeIngestError, setKnowledgeIngestError] = useState<string | null>(null);
+  const [knowledgeQuery, setKnowledgeQuery] = useState("");
+  const [knowledgeResults, setKnowledgeResults] = useState<KnowledgeChunk[]>([]);
+  const [knowledgeSearched, setKnowledgeSearched] = useState(false);
+  const [knowledgeSearchBusy, setKnowledgeSearchBusy] = useState(false);
+  const [knowledgeSearchError, setKnowledgeSearchError] = useState<string | null>(null);
   const stream = useRef<AbortController | null>(null);
   const chatStream = useRef<AbortController | null>(null);
+  const knowledgeSearchStream = useRef<AbortController | null>(null);
+  const knowledgeSubmission = useRef(false);
+  const knowledgeSearchGeneration = useRef(0);
   const lastEventId = useRef(0);
   const lastChatEventId = useRef(0);
   const chatTurn = useRef<string | null>(null);
@@ -162,6 +199,7 @@ function App() {
       selectedIncidentId.current = null;
       stream.current?.abort();
       chatStream.current?.abort();
+      knowledgeSearchStream.current?.abort();
     };
   }, []);
 
@@ -572,6 +610,105 @@ function App() {
     }
   }
 
+  function knowledgeInputError(): string | null {
+    const titleLength = Array.from(knowledgeTitle).length;
+    const contentLength = Array.from(knowledgeContent).length;
+    const uriLength = Array.from(knowledgeUri).length;
+    const authorLength = Array.from(knowledgeAuthor).length;
+    const licenseLength = Array.from(knowledgeLicense).length;
+    if (!knowledgeTitle.trim() || titleLength > 240) return "Title must contain 1 to 240 characters.";
+    if (!knowledgeContent.trim() || contentLength > 500_000 || new TextEncoder().encode(knowledgeContent).length > 500_000) {
+      return "Content must contain 1 to 500,000 characters and no more than 500,000 UTF-8 bytes.";
+    }
+    if (uriLength > 2048 || knowledgeUri.includes("\0")) return "Source URI must be at most 2,048 characters.";
+    if (authorLength > 240 || knowledgeAuthor.includes("\0")) return "Author must be at most 240 characters.";
+    if (licenseLength > 120 || knowledgeLicense.includes("\0")) return "License must be at most 120 characters.";
+    return null;
+  }
+
+  function friendlyKnowledgeError(error: unknown, operation: "ingest" | "search"): string {
+    const message = error instanceof Error ? error.message : "";
+    const status = Number(message.match(/Request failed \((\d+)\)/)?.[1]);
+    if (status === 413) return "The document exceeds the server size limit. Reduce its size and try again.";
+    if (status === 422) return operation === "ingest"
+      ? "The source was rejected. Check that it contains valid plain Markdown or text and try again."
+      : "The search query was rejected. Use 1 to 1,000 characters and try again.";
+    if (status === 429) return "This workspace has reached its request limit. Wait briefly, then retry.";
+    if (status === 503) return "The knowledge provider is unavailable. Check its configuration and retry.";
+    return `Could not ${operation === "ingest" ? "save the source" : "search knowledge"}. Your input is still available; check the connection and retry.`;
+  }
+
+  async function ingestKnowledge() {
+    if (knowledgeSubmission.current) return;
+    const invalid = knowledgeInputError();
+    if (invalid) {
+      setKnowledgeIngestError(invalid);
+      return;
+    }
+    knowledgeSubmission.current = true;
+    setKnowledgeIngestBusy(true);
+    setKnowledgeIngestError(null);
+    try {
+      const source = await api<KnowledgeSource>("/api/v1/knowledge/sources", {
+        method: "POST",
+        body: JSON.stringify({
+          title: knowledgeTitle.trim(),
+          content: knowledgeContent,
+          source_uri: knowledgeUri.trim() || null,
+          author: knowledgeAuthor.trim() || null,
+          license: knowledgeLicense.trim() || null,
+        }),
+      });
+      setKnowledgeSource(source);
+    } catch (err) {
+      setKnowledgeIngestError(friendlyKnowledgeError(err, "ingest"));
+    } finally {
+      knowledgeSubmission.current = false;
+      setKnowledgeIngestBusy(false);
+    }
+  }
+
+  function updateKnowledgeQuery(value: string) {
+    setKnowledgeQuery(value);
+    knowledgeSearchGeneration.current += 1;
+    knowledgeSearchStream.current?.abort();
+    knowledgeSearchStream.current = null;
+    setKnowledgeResults([]);
+    setKnowledgeSearched(false);
+    setKnowledgeSearchError(null);
+    setKnowledgeSearchBusy(false);
+  }
+
+  async function searchKnowledge() {
+    const query = knowledgeQuery.trim();
+    const queryLength = Array.from(query).length;
+    if (!queryLength || queryLength > 1000) {
+      setKnowledgeResults([]);
+      setKnowledgeSearched(false);
+      setKnowledgeSearchError("Search query must contain 1 to 1,000 characters.");
+      return;
+    }
+    const generation = ++knowledgeSearchGeneration.current;
+    knowledgeSearchStream.current?.abort();
+    const controller = new AbortController();
+    knowledgeSearchStream.current = controller;
+    setKnowledgeSearchBusy(true);
+    setKnowledgeSearched(false);
+    setKnowledgeSearchError(null);
+    setKnowledgeResults([]);
+    try {
+      const rows = await api<KnowledgeChunk[]>(`/api/v1/knowledge/search?q=${encodeURIComponent(query)}&top_k=5`, { signal: controller.signal });
+      if (generation !== knowledgeSearchGeneration.current || controller.signal.aborted) return;
+      setKnowledgeResults(rows);
+      setKnowledgeSearched(true);
+    } catch (err) {
+      if (generation !== knowledgeSearchGeneration.current || controller.signal.aborted) return;
+      setKnowledgeSearchError(friendlyKnowledgeError(err, "search"));
+    } finally {
+      if (generation === knowledgeSearchGeneration.current) setKnowledgeSearchBusy(false);
+    }
+  }
+
   function reconnect() {
     if (investigation) void connectEvents(investigation);
   }
@@ -586,6 +723,7 @@ function App() {
         <p className="eyebrow">INCIDENTLENS · LOCAL DEMO MODE</p>
         <h1>Incident operations</h1>
         <p>Evidence-backed investigations. Demo telemetry is clearly labeled.</p>
+        <nav className="product-nav" aria-label="Incident operations sections"><a href="#incidents-heading">Incidents</a><a href="#knowledge-heading">Knowledge and runbooks</a></nav>
       </header>
       <section aria-labelledby="incidents-heading">
         <div className="section-heading">
@@ -624,6 +762,33 @@ function App() {
             {historyCursor && <button type="button" className="secondary" disabled={historyBusy} onClick={() => void loadHistory(selectedIncident.id, historyCursor, true)}>{historyBusy ? "Loading older investigations…" : "Load older investigations"}</button>}
           </section>
         </aside>}
+      </section>
+      <section aria-labelledby="knowledge-heading">
+        <div className="section-heading"><div><h2 id="knowledge-heading">Knowledge and runbooks</h2><p className="muted">Add workspace runbooks and search persisted knowledge used by investigations.</p></div></div>
+        <form className="knowledge-form" aria-label="Add a knowledge source" onSubmit={(event) => { event.preventDefault(); void ingestKnowledge(); }}>
+          <label htmlFor="knowledge-title">Source title<input id="knowledge-title" value={knowledgeTitle} onChange={(event) => { setKnowledgeTitle(event.target.value); setKnowledgeIngestError(null); }} maxLength={240} required aria-invalid={Boolean(knowledgeIngestError && !knowledgeTitle.trim())} /></label>
+          <label htmlFor="knowledge-content">Runbook content<textarea id="knowledge-content" value={knowledgeContent} onChange={(event) => { setKnowledgeContent(event.target.value); setKnowledgeIngestError(null); }} rows={7} required aria-describedby="knowledge-content-help" /></label>
+          <p id="knowledge-content-help" className="muted">Plain text or Markdown, up to 500,000 characters and bytes. Content is indexed for this workspace.</p>
+          <div className="knowledge-metadata">
+            <label htmlFor="knowledge-uri">Source URI (optional)<input id="knowledge-uri" value={knowledgeUri} onChange={(event) => { setKnowledgeUri(event.target.value); setKnowledgeIngestError(null); }} /></label>
+            <label htmlFor="knowledge-author">Author (optional)<input id="knowledge-author" value={knowledgeAuthor} onChange={(event) => { setKnowledgeAuthor(event.target.value); setKnowledgeIngestError(null); }} /></label>
+            <label htmlFor="knowledge-license">License (optional)<input id="knowledge-license" value={knowledgeLicense} onChange={(event) => { setKnowledgeLicense(event.target.value); setKnowledgeIngestError(null); }} /></label>
+          </div>
+          {knowledgeIngestError && <p role="alert" className="error">{knowledgeIngestError} <button type="button" className="secondary" onClick={() => void ingestKnowledge()} disabled={knowledgeIngestBusy || Boolean(knowledgeInputError())}>Retry save</button></p>}
+          <button type="submit" disabled={knowledgeIngestBusy || Boolean(knowledgeInputError())}>{knowledgeIngestBusy ? "Indexing source…" : "Add runbook"}</button>
+          {knowledgeIngestBusy && <p role="status" aria-busy="true">Saving and indexing source…</p>}
+          {knowledgeSource && <div role="status" className="knowledge-source-result"><strong>Source indexed: {knowledgeSource.title}</strong><dl><div><dt>Source ID</dt><dd>{knowledgeSource.id}</dd></div><div><dt>Content hash</dt><dd>{knowledgeSource.content_hash}</dd></div><div><dt>URI</dt><dd>{knowledgeSource.source_uri ?? "Not provided"}</dd></div><div><dt>Author / license</dt><dd>{knowledgeSource.author ?? "Unknown"} · {knowledgeSource.license ?? "Unspecified"}</dd></div></dl></div>}
+        </form>
+        <form className="knowledge-search" aria-label="Search workspace knowledge" onSubmit={(event) => { event.preventDefault(); void searchKnowledge(); }}>
+          <label htmlFor="knowledge-query">Search runbooks and knowledge<input id="knowledge-query" type="search" value={knowledgeQuery} onChange={(event) => updateKnowledgeQuery(event.target.value)} maxLength={1000} required /></label>
+          <button type="submit" disabled={knowledgeSearchBusy || !knowledgeQuery.trim() || Array.from(knowledgeQuery).length > 1000}>{knowledgeSearchBusy ? "Searching…" : "Search knowledge"}</button>
+        </form>
+        {knowledgeSearchBusy && <p role="status" aria-busy="true">Searching this workspace…</p>}
+        {knowledgeSearchError && <p role="alert" className="error">{knowledgeSearchError} <button type="button" className="secondary" onClick={() => void searchKnowledge()} disabled={knowledgeSearchBusy || !knowledgeQuery.trim()}>Retry search</button></p>}
+        {knowledgeSearched && knowledgeResults.length === 0 && <p role="status" className="empty">No matching knowledge was found in this workspace.</p>}
+        {knowledgeResults.length > 0 && <ol className="knowledge-results" aria-label="Knowledge search results">{knowledgeResults.map((result) => <li key={result.chunk_id} className="knowledge-result">
+          <div><h3>{result.title}</h3>{result.heading && <h4>{result.heading}</h4>}<p className="knowledge-content">{result.content}</p><dl><div><dt>Source</dt><dd>{result.source_uri ?? result.source_id}</dd></div><div><dt>Author / license</dt><dd>{result.author ?? "Unknown"} · {result.license ?? "Unspecified"}</dd></div><div><dt>Relevance score</dt><dd>{result.score.toFixed(3)}</dd></div><div><dt>Embedding</dt><dd>{result.embedding_model} · {result.embedding_version}</dd></div></dl></div>
+        </li>)}</ol>}
       </section>
       {investigationDetailLoading && <p role="status" aria-busy="true">Loading investigation details…</p>}
       {investigationDetailError && <p role="alert" className="error">Unable to load investigation details: {investigationDetailError} <button type="button" onClick={() => void retryInvestigationDetail()} disabled={investigationDetailLoading}>Retry investigation details</button></p>}

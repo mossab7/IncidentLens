@@ -1,10 +1,23 @@
 services:
+  embedding:
+    build: {context: tests/fixtures/ollama-embeddings}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    networks: [default]
   db:
     ports: !reset []
     networks: [default]
   api:
     ports: !reset []
     networks: [default]
+    environment:
+      OLLAMA_URL: http://embedding:11434
+      OLLAMA_ALLOWED_CIDRS: ${INCIDENTLENS_E2E_SUBNET:?set INCIDENTLENS_E2E_SUBNET to the isolated E2E network CIDR}
+    depends_on:
+      embedding: {condition: service_healthy}
   worker:
     networks: [default]
   frontend:
