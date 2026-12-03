@@ -1633,11 +1633,11 @@
       "next_action": "Collect fresh exact-SHA tester and reviewer results for d384ef0. If both pass and the full gate exits 0, mark the task completed and unblock UI investigation recovery.",
       "assigned_agent": "independent exact-SHA tester + reviewer",
       "verification": {
-        "status": "PENDING_EXACT_INTEGRATION_SHA_ACCEPTANCE",
+        "status": "INTEGRATED_SHA_REVIEW_APPROVED_TEST_PENDING",
         "candidate_sha": "d384ef06305ee612deea04199dde00ea89c79650",
         "implementer": "Fresh isolated Compose browser run exited 0, 3/3 tests, on candidate SHA; no missing-schema errors. Evidence docs/engineering/evidence/IL-INFRA-DB-READINESS/421274eeab05878f0c8064612420cbf73eb3810b/implementer/.",
-        "tester": "RUNNING full timeout 1200 ./scripts/verify.sh on exact integrated SHA using distinct networks.",
-        "reviewer": "RUNNING read-only exact-SHA review.",
+        "tester": "RUNNING full exact-SHA verification with isolated per-project networks.",
+        "reviewer": "APPROVED exact integrated candidate d384ef06305ee612deea04199dde00ea89c79650; no blocking findings; report docs/engineering/evidence/IL-INFRA-DB-READINESS/d384ef06305ee612deea04199dde00ea89c79650/reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-INFRA-DB-READINESS/d384ef06305ee612deea04199dde00ea89c79650/",
         "source_candidate_sha": "421274eeab05878f0c8064612420cbf73eb3810b"
       },

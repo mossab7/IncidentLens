@@ -2395,3 +2395,14 @@ FAILURE CATEGORY: none reported for the integrated candidate
 ATTEMPTS: infra recovery 2/3; product repair count unchanged
 NEXT ACTION: Collect exact-SHA tester and reviewer results. If approved and full gate exits 0, complete this task and unblock IL-P4-UI-INVESTIGATIONS.
 LAST MEANINGFUL PROGRESS: 2026-12-03; approved Compose fix integrated and exact-result verification dispatched.
+
+TASK: IL-INFRA-DB-READINESS
+AGENT: independent reviewer APPROVED exact integrated SHA; independent tester running
+PREVIOUS STATE: INTEGRATING
+NEW STATE: INTEGRATING (review passed; full gate running)
+CANDIDATE SHA: d384ef06305ee612deea04199dde00ea89c79650
+VERIFICATION: Fresh reviewer APPROVED exact integration SHA with no blocking findings; report docs/engineering/evidence/IL-INFRA-DB-READINESS/d384ef06305ee612deea04199dde00ea89c79650/reviewer/REVIEW.md. Exact-SHA independent timeout 1200 ./scripts/verify.sh remains in progress with distinct base/E2E networks. No completion claim until the tester result is collected.
+FAILURE CATEGORY: none reported in review
+ATTEMPTS: infra recovery 2/3; product repairs unchanged
+NEXT ACTION: Collect full-gate tester result and its exact-SHA evidence.
+LAST MEANINGFUL PROGRESS: 2026-12-03; integrated candidate reviewer approval received.
