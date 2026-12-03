@@ -3,11 +3,11 @@
 ## RESUME
 
 - Authoritative integration branch: `feat/phase2-planning`.
-- Latest accepted product code SHA: `d384ef06305ee612deea04199dde00ea89c79650`; current integration HEAD `297d2dc` records verification-state documentation only.
+- Latest accepted product code SHA: `d384ef06305ee612deea04199dde00ea89c79650`; status and evidence updates are documentation-only descendants of the accepted product code.
 - Current phase: Phase 4 operational UI; no UI investigation candidate is accepted.
 - Active recovery tasks: `IL-TEST-E2E-SPEC-ISOLATION` (implementer in `/tmp/incidentlens-e2e-isolation`, branch `fix/e2e-per-spec-isolation`) and `IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY` (supervisor in `/tmp/incidentlens-ratelimit-window`, branch `fix/ratelimit-window-test-determinism`).
 - Latest UI candidate: `3fff808965886041c71cf3b6d22db868aa7d559a`, reviewer APPROVED but focused Compose E2E failed; preserved unmerged. Prior candidate `47bfe239d8711e862d161232fcd5fbe1beccf0c0` independently failed E2E and full gate; evidence remains under `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/`.
-- UI repair counters: parent task exhausted at 3/3; distinct status-assertion recovery 1/2; do not reset parent budget.
+- UI repair counters: parent task exhausted at 3/3; distinct status-assertion recovery 0/2; candidate 3fff status/error/retry E2E passed locally, full suite still failing elsewhere; do not reset parent budget.
 - Open blockers: isolate E2E specs from cumulative workspace quotas; make the quota integration test deterministic without weakening limits; rebuild and independently accept investigation history/detail/replay UI; complete remaining knowledge/runbook and accessibility/responsive requirements; deliver the deterministic demo; complete release documentation and fresh-clone verification.
 - Latest accepted full gate: `timeout 1200 ./scripts/verify.sh` exit 0 on `d384ef0`, 113 unit, 59 PostgreSQL integration, 3 real Compose Playwright tests. This predates current UI changes. Evidence: `docs/engineering/evidence/IL-INFRA-DB-READINESS/d384ef06305ee612deea04199dde00ea89c79650/`.
 - Mandatory completion remains 13/16 accepted/integrated (81.3%); R-12 partial, R-14 and R-16 not started. Optional recommendations remain excluded.

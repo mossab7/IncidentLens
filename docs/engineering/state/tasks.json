@@ -1719,10 +1719,10 @@
       "parent": "IL-P4-UI-INVESTIGATIONS",
       "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
       "candidate_commit": "3fff808965886041c71cf3b6d22db868aa7d559a",
-      "repair_count": 1,
+      "repair_count": 0,
       "repair_budget": 2,
       "blockers": [
-        "Candidate 3fff808965886041c71cf3b6d22db868aa7d559a failed focused Compose E2E: the status assertion still did not resolve while another detail fetch could be in flight; chat and selection-race E2E also received 429 after shared workspace quota was consumed. Isolate test files on fresh disposable Compose databases and synchronize the exact user-triggered detail GET before retrying."
+        "Candidate 3fff808965886041c71cf3b6d22db868aa7d559a has only local focused-suite evidence: the detail loading/error/retry test passed, but the full E2E suite failed in chat reconnect and held-SSE history cases. Independent testing must wait until E2E per-spec isolation and rate-limit boundary tasks are integrated."
       ],
       "acceptance_criteria": [
         "Reconstruct the investigation history/detail UI changes on the accepted base without rejected candidate ancestry.",
@@ -1744,19 +1744,19 @@
       ],
       "failure_history": [
         {
-          "category": "focused Compose verification failure / UI request race and shared workspace quota exhaustion",
-          "signature": "detail status not visible during held request | chat/selection browser requests returned 429",
+          "category": "full-suite browser verification failure; focused detail regression passed",
+          "signature": "chat reconnect Last-Event-ID wait timed out | held-SSE history missing after shared quota 429",
           "candidate_sha": "3fff808965886041c71cf3b6d22db868aa7d559a",
           "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/3fff808965886041c71cf3b6d22db868aa7d559a/implementer/",
-          "summary": "Corrected status-role locator still timed out. The detail route may have held an earlier terminal-event refresh rather than the user-open detail request; synchronize by setting up completed state through real APIs or wait for terminal detail refresh before routing. Later chat and held-SSE tests failed after API 429s; one shared demo workspace spans all E2E cases."
+          "summary": "Five of seven real Compose E2Es passed, including the corrected detail loading/error/retry regression. Chat reconnect timed out; API logs show successful chat event GETs, so cause is undetermined. Held-SSE test lacked history row and a final history API request returned 429 after shared quota consumption. No independent acceptance claimed."
         }
       ],
-      "next_action": "After both verification-reliability tasks integrate, reconstruct from accepted base, set up the completed investigation via real API or wait for the background completion GET, then hold only the user-open detail request and verify loading/error/retry.",
+      "next_action": "After isolated E2E and deterministic rate-limit fixes integrate, rebuild a clean candidate and obtain independent full testing/review with host-persisted traces.",
       "assigned_agent": "supervisor implementer; independent reviewer dispatched; independent tester pending local focused result",
       "verification": {
-        "status": "FAIL_PRELIMINARY",
+        "status": "FOCUSED_LOCAL_PASS_FULL_SUITE_FAIL",
         "candidate_sha": "3fff808965886041c71cf3b6d22db868aa7d559a",
-        "implementer": "timeout 900s ./scripts/run-e2e.sh exit 1, 5/7 passed, at 2026-12-03T10:29:34Z\u201310:31:07Z; status assertion and two later tests failed. API logs show 429s after quota consumption. Evidence docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/3fff808965886041c71cf3b6d22db868aa7d559a/implementer/.",
+        "implementer": "timeout 900s ./scripts/run-e2e.sh exit 1, 5/7 tests passed; detail loading/error/retry test passed. Chat reconnect timed out waiting for Last-Event-ID request; held-SSE test history row missing after API 429 at final history request. Evidence docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/3fff808965886041c71cf3b6d22db868aa7d559a/implementer/.",
         "reviewer": "APPROVED exact SHA; did not run tests."
       }
     },
@@ -1764,12 +1764,12 @@
       "id": "IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY",
       "title": "Diagnose and make fixed-window quota verification deterministic",
       "priority": "P1",
-      "state": "IMPLEMENTING",
+      "state": "TESTING_PENDING",
       "dependencies": [
         "IL-P4-SEC-LIMITS"
       ],
       "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
-      "candidate_commit": null,
+      "candidate_commit": "7066ec53aeeac41e602ab01a34e6f00b5e9e30ed",
       "repair_count": 0,
       "repair_budget": 2,
       "blockers": [],
@@ -1801,10 +1801,17 @@
           "summary": "The integration gate failed once; source inspection shows date_trunc(minute, clock_timestamp()), so a boundary crossing can explain the aggregate. This is not proven; same-window product race remains possible."
         }
       ],
-      "next_action": "Anchor the 125-request real-PostgreSQL burst just after a DB minute boundary, assert it stays in that window, retain the existing stale-window reset regression, then run the focused test and full gate after E2E resource contention ends.",
+      "next_action": "After the E2E-isolation implementer finishes and cleans only its owned Compose resources, run the exact focused integration test against disposable PostgreSQL; then obtain fresh independent test/review and run the full gate.",
       "assigned_agent": "supervisor",
       "worktree": "/tmp/incidentlens-ratelimit-window",
-      "branch": "fix/ratelimit-window-test-determinism"
+      "branch": "fix/ratelimit-window-test-determinism",
+      "verification": {
+        "status": "IMPLEMENTED_UNVERIFIED",
+        "candidate_sha": "7066ec53aeeac41e602ab01a34e6f00b5e9e30ed",
+        "implementer": "Supervisor added an explicit DB-clock boundary anchor and same-window assertions; no tests run yet.",
+        "reviewer": "PENDING",
+        "tester": "PENDING"
+      }
     },
     {
       "id": "IL-TEST-E2E-SPEC-ISOLATION",

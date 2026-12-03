@@ -2538,3 +2538,18 @@ FAILURE CATEGORY: verification determinism / boundary hypothesis unconfirmed
 ATTEMPTS: 0/2
 NEXT ACTION: After the E2E harness work releases its Compose resources, run the focused real-PostgreSQL quota test, inspect actual DB window/counter, then run the complete gate.
 LAST MEANINGFUL PROGRESS: 2026-12-03 10:31 UTC; deterministic same-window test correction in progress.
+
+CORRECTION — 2026-12-03 10:32 UTC: A closer read of the complete 3fff808 focused-E2E log shows the corrected investigation detail loading/error/retry test was test 3/7 and passed; only chat reconnect and held-SSE history failed. The chat API had successful event-stream GETs, so its Last-Event-ID test timeout is not yet explained. The held-SSE history failure coincided with an API 429 on the final history request after the shared workspace quota was consumed. The status-assertion recovery remains 0/2; the suite's quota isolation and remaining chat behavior need exact-trace diagnosis. Previous summary lines implying the status test itself failed are superseded by this correction.
+
+CORRECTION — 2026-12-03 10:46 UTC: The UI status recovery candidate `3fff808965886041c71cf3b6d22db868aa7d559a` passed its real-Compose detail loading/error/retry test locally. The suite's two failures were chat reconnect (`page.waitForRequest` timed out despite successful chat event GETs) and held-SSE history lookup after the final workspace request returned 429. It remains unaccepted because the full suite failed. Its status recovery subtask remains at 0/2; waiting on deterministic E2E isolation and full-gate recovery.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY
+AGENT: supervisor
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING_PENDING
+CANDIDATE SHA: 7066ec53aeeac41e602ab01a34e6f00b5e9e30ed (branch `fix/ratelimit-window-test-determinism`, clean one-file commit from accepted base a1274a5)
+VERIFICATION: Test-only change anchors the 125 concurrent real API requests just after a PostgreSQL minute boundary and asserts the whole batch stayed within that exact DB window before validating 120 successes, 5 rejections, and saturated count 121. Existing stale-window reset regression remains unchanged. No tests run yet.
+FAILURE CATEGORY: deterministic verification recovery; product implementation unchanged
+ATTEMPTS: 0/2
+NEXT ACTION: Wait for current E2E-isolation Compose run to finish and clean owned resources; then run the focused real-PostgreSQL test, inspect its result, and dispatch independent reviewer/tester.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:46 UTC; candidate test SHA frozen.
