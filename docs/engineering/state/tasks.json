@@ -1477,15 +1477,15 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "READY",
+      "state": "TESTING_REVIEWING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API",
         "IL-INFRA-DB-READINESS"
       ],
       "parent": "IL-P4-UI",
-      "base_commit": "8bffd21c060bd432a0843d56a280392041e06767",
-      "candidate_commit": null,
+      "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
+      "candidate_commit": "3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
       "repair_count": 2,
       "repair_budget": 3,
       "blockers": [],
@@ -1538,16 +1538,17 @@
           "summary": "Candidate not accepted. Failure is not attributed to UI code; Compose API/worker became ready while fresh PostgreSQL was still in Docker image initialization. Diagnose healthcheck readiness before retest. Infrastructure recovery counter remains within 3-attempt limit; product repair counter unchanged at 2/3."
         }
       ],
-      "next_action": "Reconstruct only the approved frontend changes from e256102 onto current accepted integration HEAD 8bffd21, preserve rejected ancestry exclusions, freeze a new clean candidate and obtain fresh exact-SHA tester/reviewer.",
-      "assigned_agent": "supervisor; implementation already exists on preserved clean source worktree",
+      "next_action": "Collect fresh exact-SHA tester and reviewer results for 3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612; if both pass, integrate and run the post-integration full gate.",
+      "assigned_agent": "independent tester and reviewer",
       "verification": {
-        "status": "READY_FOR_CLEAN_RECONSTRUCTION",
-        "candidate_sha": null,
-        "tree_sha": "53940846c82ded76def6d936e20a1d1ff968fcaf",
-        "implementer": "Candidate reconstructed from accepted base e2561025287789aa9237af1334f121689dbce552; tree exactly matches tested repair tree. Implementer reports focused checks and full verify exit 0 (111 unit, 49 PostgreSQL, 6 Playwright), pending independent re-execution.",
-        "tester": "Prior exact candidate 80b4478 not accepted because its full gate ran under invalid fresh-DB/shared-network setup. Fresh verification is required after reconstructing from the Compose-integrated base.",
-        "reviewer": "Prior reviewer approved 80b4478; new exact SHA must receive fresh review.",
-        "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/"
+        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "candidate_sha": "3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
+        "tree_sha": "d9a0ed97f1ae957e756033a44798c8dc3d637a38",
+        "source_candidate_sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
+        "implementer": "Reconstructed only the frontend changes from the preserved candidate onto accepted integration base a1274a5ca8eee447ccaf62feb98317ca74fa62aa. Exact frontend tree matches prior reviewed candidate; the new commit is a direct child of current integration and excludes rejected ancestry.",
+        "tester": "RUNNING exact-SHA full gate with separate base and E2E networks.",
+        "reviewer": "RUNNING fresh read-only exact-SHA review.",
+        "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/"
       },
       "candidate_history": [
         {
@@ -1588,6 +1589,12 @@
         {
           "sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
           "status": "Superseded for fresh verification from Compose-integrated base; prior reviewer approval preserved; prior tester result invalidated by infrastructure/readiness setup and not acceptance."
+        },
+        {
+          "sha": "3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
+          "tree_sha": "d9a0ed97f1ae957e756033a44798c8dc3d637a38",
+          "base": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
+          "status": "Clean reconstruction from Compose-integrated accepted base; fresh independent tester/reviewer running; no rejected ancestry."
         }
       ]
     },

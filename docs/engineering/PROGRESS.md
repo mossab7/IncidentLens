@@ -2428,3 +2428,14 @@ FAILURE CATEGORY: prior infrastructure issue resolved
 ATTEMPTS: product repair 2/3; infra recovery 1/3
 NEXT ACTION: Create a clean isolated worktree from 8bffd21 and apply only the preserved frontend changes; freeze candidate, then dispatch fresh tester and reviewer.
 LAST MEANINGFUL PROGRESS: 2026-12-03 10:03 UTC; UI task dependency unblocked and next action set.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: supervisor reconstructed clean candidate; independent tester and reviewer running
+PREVIOUS STATE: READY
+NEW STATE: TESTING_REVIEWING
+CANDIDATE SHA: 3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612 (tree d9a0ed97f1ae957e756033a44798c8dc3d637a38; base a1274a5ca8eee447ccaf62feb98317ca74fa62aa)
+VERIFICATION: Reconstructed only the six frontend files from prior clean candidate 80b4478 onto the Compose-integrated accepted base. Frontend file contents match that prior candidate exactly; the candidate is a direct child of current integration with no rejected ancestry. Prior reviewer approval is historical only; previous tester failure is retained as invalid infrastructure evidence. Fresh exact-SHA independent full gate and review are running.
+FAILURE CATEGORY: none reported for new candidate
+ATTEMPTS: product repair 2/3; infrastructure recovery 1/3; no counters reset
+NEXT ACTION: Collect exact-SHA tester and reviewer results. Integrate only if both approve, then run the full post-integration gate.
+LAST MEANINGFUL PROGRESS: 2026-12-03; clean candidate reconstructed from accepted integration and independent acceptance dispatched.

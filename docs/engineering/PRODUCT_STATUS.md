@@ -4,10 +4,10 @@
 
 - Authoritative integration branch: feat/phase2-planning.
 - Latest accepted product code SHA: d384ef06305ee612deea04199dde00ea89c79650 (Compose readiness fix integrated and independently verified); current branch HEAD 8bffd21c060bd432a0843d56a280392041e06767 is a documentation/evidence descendant.
-- Current candidate: none frozen. Previous UI candidate 80b44787330ade293236fbc28739b7cef6f5b8a9 remains preserved and unaccepted; reconstruct from the Compose-integrated base before fresh acceptance.
+- Current candidate: IL-P4-UI-INVESTIGATIONS at 3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612, a clean reconstruction from the Compose-integrated base. Prior candidate 80b44787330ade293236fbc28739b7cef6f5b8a9 remains preserved with historical review and invalid infrastructure test evidence.
 - Current phase: Phase 4 operational UI.
 - Active task: IL-P4-UI-INVESTIGATIONS clean reconstruction and independent acceptance.
-- Next executable action: reconstruct the preserved frontend changes from e256102 onto current accepted integration HEAD, freeze a clean SHA, then obtain fresh independent exact-SHA tester and reviewer results.
+- Next executable action: collect independent exact-SHA tester and reviewer results for 3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612; integrate only after approval and run the post-integration full gate.
 - Open blockers: complete operational UI; reproducible demo; full release documentation and clean-clone verification.
 - Remaining UI repair budget: 2/3 product repairs; previous invalid infrastructure runs did not consume product attempts. See tasks.json for all retained counters.
 - Latest integrated full gate: d384ef06305ee612deea04199dde00ea89c79650, timeout 1200 ./scripts/verify.sh exit 0, 113 unit, 59 PostgreSQL integration, 3 actual Compose Playwright E2E. Evidence: docs/engineering/evidence/IL-INFRA-DB-READINESS/d384ef06305ee612deea04199dde00ea89c79650/.
