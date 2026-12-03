@@ -29,10 +29,18 @@ async function assertNoHorizontalOverflow(page: import("@playwright/test").Page,
       })
       .filter((element) => element.right > root.clientWidth + 1 || element.left < -1 || element.scrollWidth > element.clientWidth + 1)
       .sort((left, right) => right.right - right.left - (left.right - left.left))
-      .slice(0, 12);
-    return { documentWidth: root.scrollWidth, viewportWidth: root.clientWidth, overflowing };
+    const offPage = overflowing.filter((element) => element.right > root.clientWidth + 1 || element.left < -1);
+    return {
+      documentWidth: root.scrollWidth,
+      viewportWidth: root.clientWidth,
+      overflowingCount: overflowing.length,
+      overflowing: overflowing.slice(0, 12),
+      offPageCount: offPage.length,
+      offPage: offPage.slice(0, 12),
+    };
   });
   expect(layout.documentWidth, `horizontal overflow at ${width}px: ${JSON.stringify(layout)}`).toBeLessThanOrEqual(width);
+  expect(layout.offPageCount, `elements extending beyond ${width}px viewport: ${JSON.stringify(layout)}`).toBe(0);
 }
 
 test("long persisted knowledge and investigation evidence remain inspectable without horizontal page overflow", async ({ page }) => {
@@ -128,9 +136,23 @@ test("long persisted knowledge and investigation evidence remain inspectable wit
   await expect(chatJson).toContainText(uri);
   await expect(chatJson).toContainText("service-Δelta-東京-🛰️");
 
-  for (const width of [320, 768, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    await assertNoHorizontalOverflow(page, width);
+  for (const theme of ["dark", "light"] as const) {
+    const themeControl = page.getByRole("button", { name: theme === "dark" ? "Dark" : "Light", exact: true });
+    await themeControl.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(themeControl).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("incidentlens-theme"))).toBe(theme);
+
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await assertNoHorizontalOverflow(page, width);
+      await expect(findingJson).toContainText(marker);
+      await expect(findingJson).toContainText(uri);
+      await expect(chatJson).toContainText(marker);
+      await expect(chatJson).toContainText(uri);
+      await expect(findingCitation).toBeVisible();
+      await expect(citation).toBeVisible();
+    }
   }
 
 });
