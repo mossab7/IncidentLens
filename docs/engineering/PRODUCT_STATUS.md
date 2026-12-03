@@ -2,18 +2,15 @@
 
 ## RESUME
 
-- Authoritative integration branch: feat/phase2-planning.
-- Latest accepted product code SHA: d384ef06305ee612deea04199dde00ea89c79650 (Compose readiness fix integrated and independently verified); current branch HEAD 8bffd21c060bd432a0843d56a280392041e06767 is a documentation/evidence descendant.
-- Current task: IL-P4-UI-INVESTIGATIONS repair cycle 3/3 in progress. Candidate 3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612 is rejected by review for missing visible detail loading/error/retry. Its tester process stopped before E2E due a test port collision; no full-gate result is claimed. Older candidate 80b44787330ade293236fbc28739b7cef6f5b8a9 remains preserved.
-- Current phase: Phase 4 operational UI.
-- Active task: IL-P4-UI-INVESTIGATIONS clean reconstruction and independent acceptance.
-- Next executable action: implement visible investigation-detail loading, retryable error handling, and real-Compose browser regression; then obtain fresh exact-SHA independent review and full testing. Repair budget is exhausted if this candidate is rejected.
-- Open blockers: complete operational UI; reproducible demo; full release documentation and clean-clone verification.
-- Remaining UI repair budget: 2/3 product repairs; previous invalid infrastructure runs did not consume product attempts. See tasks.json for all retained counters.
-- Latest integrated full gate: d384ef06305ee612deea04199dde00ea89c79650, timeout 1200 ./scripts/verify.sh exit 0, 113 unit, 59 PostgreSQL integration, 3 actual Compose Playwright E2E. Evidence: docs/engineering/evidence/IL-INFRA-DB-READINESS/d384ef06305ee612deea04199dde00ea89c79650/.
-- Requirement baseline and metrics below remain based on the original roadmap; no mandatory scope was changed.
-
-Implementation completion: **81.3% (13/16 mandatory requirements fully implemented)**. Verified integration completion: **81.3% (13/16 mandatory requirements accepted and integrated)**. R-12 remains partial; R-14 and R-16 remain unstarted. Optional recommendations are excluded.
+- Authoritative integration branch: `feat/phase2-planning`.
+- Latest accepted product code SHA: `d384ef06305ee612deea04199dde00ea89c79650`; current integration HEAD `297d2dc` records verification-state documentation only.
+- Current phase: Phase 4 operational UI; no UI investigation candidate is accepted.
+- Active recovery tasks: `IL-TEST-E2E-SPEC-ISOLATION` (implementer in `/tmp/incidentlens-e2e-isolation`, branch `fix/e2e-per-spec-isolation`) and `IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY` (supervisor in `/tmp/incidentlens-ratelimit-window`, branch `fix/ratelimit-window-test-determinism`).
+- Latest UI candidate: `3fff808965886041c71cf3b6d22db868aa7d559a`, reviewer APPROVED but focused Compose E2E failed; preserved unmerged. Prior candidate `47bfe239d8711e862d161232fcd5fbe1beccf0c0` independently failed E2E and full gate; evidence remains under `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/`.
+- UI repair counters: parent task exhausted at 3/3; distinct status-assertion recovery 1/2; do not reset parent budget.
+- Open blockers: isolate E2E specs from cumulative workspace quotas; make the quota integration test deterministic without weakening limits; rebuild and independently accept investigation history/detail/replay UI; complete remaining knowledge/runbook and accessibility/responsive requirements; deliver the deterministic demo; complete release documentation and fresh-clone verification.
+- Latest accepted full gate: `timeout 1200 ./scripts/verify.sh` exit 0 on `d384ef0`, 113 unit, 59 PostgreSQL integration, 3 real Compose Playwright tests. This predates current UI changes. Evidence: `docs/engineering/evidence/IL-INFRA-DB-READINESS/d384ef06305ee612deea04199dde00ea89c79650/`.
+- Mandatory completion remains 13/16 accepted/integrated (81.3%); R-12 partial, R-14 and R-16 not started. Optional recommendations remain excluded.
 
 ## Requirement matrix
 

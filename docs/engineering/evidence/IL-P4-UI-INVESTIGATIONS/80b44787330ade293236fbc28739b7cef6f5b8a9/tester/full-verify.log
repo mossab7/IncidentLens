@@ -842,7 +842,8 @@ e2e-1  |     e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and
 e2e-1  |     e2e/selection-races.spec.ts:5:1 › late detail, chat, citation, and event work cannot replace the selected investigation
 e2e-1  |     e2e/selection-races.spec.ts:93:1 › cancels a held real SSE event when selection changes ────────
 e2e-1  |  ELIFECYCLE  Command failed with exit code 1.
-[Ke2e-1 exited with code 1
+
+[Ke2e-1 exited with code 1
  Compose Stopping Aborting on container exit...
  Container incidentlens-e2e-e2e-1 Stopping
  Container incidentlens-e2e-e2e-1 Stopped

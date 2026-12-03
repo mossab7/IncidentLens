@@ -2472,3 +2472,69 @@ FAILURE CATEGORY: preliminary verification failure / UI locator or state synchro
 ATTEMPTS: product repairs 3/3; infrastructure recovery counter unchanged; no counters reset
 NEXT ACTION: Collect independent tester result and host-persisted logs. If failures reproduce, diagnose and decompose distinct causes without resetting the exhausted repair budget.
 LAST MEANINGFUL PROGRESS: 2026-12-03 10:21 UTC; exact candidate reviewer approval and real-Compose test failures reconciled; independent tester dispatched.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: independent tester FAIL; reviewer APPROVED; supervisor decomposed recovery
+PREVIOUS STATE: TESTING
+NEW STATE: DECOMPOSING
+CANDIDATE SHA: 47bfe239d8711e862d161232fcd5fbe1beccf0c0 (preserved unmerged)
+VERIFICATION: Independent exact-SHA full gate exit 2: Ruff/mypy and 113 backend unit tests passed; 58/59 PostgreSQL integration tests passed. `test_general_fixed_window_is_shared_atomic_and_saturates_at_quota` observed 121 HTTP 200 responses vs 120 expected. The gate stopped before later checks. Independent `timeout 600 ./scripts/run-e2e.sh` exit 1: 6/7 real Compose browser tests passed; only the loading test's `getByRole('status', {name: ...})` assertion failed, while held-SSE selection-race passed. Logs, metadata, exit codes: `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/47bfe239d8711e862d161232fcd5fbe1beccf0c0/tester/`. Reviewer APPROVED exact SHA but did not run tests. Candidate is not accepted.
+FAILURE CATEGORY: verification failure in status-role assertion; separate unresolved rate-limit test/product failure signature
+ATTEMPTS: parent product repair 3/3; counters preserved. Added bounded recovery subtask `IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION` (2 attempts) for the distinct accessibility assertion defect; no parent budget reset.
+NEXT ACTION: Reconstruct the UI patch cleanly from accepted base and correct the status assertion; obtain new exact-SHA review/test. Reproduce and classify the rate-limit failure in the next full gate; do not infer it is flaky.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:25 UTC; independent test evidence persisted and recovery decomposed.
+
+TASK: IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION
+AGENT: supervisor implementer; independent reviewer active
+PREVIOUS STATE: READY
+NEW STATE: TESTING_REVIEWING
+CANDIDATE SHA: 3fff808965886041c71cf3b6d22db868aa7d559a; reconstructed as one clean commit from accepted base a1274a5, without 47bfe ancestry
+VERIFICATION: Corrected the assertion to query `role=status` and check its text while the real detail GET is held. All six UI files are committed on `fix/p4-ui-investigations-status-recovery`. Focused real-Compose E2E is running under isolated project/ports; fresh independent reviewer is running. No result claimed yet.
+FAILURE CATEGORY: targeted recovery of accessibility-role test assertion
+ATTEMPTS: new distinct subtask 0/2; parent IL-P4-UI-INVESTIGATIONS remains exhausted at 3/3
+NEXT ACTION: Collect focused E2E and review; dispatch independent full verification only if focused E2E passes.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:29 UTC; clean recovery candidate frozen and verification underway.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY
+AGENT: architect completed read-only diagnosis
+PREVIOUS STATE: NOT_PRESENT
+NEW STATE: READY
+CANDIDATE SHA: none
+VERIFICATION: Architect classified the 121/120 result INDETERMINATE; boundary-sensitive test is plausible because the database uses `date_trunc('minute', clock_timestamp())` and the test does not pin one minute. No tests run and no behavior changed. Diagnosis: `docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/diagnosis/ARCHITECTURE.md`.
+FAILURE CATEGORY: verification failure / boundary-vs-concurrency root cause unresolved
+ATTEMPTS: new diagnostic task budget 0/2; original accepted security task counters unchanged
+NEXT ACTION: Capture DB minute, elapsed time, HTTP status distribution, persisted counter/window in focused real-PostgreSQL runs; preserve quota and cross-boundary acceptance.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:29 UTC; independent architectural diagnosis and measurable recovery task recorded.
+
+TASK: IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION
+AGENT: supervisor implementation run; independent reviewer APPROVED
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: DECOMPOSING
+CANDIDATE SHA: 3fff808965886041c71cf3b6d22db868aa7d559a preserved unmerged
+VERIFICATION: Focused command `timeout 900s ./scripts/run-e2e.sh` with isolated project/network/ports exited 1 at 2026-12-03T10:29:34Z–10:31:07Z; 5/7 passed. The loading status assertion still timed out; chat reconnect and held-SSE selection tests also failed after HTTP 429s appeared in API logs. Evidence `docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/3fff808965886041c71cf3b6d22db868aa7d559a/implementer/`. Reviewer approved code but did not run tests. Candidate is not accepted.
+FAILURE CATEGORY: browser verification failure / detail-request race plus cross-spec shared quota exhaustion
+ATTEMPTS: this distinct recovery subtask 1/2; parent IL-P4-UI-INVESTIGATIONS remains 3/3; counters preserved
+NEXT ACTION: Complete new `IL-TEST-E2E-SPEC-ISOLATION` task with fresh real Compose DB per spec and host-persisted traces; then reconstruct a new clean UI candidate and synchronize detail-loading assertion to the user-triggered GET.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:31 UTC; local E2E failure classified with API 429 evidence; scoped recovery tasks recorded.
+
+TASK: IL-TEST-E2E-SPEC-ISOLATION
+AGENT: e2e_per_spec_isolation_implementer
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base a1274a5ca8eee447ccaf62feb98317ca74fa62aa; branch `fix/e2e-per-spec-isolation`; worktree `/tmp/incidentlens-e2e-isolation`
+VERIFICATION: No candidate result yet. Scope preserves the real Compose frontend/API/worker/PostgreSQL stack and configured quota while giving each Playwright spec a fresh disposable DB/project; traces must be host-persisted and artifacts uncommitted.
+FAILURE CATEGORY: test isolation / shared quota exhaustion
+ATTEMPTS: 0/2
+NEXT ACTION: Implement sequential per-spec Compose execution with owned-resource cleanup and configurable artifact mount; run full real E2E suite with unique network and ports.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:31 UTC; isolated implementation dispatched.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY
+AGENT: supervisor
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base a1274a5ca8eee447ccaf62feb98317ca74fa62aa; branch `fix/ratelimit-window-test-determinism`; worktree `/tmp/incidentlens-ratelimit-window`
+VERIFICATION: Source-level diagnosis shows DB minute windows; current concurrency test can cross a boundary and the aggregate 121/120 does not prove a defect. Test-only patch anchors the burst just after a database minute boundary and asserts same-window observations; product quota remains 120. No test result yet.
+FAILURE CATEGORY: verification determinism / boundary hypothesis unconfirmed
+ATTEMPTS: 0/2
+NEXT ACTION: After the E2E harness work releases its Compose resources, run the focused real-PostgreSQL quota test, inspect actual DB window/counter, then run the complete gate.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:31 UTC; deterministic same-window test correction in progress.

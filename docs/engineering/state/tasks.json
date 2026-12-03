@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T10:21:41Z",
+  "updated_at": "2026-12-03T10:31:07Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1477,7 +1477,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "DECOMPOSING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API",
@@ -1488,7 +1488,10 @@
       "candidate_commit": "47bfe239d8711e862d161232fcd5fbe1beccf0c0",
       "repair_count": 3,
       "repair_budget": 3,
-      "blockers": [],
+      "blockers": [
+        "Candidate 47bfe239d8711e862d161232fcd5fbe1beccf0c0 failed independent testing; a clean recovery candidate is under review and real-Compose testing.",
+        "The exact-SHA full gate exposed an indeterminate rate-limit quota test failure (121 successes vs 120); diagnose boundary timing versus implementation before final gate."
+      ],
       "acceptance_criteria": [
         "Render persisted incident investigation history from the workspace-scoped history API, with pagination, status, and creation/completion times.",
         "Open an investigation using real backend GET and show structured finding, supporting evidence, provenance, citations, recommendations, unknowns/uncertainty, and explicit insufficient-evidence state.",
@@ -1556,16 +1559,22 @@
           "signature": "Playwright detail loading status locator timeout | held SSE selection race failure",
           "candidate_sha": "47bfe239d8711e862d161232fcd5fbe1beccf0c0",
           "summary": "Implementer focused real Compose run exited 1 with 5/7 tests passing. The loading assertion timed out on the named status locator; the held-SSE selection test failed during openHistory, but its trace was lost during container cleanup. Independent exact-SHA tester is running. Product repair count remains 3/3; infrastructure counter unchanged."
+        },
+        {
+          "category": "independent verification failure: browser assertion semantics; separate unresolved full-gate rate-limit failure",
+          "signature": "Playwright status role accessible-name locator found no element | fixed-window quota test returned 121 successes vs 120",
+          "candidate_sha": "47bfe239d8711e862d161232fcd5fbe1beccf0c0",
+          "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/47bfe239d8711e862d161232fcd5fbe1beccf0c0/tester/",
+          "summary": "Independent Compose E2E exited 1 with 6/7 passing; loading status check failed because the role=status paragraph is queried by name. The held-SSE selection test passed. Full verify exited 2: 113 backend unit tests passed, 58/59 PostgreSQL integration tests passed; test_general_fixed_window_is_shared_atomic_and_saturates_at_quota observed 121 HTTP 200 responses vs the expected 120. Result does not show whether the rate-limit finding is a product defect or load-sensitive test failure. Later full-gate stages were not reached. Reviewer approved exact SHA without running tests."
         }
       ],
-      "next_action": "Collect independent tester result and durable logs for exact SHA. If failures reproduce, diagnose and decompose distinct root causes without resetting the exhausted 3/3 product repair counter.",
+      "next_action": "Complete exact-SHA verification/review for IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION; diagnose IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY before the integrated full gate.",
       "assigned_agent": "ui_detail_error_implementer",
       "verification": {
-        "status": "PENDING_INDEPENDENT_TEST",
+        "status": "FAIL",
         "candidate_sha": "47bfe239d8711e862d161232fcd5fbe1beccf0c0",
-        "implementer_check": "Focused real Compose Playwright run exited 1; 5/7 passed. New detail-loading assertion timed out at frontend/e2e/investigations.spec.ts:48; held-SSE selection-race test also failed. Trace artifacts were removed inside the task-owned E2E container before host persistence; no pass is claimed.",
-        "tester": "RUNNING: independent exact-SHA full gate dispatched; evidence expected under docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/47bfe239d8711e862d161232fcd5fbe1beccf0c0/tester/.",
-        "reviewer": "APPROVED exact SHA; read-only independent review found no blocking findings. Reviewer did not run tests; result recorded in PROGRESS.md."
+        "tester": "FAIL: independent exact-SHA real Compose E2E exit 1, 6/7 passed; loading status assertion matched no role name. Full gate unit tests passed 113; PostgreSQL integrations 58 passed/1 failed because fixed-window quota test saw 121 successes vs 120; gate stopped before later checks. Evidence docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/47bfe239d8711e862d161232fcd5fbe1beccf0c0/tester/.",
+        "reviewer": "APPROVED exact SHA; read-only review, no tests executed; evidence recorded in PROGRESS.md."
       },
       "candidate_history": [
         {
@@ -1694,6 +1703,149 @@
       ],
       "infrastructure_recovery_count": 2,
       "failure_signature_origin": "Fresh Compose E2E on UI candidate: worker/API requests reported absent schema while PostgreSQL image initialization transient server was still the healthcheck target."
+    },
+    {
+      "id": "IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION",
+      "title": "Correct real-browser assertion for investigation detail live status",
+      "priority": "P1",
+      "state": "PENDING",
+      "dependencies": [
+        "IL-P4-UI-INCIDENTS",
+        "IL-P4-UI-HISTORY-API",
+        "IL-INFRA-DB-READINESS",
+        "IL-TEST-E2E-SPEC-ISOLATION",
+        "IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY"
+      ],
+      "parent": "IL-P4-UI-INVESTIGATIONS",
+      "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
+      "candidate_commit": "3fff808965886041c71cf3b6d22db868aa7d559a",
+      "repair_count": 1,
+      "repair_budget": 2,
+      "blockers": [
+        "Candidate 3fff808965886041c71cf3b6d22db868aa7d559a failed focused Compose E2E: the status assertion still did not resolve while another detail fetch could be in flight; chat and selection-race E2E also received 429 after shared workspace quota was consumed. Isolate test files on fresh disposable Compose databases and synchronize the exact user-triggered detail GET before retrying."
+      ],
+      "acceptance_criteria": [
+        "Reconstruct the investigation history/detail UI changes on the accepted base without rejected candidate ancestry.",
+        "Against real Compose frontend and API, hold the detail GET and assert the visible role=status element contains the loading text using correct accessible role semantics.",
+        "Inject one deterministic detail request failure, assert visible retryable error, then retry through the real API and render persisted finding/evidence.",
+        "Preserve and pass real Compose history/replay/selection-race tests, including the held-SSE selection test."
+      ],
+      "verification_commands": [
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Docker Compose",
+        "isolated PostgreSQL/API/frontend/E2E stack",
+        "unique host ports and isolated network"
+      ],
+      "expected_artifacts": [
+        "corrected real-Compose loading/error/retry browser regression",
+        "independently tested and reviewed clean candidate"
+      ],
+      "failure_history": [
+        {
+          "category": "focused Compose verification failure / UI request race and shared workspace quota exhaustion",
+          "signature": "detail status not visible during held request | chat/selection browser requests returned 429",
+          "candidate_sha": "3fff808965886041c71cf3b6d22db868aa7d559a",
+          "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/3fff808965886041c71cf3b6d22db868aa7d559a/implementer/",
+          "summary": "Corrected status-role locator still timed out. The detail route may have held an earlier terminal-event refresh rather than the user-open detail request; synchronize by setting up completed state through real APIs or wait for terminal detail refresh before routing. Later chat and held-SSE tests failed after API 429s; one shared demo workspace spans all E2E cases."
+        }
+      ],
+      "next_action": "After both verification-reliability tasks integrate, reconstruct from accepted base, set up the completed investigation via real API or wait for the background completion GET, then hold only the user-open detail request and verify loading/error/retry.",
+      "assigned_agent": "supervisor implementer; independent reviewer dispatched; independent tester pending local focused result",
+      "verification": {
+        "status": "FAIL_PRELIMINARY",
+        "candidate_sha": "3fff808965886041c71cf3b6d22db868aa7d559a",
+        "implementer": "timeout 900s ./scripts/run-e2e.sh exit 1, 5/7 passed, at 2026-12-03T10:29:34Z\u201310:31:07Z; status assertion and two later tests failed. API logs show 429s after quota consumption. Evidence docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS-STATUS-ASSERTION/3fff808965886041c71cf3b6d22db868aa7d559a/implementer/.",
+        "reviewer": "APPROVED exact SHA; did not run tests."
+      }
+    },
+    {
+      "id": "IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY",
+      "title": "Diagnose and make fixed-window quota verification deterministic",
+      "priority": "P1",
+      "state": "IMPLEMENTING",
+      "dependencies": [
+        "IL-P4-SEC-LIMITS"
+      ],
+      "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 2,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Measure actual database window and counter behavior under the 125-request real-PostgreSQL concurrency test.",
+        "Distinguish a same-window over-admission product defect from a batch crossing the minute boundary; do not infer from aggregate statuses alone.",
+        "Keep the mandatory general quota at 120 and preserve cross-connection concurrency coverage.",
+        "Retain an explicit deterministic boundary-reset regression and make the same-window saturation test deterministic without weakening its load or expected behavior.",
+        "Run focused PostgreSQL coverage and the complete repository verification gate on an exact candidate SHA."
+      ],
+      "verification_commands": [
+        "TEST_DATABASE_URL=<isolated real PostgreSQL> PYTHONPATH=backend uv run pytest tests/integration/test_security_limits.py -k general_fixed_window -q",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "disposable real PostgreSQL",
+        "isolated test database and bounded host port"
+      ],
+      "expected_artifacts": [
+        "deterministic same-window quota regression",
+        "explicit boundary rollover regression",
+        "independent exact-SHA test and review evidence"
+      ],
+      "failure_history": [
+        {
+          "category": "verification failure / root cause indeterminate",
+          "signature": "fixed-window quota test observed 121 HTTP 200 responses where 120 expected",
+          "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/47bfe239d8711e862d161232fcd5fbe1beccf0c0/tester/full-verify.log",
+          "summary": "The integration gate failed once; source inspection shows date_trunc(minute, clock_timestamp()), so a boundary crossing can explain the aggregate. This is not proven; same-window product race remains possible."
+        }
+      ],
+      "next_action": "Anchor the 125-request real-PostgreSQL burst just after a DB minute boundary, assert it stays in that window, retain the existing stale-window reset regression, then run the focused test and full gate after E2E resource contention ends.",
+      "assigned_agent": "supervisor",
+      "worktree": "/tmp/incidentlens-ratelimit-window",
+      "branch": "fix/ratelimit-window-test-determinism"
+    },
+    {
+      "id": "IL-TEST-E2E-SPEC-ISOLATION",
+      "title": "Isolate Compose browser E2E specs from shared workspace quota",
+      "priority": "P1",
+      "state": "IMPLEMENTING",
+      "dependencies": [
+        "IL-INFRA-DB-READINESS"
+      ],
+      "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
+      "candidate_commit": null,
+      "repair_count": 0,
+      "repair_budget": 2,
+      "blockers": [],
+      "acceptance_criteria": [
+        "Run every selected Playwright spec against the actual frontend, API, worker and PostgreSQL Compose services with a fresh disposable database per spec so one spec cannot consume another spec\u2019s quota.",
+        "Preserve the default Grafana skip behavior and explicit RUN_GRAFANA_E2E opt-in.",
+        "Use sequential isolated Compose project names, bounded ports/timeouts and cleanup of only task-owned resources on both success and failure.",
+        "Persist Playwright traces/results to a caller-selected host evidence directory outside the candidate tree; do not commit generated artifacts.",
+        "Keep real API behavior, including the configured workspace rate limit, enabled; do not mock or disable it.",
+        "Run the full real Compose E2E suite successfully on an exact candidate SHA."
+      ],
+      "verification_commands": [
+        "timeout 900s ./scripts/run-e2e.sh",
+        "docker compose config --quiet"
+      ],
+      "required_infrastructure": [
+        "Docker Compose",
+        "project-pinned Playwright image",
+        "unique nonoverlapping network and free host ports"
+      ],
+      "expected_artifacts": [
+        "isolated per-spec E2E execution",
+        "host-persisted Playwright artifacts",
+        "independent tester and reviewer results"
+      ],
+      "failure_history": [],
+      "next_action": "Implement and locally run the full actual Compose E2E suite sequentially with a fresh DB/project per spec and host-persisted traces.",
+      "assigned_agent": "e2e_per_spec_isolation_implementer",
+      "worktree": "/tmp/incidentlens-e2e-isolation",
+      "branch": "fix/e2e-per-spec-isolation"
     }
   ]
 }
