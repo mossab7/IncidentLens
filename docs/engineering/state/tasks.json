@@ -1543,17 +1543,24 @@
           "reviewer": "CHANGES_REQUIRED P1 at exact SHA 3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
           "summary": "openInvestigation clears investigation and starts detail GET without setting detail loading. On failure it stores findingError, but the only render is inside a section conditioned on investigation being present; the user sees a blank panel with no retry.",
           "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/reviewer/REVIEW.md"
+        },
+        {
+          "category": "infrastructure / Compose E2E port collision",
+          "signature": "Compose E2E startup | base and E2E databases both bind host port 15433",
+          "tester": "Full verify command exited 1 at 2026-12-03T10:11:29Z. 113 backend unit, 59 PostgreSQL integration, Ruff/mypy, frontend lint/typecheck/build completed. Playwright did not start; Docker reported port 15433 already allocated because base and E2E DB ports were equal. Tester classified BLOCKED/INTERRUPTED; not a product failure or pass.",
+          "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/tester/",
+          "recovery": "Correctly assign distinct base/E2E DB ports and separate networks on the next candidate; no product repair budget consumed by this infrastructure issue."
         }
       ],
-      "next_action": "Fix the invisible investigation-detail error and missing loading state; add failure/retry Playwright coverage, then freeze a clean candidate from accepted base for independent re-review and full testing.",
+      "next_action": "Fix the reviewer P1 detail loading/error/retry gap and add regression; then obtain independent full acceptance on a new SHA with distinct base/E2E ports and networks.",
       "assigned_agent": "ui_detail_error_implementer",
       "verification": {
-        "status": "CHANGES_REQUIRED_TESTER_INTERRUPTED",
+        "status": "CHANGES_REQUIRED_TESTER_BLOCKED_INFRA",
         "candidate_sha": "3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
         "tree_sha": "d9a0ed97f1ae957e756033a44798c8dc3d637a38",
         "source_candidate_sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
         "implementer": "Reconstructed only the frontend changes from the preserved candidate onto accepted integration base a1274a5ca8eee447ccaf62feb98317ca74fa62aa. Exact frontend tree matches prior reviewed candidate; the new commit is a direct child of current integration and excludes rejected ancestry.",
-        "tester": "NOT_RUN for complete gate; test process was stopped before E2E when base and E2E database ports were found equal. Partial command evidence pending collection; do not treat as failed or passed.",
+        "tester": "BLOCKED/INTERRUPTED: timeout 1200 ./scripts/verify.sh exit 1 at 2026-12-03T10:11:29Z due base and E2E DB both binding 15433; 113 unit, 59 PG, frontend/static passed; Playwright E2E and later gates NOT_RUN. Evidence tester/. Not a product failure or pass.",
         "reviewer": "CHANGES_REQUIRED P1; report docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/"
       },

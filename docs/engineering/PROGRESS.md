@@ -2450,3 +2450,14 @@ FAILURE CATEGORY: product implementation defect / missing detail failure-state w
 ATTEMPTS: product repair 3/3; infrastructure recovery 1/3; no counters reset
 NEXT ACTION: Complete the final bounded product repair cycle with a visible detail loading/error/retry flow and browser regression. If this candidate is rejected, preserve evidence and use task decomposition/recovery without resetting the counter.
 LAST MEANINGFUL PROGRESS: 2026-12-03; exact-SHA reviewer finding collected and repair dispatched.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: independent reviewer CHANGES_REQUIRED; tester BLOCKED/INTERRUPTED; implementer repairing in isolated worktree
+PREVIOUS STATE: REPAIRING
+NEW STATE: REPAIRING (P1 implementation correction)
+CANDIDATE SHA: 3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612 preserved, unmerged
+VERIFICATION: Tester command timeout 1200 ./scripts/verify.sh exited 1 at 2026-12-03T10:11:29Z because base and E2E databases both attempted host port 15433. 113 backend unit and 59 PostgreSQL integration tests, Ruff/mypy, and frontend lint/typecheck/build completed; Playwright E2E never started and later gates were NOT_RUN. Tester result is BLOCKED/INTERRUPTED due infrastructure, not a product failure/pass. Evidence docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/tester/. Candidate already requires product repair due reviewer P1: detail loading/error/retry state.
+FAILURE CATEGORY: implementation gap (review) plus independent infrastructure port collision
+ATTEMPTS: product repair 3/3; infrastructure recovery 2/3; counters preserved
+NEXT ACTION: Complete the authorized final repair cycle in the clean implementer worktree, add real-Compose loading/error/retry coverage, run focused checks, then independently review and full-test the new exact SHA with distinct base/E2E ports and networks.
+LAST MEANINGFUL PROGRESS: 2026-12-03 10:12 UTC; tester interruption evidence collected and repair remains active.
