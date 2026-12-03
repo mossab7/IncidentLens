@@ -2439,3 +2439,14 @@ FAILURE CATEGORY: none reported for new candidate
 ATTEMPTS: product repair 2/3; infrastructure recovery 1/3; no counters reset
 NEXT ACTION: Collect exact-SHA tester and reviewer results. Integrate only if both approve, then run the full post-integration gate.
 LAST MEANINGFUL PROGRESS: 2026-12-03; clean candidate reconstructed from accepted integration and independent acceptance dispatched.
+
+TASK: IL-P4-UI-INVESTIGATIONS
+AGENT: reviewer CHANGES_REQUIRED P1; implementer repairing; independent tester stopping a run with invalid port isolation
+PREVIOUS STATE: TESTING_REVIEWING
+NEW STATE: REPAIRING
+CANDIDATE SHA: 3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612 (preserved unmerged)
+VERIFICATION: Reviewer found detail GET failures are invisible because findingError renders only inside a section requiring an investigation object; detail loading is also not shown and there is no retry action. Required fix: visible accessible loading, visible retryable error, retry fenced by selection generation, and Playwright regression that injects a one-time detail GET failure then retries through the real API. Tester full gate is not a result: it was stopped before E2E after discovering equal base/E2E DB ports; record partial status only, no overall PASS or FAIL.
+FAILURE CATEGORY: product implementation defect / missing detail failure-state workflow
+ATTEMPTS: product repair 3/3; infrastructure recovery 1/3; no counters reset
+NEXT ACTION: Complete the final bounded product repair cycle with a visible detail loading/error/retry flow and browser regression. If this candidate is rejected, preserve evidence and use task decomposition/recovery without resetting the counter.
+LAST MEANINGFUL PROGRESS: 2026-12-03; exact-SHA reviewer finding collected and repair dispatched.

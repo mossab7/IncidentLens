@@ -1477,7 +1477,7 @@
       "id": "IL-P4-UI-INVESTIGATIONS",
       "title": "Investigation history, findings and live evidence UI",
       "priority": "P1",
-      "state": "TESTING_REVIEWING",
+      "state": "REPAIRING",
       "dependencies": [
         "IL-P4-UI-INCIDENTS",
         "IL-P4-UI-HISTORY-API",
@@ -1486,7 +1486,7 @@
       "parent": "IL-P4-UI",
       "base_commit": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
       "candidate_commit": "3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
-      "repair_count": 2,
+      "repair_count": 3,
       "repair_budget": 3,
       "blockers": [],
       "acceptance_criteria": [
@@ -1536,18 +1536,25 @@
           "tester": "FAIL: exact-SHA full gate exit 1; all 6 Playwright tests failed after API/worker observed missing tables; 111 unit and 49 PostgreSQL integration passed; reviewer independently APPROVED UI code.",
           "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/80b44787330ade293236fbc28739b7cef6f5b8a9/tester/RESULT.md",
           "summary": "Candidate not accepted. Failure is not attributed to UI code; Compose API/worker became ready while fresh PostgreSQL was still in Docker image initialization. Diagnose healthcheck readiness before retest. Infrastructure recovery counter remains within 3-attempt limit; product repair counter unchanged at 2/3."
+        },
+        {
+          "category": "implementation defect / missing required UI failure-state behavior",
+          "signature": "history detail request fails | error is nested under absent investigation; no detail loading or retry UI",
+          "reviewer": "CHANGES_REQUIRED P1 at exact SHA 3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
+          "summary": "openInvestigation clears investigation and starts detail GET without setting detail loading. On failure it stores findingError, but the only render is inside a section conditioned on investigation being present; the user sees a blank panel with no retry.",
+          "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/reviewer/REVIEW.md"
         }
       ],
-      "next_action": "Collect fresh exact-SHA tester and reviewer results for 3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612; if both pass, integrate and run the post-integration full gate.",
-      "assigned_agent": "independent tester and reviewer",
+      "next_action": "Fix the invisible investigation-detail error and missing loading state; add failure/retry Playwright coverage, then freeze a clean candidate from accepted base for independent re-review and full testing.",
+      "assigned_agent": "ui_detail_error_implementer",
       "verification": {
-        "status": "PENDING_INDEPENDENT_ACCEPTANCE",
+        "status": "CHANGES_REQUIRED_TESTER_INTERRUPTED",
         "candidate_sha": "3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
         "tree_sha": "d9a0ed97f1ae957e756033a44798c8dc3d637a38",
         "source_candidate_sha": "80b44787330ade293236fbc28739b7cef6f5b8a9",
         "implementer": "Reconstructed only the frontend changes from the preserved candidate onto accepted integration base a1274a5ca8eee447ccaf62feb98317ca74fa62aa. Exact frontend tree matches prior reviewed candidate; the new commit is a direct child of current integration and excludes rejected ancestry.",
-        "tester": "RUNNING exact-SHA full gate with separate base and E2E networks.",
-        "reviewer": "RUNNING fresh read-only exact-SHA review.",
+        "tester": "NOT_RUN for complete gate; test process was stopped before E2E when base and E2E database ports were found equal. Partial command evidence pending collection; do not treat as failed or passed.",
+        "reviewer": "CHANGES_REQUIRED P1; report docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/reviewer/REVIEW.md",
         "evidence": "docs/engineering/evidence/IL-P4-UI-INVESTIGATIONS/3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612/"
       },
       "candidate_history": [
@@ -1595,6 +1602,11 @@
           "tree_sha": "d9a0ed97f1ae957e756033a44798c8dc3d637a38",
           "base": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
           "status": "Clean reconstruction from Compose-integrated accepted base; fresh independent tester/reviewer running; no rejected ancestry."
+        },
+        {
+          "sha": "3baebb4c14a3fdf803c8fe9eedc30dd4cbd06612",
+          "base": "a1274a5ca8eee447ccaf62feb98317ca74fa62aa",
+          "status": "REJECTED: independent reviewer CHANGES_REQUIRED P1 for invisible detail error/missing loading/retry; tester run interrupted before E2E due incorrect test port configuration, not counted as pass or product fail."
         }
       ]
     },
