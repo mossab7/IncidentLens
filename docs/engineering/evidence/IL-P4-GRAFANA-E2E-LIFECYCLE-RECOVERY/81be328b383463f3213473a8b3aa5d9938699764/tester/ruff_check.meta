@@ -1,0 +1,4 @@
+command=uv run ruff check tests/test_grafana_e2e_runner_cleanup.py
+started_utc=2026-12-04T21:19:26Z
+ended_utc=2026-12-04T21:19:26Z
+exit=0

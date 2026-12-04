@@ -1,11 +1,51 @@
 # IncidentLens Resume Checkpoint
 
-Snapshot: 2026-12-04T11:52:51Z (UTC). Mission resumed by the user; it is incomplete. No agents are active. State/progress/checkpoint updates after branch HEAD a8bf612 are present in the working tree and are not committed; product source was not changed. Preserve the pre-existing dirty files. Product delivery is blocked on safe isolated Docker network capacity, not complete.
+Snapshot: 2026-12-04T21:50:57Z (UTC). Status: **PAUSED on explicit user request; mission incomplete.** Do not auto-resume. All current agents completed; the latest tester and reviewer results are collected.
+
+## Authoritative product state
+
+- Integration branch: `feat/phase2-planning`; latest accepted product code SHA `3547bd206db17c725e1ce1e5de4d2e15c6646be5`. The checkpoint commit is documentation/state only; it does not integrate product code. The canonical task worktree is `/tmp/incidentlens-phase2`.
+- Latest accepted full gate: `timeout 1200 ./scripts/verify.sh` exit 0 on `3547bd206db17c725e1ce1e5de4d2e15c6646be5`, 2026-12-04T15:43:36Z–15:47:23Z. Evidence: `docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/3547bd206db17c725e1ce1e5de4d2e15c6646be5/supervisor/post-integration/`. No full gate has run on the Grafana recovery candidate.
+- Mandatory requirement counts remain 14/16 accepted-integrated (87.5%); R-14 demo is partial, R-16 release docs are not started. Recommended R-18 roles/dashboard remains implemented but unverified/unintegrated.
+- Latest Docker verification run cleaned its own Compose project; no relevant Playwright/Compose subprocess remains active. Do not stop unrelated containers or alter existing preserved volumes/networks.
+- Shared checkout `/home/blackstar/work/IncidentLens` remains untouched at `feat/phase-1-walking-skeleton` / `2c6f0198ddd7ebfb1f4bca75493a428321f9750a`. Preserve its dirty state. Existing `docs/engineering/PUSH_LOG.md` changes and historical unrelated untracked evidence/report directories are preserved unstaged; this checkpoint stages only the state/docs and evidence listed here.
+
+## Task checkpoint
+
+| Task | State | Candidate / branch / worktree | Repair budget | Verification and blocker |
+|---|---|---|---|---|
+| `IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY` | APPROVED for scoped lifecycle only; unintegrated | `81be328b383463f3213473a8b3aa5d9938699764`; `recovery/il-p4-grafana-signal-boundary`; `/tmp/incidentlens-p4-grafana-signal-boundary` | 2/2 exhausted | Fresh tester PASS and reviewer APPROVED. Real Compose exit 0, 7 PostgreSQL authorization tests, 3 Grafana specs, readiness/no-restart/cleanup verified. Evidence under `docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/81be328b383463f3213473a8b3aa5d9938699764/`. Not integrated pending the roles umbrella gate. |
+| `IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY` | APPROVED for scoped delta; unintegrated | same candidate/worktree as above | 2/2 exhausted | Exact-SHA tester and reviewer pass/approve. Preserve history; approval applies only to scoped delta. |
+| `IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION` | BLOCKED; candidate not accepted | `54804287f5b7a673eb4a5bd8b0d0d9343690d2cb`; `recovery/il-p4-grafana-outage-assertion-precision`; `/tmp/incidentlens-p4-grafana-outage-assertion-precision` | 2/2 exhausted | Independent real Compose acceptance passed (7 PostgreSQL tests; Grafana discovery 1/1, states 1/1, outage 2/2; cleanup verified). Tester BLOCKED for full command set because `pnpm --dir frontend run test` exited 127 (`pnpm: command not found`). Reviewer CHANGES_REQUIRED, MEDIUM: `frontend/e2e/grafana.spec.ts:113` accepts an empty `frame.data.values`. Candidate remains unmerged. Evidence at `docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/`; two failed implementation attempts are preserved under `attempts/`.
+| `IL-P4-ROLES-DASHBOARD-CURRENT-BASE` | DECOMPOSING; unapproved | `631fe57617a4dc42b06d2cd04bb756fc83005a99`; branch `feat/p4-roles-dashboard-current-base`; worktree `/tmp/incidentlens-p4-roles-dashboard-current-base` | 2/2 exhausted | Must not integrate before outage assertion recovery and fresh umbrella full gate/review. Full command: `timeout 1200 ./scripts/verify.sh`.
+| `IL-P4-ROLES-DASHBOARD` | BLOCKED | historical candidate `690478792ec63b2d508704430bb44a6a031ee89b`; original budget 3/3 exhausted | 3/3 exhausted | Focused tests/review only; full real Compose/PostgreSQL/Grafana/browser gate remains pending.
+| `IL-P5-DEMO` | BLOCKED | `cc2590c69c85569f5470ab348deb3365be56acd2`; worktree `/tmp/incidentlens-p5-demo-impl` | 3/3 exhausted | Approved manifest and seed-version children are preserved; citation child `567bbc2cb241c092ca6553c964a93b449f7b5c52` remains blocked. Seven instrumented scenarios and parent real Compose/full gate are incomplete.
+| `IL-P5-RELEASE-DOCS` | BLOCKED | `8c32338201b8f775b21142fb820218e5850a4fb6`; worktree `/tmp/incidentlens-p5-release-docs` | 1/2 | Depends on accepted demo and clean-clone validation; do not treat its speculative ancestry as accepted. Intentionally deleted README remains untouched until scheduled release-doc work.
+
+## Active executions
+
+No active subagents remain. The implementer completed on `5480428`; the fresh tester returned BLOCKED for the complete command set (real Compose subset passed); the fresh reviewer returned CHANGES_REQUIRED. Their detached worktrees are preserved at `/tmp/incidentlens-p4-grafana-outage-tester-5480428` and `/tmp/incidentlens-p4-grafana-outage-reviewer-5480428`. The roles and demo worktrees listed above are also preserved.
+
+## Exact resume order
+
+1. Do not reset any repair counter and do not retry candidate `5480428` as if it were accepted. Create a genuinely distinct, bounded recovery task for the reviewer’s healthy-query nonempty `data.values` finding; separately run the required frontend type check using the pinned Node 22 / pnpm 9 toolchain. Preserve the tester BLOCKED result and reviewer finding.
+2. Freeze the corrected candidate, obtain fresh independent exact-SHA tester and reviewer results, and keep all Grafana candidates unmerged until the roles/dashboard umbrella diff and full gate pass.
+3. Continue `IL-P4-ROLES-DASHBOARD-CURRENT-BASE` from its preserved state; inspect the final diff from accepted product SHA `3547bd2`, run `timeout 1200 ./scripts/verify.sh`, and obtain independent full review. Integrate only after approval.
+4. Resume `IL-P5-DEMO` in dependency order, preserving approved manifest/seed children and completing all seven real Compose/PostgreSQL/browser scenarios.
+5. Complete `IL-P5-RELEASE-DOCS` on the accepted product base, execute clean-clone deployment validation, then run final full acceptance and publish a truthful verified/unverified report.
+
+NEXT ACTION: **On explicit user resume only**, start at step 1 above. The mission is paused, not complete.
+
+---
+
+## Superseded historical checkpoint material
+
+The following older checkpoint snapshots are retained for audit only. Their task and infrastructure status is superseded by the authoritative snapshot at the top of this file.
 
 ## Accepted product state
 
 - Authoritative integration branch: feat/phase2-planning in /tmp/incidentlens-phase2.
-- Current branch HEAD: a8bf612501072d40d5b21e82922bc64bda9ef9dc, a documentation-only checkpoint based on accepted product code.
+- Current branch HEAD at this snapshot: 030b9e2bf129107773cc8b75ba60c8a96f7ed55a, a documentation-only state reconciliation commit based on accepted product code. The current checkpoint file pointer update is a working-tree-only edit after that commit.
 - Latest accepted product code SHA: e1b3c46c7553891b8b712502e11c2920feb7d3d0. Its exact full gate exited 0 at 2026-12-03T18:23:51Z; evidence is under docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/tester/full-gate/.
 - Original UI umbrella evidence at e1b3 remains valid historically. The current mission requires its remaining responsive/accessibility child scope before IL-P4-UI is considered complete; that child is blocked.
 - Shared checkout /home/blackstar/work/IncidentLens is untouched at feat/phase-1-walking-skeleton, 2c6f0198ddd7ebfb1f4bca75493a428321f9750a, with pre-existing user changes. Do not switch, stash, reset, clean, or commit there.

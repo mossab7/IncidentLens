@@ -1,0 +1,93 @@
+COMMAND: timeout --signal=TERM --kill-after=5s 45s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -vv -k command_completion
+START_UTC: 2026-12-04T21:04:06.289030+00:00
+END_UTC: 2026-12-04T21:04:07.022059+00:00
+BASE_SHA: feb2493afb8074efe27b028539b063de41411072
+EXIT_CODE: 1
+
+--- STDOUT ---
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-8.4.2, pluggy-1.7.0 -- /tmp/incidentlens-p4-grafana-signal-boundary/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/incidentlens-p4-grafana-signal-boundary
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-0.26.0
+asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 17 items / 16 deselected / 1 selected
+
+tests/test_grafana_e2e_runner_cleanup.py::test_signal_racing_command_completion_still_runs_owned_cleanup FAILED [100%]
+
+=================================== FAILURES ===================================
+________ test_signal_racing_command_completion_still_runs_owned_cleanup ________
+
+tmp_path = PosixPath('/tmp/pytest-of-blackstar/pytest-311/test_signal_racing_command_com0')
+
+    def test_signal_racing_command_completion_still_runs_owned_cleanup(tmp_path: Path) -> None:
+        bin_dir, tool_env = _fake_toolchain(tmp_path)
+        child_marker = tmp_path / "compose-up-completing"
+        injected_marker = tmp_path / "signal-injected"
+        timeout_pid_marker = tmp_path / "timeout-pid"
+        release_marker = tmp_path / "signal-release"
+        env = os.environ.copy()
+        env.update(tool_env)
+        env.update(
+            {
+                "PATH": f"{bin_dir}{os.pathsep}{env['PATH']}",
+                "BASH_ENV": str(_write_signal_debug_env(tmp_path, "completion")),
+                "BASH_SIGNAL_MARKER": str(injected_marker),
+                "BASH_TIMEOUT_PID_MARKER": str(timeout_pid_marker),
+                "BASH_SIGNAL_RELEASE_MARKER": str(release_marker),
+                "FAKE_EXIT_RACE": "1",
+                "FAKE_EXIT_MARKER": str(child_marker),
+            }
+        )
+        process = subprocess.Popen(
+            ["bash", "scripts/test-grafana-e2e.sh"],
+            cwd=REPO_ROOT,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+        )
+        try:
+            _wait_for_marker(timeout_pid_marker, process, timeout_seconds=10)
+            timeout_pid = int(timeout_pid_marker.read_text(encoding="ascii").strip())
+            assert timeout_pid > 0
+>           _wait_for_timeout_process_exit(timeout_pid, process)
+
+tests/test_grafana_e2e_runner_cleanup.py:531:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+timeout_pid = 2631169
+runner = <Popen: returncode: -9 args: ['bash', 'scripts/test-grafana-e2e.sh']>
+timeout_seconds = 10
+
+    def _wait_for_timeout_process_exit(
+        timeout_pid: int, runner: subprocess.Popen[str], timeout_seconds: float = 10
+    ) -> None:
+        deadline = time.monotonic() + timeout_seconds
+        while time.monotonic() < deadline:
+            if runner.poll() is not None:
+                raise AssertionError("Runner exited before timeout-child completion was observed.")
+            try:
+                observed = subprocess.run(
+                    ["ps", "-o", "stat=", "-p", str(timeout_pid)],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    timeout=1,
+                )
+            except (OSError, subprocess.TimeoutExpired) as error:
+                raise AssertionError("Could not observe timeout-child state with ps.") from error
+            if observed.returncode != 0:
+>               raise AssertionError(
+                    f"ps failed while observing timeout PID {timeout_pid}: {observed.stderr.strip()}"
+                )
+E               AssertionError: ps failed while observing timeout PID 2631169:
+
+tests/test_grafana_e2e_runner_cleanup.py:282: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_grafana_e2e_runner_cleanup.py::test_signal_racing_command_completion_still_runs_owned_cleanup - AssertionError: ps failed while observing timeout PID 2631169:
+======================= 1 failed, 16 deselected in 0.23s =======================
+
+--- STDERR ---

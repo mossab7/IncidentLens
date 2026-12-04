@@ -1,9 +1,6 @@
 # Engineering workflow progress
 
-Current task snapshot: [`state/tasks.json`](state/tasks.json). The required SQLite state
-import/export is not operational yet (`ORCH-STATE-DB-MIGRATION` is READY). Until then, the
-supervisor uses this append-only progress ledger in sequential degraded mode. Do not treat
-the JSON snapshot as the authoritative database.
+Current task state is recorded in [`state/tasks.json`](state/tasks.json) at every transition. This append-only ledger is authoritative when older snapshots disagree. The embedded JSON excerpt below is a historical 2026-11-30 snapshot only; it is not current state. Orchestration work remains outside the paused product mission.
 
 ```json
 {
@@ -4797,3 +4794,1477 @@ FAILURE CATEGORY: External infrastructure / ownership boundary; Docker recovery 
 ATTEMPTS: Docker recovery remains 4/3; no attempt was consumed by read-only inspection.
 NEXT ACTION: Provide an isolated Docker daemon with default network capacity, or have the owners of observed resources release verified obsolete networks/containers. Then resume in order: E2E workspace isolation clean candidate; long-content UI browser gate; roles dashboard; seven-scenario demo; release docs and final acceptance.
 LAST MEANINGFUL PROGRESS: Read-only environment diagnosis recorded at 2026-12-04T11:46Z.
+
+TASK: IL-INFRA-DOCKER-RECOVERY
+AGENT: Supervisor
+PREVIOUS STATE: New task authorized by user; historical Docker recovery 4/3 remains unchanged
+NEW STATE: PREFLIGHT
+CANDIDATE SHA: None; infrastructure recovery task
+VERIFICATION: Three-attempt recovery budget is separate from and does not reset historical Docker recovery. First action is read-only inventory of networks, containers/Compose labels, subnets, routes, and sanitized daemon configuration. No Docker resource has been modified.
+FAILURE CATEGORY: Not yet classified; preflight in progress.
+ATTEMPTS: New task 0/3; historical Docker recovery remains 4/3.
+NEXT ACTION: Establish resource ownership and whether the four DB containers/networks are abandoned before any cleanup.
+LAST MEANINGFUL PROGRESS: Authorized recovery task registered at 2026-12-04T11:55Z.
+
+TASK: IL-INFRA-DOCKER-RECOVERY
+AGENT: Supervisor
+PREVIOUS STATE: PREFLIGHT
+NEW STATE: REPAIRING
+CANDIDATE SHA: None; infrastructure recovery task
+VERIFICATION: Attempt 1/3 targets only detached Compose network incidentlens-p5-eval_default (192.168.208.0/20). Ownership is linked to completed IL-P5-RETRIEVAL-EVAL at 165fc04; its Compose project reports exited(1), network has zero attached containers, and no active agent/test/Compose process exists. Preserve exited DB container incidentlens-p5-eval-db-1 and named volume incidentlens-p5-eval_postgres_data. Network removal and two no-port/no-volume Compose smoke stacks are pending. Full inventory: docs/engineering/evidence/DOCKER-RECOVERY/2026-12-04/RESOURCE-INVENTORY.md.
+FAILURE CATEGORY: Recovery attempt addresses default-address-pool exhaustion; no attempt result yet.
+ATTEMPTS: New task attempt 1/3 started; historical Docker recovery remains 4/3.
+NEXT ACTION: Remove the verified detached network only, then prove two separate Compose project networks can start and clean up.
+LAST MEANINGFUL PROGRESS: Ownership and abandonment checks completed at 2026-12-04T12:00Z.
+
+TASK: IL-INFRA-DOCKER-RECOVERY
+AGENT: Supervisor
+PREVIOUS STATE: REPAIRING (attempt 1)
+NEW STATE: DIAGNOSING (attempt 1 completed with partial recovery)
+CANDIDATE SHA: None; infrastructure recovery task
+VERIFICATION: timeout 15s docker network rm incidentlens-p5-eval_default exited 0. Compose config for two unique projects exited 0. First project up exited 0 and down exited 0; its container/network were removed. Second project up exited 1 with “all predefined address pools have been fully subnetted”; down exited 0. Post-down checks found no smoke networks, containers, or project volumes. No ports or volumes were declared. Existing incidentlens-p5-eval-db-1 and incidentlens-p5-eval_postgres_data were preserved. Evidence: docs/engineering/evidence/DOCKER-RECOVERY/2026-12-04/attempt-1/. The transient first network subnet was not inspected before cleanup and is not claimed.
+FAILURE CATEGORY: Infrastructure failure; default address-pool capacity remains insufficient for two simultaneous isolated stacks.
+ATTEMPTS: New task 1/3; historical Docker recovery remains 4/3.
+NEXT ACTION: Remove the second verified detached network incidentlens-p2-rag-review_default, preserving its DB container and volume; rerun two isolated smoke projects concurrently.
+LAST MEANINGFUL PROGRESS: Attempt 1 fully reconciled and cleanup verified at 2026-12-04T13:41Z.
+
+TASK: IL-INFRA-DOCKER-RECOVERY
+AGENT: Supervisor
+PREVIOUS STATE: DIAGNOSING
+NEW STATE: REPAIRING (attempt 2)
+CANDIDATE SHA: None; infrastructure recovery task
+VERIFICATION: Revalidated target ownership immediately before cleanup: project incidentlens-p2-rag-review is exited(1), network incidentlens-p2-rag-review_default (172.31.0.0/16) has attached={}, task IL-P2-RAG is COMPLETED at a799902, and DB container incidentlens-p2-rag-review-db-1 is exited with named volume incidentlens-p2-rag-review_postgres_data. Worktree retained. No active agent/test/Compose process. Attempt 2 removes only the network; container and volume are preserved.
+FAILURE CATEGORY: Infrastructure recovery after attempt 1 showed one freed address slot was insufficient.
+ATTEMPTS: New task 2/3; historical Docker recovery remains 4/3.
+NEXT ACTION: Remove the verified unused network, then run two simultaneous isolated Compose smoke projects with no published ports or volumes.
+LAST MEANINGFUL PROGRESS: Attempt 2 ownership audit completed at 2026-12-04T13:43Z.
+
+TASK: IL-INFRA-DOCKER-RECOVERY
+AGENT: Supervisor
+PREVIOUS STATE: REPAIRING (attempt 2)
+NEW STATE: COMPLETED (Docker capacity recovered; product verification resumed next)
+CANDIDATE SHA: None; infrastructure recovery task
+VERIFICATION: Attempt 2 removed only verified unused network incidentlens-p2-rag-review_default; exited DB container and named volume preserved. Two simultaneous bounded Compose smoke stacks started with cached busybox. Network IDs differed and subnets were 172.31.0.0/16 and 192.168.208.0/20. Both Compose down commands exited 0; post-down network inspect returned nonzero/absent, container and volume queries were empty, and temporary directory was removed. No ports or volumes were declared. Total Docker networks decreased 46→44; no volumes removed. No privileged commands, daemon edits, or daemon restart. Evidence: docs/engineering/evidence/DOCKER-RECOVERY/2026-12-04/attempt-2/ and RESOURCE-INVENTORY.md. Attempt 1 partial failure remains fully recorded; no historical counters reset.
+FAILURE CATEGORY: Attempt 1 infrastructure failure diagnosed and recovered in attempt 2 by freeing a second verified completed-project network.
+ATTEMPTS: New task 2/3; one new recovery attempt remains unused; historical Docker recovery remains 4/3.
+NEXT ACTION: Verify a clean squash candidate of the preserved final E2E harness diff at its exact SHA with independent tester/reviewer and the mandatory full gate.
+LAST MEANINGFUL PROGRESS: Two-stack isolation and cleanup passed at 2026-12-04T13:45:25Z.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES (clean squash recovery candidate)
+AGENT: Supervisor; independent tester and reviewer dispatch pending
+PREVIOUS STATE: BLOCKED (Docker network capacity)
+NEW STATE: TESTING
+CANDIDATE SHA: a5bda03326d10220f3be27da2f217d1268d3319c
+VERIFICATION: Docker recovery completed: two isolated Compose smoke projects started on distinct network IDs/subnets and both cleaned with no volumes (docs/engineering/evidence/DOCKER-RECOVERY/2026-12-04/attempt-2/). Frozen candidate is a squash of the final f8d8eb0 tree delta onto 030b9e2; exactly 17 expected source/test/Compose paths, no unexpected files, `git diff --cached --check` exit 0. No full product gate has run on this SHA yet. Ancestry: 5a2774a39fed859807e8bff0a57c7e1b339cc309, 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b, and pending-auth c3ab51fc3cefa574940754036639d9d823755a3a are ancestors through accepted integration e1b3c46; rejected b253d07, b448c1a, and f7bff28 are not ancestors. The final diff is reviewed against the accepted base; ancestry alone is not a rejection under the current Git policy.
+FAILURE CATEGORY: Prior blocker was infrastructure failure, recovered in separate task IL-INFRA-DOCKER-RECOVERY. No product repair attempted.
+ATTEMPTS: Parent product repair budget remains 2/2 exhausted; recovery children retained. Docker recovery is 2/3, historical Docker counter remains 4/3.
+NEXT ACTION: Fresh exact-SHA tester runs `timeout 1200 ./scripts/verify.sh`; independent reviewer inspects the same frozen SHA and all acceptance criteria. Do not integrate until tester PASS (exit 0) and reviewer APPROVED; then run post-integration full gate.
+LAST MEANINGFUL PROGRESS: Clean candidate frozen after Docker two-stack smoke passed.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Independent tester /root/a5_full_gate_tester; independent reviewer /root/a5_candidate_reviewer; supervisor coordinating
+PREVIOUS STATE: TESTING (agents pending dispatch)
+NEW STATE: TESTING (independent executions active)
+CANDIDATE SHA: a5bda03326d10220f3be27da2f217d1268d3319c
+VERIFICATION: Tester is running `timeout 1200 ./scripts/verify.sh` exactly once from fresh detached worktree `/tmp/incidentlens-e2e-a5-tester`; evidence destination is docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/a5bda03326d10220f3be27da2f217d1268d3319c/tester/. Reviewer is independently examining the exact same SHA in `/tmp/incidentlens-e2e-a5-reviewer`; report destination is the corresponding reviewer directory. Both outcomes pending. No second full gate will run concurrently.
+FAILURE CATEGORY: None yet; candidate acceptance in progress.
+ATTEMPTS: Parent repair remains 2/2; repeated-marker child remains 0/2; Docker recovery 2/3; historical Docker recovery 4/3.
+NEXT ACTION: Reconcile both execution results and collect exact-SHA evidence; accept only tester PASS with full-gate exit 0 and reviewer APPROVED.
+LAST MEANINGFUL PROGRESS: Two fresh independent executions dispatched for frozen candidate.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Independent tester /root/a5_full_gate_tester; supervisor processing; reviewer /root/a5_candidate_reviewer still running
+PREVIOUS STATE: TESTING
+NEW STATE: DECOMPOSING (candidate rejected; focused child repair active)
+CANDIDATE SHA: a5bda03326d10220f3be27da2f217d1268d3319c
+VERIFICATION: Independent exact-SHA command `timeout 1200 ./scripts/verify.sh` exited 1 at Ruff formatting. Finding: `tests/test_run_e2e_cleanup.py` would be reformatted near lines 142–143 and 175–178. No Compose, PostgreSQL, API, browser, or subsequent checks ran; no unchanged rerun. Exact evidence: docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/a5bda03326d10220f3be27da2f217d1268d3319c/tester/RESULT.md and full-gate.log. Reviewer on a5 is still completing read-only review. Failure classified verification/formatting, not Docker.
+FAILURE CATEGORY: Verification failure / Ruff formatting.
+ATTEMPTS: Parent repair budget remains 2/2 exhausted. Distinct artifact-path child repair attempt 1/2 started. Repeated-marker child repair remains 0/2. Docker recovery remains 2/3; historical Docker recovery remains 4/3.
+NEXT ACTION: Apply only `ruff format` to the affected regression file, run focused formatter and runner cleanup tests, commit a new candidate, and obtain fresh exact-SHA independent full gate and review.
+LAST MEANINGFUL PROGRESS: Deterministic full-gate failure located and classified; no runtime resources were started.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES (focused formatter/lint repair)
+AGENT: Supervisor; fresh independent tester/reviewer dispatch pending
+PREVIOUS STATE: DECOMPOSING
+NEW STATE: TESTING
+CANDIDATE SHA: 5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01
+VERIFICATION: Formatting-only test repair on the preserved working branch. `timeout 120s uv run ruff format --check tests/test_run_e2e_cleanup.py` exit 0; `timeout 120s uv run ruff check tests/test_run_e2e_cleanup.py` exit 0; `timeout 120s uv run pytest -q tests/test_run_e2e_cleanup.py` exit 0; `git diff --check` exit 0. Logs and UTC timestamps: docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01/supervisor/repair-1/. The code change only makes the generated test stub line-length safe, marks the unused loop variable, and applies Ruff formatting; no assertions or production behavior were weakened. Candidate ancestry includes failed a5bda03 as an intermediate; final diff and fresh exact-SHA acceptance remain required. The reviewer of a5bda03 is still completing a separate report.
+FAILURE CATEGORY: Verification failure / formatting and lint diagnostics; narrowly repaired. No product runtime failure found yet because earlier gate did not reach runtime.
+ATTEMPTS: Parent repair remains 2/2 exhausted; artifact-path child repair 1/2; repeated-marker child 0/2; Docker recovery 2/3; historical Docker recovery 4/3.
+NEXT ACTION: Run fresh `timeout 1200 ./scripts/verify.sh` and independent review on exact SHA 5c36bce; integrate only after tester PASS/exit 0 and reviewer APPROVED, then run post-integration full gate.
+LAST MEANINGFUL PROGRESS: Focused Ruff/pytest checks passed on committed candidate; fresh detached verification worktrees created.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES review of rejected candidate
+AGENT: Independent reviewer /root/a5_candidate_reviewer; supervisor collected report
+PREVIOUS STATE: Reviewer running on a5bda03
+NEW STATE: REVIEW RESULT COLLECTED (candidate remains rejected by tester)
+CANDIDATE SHA: a5bda03326d10220f3be27da2f217d1268d3319c
+VERIFICATION: Independent read-only reviewer APPROVED source review only; no source-level finding. Reviewer confirmed the final 17-path runtime delta, explicit auth preservation, same-marker list isolation, chat positive citation and Last-Event-ID assertions, safe artifact sentinel, and ancestry. It noted the accepted API has no incident-search endpoint, so only list isolation is in scope. Reviewer did not run tests and this does not clear the tester's Ruff failure. Report: docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/a5bda03326d10220f3be27da2f217d1268d3319c/reviewer/REVIEW.md.
+FAILURE CATEGORY: Candidate still rejected by verification failure; review gate itself approved.
+ATTEMPTS: Parent repair remains 2/2; artifact-path child 1/2; Docker recovery 2/3.
+NEXT ACTION: Fresh reviewer and tester assess the repaired exact candidate 5c36bce; no results from a5bda03 transfer to it.
+LAST MEANINGFUL PROGRESS: Independent source review collected for exact failed SHA.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Independent tester /root/5c_full_gate_tester; independent reviewer /root/5c_candidate_reviewer
+PREVIOUS STATE: TESTING (candidate frozen; agents pending)
+NEW STATE: TESTING (fresh independent executions active)
+CANDIDATE SHA: 5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01
+VERIFICATION: Fresh detached tester at `/tmp/incidentlens-e2e-5c-tester` is running `timeout 1200 ./scripts/verify.sh` exactly once. Fresh detached reviewer at `/tmp/incidentlens-e2e-5c-reviewer` is reviewing the same exact SHA. Evidence destinations are the candidate-specific tester/reviewer subdirectories under docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01/. No result has been claimed yet; no other full gate is running.
+FAILURE CATEGORY: Prior candidate a5bda03 rejected for Ruff format; this candidate includes focused format/lint correction. Current acceptance pending.
+ATTEMPTS: Parent product repairs 2/2; artifact-path child repair 1/2; repeated-marker child 0/2; Docker recovery 2/3; historical Docker recovery 4/3.
+NEXT ACTION: Reconcile fresh tester and reviewer results; if tester passes and review approves, integrate the exact accepted tree, then run the required post-integration full gate.
+LAST MEANINGFUL PROGRESS: New exact-SHA candidate accepted for independent verification after focused checks passed.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Independent tester /root/5c_full_gate_tester; independent reviewer /root/5c_candidate_reviewer; supervisor
+PREVIOUS STATE: TESTING
+NEW STATE: DECOMPOSING (required browser E2E failed; focused recovery child active)
+CANDIDATE SHA: 5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01
+VERIFICATION: Independent exact-SHA `timeout 1200 ./scripts/verify.sh` exited 1. Static checks passed; backend unit 123 passed; real PostgreSQL integration 60 passed; actual Compose/browser ran with 16/17 Playwright tests passing. `workspace-identities.spec.ts` failed before same-marker checks. Persisted sanitized trace shows earlier APIRequestContext GET 200/POST 201, then page.evaluate GET while frame URL was `about:blank`, `Origin: null`, status -1/no usable response. Backend CORS allows `http://frontend:5173`, not null. Root cause is deterministic E2E request ordering: frontend navigation has not established the allowed origin before browser cross-workspace fetch. This is a test transport/origin defect, not assumed flakiness or an evidenced API authorization defect. Tester cleanup checks confirm its Compose project container/network/volume absent. Exact logs/report/summary: docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01/tester/. Independent reviewer APPROVED source only at this SHA; report in corresponding reviewer directory. No approval transfers to a changed candidate.
+FAILURE CATEGORY: Missing mandatory browser coverage / deterministic test-origin CORS failure.
+ATTEMPTS: Parent repair remains 2/2 exhausted. Distinct repeated-marker child repair attempt 1/2. Artifact-path child complete at scoped acceptance; repair attempt 1/2 retained. Docker recovery 2/3; historical Docker recovery 4/3.
+NEXT ACTION: In isolated branch `fix/e2e-workspace-browser-origin`, navigate to the actual frontend before the browser fetch, wait for the GET method specifically, assert the allowlisted origin and unchanged secondary authorization, then run the focused Compose/browser spec. Commit a new exact candidate and obtain fresh independent full gate/review before integration.
+LAST MEANINGFUL PROGRESS: Actual E2E exposed and trace-confirmed a deterministic Origin:null test defect; recovery child started.
+
+TASK: Reviewer execution incident (informational; no product acceptance effect)
+AGENT: /root/5c_candidate_reviewer; supervisor reconciled
+PREVIOUS STATE: Read-only review in progress
+NEW STATE: REVIEW COMPLETED; unintended verification command interrupted and excluded
+CANDIDATE SHA: 5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01
+VERIFICATION: Reviewer disclosed that an unquoted shell heredoc evaluated a Markdown backtick command and accidentally invoked `scripts/verify.sh` in the review worktree. It was interrupted with Ctrl-C during pytest collection; start/stop timestamps were not captured and no evidence was produced. It did not reach Compose/browser, created only an ignored `.venv` in the reviewer worktree, and made no tracked candidate changes. It may have briefly overlapped the authorized tester, so the accidental run is excluded entirely; the tester's authorized run remains recorded as FAIL and cannot be accepted. The source review report discloses the incident. No owned resources were found running after interruption.
+FAILURE CATEGORY: Agent execution/tooling error; not a product verification result.
+ATTEMPTS: Does not consume product or Docker recovery budgets.
+NEXT ACTION: Continue with a fresh exact-SHA browser-origin repair candidate and one authorized full gate at a time.
+LAST MEANINGFUL PROGRESS: Accidental process fully reconciled; test evidence remains limited to the authorized tester result.
+
+TASK: IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: Supervisor; fresh candidate not yet committed
+PREVIOUS STATE: REPAIRING (browser origin fix in progress)
+NEW STATE: REPAIRING (first real Compose recheck exposed a matcher boundary; correction applied)
+CANDIDATE SHA: Working tree based on 5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01; no new candidate SHA yet
+VERIFICATION: `timeout --signal=TERM --kill-after=30s 900s env INCIDENTLENS_E2E_PROJECT=il-originfix-20261204 ./scripts/run-e2e.sh` ran the real one-stack browser suite; exit 1, 16/17 passed. The repaired page origin was established, but the test's waitForRequest predicate used `endsWith("/api/v1/incidents")`; the actual initial frontend request is `/api/v1/incidents?limit=100`, so the promise timed out before the workspace GET. Exact log: docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01/supervisor/repair-1/compose-e2e.log. The trace is retained in `/tmp/incidentlens-e2e-artifacts-il-originfix-20261204-2304468-15856/` for this repair. A TypeScript check in an isolated no-port/no-service Compose run passed (`docker compose ... run --build --rm --no-deps e2e pnpm test`, exit 0). Its initial cleanup omitted the required artifacts env, then bounded retry with the correct env exited 0; only its own empty, unattached volume and network were removed. Cleanup evidence is in typecheck-cleanup-retry.txt and typecheck-meta.json. This is a test predicate issue, not a product defect.
+FAILURE CATEGORY: Missing mandatory browser coverage / test matcher boundary (query string).
+ATTEMPTS: Repeated-marker child remains repair 1/2 for the single bounded recovery cycle; parent product budget remains exhausted 2/2; artifact-path child completed; Docker recovery 2/3 and historical 4/3 unchanged.
+NEXT ACTION: The predicate now matches URL pathname `/api/v1/incidents` so `?limit=100` is accepted; rerun the real Compose browser suite once. If it passes, commit a new candidate and get fresh exact-SHA independent full gate and review.
+LAST MEANINGFUL PROGRESS: Trace-informed browser test repaired; actual target stack exposed a query-string matcher omission, which is fixed in the same recovery cycle.
+
+TASK: IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: Supervisor
+PREVIOUS STATE: REPAIRING (navigation/query path corrections)
+NEW STATE: REPAIRING (second real Compose rerun found Playwright route-observation mismatch; correction applied)
+CANDIDATE SHA: Working tree based on 5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01; no new commit yet
+VERIFICATION: Second `scripts/run-e2e.sh` attempt used a unique Compose project; exit 1, 16/17 passed. Frontend navigation worked, but the test compared the owner token on `page.waitForRequest`; Playwright reports the original `Bearer dev-owner-token` before the fixture route rewrites it in `route.continue`. That pre-route event is not evidence of the forwarded header. Replaced the owner-header assertion with UI evidence that the owner-created incident is rendered after page navigation. The explicit secondary-token request and expected browser-origin assertions remain. This is a harness observer mismatch, not an API authorization failure. Raw local test output included ephemeral generated tokens and was not copied; sanitized evidence is docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01/supervisor/repair-1/compose-e2e-attempt2-sanitized.log. The first origin-null trace and query-string matcher failure are also preserved in this repair directory.
+FAILURE CATEGORY: Test harness assertion observed pre-route request headers rather than forwarded request headers.
+ATTEMPTS: Same repeated-marker child repair 1/2; parent product repairs 2/2; artifact-path child complete; Docker recovery 2/3; historical Docker recovery 4/3 unchanged.
+NEXT ACTION: Run the isolated real Compose E2E suite after using rendered owner incident as proof of owner-token routing; if it passes, commit a fresh candidate and obtain new exact-SHA independent tester/reviewer and full gate.
+LAST MEANINGFUL PROGRESS: The request origin and query-path match now work; current assertion now checks data delivered under generated owner workspace instead of Playwright's pre-route header snapshot.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES / IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: Supervisor; fresh independent tester/reviewer dispatch pending
+PREVIOUS STATE: DECOMPOSING / REPAIRING
+NEW STATE: TESTING
+CANDIDATE SHA: 3caf8726d13a61f8bcf995955c023a7c4af6c7b2
+VERIFICATION: Final browser-origin/query/route-observation correction committed. Targeted real Compose suite ran immediately before commit using unique project prefix `il-originfix3-20261204` and exited 0 (17/17); an isolated Playwright-image TypeScript check exited 0. These targeted results are explicitly not exact-SHA independent acceptance. Fresh detached exact-SHA tester and reviewer are required, with tester command `timeout 1200 ./scripts/verify.sh`. Evidence: docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/3caf8726d13a61f8bcf995955c023a7c4af6c7b2/supervisor/targeted/. Final diff from 030b9e2 is the expected 17 E2E/Compose/runner paths. Ancestry includes failed candidates a5bda03 and 5c36bce, plus historical 5a2774a/4711f1d/c3ab51 through accepted e1b3c46. Under the current Git policy these are disclosed, not automatic blockers; the independent reviewer must verify the final diff contains no rejected or unreviewed code. Other previously checked rejected refs are non-ancestors; full list in tasks.json verification.
+FAILURE CATEGORY: Prior browser test transport/origin defects corrected within repeated-marker child repair 1/2; no product API defect evidenced.
+ATTEMPTS: Parent product repair remains 2/2 exhausted; repeated-marker child repair 1/2; artifact-path child complete; Docker recovery 2/3; historical Docker recovery 4/3.
+NEXT ACTION: Dispatch fresh independent exact-SHA reviewer and tester. Do not integrate without reviewer APPROVED and full verify exit 0; then run the required post-integration full gate.
+LAST MEANINGFUL PROGRESS: Real one-stack E2E passed all 17 tests after trace-based browser-origin and Playwright routing fixes; final candidate committed.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES post-gate resource cleanup
+AGENT: Supervisor
+PREVIOUS STATE: Independent tester full gate finished; one test DB container remained
+NEW STATE: Cleanup complete; persistent test database volume preserved
+CANDIDATE SHA: 5c36bceae1ec0a608e3fcfaf4145e6a5c4095f01
+VERIFICATION: Read-only Compose labels identified one healthy `incidentlens-e2e-5c-tester-db-1` container owned by the fresh tester worktree project, started 2026-12-04T14:02:39Z, with no active test or agent using it. `timeout --signal=TERM --kill-after=10s 45s docker compose -p incidentlens-e2e-5c-tester down --remove-orphans` exited 0; container/network removed and `incidentlens-e2e-5c-tester_postgres_data` preserved. Evidence: docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/3caf8726d13a61f8bcf995955c023a7c4af6c7b2/supervisor/post-run-cleanup/compose-db-cleanup.txt.
+FAILURE CATEGORY: Test-owned resource cleanup.
+ATTEMPTS: No product or Docker recovery attempt consumed.
+NEXT ACTION: Continue exact-SHA independent acceptance on 3caf872.
+LAST MEANINGFUL PROGRESS: Test-owned DB service stopped without touching its named volume or the four pre-existing database volumes.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Independent tester /root/3caf_full_gate_tester; independent reviewer /root/3caf_candidate_reviewer
+PREVIOUS STATE: TESTING (agents pending)
+NEW STATE: TESTING (fresh independent executions active)
+CANDIDATE SHA: 3caf8726d13a61f8bcf995955c023a7c4af6c7b2
+VERIFICATION: Tester is running the sole current full gate, `timeout 1200 ./scripts/verify.sh`, from fresh detached worktree `/tmp/incidentlens-e2e-3caf-tester`. Reviewer is independently reviewing the same SHA from `/tmp/incidentlens-e2e-3caf-reviewer` and is forbidden from running tests. Both exact-SHA results are pending; no result is claimed. Evidence destinations are candidate-specific tester/reviewer directories under docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/3caf8726d13a61f8bcf995955c023a7c4af6c7b2/.
+FAILURE CATEGORY: Previous candidate verification defects were test-origin/order and pre-route assertion issues; exact final candidate acceptance is pending.
+ATTEMPTS: Parent product repair remains 2/2; repeated-marker child repair 1/2; artifact-path child completed; Docker recovery 2/3; historical Docker recovery 4/3.
+NEXT ACTION: Reconcile exact-SHA tester and reviewer. Integrate only after full-gate exit 0 and reviewer APPROVED; then run post-integration full gate.
+LAST MEANINGFUL PROGRESS: Fresh final candidate tester/reviewer dispatched after the real Compose suite passed 17/17.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES
+AGENT: Independent tester /root/3caf_full_gate_tester; independent reviewer /root/3caf_candidate_reviewer; supervisor
+PREVIOUS STATE: TESTING (exact-SHA tester/reviewer pending)
+NEW STATE: INTEGRATING (both independent gates passed)
+CANDIDATE SHA: 3caf8726d13a61f8bcf995955c023a7c4af6c7b2
+VERIFICATION: Independent tester ran `timeout 1200 ./scripts/verify.sh` in a fresh detached worktree at exact SHA 3caf8726d13a61f8bcf995955c023a7c4af6c7b2 from 2026-12-04T14:35:26Z to 14:39:57Z; exit 0. Evidence: docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/3caf8726d13a61f8bcf995955c023a7c4af6c7b2/tester/ (full log, command, timestamps, exit, result, cleanup). The full gate passed Ruff lint/format, mypy, 123 unit tests, 60 real PostgreSQL tests, frontend lint/typecheck/build, Compose config/build, and 17/17 actual Compose Playwright tests. Tester cleanup exit 0 removed only its database container/network and preserved its named volume. Independent reviewer APPROVED source review at the same exact SHA; report: docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/3caf8726d13a61f8bcf995955c023a7c4af6c7b2/reviewer/REVIEW.md. Reviewer confirmed Origin/order matching, secondary Authorization preservation, repeated-marker tenant isolation, cleanup sentinel safety, positive evidence citations and previous findings resolved. Ancestry disclosed: a5bda03 and 5c36bce are ancestors; historical 5a2774a/4711f1d/c3ab51 are inherited through the accepted base; b253d07/b448c1a/f7bff28 and the listed quarantined candidates are not ancestors. Reviewer confirmed prior defects absent; inherited failed commits are not blockers under current policy. No production quota values or semantics were changed.
+FAILURE CATEGORY: Earlier browser test-origin, query matcher and Playwright pre-route observation defects corrected; no new failure on final candidate.
+ATTEMPTS: Parent repair 2/2 exhausted (preserved); repeated-marker child 1/2; artifact-path child complete; Docker recovery 2/3; historical Docker counter 4/3 unchanged.
+NEXT ACTION: Squash the reviewed 17-path delta from exact integration base 030b9e2 into feat/phase2-planning; verify the integrated tree exactly matches candidate 3caf872; then run one post-integration `timeout 1200 ./scripts/verify.sh` because Compose files are included. Complete the parent/child only after exit 0; continue the product roadmap immediately afterward.
+LAST MEANINGFUL PROGRESS: Exact-SHA full gate and independent review both passed; results and evidence copied into canonical engineering evidence.
+
+TASK: IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: Independent tester /root/3caf_full_gate_tester; independent reviewer /root/3caf_candidate_reviewer
+PREVIOUS STATE: TESTING
+NEW STATE: APPROVED (pending parent integration gate)
+CANDIDATE SHA: 3caf8726d13a61f8bcf995955c023a7c4af6c7b2
+VERIFICATION: Same exact-SHA full Compose gate passed 17/17; `workspace-identities.spec.ts` verifies same-marker owner/secondary incidents have distinct IDs, each list stays workspace-scoped, and cross-workspace GET returns 404. Fresh reviewer APPROVED the same SHA and confirmed authorization header and browser Origin assertions. Evidence is under docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/3caf8726d13a61f8bcf995955c023a7c4af6c7b2/.
+FAILURE CATEGORY: None on final candidate; prior deterministic E2E harness failures are recorded and resolved.
+ATTEMPTS: Child repair 1/2; parent repair 2/2 exhausted; counters preserved.
+NEXT ACTION: Complete when the parent integration's post-merge Compose verification exits 0.
+LAST MEANINGFUL PROGRESS: The repaired exact candidate passed the real browser regression and independent review.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES integration
+AGENT: Supervisor
+PREVIOUS STATE: INTEGRATING (candidate gates passed)
+NEW STATE: TESTING (post-integration full gate)
+CANDIDATE SHA: 06a25d431bf2cf2375ccb6b81275c591b48e07d9 (squash integration of exact candidate 3caf8726d13a61f8bcf995955c023a7c4af6c7b2)
+VERIFICATION: `git merge --squash --no-commit 3caf8726d13a61f8bcf995955c023a7c4af6c7b2` was performed on feat/phase2-planning at exact base 030b9e2bf129107773cc8b75ba60c8a96f7ed55a. The staged paths were exactly the reviewer's 17 expected E2E/Compose/runner paths; `git diff --cached --check` exited 0. `git write-tree` matched the candidate tree exactly (`388a5a8a7366776855e030fba2e5998a1616442c`). Commit 06a25d4 was created with message `test(e2e): isolate Playwright workspaces per spec`. Post-integration full gate is pending; run it on 06a25d4 before completion.
+FAILURE CATEGORY: None. Squash was chosen to integrate only the reviewed final diff while preserving rejected candidate commits and their records outside the integration branch's new commit.
+ATTEMPTS: Parent repair 2/2 exhausted; repeated-marker child 1/2; artifact-path child complete; Docker recovery 2/3; historical Docker counter 4/3 unchanged.
+NEXT ACTION: Run `timeout 1200 ./scripts/verify.sh` in a fresh detached worktree at exact integrated SHA 06a25d431bf2cf2375ccb6b81275c591b48e07d9; persist full log, UTC start/end, exit code and owned-resource cleanup. On exit 0, complete this task and immediately select the next dependency-ready product task.
+LAST MEANINGFUL PROGRESS: Integrated candidate tree exactly matched the independently tested and reviewed candidate tree.
+
+TASK: IL-TEST-E2E-ONE-STACK-WORKSPACES / IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: Supervisor; independent tester /root/3caf_full_gate_tester; independent reviewer /root/3caf_candidate_reviewer
+PREVIOUS STATE: TESTING (post-integration gate)
+NEW STATE: COMPLETED
+CANDIDATE SHA: 06a25d431bf2cf2375ccb6b81275c591b48e07d9 (integrated tree equals tested candidate tree 3caf8726d13a61f8bcf995955c023a7c4af6c7b2)
+VERIFICATION: `timeout 1200 ./scripts/verify.sh` ran at the integrated SHA from 2026-12-04T14:47:24Z through 14:51:58Z and exited 0. The actual Compose browser suite passed 17/17; unit tests 123 passed and real PostgreSQL integration 60 passed. Evidence: docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/06a25d431bf2cf2375ccb6b81275c591b48e07d9/supervisor/integration/. Owned cleanup command `timeout --signal=TERM --kill-after=10s 45s docker compose -p incidentlens-e2e-integration-06a25d4 down --remove-orphans` exited 0, removed only its container/network, and preserved the named database volume. Exact-candidate tester and reviewer evidence is retained under the 3caf872 tree directory.
+FAILURE CATEGORY: None; full gate and owned cleanup passed.
+ATTEMPTS: Parent repair remains 2/2; repeated-marker child remains 1/2; artifact-path child complete; Docker recovery 2/3; historical Docker counter 4/3 unchanged.
+NEXT ACTION: Continue UI completion with a distinct per-spec workspace credential compatibility child for the preserved long-content E2E; then resume role-dashboard and Phase 5 tasks in dependency order.
+LAST MEANINGFUL PROGRESS: Integration SHA passed the post-merge full gate and all owned Compose resources were safely cleaned.
+
+TASK: IL-P4-UI-LONG-CONTENT-E2E
+AGENT: Supervisor
+PREVIOUS STATE: BLOCKED (real browser/full gate unavailable under the previous Docker pool condition; repair counter 2/2)
+NEW STATE: BLOCKED; distinct compatibility recovery child READY
+CANDIDATE SHA: preserved historical candidate a312471a9fac33eec6745b5b45c031f465ce0221; not integrated
+VERIFICATION: Historical focused tester PASS/reviewer APPROVED for the test diff only remain preserved. Static inspection after integrating the per-spec runner found the old candidate's direct `page.request.get` hard-codes `dev-owner-token`; the current runner supplies only generated per-spec credentials, backend auth resolves only configured tokens, and `page.route` does not rewrite direct APIRequestContext calls. This predicts an HTTP 401 but is not recorded as an executed failure. Diagnosis: docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/diagnosis/fixture-contract.md.
+FAILURE CATEGORY: New integration compatibility gap, distinct from the exhausted prior long-content assertion repairs; no repair counter consumed.
+ATTEMPTS: Parent 2/2 exhausted and preserved; new child IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS has its own 0/2 budget.
+NEXT ACTION: Create the child candidate from integrated base 06a25d4, adapt the long-content browser test to the shared `workspace` fixture, and obtain fresh exact-SHA independent review and full-gate testing.
+LAST MEANINGFUL PROGRESS: Concrete source-level auth-contract mismatch found after the one-stack runner integration; no test result was fabricated.
+
+TASK: IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS
+AGENT: Supervisor
+PREVIOUS STATE: IMPLEMENTING (focused real Compose check)
+NEW STATE: REPAIRING (attempt 1/2; parent long-content budget unchanged at 2/2)
+CANDIDATE SHA: none; failure occurred in precommit worktree based on integrated SHA 06a25d431bf2cf2375ccb6b81275c591b48e07d9
+VERIFICATION: Focused real one-spec Compose Playwright run exited 1. The generated workspaces, long runbook ingestion/retrieval, incident, investigation, and persisted long evidence passed; chat returned the explicit `context_too_large` failure, so the positive Finding/citation assertion timed out. Source confirms `backend/app/chat_service.py` rejects serialized evidence context above `decision_max_context_bytes=48,000` (`backend/app/config.py`). The test's `evidencepayload.repeat(800)` produces an oversized positive-chat input after serialized evidence; this is a test fixture boundary issue, not an evidenced application defect. Cleanup exited 0 and removed only this run's containers/network; the run-owned Postgres volume is preserved. Exact log and sanitized failure note: docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/implementer/targeted-compose/.
+FAILURE CATEGORY: Test fixture exceeds a documented context boundary; no production defect established.
+ATTEMPTS: New compatibility child 1/2; long-content parent remains exhausted 2/2; Docker recovery remains 2/3 (historical 4/3 unchanged).
+NEXT ACTION: Reduce only the synthetic payload to 240 repetitions, retain the >3,000 persisted-evidence and 320/768/1280 light/dark layout assertions, fix the temporary shell readiness deadline, and rerun the changed behavior using a fresh unique Compose project.
+LAST MEANINGFUL PROGRESS: The failure was reproduced through the real HTTP/UI stack and traced to the configured 48,000-byte evidence-context bound; no quota/security semantics changed.
+
+TASK: IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS
+AGENT: Supervisor; independent tester/reviewer pending
+PREVIOUS STATE: REPAIRING (attempt 1/2 after an oversized chat-context fixture)
+NEW STATE: TESTING (candidate frozen; exact-SHA independent gates pending)
+CANDIDATE SHA: 356a57b168c8756b6858423c53b83d06b675f462
+VERIFICATION: Candidate is a one-file diff from accepted integrated SHA 06a25d431bf2cf2375ccb6b81275c591b48e07d9. `git diff --check` passed; focused static checks ran in the pinned frontend container: TypeScript `pnpm test`, targeted ESLint, Playwright discovery, all exit 0. A real isolated Compose run of `selected theme persists through real knowledge, investigation, and chat workflow` passed 1/1. The payload is 240 repetitions (3.6 KB raw); the existing assertion requires >3,000 bytes of persisted evidence and the test checks actual ingestion, investigation, exact evidence in UI, citations, and no horizontal overflow at 320/768/1280 px in light/dark themes. The direct API detail request uses `workspace.ownerAuthorization`. Evidence: docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/356a57b168c8756b6858423c53b83d06b675f462/implementer/targeted/. The first attempt at 800 repetitions failed with `context_too_large` and remains separately recorded; this was a fixture-boundary repair. Compose cleanup exit 0 removed only the run's containers/network and preserved the named database volume. Exact-SHA full-gate testing and independent review remain pending.
+FAILURE CATEGORY: Prior attempt was a test-fixture context boundary; repaired by reducing test data within the configured 48,000-byte limit; no quota, chat limit, or application behavior changed.
+ATTEMPTS: New compatibility child repair 1/2; parent long-content task remains exhausted 2/2; Docker recovery 2/3, historical 4/3 unchanged.
+NEXT ACTION: Fresh independent reviewer and full-gate tester inspect/run exact SHA 356a57b168c8756b6858423c53b83d06b675f462. Merge only after reviewer APPROVED and `timeout 1200 ./scripts/verify.sh` exits 0; then complete long-content UI acceptance and resume roles dashboard.
+LAST MEANINGFUL PROGRESS: The real browser flow succeeded with isolated generated workspace credentials and the payload still exercised long evidence across responsive themes.
+
+TASK: IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS
+AGENT: Independent tester /root/p4_lc_workspace_tester; independent reviewer /root/p4_lc_workspace_reviewer
+PREVIOUS STATE: TESTING (candidate frozen; targeted checks passed)
+NEW STATE: TESTING (fresh exact-SHA agents running)
+CANDIDATE SHA: 356a57b168c8756b6858423c53b83d06b675f462
+VERIFICATION: Fresh tester worktree `/tmp/incidentlens-p4-lc-ws-tester` is running the sole full gate `timeout 1200 ./scripts/verify.sh`; fresh reviewer worktree `/tmp/incidentlens-p4-lc-ws-reviewer` is performing a read-only review of the exact same SHA against accepted base 06a25d431bf2cf2375ccb6b81275c591b48e07d9. Both results are pending. Implementer focused results and attempt-1 failure evidence are already under docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/356a57b168c8756b6858423c53b83d06b675f462/implementer/targeted/.
+FAILURE CATEGORY: None on the frozen candidate yet; exact gates are in progress.
+ATTEMPTS: Compatibility child 1/2; long-content parent remains exhausted 2/2; Docker recovery 2/3, historical 4/3 unchanged.
+NEXT ACTION: Reconcile exact-SHA tester and reviewer results. Integrate only after full-gate exit 0 and reviewer APPROVED; then complete the UI long-content dependency and select role dashboard.
+LAST MEANINGFUL PROGRESS: Exact-SHA independent testing and review started in fresh isolated contexts after the real focused workflow passed.
+
+TASK: IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS review
+AGENT: Independent reviewer /root/p4_lc_workspace_reviewer
+PREVIOUS STATE: TESTING (review pending; full gate running)
+NEW STATE: TESTING (review APPROVED; full gate still pending)
+CANDIDATE SHA: 356a57b168c8756b6858423c53b83d06b675f462
+VERIFICATION: Fresh read-only reviewer approved the exact candidate after inspecting the full one-file diff, workspace credential contract, payload/context bounds, persisted evidence and citation assertions, responsive overflow checks, prior defects, and ancestry. No tests were run by the reviewer. Report copied to docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/356a57b168c8756b6858423c53b83d06b675f462/reviewer/REVIEW.md. The prior candidates 19d27ff, b1ef26f, a312471 and rejected theme SHAs 61ee9b9, b6791a8, 83727c1, dd0b19f, 706097d are not ancestors; historical 4711f1d and c3ab51f are inherited through accepted history. Candidate full gate remains the only pending acceptance gate.
+FAILURE CATEGORY: None in review.
+ATTEMPTS: Compatibility child 1/2; long-content parent 2/2 exhausted; Docker recovery 2/3; historical 4/3 unchanged.
+NEXT ACTION: Collect exact-SHA tester's full-gate exit and cleanup evidence. Integrate only on exit 0; if it fails, classify and use only the remaining distinct child budget if justified.
+LAST MEANINGFUL PROGRESS: Independent exact-SHA code review approved; full gate is running against actual Compose/PostgreSQL/browser stack.
+
+TASK: IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS
+AGENT: Independent tester /root/p4_lc_workspace_tester; independent reviewer /root/p4_lc_workspace_reviewer
+PREVIOUS STATE: TESTING (exact-SHA gates pending)
+NEW STATE: DIAGNOSING (candidate preserved; gate failed before browser stage)
+CANDIDATE SHA: 356a57b168c8756b6858423c53b83d06b675f462
+VERIFICATION: Reviewer APPROVED the exact SHA; report at docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/356a57b168c8756b6858423c53b83d06b675f462/reviewer/REVIEW.md. Tester ran `timeout 1200 ./scripts/verify.sh` from 2026-12-04T15:17:36Z to 15:19:14Z; exit 2. Ruff, mypy, 123 unit tests, migration, and 59 PostgreSQL integrations passed; `test_general_fixed_window_is_shared_atomic_and_saturates_at_quota` failed with 125 HTTP 200 responses (expected 120), so frontend/browser stages were not reached. Full report/logs: docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/356a57b168c8756b6858423c53b83d06b675f462/tester/. Tester removed only its owned container/network/image and preserved its named database volume. The same limiter source had prior focused real-PostgreSQL evidence on 7066ec5 showing 120 HTTP 200, 5 HTTP 429, counter 121 in a single anchored database minute. The accepted base still lacks that test anchor; no production quota defect is established.
+FAILURE CATEGORY: Verification determinism / database fixed-window boundary; not an application or quota-semantics change.
+ATTEMPTS: Long-content parent remains exhausted 2/2; compatibility child remains 1/2; no child repair counter consumed for the separate rate-limit test fix; IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY remains 0/2; Docker recovery remains 2/3 and historical Docker counter 4/3 unchanged.
+NEXT ACTION: Apply the existing reviewed 7066ec5 test-only boundary anchor to a new candidate based on current accepted SHA 06a25d431bf2cf2375ccb6b81275c591b48e07d9 while preserving the long-content UI change. Run focused real PostgreSQL diagnostics, then fresh exact-SHA independent full gate and review.
+LAST MEANINGFUL PROGRESS: Exact-SHA reviewer approval and tester failure were collected and persisted; owned test resources were cleaned safely.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY
+AGENT: Supervisor
+PREVIOUS STATE: BLOCKED (candidate 7066ec5 focused evidence complete; full gate blocked by Docker pool)
+NEW STATE: IMPLEMENTING (Docker recovered; current integration shows the known unanchored test remains present)
+CANDIDATE SHA: existing focused candidate 7066ec53aeeac41e602ab01a34e6f00b5e9e30ed; new current-base candidate pending
+VERIFICATION: Existing focused PostgreSQL evidence records a 31.85s test, DB window 2026-12-03 11:30:00+00, post-test DB time 11:30:18.687419+00, 120 HTTP 200, 5 HTTP 429, persisted `demo/general` counter 121 with matching window, and reviewer APPROVED; see docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/diagnosis/focused-postgres-evidence.md. Current integration full-gate result at exact SHA 356a57b failed the unanchored test with 125 HTTP 200 (full log under its tester evidence); database minute/counter was not queried in that failed run. The limiter source is byte-for-byte unchanged from the focused candidate; the current integration test lacks the already reviewed boundary anchor.
+FAILURE CATEGORY: Test determinism under PostgreSQL minute-window rollover; no product defect established.
+ATTEMPTS: 0/2; prior evidence and counters preserved.
+NEXT ACTION: Port the existing reviewed window anchor to the current combined candidate, capture focused real-PostgreSQL diagnostics including DB window, elapsed time, status distribution, and persisted counter/window, then run fresh exact-SHA independent full-gate test and review.
+LAST MEANINGFUL PROGRESS: The Docker recovery removed the infrastructure blocker; the latest exact-SHA gate reproduced the failure signature on the unanchored test.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY / IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS
+AGENT: Supervisor
+PREVIOUS STATE: DIAGNOSING / IMPLEMENTING (current integration quota test remained unanchored; 356a57b full gate failed before browser)
+NEW STATE: TESTING (combined current-base candidate frozen)
+CANDIDATE SHA: 2bba09ac5464b62736c4e508156a3cdab058ddeb
+VERIFICATION: Candidate is based on accepted integration 06a25d431bf2cf2375ccb6b81275c591b48e07d9 through preserved intermediate 356a57b and includes the long-content workspace-credential E2E plus a test-only PostgreSQL minute anchor/diagnostic on the quota burst. No production limiter source, 120/min quota, or rollover semantics changed. `git diff --check`, targeted Ruff format/check passed. A focused real-PostgreSQL run on the candidate source tree passed: `TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:incidentlens@localhost:34715/incidentlens PYTHONPATH=backend uv run pytest tests/integration/test_security_limits.py -k general_fixed_window_is_shared_atomic_and_saturates_at_quota -q -s`, exit 0; run 36.23s, DB minute 2026-12-04T15:29:00+00, burst 1.606s, 120 HTTP 200, 5 HTTP 429, counter 121, counter window 15:29 UTC. Post-test DB query at 15:29:05.288212+00 confirmed `demo|121|2026-12-04 15:29:00+00`. Compose cleanup exit 0 removed only project container/network and preserved its named volume. Detailed artifacts will be stored under candidate evidence. Fresh independent exact-SHA full gate and reviewer are pending.
+FAILURE CATEGORY: Previous 356a57b full-gate failure was fixed-window test nondeterminism; carried-forward test-only fix.
+ATTEMPTS: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY 0/2; workspace-credentials child 1/2; long-content parent 2/2 exhausted; Docker recovery 2/3, historical Docker counter 4/3 unchanged.
+NEXT ACTION: Run a fresh exact-SHA tester full gate and read-only reviewer on 2bba09a; integrate only if both pass, then run the required post-integration full gate.
+LAST MEANINGFUL PROGRESS: Focused real PostgreSQL run captured one-window quota distribution and persisted counter/window on the corrected test.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY / IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS
+AGENT: Independent reviewer /root/p4_lc_ratelimit_reviewer; independent tester /root/p4_lc_ratelimit_full_gate_tester
+PREVIOUS STATE: TESTING (frozen candidate; independent gates pending)
+NEW STATE: TESTING (fresh reviewer APPROVED; full-gate tester running)
+CANDIDATE SHA: 2bba09ac5464b62736c4e508156a3cdab058ddeb
+VERIFICATION: Fresh reviewer APPROVED the exact SHA after inspecting the complete diff from accepted base 06a25d4. Report: docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/2bba09ac5464b62736c4e508156a3cdab058ddeb/reviewer/REVIEW.md. Reviewer confirmed only the long-content Playwright spec and test-only quota integration test changed; production limiter/quota/auth/Compose unchanged; failed-gate predecessor 356a57b is an ancestor with its E2E changes included in the final reviewed diff; listed previously rejected long-content/theme candidates are not ancestors. Reviewer ran no tests. Independent tester is running `timeout 1200 ./scripts/verify.sh` from fresh detached worktree `/tmp/incidentlens-p4lcws-2bba-tester`, with unique Compose project and dynamic DB port; no concurrent full gate. Focused exact-SHA real-PostgreSQL evidence is under docs/engineering/evidence/IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY/2bba09ac5464b62736c4e508156a3cdab058ddeb/implementer/focused-postgres/.
+FAILURE CATEGORY: None on the final candidate to date; prior candidate 356a57b full-gate failure remains recorded.
+ATTEMPTS: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY 0/2; compatibility child 1/2; parent long-content 2/2 exhausted; Docker recovery 2/3; historical Docker counter 4/3 unchanged.
+NEXT ACTION: Reconcile the sole full-gate tester result; integrate 2bba09a only after exact-SHA exit 0 and reviewer APPROVED, then run the post-integration full gate.
+LAST MEANINGFUL PROGRESS: Exact-SHA independent review approval and full-gate tester start persisted; focused real PostgreSQL status/window/counter diagnostics passed on exact SHA.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY / IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS
+AGENT: Independent tester /root/p4_lc_ratelimit_full_gate_tester; independent reviewer /root/p4_lc_ratelimit_reviewer; supervisor
+PREVIOUS STATE: TESTING (exact candidate full gate/review running)
+NEW STATE: INTEGRATING (both exact-SHA gates passed)
+CANDIDATE SHA: 2bba09ac5464b62736c4e508156a3cdab058ddeb
+VERIFICATION: Fresh independent tester ran `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` at exact SHA 2bba09a from 2026-12-04T15:35:51Z to 15:39:24Z; exit 0. Ruff/mypy passed, 123 unit tests, 60 PostgreSQL integrations, frontend frozen install/lint/typecheck/build, Compose config/build, 17/17 actual Compose Playwright tests (including long-content at 320/768/1280 in light/dark), and agent-doc verification passed. Report/log/cleanup evidence: docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/2bba09ac5464b62736c4e508156a3cdab058ddeb/tester/. The base project container/network were removed and named volume preserved; E2E runner cleaned only its own unique ephemeral stack. Independent reviewer APPROVED the same exact SHA: docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/2bba09ac5464b62736c4e508156a3cdab058ddeb/reviewer/REVIEW.md. Final diff from accepted base 06a25d4 is exactly `frontend/e2e/theme.spec.ts` and `tests/integration/test_security_limits.py`. Failed-gate intermediate 356a57b is an ancestor; its E2E change is in the reviewed final diff and its unanchored quota-test condition is corrected. Listed prior rejected long-content/theme candidate SHAs are not ancestors. Candidate tree contains no generated artifacts.
+FAILURE CATEGORY: None on 2bba09a; prior 356a57b full-gate quota-test boundary failure is preserved in history and fixed by this test-only update.
+ATTEMPTS: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY 0/2; workspace-credentials child 1/2; parent long-content repair 2/2 exhausted; Docker recovery 2/3, historical Docker counter 4/3 unchanged.
+NEXT ACTION: Squash only the exact two-file accepted diff onto feat/phase2-planning at 06a25d4, verify resulting tree equals candidate tree, then run a full post-integration gate before marking tasks complete.
+LAST MEANINGFUL PROGRESS: Exact-SHA independent full gate exited 0 and exact-SHA independent review approved; evidence copied to canonical task directory.
+
+TASK: IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS / IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY integration
+AGENT: Supervisor
+PREVIOUS STATE: INTEGRATING (candidate 2bba09a passed exact-SHA independent gates)
+NEW STATE: TESTING (post-integration verification)
+CANDIDATE SHA: 3547bd206db17c725e1ce1e5de4d2e15c6646be5 (squash integration of candidate 2bba09ac5464b62736c4e508156a3cdab058ddeb)
+VERIFICATION: Only the two reviewed files were integrated: `frontend/e2e/theme.spec.ts`, `tests/integration/test_security_limits.py`. `git diff --cached --check` passed; `git write-tree` was `4280078753de6442bd2eab6a6657a3911e4c1f2d`, exactly equal to candidate tree `4280078753de6442bd2eab6a6657a3911e4c1f2d`. Commit 3547bd2 is on feat/phase2-planning at accepted base 06a25d4. Pre-integration exact candidate evidence: independent tester PASS (`timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh`, exit 0, 123 unit, 60 PostgreSQL, 17/17 Playwright) and independent reviewer APPROVED. Post-integration full gate `timeout 1200 ./scripts/verify.sh` is now running on exact integrated SHA 3547bd2 in a unique Compose project; result pending.
+FAILURE CATEGORY: None on candidate acceptance; integrated tree gate pending.
+ATTEMPTS: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY 0/2; workspace-credentials child 1/2; long-content parent 2/2 exhausted; Docker recovery 2/3, historical Docker counter 4/3 unchanged.
+NEXT ACTION: Collect the post-integration gate exit and owned cleanup evidence; on exit 0 complete both tasks and update Product Status, then proceed to the synchronized roles dashboard candidate.
+LAST MEANINGFUL PROGRESS: Fresh independent exact-SHA acceptance completed and candidate tree was squash-integrated without introducing any extra paths.
+
+TASK: IL-VERIFY-RATELIMIT-WINDOW-BOUNDARY / IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS
+AGENT: Supervisor; independent tester /root/p4_lc_ratelimit_full_gate_tester; independent reviewer /root/p4_lc_ratelimit_reviewer
+PREVIOUS STATE: TESTING (post-integration gate running on 3547bd2)
+NEW STATE: COMPLETED
+CANDIDATE SHA: 3547bd206db17c725e1ce1e5de4d2e15c6646be5 (exact integrated tree from accepted candidate 2bba09ac5464b62736c4e508156a3cdab058ddeb)
+VERIFICATION: `timeout 1200 ./scripts/verify.sh` on integrated SHA 3547bd206db17c725e1ce1e5de4d2e15c6646be5 ran 2026-12-04T15:43:36Z–15:47:23Z and exited 0. 123 unit tests, 60 real PostgreSQL integration tests, frontend lint/typecheck/build, Compose config/build, 17/17 real Compose Playwright tests, and agent-doc verification passed. Cleanup exit 0 removed only the integration run container/network and preserved its named base database volume; E2E runner cleaned its unique owned stack. Evidence: docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/3547bd206db17c725e1ce1e5de4d2e15c6646be5/supervisor/post-integration/. Independent candidate full-gate result and review at exact SHA 2bba09a are preserved under docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/2bba09ac5464b62736c4e508156a3cdab058ddeb/.
+FAILURE CATEGORY: None on accepted integration; earlier 356a57b unanchored quota-test failure remains documented as resolved test nondeterminism.
+ATTEMPTS: Quota boundary task 0/2; workspace-credentials recovery child 1/2; long-content parent 2/2 exhausted and preserved; Docker recovery 2/3, historical 4/3 unchanged.
+NEXT ACTION: Start distinct IL-P4-ROLES-DASHBOARD-CURRENT-BASE recovery from accepted SHA 3547bd2; do not reset parent role repair counter 3/3.
+LAST MEANINGFUL PROGRESS: Integrated UI and quota tests passed the complete post-integration gate, closing the long-content UI dependency.
+
+TASK: IL-P4-UI-LONG-CONTENT-E2E / IL-P4-UI-RESPONSIVE-LONG-CONTENT / IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME / IL-P4-UI
+AGENT: Supervisor
+PREVIOUS STATE: BLOCKED (long-content workspace-credential recovery pending; original repair budgets preserved)
+NEW STATE: COMPLETED (via independent recovery candidate 2bba09a, integration 3547bd2)
+CANDIDATE SHA: 3547bd206db17c725e1ce1e5de4d2e15c6646be5
+VERIFICATION: The recovery candidate passed independent full gate and review; exact integrated tree passed post-integration `timeout 1200 ./scripts/verify.sh` exit 0. All historical candidate SHAs and repair counters remain in tasks.json; parent counters were not reset. Full gate evidence is under docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/3547bd206db17c725e1ce1e5de4d2e15c6646be5/supervisor/post-integration/.
+FAILURE CATEGORY: None on completed criteria.
+ATTEMPTS: Long-content parent 2/2 exhausted, completed via distinct workspace-credentials child 1/2; responsive-long-content parent 2/2 and accessibility UI parent 3/3 retained; no repair counter reset.
+NEXT ACTION: Resume optional IL-P4-ROLES-DASHBOARD via the separately budgeted current-base recovery child; then continue Phase 5 demo and release-doc tasks in order.
+LAST MEANINGFUL PROGRESS: All mandatory UI child dependencies and umbrella acceptance passed and integrated at 3547bd2.
+
+TASK: IL-P4-ROLES-DASHBOARD-CURRENT-BASE
+AGENT: Supervisor
+PREVIOUS STATE: PENDING
+NEW STATE: READY
+CANDIDATE SHA: none; accepted implementation source preserved on candidate 690478792ec63b2d508704430bb44a6a031ee89b
+VERIFICATION: Parent IL-P4-ROLES-DASHBOARD remains BLOCKED at its historical 3/3 product repair budget; its 35 focused tests and reviewer approval are preserved, while its full gate was Docker-blocked and its base e1b3c46 is stale. Docker recovery is now complete. New bounded child uses accepted base 3547bd206db17c725e1ce1e5de4d2e15c6646be5 and has a separate 0/2 budget for current-base integration compatibility and full acceptance; original parent counters/evidence are unchanged. Criteria carry forward the role matrix, server-side authorization, tenant isolation, bounded metrics, Grafana dashboard, negative/race cases, and real Compose/PostgreSQL/role-aware Playwright coverage.
+FAILURE CATEGORY: Historical blocker was infrastructure failure; current child scope is compatibility with accepted Compose/E2E contracts and exact full verification.
+ATTEMPTS: Parent 3/3 exhausted; new current-base recovery child 0/2; Docker recovery 2/3; historical Docker 4/3 unchanged.
+NEXT ACTION: Review the preserved final diff and known Compose/Grafana test conflicts, then implement the current-base candidate in an isolated worktree with the default Compose network contract.
+LAST MEANINGFUL PROGRESS: UI dependency completed and the now-available Docker infrastructure makes the role candidate independently executable.
+
+TASK: IL-P4-ROLES-DASHBOARD-CURRENT-BASE
+AGENT: Supervisor
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING (isolated branch/worktree created; implementer dispatch pending)
+CANDIDATE SHA: none; explicit base `3547bd206db17c725e1ce1e5de4d2e15c6646be5`
+VERIFICATION: New branch `feat/p4-roles-dashboard-current-base` and worktree `/tmp/incidentlens-p4-roles-dashboard-current-base` created clean at the latest accepted integration. Source candidate `690478792ec63b2d508704430bb44a6a031ee89b` remains preserved on its existing branch/worktree. Read-only merge analysis found two expected current-base conflicts: `compose.yaml` and `frontend/e2e/grafana.spec.ts`. The source candidate diff also contains seven tracked historical command/diagnostic logs under docs/engineering/evidence; these remain preserved in the old candidate/evidence and are excluded from the product candidate. Existing parent architect analysis defines token-derived role mapping and bounded route labels; no new architecture decision is needed.
+FAILURE CATEGORY: Current-base integration/harness compatibility after accepted E2E contract changes; no role product defect newly reproduced.
+ATTEMPTS: New recovery child 0/2; parent roles task 3/3 exhausted; Docker recovery 2/3; historical Docker 4/3 unchanged.
+NEXT ACTION: Dispatch implementer with parent role acceptance criteria, current E2E/Compose contracts, two known conflict paths, real Grafana/PostgreSQL checks, and generated-log exclusion.
+LAST MEANINGFUL PROGRESS: UI dependency completed and a clean isolated role recovery worktree exists at the verified integration base.
+
+TASK: IL-INFRA-DOCKER-RECOVERY
+AGENT: Supervisor
+PREVIOUS STATE: COMPLETED (isolated Compose startup/cleanup demonstrated; four old DB containers preserved pending ownership confirmation)
+NEW STATE: COMPLETED (resource ownership confirmed; abandoned containers/networks safely removed)
+CANDIDATE SHA: none (host infrastructure task)
+VERIFICATION: Four old containers were each the only container in an old IncidentLens test Compose project, with matching container/volume project labels, only background PostgreSQL backends, and no active task/agent using the projects. Network ownership was confirmed by matching project label for the first and exact project network name plus exclusive labeled-container membership for the other three. The four DB containers and empty project networks were stopped/removed; all four named Postgres volumes were inspected afterward and remain present; images unchanged. Evidence: docs/engineering/evidence/DOCKER-RECOVERY/2026-12-04/abandoned-resource-cleanup.md. No daemon config/restart or privileged command was needed. Prior isolated two-stack startup/cleanup evidence remains preserved.
+FAILURE CATEGORY: None; partial first cleanup script stopped on absent network labels and was corrected by requiring exact name plus exclusive labeled membership before proceeding.
+ATTEMPTS: New Docker recovery 2/3; historical infrastructure counter 4/3 unchanged.
+NEXT ACTION: Continue IL-P4-ROLES-DASHBOARD-CURRENT-BASE; allocate unique default Compose projects and dynamic ports only.
+LAST MEANINGFUL PROGRESS: All four verified abandoned containers/networks removed without deleting persistent database volumes.
+
+TASK: IL-P4-ROLES-DASHBOARD-CURRENT-BASE
+AGENT: Implementer /root/p4_roles_current_base_implementer
+PREVIOUS STATE: IMPLEMENTING (isolated worktree created; implementation pending)
+NEW STATE: IMPLEMENTING (current-base net diff applied; harness adaptation in progress)
+CANDIDATE SHA: none; source tree is not frozen or committed
+VERIFICATION: Implementer reports that the final role/dashboard product tree from `6904787` has been applied onto accepted base `3547bd2`; known `compose.yaml` and `frontend/e2e/grafana.spec.ts` conflict paths are resolved; 27 product/doc/test paths staged; seven captured diagnosis/static-check logs remain preserved on the old candidate/evidence and are excluded. No tests run on this current-base tree yet. Fresh independent review/test remain mandatory after freeze.
+FAILURE CATEGORY: None observed; current action is current E2E workspace-credential compatibility.
+ATTEMPTS: Recovery child 0/2; parent role repair 3/3 exhausted; Docker recovery 2/3, historical 4/3 unchanged.
+NEXT ACTION: Finish role/Grafana browser auth adaptation to per-spec workspace identities, then run focused auth/Grafana/metrics, real PostgreSQL integration, frontend checks, and isolated real Compose Grafana/Prometheus browser tests before creating a clean candidate commit.
+LAST MEANINGFUL PROGRESS: The preserved reviewed role implementation is now based on current accepted integration without carrying branch ancestry or tracked diagnostic logs.
+
+TASK: IL-P4-ROLES-DASHBOARD-CURRENT-BASE
+AGENT: Implementer /root/p4_roles_current_base_implementer
+PREVIOUS STATE: IMPLEMENTING (targeted auth/Grafana/metrics and static checks passed; first isolated real Compose browser run active)
+NEW STATE: REPAIRING
+CANDIDATE SHA: none; current source tree remains uncommitted on `feat/p4-roles-dashboard-current-base`, base `3547bd206db17c725e1ce1e5de4d2e15c6646be5`
+VERIFICATION: Ruff check, Ruff format check, strict mypy, focused auth/Grafana/metrics tests (35 passed), frontend lint/typecheck/build, shell syntax/JSON/diff checks passed. First isolated sequential real Compose browser run completed with 19 passed and 1 failed: existing `incidents.spec.ts` empty-state locator was ambiguous because the new workspace identity is also a `status`. All three new role scenarios and workspace-identity test passed. Results JSON, trace/error context, and Compose logs are under `/tmp/incidentlens-e2e-artifacts-incidentlens-e2e-2462507-12223/.` No candidate frozen; no independent tester/reviewer has started.
+FAILURE CATEGORY: Test regression / ambiguous accessible locator.
+ATTEMPTS: Current-base recovery child repair 1/2; parent IL-P4-ROLES-DASHBOARD remains exhausted 3/3; Docker recovery remains 2/3 (historical 4/3); no counters reset.
+NEXT ACTION: Narrow the empty-state locator, rerun the real sequential browser suite and isolated Grafana fixture, then freeze a clean candidate and dispatch fresh exact-SHA tester and reviewer.
+LAST MEANINGFUL PROGRESS: Targeted static/backend/frontend checks passed; browser regression diagnosed from actual Playwright output.
+
+
+TASK: IL-P4-ROLES-DASHBOARD-CURRENT-BASE
+AGENT: Implementer /root/p4_roles_current_base_implementer
+PREVIOUS STATE: REPAIRING (ambiguous empty-state locator; repair 1/2)
+NEW STATE: IMPLEMENTING (focused general browser regression repaired; Grafana fixture pending)
+CANDIDATE SHA: none; unfrozen work remains on `feat/p4-roles-dashboard-current-base`, base `3547bd206db17c725e1ce1e5de4d2e15c6646be5`
+VERIFICATION: Targeted Ruff check/format, strict mypy, 35 focused auth/Grafana/metrics tests, frontend lint/typecheck/build, shell syntax/JSON/diff checks passed. Fresh isolated `scripts/run-e2e.sh` exited 0 with 20/20 real Compose Playwright tests after changing the existing incidents empty-state locator to `p.empty[role=status]`; role and identity coverage passed. Evidence: `/tmp/incidentlens-p4-roles-current-base-e2e.log` and `/tmp/incidentlens-e2e-artifacts-incidentlens-e2e-2465838-21359/`. Separate Grafana/Prometheus Compose fixture check remains pending.
+FAILURE CATEGORY: Prior test locator regression resolved; no product defect established.
+ATTEMPTS: Recovery child repair 1/2; parent role budget 3/3 exhausted; new Docker recovery 2/3 and historical Docker 4/3 unchanged.
+NEXT ACTION: Run separate real Grafana/Prometheus fixture E2E, inspect clean diff for generated artifacts, freeze exact candidate SHA, and dispatch independent tester/reviewer.
+LAST MEANINGFUL PROGRESS: Full isolated real Compose browser suite passed 20/20.
+
+
+TASK: IL-P4-ROLES-DASHBOARD-CURRENT-BASE
+AGENT: Implementer complete; fresh independent exact-SHA tester and reviewer dispatched
+PREVIOUS STATE: IMPLEMENTING (all focused/current-base checks completed)
+NEW STATE: TESTING (candidate frozen; independent full gate and review pending)
+CANDIDATE SHA: `43398c3e142c6fe52472b1d847de99c190f9a5d9` on `feat/p4-roles-dashboard-current-base`, based on accepted `3547bd206db17c725e1ce1e5de4d2e15c6646be5`
+VERIFICATION: Implementation-focused Ruff, Ruff format, strict mypy, 35 auth/Grafana/metrics tests, frontend lint/typecheck/build, shell syntax/JSON/diff checks passed. `scripts/run-e2e.sh` passed 20/20 actual Compose Playwright tests; role integration passed 5 tests against real PostgreSQL; `scripts/test-grafana-e2e.sh` passed with 5 PostgreSQL integration tests and 1 actual Grafana/Prometheus Playwright test. Logs: `/tmp/incidentlens-p4-roles-current-base-e2e.log`, `/tmp/incidentlens-p4-roles-current-base-grafana-e2e.log`. Exact candidate is clean; all 31 changed paths are intended product/docs/test/config files; no generated directories or diagnostic logs staged. Ancestry: accepted base is direct parent; rejected role candidates fd12/b51/458/690 and rejected security b4a5 are not ancestors; accepted historical 4711f1d/c3ab51f are inherited through accepted history. Fresh independent tester must run `timeout 1200 ./scripts/verify.sh` with exit 0; fresh reviewer must approve the same exact SHA.
+FAILURE CATEGORY: Prior browser locator regression repaired within child budget; independent acceptance pending.
+ATTEMPTS: Recovery child repair 1/2; parent role repair 3/3 exhausted; Docker recovery 2/3 and historical Docker 4/3 unchanged.
+NEXT ACTION: Collect exact-SHA independent full gate and read-only review; if both pass, squash/integrate the accepted diff and run the required post-integration full gate.
+LAST MEANINGFUL PROGRESS: Clean candidate `43398c3` frozen after isolated real PostgreSQL and browser acceptance checks.
+
+
+TASK: IL-P4-ROLES-DASHBOARD-CURRENT-BASE
+AGENT: Supervisor / implementer execution reconciliation
+PREVIOUS STATE: TESTING (candidate 43398c3 frozen; independent exact-SHA tester/reviewer running)
+NEW STATE: TESTING (no task or acceptance transition)
+CANDIDATE SHA: `43398c3e142c6fe52472b1d847de99c190f9a5d9` unchanged
+VERIFICATION: During evidence-report writing, an unquoted heredoc expanded an example command and triggered an unintended extra `scripts/run-e2e.sh` invocation; host-pnpm was unavailable for that command. It is not test evidence and did not alter the candidate. Read-only Docker inspection found six containers and one network under the agent-owned unique project `incidentlens-e2e-2473209-18739`; the implementer cleaned that project, and follow-up inventory found no containers or networks. Product repair count and candidate acceptance state are unchanged. Independent tester/reviewer remain active on exact SHA 43398c3.
+FAILURE CATEGORY: Agent command-construction mistake; no product defect and no repair attempt consumed.
+ATTEMPTS: Recovery child repair 1/2; parent role 3/3 exhausted; new Docker recovery 2/3, historical Docker 4/3 unchanged.
+NEXT ACTION: Collect exact-SHA full gate and read-only review; integrate only if both approve and then pass post-integration gate.
+LAST MEANINGFUL PROGRESS: Exact candidate frozen and independent acceptance started; unintended owned E2E project safely cleaned.
+
+
+TASK: IL-P4-ROLES-DASHBOARD-CURRENT-BASE
+AGENT: Independent full-gate tester completed; supervisor repairing the deterministic test-contract failure; exact-SHA reviewer still running
+PREVIOUS STATE: TESTING (candidate 43398c3 frozen; full gate and review pending)
+NEW STATE: REPAIRING
+CANDIDATE SHA: rejected/unmerged `43398c3e142c6fe52472b1d847de99c190f9a5d9`; repair remains on `feat/p4-roles-dashboard-current-base`, based on accepted `3547bd206db17c725e1ce1e5de4d2e15c6646be5`
+VERIFICATION: Independent exact-SHA tester ran `timeout 1200 ./scripts/verify.sh` once at 43398c3 from 2026-12-04T16:19:17Z to 16:19:35Z; exit 1. Ruff and mypy passed; pytest reported 131 passed, 2 failed in `tests/test_run_e2e_cleanup.py` because it asserts five identity fields although `scripts/run-e2e.sh` emits seven with viewer/responder credentials. Gate failed before Docker stack allocation; no infrastructure issue. Full report/log/meta preserved at `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-CURRENT-BASE/43398c3e142c6fe52472b1d847de99c190f9a5d9/tester/`. Exact ancestry in tester report: accepted base and accepted historical 4711f1d/c3ab51f inherited; rejected role candidates fd12/b51/458/690 and security b4a5 not ancestors.
+FAILURE CATEGORY: Deterministic verification test-contract mismatch (not infrastructure and not a product quota defect).
+ATTEMPTS: Recovery child repair 2/2; parent roles repair 3/3 exhausted; Docker recovery 2/3, historical Docker 4/3 unchanged. No counters reset.
+NEXT ACTION: Update only `tests/test_run_e2e_cleanup.py` to parse and assert the two new per-spec role credentials alongside owner/secondary identities, run focused test(s), commit a new candidate, then obtain fresh independent full-gate testing and review. Old candidate remains preserved and unmerged.
+LAST MEANINGFUL PROGRESS: Exact-SHA full-gate failure classified with logs and new candidate ancestry preserved; no Compose resources were created.
+
+
+TASK: IL-P4-ROLES-DASHBOARD-CURRENT-BASE
+AGENT: Supervisor completed bounded repair; fresh independent exact-SHA tester and reviewer to dispatch
+PREVIOUS STATE: REPAIRING (attempt 2/2; rejected candidate 43398c3 had deterministic test-contract failure and review findings)
+NEW STATE: TESTING (final repair candidate frozen; independent gates pending)
+CANDIDATE SHA: `db96f21a054639f143e87b53ea185ce41ae5fed1` on `feat/p4-roles-dashboard-current-base`; intended integration base `3547bd206db17c725e1ce1e5de4d2e15c6646be5`
+VERIFICATION: Previous exact candidate `43398c3e142c6fe52472b1d847de99c190f9a5d9` failed independent `timeout 1200 ./scripts/verify.sh` (exit 1, 131 passed/2 failed) and received reviewer CHANGES_REQUIRED. Those findings are preserved and corrected in the final diff: role-denied requests now consume the general workspace quota; HTTP tests reject role credentials at Alertmanager and webhook credentials at the user endpoint; cleanup tests validate seven role-aware identity fields; real Grafana/Prometheus E2E checks live request metrics, empty query results, API scrape failure, 60-second stale calculation at a future evaluation time, and a datasource outage. On the final executable/test source tree, strict mypy passed; focused ruff check/format passed; 39 unit tests passed; real PostgreSQL role integration passed 7/7; `scripts/test-grafana-e2e.sh` exited 0 with three actual Grafana/Prometheus Playwright checks; shell syntax passed. Evidence summary: `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-CURRENT-BASE/db96f21a054639f143e87b53ea185ce41ae5fed1/supervisor/FOCUSED-VERIFICATION.md`. Fresh full gate and independent reviewer on exact SHA db96f21 are mandatory and pending.
+FAILURE CATEGORY: Prior deterministic test-contract mismatch, role-denied quota bypass, missing webhook auth-boundary regression, and unobserved dashboard degraded states corrected in this final repair cycle.
+ATTEMPTS: Recovery child 2/2 exhausted; parent roles 3/3 exhausted; Docker recovery 2/3 and historical 4/3 unchanged. No budget reset. Rejected 43398c3 and intermediate d37ad99 remain in candidate history; no rejected candidate is integrated.
+NEXT ACTION: Collect `/root/p4_roles_db96_full_gate_tester` and `/root/p4_roles_db96_independent_reviewer`, both dispatched in fresh detached worktrees on db96f21. The tester runs `timeout 1200 ./scripts/verify.sh`; the reviewer is read-only. Integrate only if tester exits 0 and reviewer approves; then run the required post-integration full gate. If a new finding appears, diagnose and create a genuinely distinct child or record a blocker; do not repeat or reset this exhausted recovery task.
+LAST MEANINGFUL PROGRESS: Candidate db96f21 frozen after real PostgreSQL and live Grafana degraded-state checks passed.
+
+
+TASK: IL-P4-ROLES-DASHBOARD-CURRENT-BASE
+AGENT: Independent tester /root/p4_roles_db96_full_gate_tester completed; independent reviewer /root/p4_roles_db96_independent_reviewer still running; supervisor decomposed recovery
+PREVIOUS STATE: TESTING (exact candidate db96f21 under independent full gate/review)
+NEW STATE: DECOMPOSING (full gate failed; child recovery IL-P4-ROLES-LEGACY-AUTH-FIXTURE created with a distinct bounded budget)
+CANDIDATE SHA: `db96f21a054639f143e87b53ea185ce41ae5fed1` rejected/unmerged; failure preserved
+VERIFICATION: Fresh independent tester ran `timeout 1200 ./scripts/verify.sh` at exact SHA db96f21 from 2026-12-04T16:42:53Z to 16:44:12Z; exit 2. Formatting/Ruff/mypy, 133 unit tests and migration upgrade passed. Real PostgreSQL integration had 65 passed and two setup errors in `tests/integration/test_auth_security.py`: its production fixture empties `dev_workspace_tokens` but leaves the new default `dev_workspace_role_tokens`, so production validation correctly fails closed. Gate stopped before frontend, Compose build, or browser. Evidence: `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-CURRENT-BASE/db96f21a054639f143e87b53ea185ce41ae5fed1/tester/`; owned unique DB container/network cleanup exited 0 and preserved the volume. This is a deterministic test-fixture compatibility failure, not infrastructure and not a reason to weaken auth validation. Independent review of db96f21 is diagnostic only until a new final candidate passes.
+FAILURE CATEGORY: Verification/test fixture compatibility (production auth fixture did not disable the newly added development role map).
+ATTEMPTS: Current-base recovery child 2/2 exhausted; parent IL-P4-ROLES-DASHBOARD remains 3/3 exhausted. New distinct child `IL-P4-ROLES-LEGACY-AUTH-FIXTURE` has its own budget 0/1; counters are not reset. Docker recovery 2/3 and historical 4/3 unchanged.
+NEXT ACTION: In a separate worktree from db96f21, explicitly clear `dev_workspace_role_tokens` in `tests/integration/test_auth_security.py`, run focused real PostgreSQL auth/role tests, and obtain independent child test/review. Then reassemble and re-run the full gate plus independent review on the exact final role candidate.
+LAST MEANINGFUL PROGRESS: Exact-SHA gate failure evidence collected, test-fixture cause identified, and bounded distinct child recovery recorded; db96f21 remains unmerged.
+
+
+TASK: IL-P4-ROLES-LEGACY-AUTH-FIXTURE
+AGENT: Supervisor (direct implementation; isolated worktree)
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; isolated branch `fix/p4-roles-legacy-auth-fixture` at base `db96f21a054639f143e87b53ea185ce41ae5fed1`, worktree `/tmp/incidentlens-p4-roles-legacy-auth-fixture`
+VERIFICATION: Fresh worktree created from exact failed role candidate db96f21; no source changes or checks yet. The failure evidence remains at `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-CURRENT-BASE/db96f21a054639f143e87b53ea185ce41ae5fed1/tester/`.
+FAILURE CATEGORY: Distinct production authentication test-fixture compatibility child; parent/current-base repair budgets remain exhausted and unchanged.
+ATTEMPTS: Child fixture repair 0/1; umbrella roles current-base child 2/2 exhausted; role parent 3/3 exhausted.
+NEXT ACTION: Set `dev_workspace_role_tokens=""` in tests/integration/test_auth_security.py's production fixture, add that file to the real isolated PostgreSQL Grafana fixture test invocation, then run targeted checks and freeze this child candidate.
+LAST MEANINGFUL PROGRESS: Isolated, budgeted child worktree created at exact base db96f21.
+
+
+TASK: IL-P4-ROLES-LEGACY-AUTH-FIXTURE
+AGENT: Supervisor implementation; exact-SHA independent tester and reviewer to dispatch
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `b16342ac9484e32412d1fb4cf7197dd8548db596` on `fix/p4-roles-legacy-auth-fixture`, parent `db96f21a054639f143e87b53ea185ce41ae5fed1`
+VERIFICATION: Candidate is a clean one-line fixture change. Before commit, on an identical source tree, an isolated real pgvector/PostgreSQL database upgraded to head and `uv run pytest tests/integration/test_auth_security.py tests/integration/test_role_authorization.py -q` passed 9/9; not counted as exact-SHA independent acceptance. Full focused exact-SHA tester and reviewer are pending. Diagnostic db96 reviewer report copied to `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-CURRENT-BASE/db96f21a054639f143e87b53ea185ce41ae5fed1/reviewer/review.md`; result CHANGES_REQUIRED, with the production fixture finding fixed here plus separate frontend auth and Grafana outage assertion findings still outstanding.
+FAILURE CATEGORY: Verification fixture compatibility fixed; initial harness invocation issues were infrastructure/config setup and consumed zero repair attempts.
+ATTEMPTS: Child repair 0/1; parent current-base repair 2/2 exhausted; original roles repair 3/3 exhausted. All counters preserved.
+NEXT ACTION: Fresh independent tester runs Ruff/format and both auth/role integration suites against real isolated PostgreSQL at exact SHA b16342a; fresh read-only reviewer approves only the exact child diff. Then address other db96 reviewer findings through distinct budgeted recovery work and reassemble the role candidate.
+LAST MEANINGFUL PROGRESS: Clean child candidate b16342a frozen; focused source-tree run passed 9/9 against real PostgreSQL and own Compose resources were cleaned.
+
+
+TASK: IL-P4-ROLES-LEGACY-AUTH-FIXTURE
+AGENT: Independent reviewer /root/roles_fixture_exact_sha_reviewer completed; independent tester /root/roles_fixture_exact_sha_tester running
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (review result collected; focused exact-SHA test remains pending)
+CANDIDATE SHA: `b16342ac9484e32412d1fb4cf7197dd8548db596`
+VERIFICATION: Fresh read-only reviewer APPROVED exact SHA b16342a, found no issues, and ran no tests. Report: `docs/engineering/evidence/IL-P4-ROLES-LEGACY-AUTH-FIXTURE/b16342ac9484e32412d1fb4cf7197dd8548db596/reviewer/REVIEW.md`. Independent tester has confirmed the candidate diff is limited to the production_credentials fixture; its exact-SHA real PostgreSQL/ruff check is in progress in a fresh detached worktree.
+FAILURE CATEGORY: None.
+ATTEMPTS: Child repair 0/1; parent current-base 2/2 and original roles 3/3 remain exhausted; no counters reset.
+NEXT ACTION: Collect the tester result and actual logs; if PASS, integrate this one-line child into the role candidate branch, then repair the remaining distinct P1/P2 review findings before full umbrella acceptance.
+LAST MEANINGFUL PROGRESS: Exact-SHA independent review approved b16342a; reviewer result persisted, tester remains active.
+
+
+TASK: IL-P4-UI-ROLE-CREDENTIAL-FLOW
+AGENT: Architect /root/roles_frontend_auth_architecture completed; supervisor defined a distinct recovery task
+PREVIOUS STATE: NOT_CREATED
+NEW STATE: PENDING (dependency: IL-P4-ROLES-LEGACY-AUTH-FIXTURE)
+CANDIDATE SHA: none; intended base `b16342ac9484e32412d1fb4cf7197dd8548db596` after child acceptance
+VERIFICATION: The exact-SHA db96 reviewer reported P1 that the hardcoded dev-owner token and test-only Playwright header rewrite do not allow configured role credentials through the shipped UI. Architect inspected the API/session and frontend/SSE contracts and recommends an in-memory masked bearer entry validated by `/api/v1/session`, preserving the visible local-demo label and backend auth boundary. No tests were run. Acceptance includes missing/invalid credentials, storage/log leakage, abort/401, in-flight tenant switching, and real Compose browser requests without auth rewriting. Evidence: `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-CURRENT-BASE/diagnosis/frontend-auth-architecture.md`.
+FAILURE CATEGORY: Product UI authentication boundary gap identified by independent reviewer.
+ATTEMPTS: New distinct task budget 0/2; parent role task 3/3 and current-base recovery 2/2 remain exhausted; fixture child remains 0/1 pending independent test.
+NEXT ACTION: Complete fresh exact-SHA test of fixture child; then dispatch implementation of this distinct UI credential flow from the accepted child SHA.
+LAST MEANINGFUL PROGRESS: Auth architecture decision and negative/race acceptance criteria persisted without changing product code or existing task budgets.
+
+
+TASK: IL-P4-ROLES-LEGACY-AUTH-FIXTURE
+AGENT: Independent tester /root/roles_fixture_exact_sha_tester PASS; independent reviewer /root/roles_fixture_exact_sha_reviewer APPROVED
+PREVIOUS STATE: TESTING
+NEW STATE: APPROVED (focused recovery child only; role umbrella still unaccepted)
+CANDIDATE SHA: `b16342ac9484e32412d1fb4cf7197dd8548db596`
+VERIFICATION: Exact-SHA fresh tester ran Ruff and format checks (exit 0 each), upgraded isolated pgvector PostgreSQL 16.16/vector 0.8.7 to Alembic head (exit 0), then ran `uv run pytest tests/integration/test_auth_security.py tests/integration/test_role_authorization.py -q` (exit 0; 9 passed). Unique Compose project used loopback port 32779 and its container/network/temporary volume were removed; post-clean inventory was empty. Independent reviewer APPROVED, no findings, no tests. Exact reports/transcript are under `docs/engineering/evidence/IL-P4-ROLES-LEGACY-AUTH-FIXTURE/b16342ac9484e32412d1fb4cf7197dd8548db596/`. Ancestry: directly based on rejected db96f21 and inherits 43398c3/d37ad99 under authorized same-branch repair; rejected fd12/b51/458/690/b4a5 are not ancestors.
+FAILURE CATEGORY: None for the child. The umbrella candidate still has separate P1 UI credential flow and P2 Grafana outage assertion review findings.
+ATTEMPTS: Child repair 0/1; current-base parent 2/2 exhausted; original roles task 3/3 exhausted. No counters reset.
+NEXT ACTION: Fast-forward b16342a into the unapproved role candidate branch, then execute READY task IL-P4-UI-ROLE-CREDENTIAL-FLOW from this approved child base.
+LAST MEANINGFUL PROGRESS: Child fixture candidate independently approved and real PostgreSQL evidence persisted; eligible for integration into role candidate.
+
+
+TASK: IL-P4-ROLES-LEGACY-AUTH-FIXTURE
+AGENT: Supervisor integrated the approved child into the role candidate branch
+PREVIOUS STATE: APPROVED
+NEW STATE: COMPLETED (recovery fix integrated into candidate branch only)
+CANDIDATE SHA: `b16342ac9484e32412d1fb4cf7197dd8548db596`
+VERIFICATION: Fast-forward merge in `/tmp/incidentlens-p4-roles-dashboard-current-base` advanced `feat/p4-roles-dashboard-current-base` from db96f21 to the exact approved child SHA b16342a; diff was exactly one fixture line. The authoritative accepted product branch remains unchanged. Umbrella full gate/final review are not claimed and remain pending until P1/P2 recovery children are assembled.
+FAILURE CATEGORY: None.
+ATTEMPTS: Child repair 0/1, completed; parent current-base 2/2 and original roles 3/3 remain exhausted.
+NEXT ACTION: Continue READY task IL-P4-UI-ROLE-CREDENTIAL-FLOW from b16342a in its isolated worktree; Grafana outage assertion task is recorded PENDING behind it.
+LAST MEANINGFUL PROGRESS: Exact approved auth-fixture child integrated into candidate branch; role candidate remains unapproved.
+
+TASK: IL-P4-UI-ROLE-CREDENTIAL-FLOW
+AGENT: Supervisor dispatched /root/p4_roles_ui_role_credential_implementer (isolated implementer)
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; base `b16342ac9484e32412d1fb4cf7197dd8548db596`, branch `fix/p4-roles-ui-role-credential-flow`, worktree `/tmp/incidentlens-p4-roles-ui-role-credential-flow`
+VERIFICATION: Criteria and design evidence recorded at `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-CURRENT-BASE/diagnosis/frontend-auth-architecture.md`. Implementer must use the existing bearer and `/api/v1/session` contract, keep credential in memory only, include API/SSE, remove auth header rewriting from role E2E, and cover missing/invalid credential, 401, logout/reload, tenant switch races, and secret leakage.
+FAILURE CATEGORY: P1 product UI identity boundary gap from exact-SHA reviewer.
+ATTEMPTS: New child budget 0/2; parent current-base 2/2 and original roles 3/3 remain exhausted; no counters reset.
+NEXT ACTION: Implement, run targeted frontend checks and actual isolated Compose browser coverage, freeze candidate, then dispatch independent exact-SHA tester and reviewer.
+LAST MEANINGFUL PROGRESS: Bounded new recovery task created from independently approved child base; isolated implementation worktree prepared.
+
+
+TASK: IL-P4-UI-ROLE-CREDENTIAL-FLOW
+AGENT: Implementer /root/p4_roles_ui_role_credential_implementer completed; independent tester and reviewer to run on frozen SHA
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: `631fe57617a4dc42b06d2cd04bb756fc83005a99` on `fix/p4-roles-ui-role-credential-flow`; clean worktree `/tmp/incidentlens-p4-roles-ui-role-credential-flow`
+VERIFICATION: Implementer ran frontend lint, TypeScript project check, production build, bundle scan for `dev-owner-token`, Playwright test discovery, and `git diff --check` (all exit 0; exact commands in `docs/engineering/evidence/IL-P4-UI-ROLE-CREDENTIAL-FLOW/631fe57617a4dc42b06d2cd04bb756fc83005a99/RUN-METADATA.md`). Real isolated Compose browser command `PATH=/tmp/incidentlens-node22/bin:$PATH INCIDENTLENS_E2E_PROJECT=p4rolesfinal INCIDENTLENS_E2E_STACK_TIMEOUT=900s INCIDENTLENS_E2E_ARTIFACTS_DIR=/tmp/incidentlens-p4-roles-credential-flow-e2e-final RUN_GRAFANA_E2E=0 timeout --signal=TERM --kill-after=30s 1100s ./scripts/run-e2e.sh` exited 0: 24 passed, 0 failed, 0 skipped. Evidence includes `results.json` and `cleanup-compose.log`. Two earlier pre-candidate failures are preserved with exact commands/results in `pre-candidate-run-1/` and `pre-candidate-run-2/`; theme lifetime regression was fixed, SSE observation synchronization was fixed, and the boundary-crossing rate-limit assertion now retries boundedly without quota changes. These failures occurred before freeze; no candidate was rejected and task repair count remains 0/2. Candidate ancestry: base b16342a; same-chain rejected ancestors db96f21, 43398c3, d37ad99 are listed above and remain unmerged into accepted integration; authorized repair chain is preserved. Independent exact-SHA test/review are pending.
+FAILURE CATEGORY: Pre-candidate UI theme regression and deterministic E2E observation/window-boundary issues; addressed before freezing candidate.
+ATTEMPTS: 0/2 candidate repair attempts; no counter reset. Parent current-base recovery 2/2 and original roles 3/3 remain exhausted.
+NEXT ACTION: Fresh independent tester must verify exact SHA 631fe57617a4dc42b06d2cd04bb756fc83005a99 with frontend checks and isolated real Compose Playwright; independent reviewer must inspect that exact diff and criteria. If both pass, integrate into the unapproved role candidate branch, then address IL-P4-GRAFANA-OUTAGE-ASSERTION and run full umbrella verification/review.
+LAST MEANINGFUL PROGRESS: Clean candidate 631fe57 frozen after 24/24 real Compose E2E tests passed.
+
+
+TASK: IL-P4-UI-ROLE-CREDENTIAL-FLOW
+AGENT: Independent tester /root/credential_flow_exact_sha_tester and read-only reviewer /root/credential_flow_exact_sha_reviewer dispatched in fresh detached worktrees
+PREVIOUS STATE: TESTING (frozen candidate)
+NEW STATE: TESTING (independent exact-SHA gates active)
+CANDIDATE SHA: `631fe57617a4dc42b06d2cd04bb756fc83005a99`
+VERIFICATION: Tester worktree `/tmp/incidentlens-p4-roles-ui-credential-tester-631fe57` will run fresh frontend checks and isolated real Compose Playwright against exact SHA; reviewer worktree `/tmp/incidentlens-p4-roles-ui-credential-reviewer-631fe57` is read-only and reviews the exact diff/criteria. Results not yet collected. No task budget consumed.
+FAILURE CATEGORY: None; acceptance pending.
+ATTEMPTS: 0/2 candidate repair attempts; parent counters remain exhausted and unchanged.
+NEXT ACTION: Collect both independent results; if tester PASS and reviewer APPROVED, integrate only into the role candidate branch and proceed to IL-P4-GRAFANA-OUTAGE-ASSERTION.
+LAST MEANINGFUL PROGRESS: Two independent exact-SHA executions started with isolated worktrees; no candidate or accepted branch mutation.
+
+
+TASK: IL-P4-UI-ROLE-CREDENTIAL-FLOW
+AGENT: Independent tester /root/credential_flow_exact_sha_tester; reviewer /root/credential_flow_exact_sha_reviewer active
+PREVIOUS STATE: TESTING (fresh exact-SHA runs)
+NEW STATE: TESTING (focused static gates passed; real Compose browser run active)
+CANDIDATE SHA: `631fe57617a4dc42b06d2cd04bb756fc83005a99`
+VERIFICATION: Tester independently verified exact HEAD; Node 22.14.0/pnpm 9.15.4 frozen install, frontend lint, TypeScript project check, production build, and compiled bundle scan for `dev-owner-token` each passed. Real Compose Playwright remains in progress with unique project `p4credtest`; no browser result claimed yet. Logs are being recorded in `/tmp/incidentlens-p4-roles-ui-credential-tester-631fe57-artifacts-20261204T174246Z/`. Read-only review remains active.
+FAILURE CATEGORY: None.
+ATTEMPTS: 0/2 candidate repair attempts; no counter reset.
+NEXT ACTION: Collect bounded real Compose E2E result and reviewer report for exact SHA; act on any concrete failure before integration.
+LAST MEANINGFUL PROGRESS: Fresh tester passed all static frontend gates on exact SHA and started isolated browser acceptance.
+
+
+TASK: IL-P4-UI-ROLE-CREDENTIAL-FLOW
+AGENT: Independent reviewer /root/credential_flow_exact_sha_reviewer completed; independent tester /root/credential_flow_exact_sha_tester finishing Compose cleanup
+PREVIOUS STATE: TESTING (both independent gates active)
+NEW STATE: TESTING (review approved; tester gate pending)
+CANDIDATE SHA: `631fe57617a4dc42b06d2cd04bb756fc83005a99`
+VERIFICATION: Fresh read-only reviewer APPROVED exact SHA at 2026-12-04 17:45:38Z; no tests run by reviewer. Report: `docs/engineering/evidence/IL-P4-UI-ROLE-CREDENTIAL-FLOW/631fe57617a4dc42b06d2cd04bb756fc83005a99/reviewer/REVIEW.md`. Reviewer confirms scoped hardcoded-token finding resolved and records inherited MEDIUM Grafana outage assertion finding remains outside this child and must be addressed separately. Independent tester's static checks pass; actual Compose E2E and owned-resource cleanup are still completing.
+FAILURE CATEGORY: None for credential child; umbrella Grafana assertion remains a distinct known blocker.
+ATTEMPTS: 0/2 candidate repair attempts; counters preserved.
+NEXT ACTION: Collect exact-SHA tester PASS and cleanup evidence; only then integrate the credential child into the unapproved role candidate branch and proceed to Grafana outage assertion recovery.
+LAST MEANINGFUL PROGRESS: Independent reviewer approved credential child exact SHA; no accepted product integration yet.
+
+
+TASK: IL-P4-UI-ROLE-CREDENTIAL-FLOW
+AGENT: Independent tester /root/credential_flow_exact_sha_tester PASS; independent reviewer /root/credential_flow_exact_sha_reviewer APPROVED
+PREVIOUS STATE: TESTING
+NEW STATE: APPROVED (credential recovery child only)
+CANDIDATE SHA: `631fe57617a4dc42b06d2cd04bb756fc83005a99`
+VERIFICATION: Fresh exact-SHA tester ran frozen install, frontend lint, TypeScript check, production build, bundle scan, and isolated real Compose Playwright; all exit 0. Browser suite 24 passed / 0 failed / 0 skipped from 2026-12-04T17:44:56Z to 17:46:49Z. Project `p4credtest-2524840-20633` had no host-published stack ports and used its own default network; cleanup exit 0 removed owned containers, volume and network, and filtered post-clean inventories were empty. Tester evidence is under `docs/engineering/evidence/IL-P4-UI-ROLE-CREDENTIAL-FLOW/631fe57617a4dc42b06d2cd04bb756fc83005a99/tester/`. Fresh read-only reviewer APPROVED the same SHA at 17:45:38Z; evidence under matching `reviewer/`. Reviewer confirms P1 hardcoded credential finding fixed and records inherited MEDIUM Grafana outage assertion as still pending separate child. Candidate ancestry includes base b16342a and same-chain rejected db96f21a/43398c3e/d37ad99d; candidate diff is an authorized repair continuation, and no rejected candidate has entered accepted product integration.
+FAILURE CATEGORY: None for this child; broader role candidate still has a distinct Grafana assertion finding.
+ATTEMPTS: 0/2 credential-child repairs; parent current-base recovery 2/2 and original roles task 3/3 remain exhausted. No counters reset.
+NEXT ACTION: Fast-forward this exact approved child SHA into `feat/p4-roles-dashboard-current-base` only, then execute the distinct `IL-P4-GRAFANA-OUTAGE-ASSERTION` task. Umbrella still requires fresh exact-SHA full verification and final independent review before product integration.
+LAST MEANINGFUL PROGRESS: Independent tester PASS and reviewer APPROVED collected on exact SHA; ready for candidate-branch integration.
+
+
+TASK: IL-P4-UI-ROLE-CREDENTIAL-FLOW
+AGENT: Supervisor integrated exact approved child into unapproved role candidate branch
+PREVIOUS STATE: APPROVED
+NEW STATE: COMPLETED (recovery child only)
+CANDIDATE SHA: `631fe57617a4dc42b06d2cd04bb756fc83005a99`
+VERIFICATION: Fast-forward `git merge --ff-only 631fe57617a4dc42b06d2cd04bb756fc83005a99` in `/tmp/incidentlens-p4-roles-dashboard-current-base` exited 0 and advanced `feat/p4-roles-dashboard-current-base` from b16342a to 631fe57. Independent exact-SHA tester PASS (frontend checks + real Compose browser 24/24, cleanup exit 0) and reviewer APPROVED reports are copied under `docs/engineering/evidence/IL-P4-UI-ROLE-CREDENTIAL-FLOW/631fe57617a4dc42b06d2cd04bb756fc83005a99/`. This is candidate-branch integration only; accepted product branch is unchanged and umbrella gate has not run.
+FAILURE CATEGORY: None for child; distinct inherited Grafana outage assertion remains.
+ATTEMPTS: Child repairs 0/2; role parent current-base 2/2 and original role task 3/3 remain exhausted. No counters reset.
+NEXT ACTION: The prior state export mentioned `IL-P4-GRAFANA-OUTAGE-ASSERTION` but the canonical task registry did not contain it. Created the missing distinct child with budget 0/2, READY, base 631fe57 and measurable HTTP-envelope/outage negative criteria. Implement and verify that test-only child, then run the full roles umbrella gate and final review.
+LAST MEANINGFUL PROGRESS: Credential child independently accepted and fast-forward integrated into candidate branch; remaining blocker isolated as a newly registered Grafana assertion child.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor direct implementation in isolated worktree `/tmp/incidentlens-p4-grafana-outage-assertion`
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: none; explicit base `631fe57617a4dc42b06d2cd04bb756fc83005a99`, branch `fix/p4-grafana-outage-assertion`
+VERIFICATION: Read-only review of current `frontend/e2e/grafana-outage.spec.ts` confirms the defect: `reportsFailure = !response.ok() || /generic text/` passes on unrelated 401/403/404/validation/server errors. The existing runner stops its own Prometheus service before this test; existing preceding Grafana/Prometheus checks and HTTP fixture establish the intended outage context. Criteria now require outer HTTP 200, a valid refId A datasource result, and a structured error specifically identifying Prometheus connectivity; malformed response, auth/routing/validation failure, missing or unrelated error must fail. Preserve the 15-second request timeout and fixture-secret non-disclosure assertion. No test has run for this child yet.
+FAILURE CATEGORY: Missing mandatory verification specificity (review finding); no product defect alleged.
+ATTEMPTS: New distinct child repair budget 0/2; parent current-base recovery 2/2 and original roles 3/3 remain exhausted and unchanged.
+NEXT ACTION: Implement only the scoped HTTP assertion; run `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh`, save actual logs/cleanup, freeze exact SHA, then dispatch independent tester/reviewer.
+LAST MEANINGFUL PROGRESS: Missing child record recovered into canonical registry and transitioned READY to IMPLEMENTING with precise positive, negative, and timeout criteria.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor; isolated real Compose test run `incidentlens-grafana-2528939-18448` completed and owned resources cleaned
+PREVIOUS STATE: IMPLEMENTING (first scoped assertion change present)
+NEW STATE: IMPLEMENTING (test setup diagnosis recorded; fixture correction required)
+CANDIDATE SHA: none; source remains uncommitted from base 631fe57
+VERIFICATION: `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` ran 2026-12-04T17:54:56.392238Z–17:56:03.359663Z; exit 1. The unique Compose stack started; first Playwright `grafana.spec.ts` failed before the outage spec because `fixtures.ts` could not find `E2E_SPEC_IDENTITIES` entry `grafana`. The accepted credential/per-spec fixture contract now requires dynamic isolated role tokens, but the dedicated Grafana Compose runner does not pass those env values. This run provides no result for the changed assertion. Cleanup executed; filtered post-run container, volume, and network checks found no owned project resources. Evidence: `docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/diagnosis/pre-candidate-run-1/`.
+FAILURE CATEGORY: Missing test fixture configuration / auth identity provisioning. Not a product outage assertion result and no production behavior was changed.
+ATTEMPTS: No frozen candidate rejected; product repair counter remains 0/2. This is a focused harness correction within the distinct child scope and does not reset any historical budget.
+NEXT ACTION: Generate separate owner/secondary/viewer/responder tokens and unique workspace slug mapping for `grafana`, `grafana-states`, and `grafana-outage`; pass maps to API and E2E via the runner's chmod-600 temp env file and map each workspace to the configured dashboard UIDs. Then rerun the bounded real fixture.
+LAST MEANINGFUL PROGRESS: Reproduced and classified the test-runner setup failure; all owned Compose resources were cleaned and evidence preserved.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor direct implementation; second isolated Compose verifier active
+PREVIOUS STATE: IMPLEMENTING (fixture identity setup gap diagnosed)
+NEW STATE: IMPLEMENTING (narrow fixture correction applied; real fixture rerun active)
+CANDIDATE SHA: none; uncommitted implementation on `fix/p4-grafana-outage-assertion` from base 631fe57
+VERIFICATION: First-run evidence remains preserved. To satisfy accepted per-spec authentication after the fixture failure, the dedicated runner now generates unique owner/secondary/viewer/responder tokens and separate owner/secondary workspace slugs for `grafana`, `grafana-states`, and `grafana-outage` into its chmod-600 ephemeral Compose env file; Compose maps those tokens to the API and those identities to E2E, and bootstrap token rotation preserves the other env entries. No production auth logic or quota was changed. `bash -n`, Python compile, and `git diff --check` pass. Second real script run `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` started at 2026-12-04T18:02:05Z; log directory `/tmp/incidentlens-grafana-outage-assertion-run-20261204T180200Z/`. No result is claimed yet.
+FAILURE CATEGORY: Initial pre-candidate run was test fixture config failure (no per-spec identity entry); harness correction is under real verification.
+ATTEMPTS: New child 0/2 candidate repairs; run 1 did not freeze/reject a candidate and did not consume product repair budget. Parent/current-base and original roles counters unchanged.
+NEXT ACTION: Reconcile bounded run 2, check result/actual error shape and owned cleanup; if it passes, review diff, commit exact candidate, dispatch independent tester and reviewer.
+LAST MEANINGFUL PROGRESS: Dedicated Grafana fixture now provisions the unique auth identities required by the accepted browser credential contract; isolated real-stack rerun started.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor; isolated real Compose run 2 completed and owned resources cleaned
+PREVIOUS STATE: IMPLEMENTING (fixture identities now provisioned)
+NEW STATE: IMPLEMENTING (strict outage test rejected invalid query request)
+CANDIDATE SHA: none; no source freeze
+VERIFICATION: `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` ran 2026-12-04T18:02:15.020325Z–18:03:22.087934Z; exit 1. Grafana discovery and live/stale-state specs passed against real Compose; outage spec reached the Grafana HTTP API but got 400 at the strict status check. The request used ISO timestamps for `from`/`to`; Grafana supports epoch timestamps or relative time ranges, so this was an invalid integration-test request and the previous broad assertion masked it. Fixture env provisioning and cleanup passed; post-run resources absent. Evidence: `docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/diagnosis/pre-candidate-run-2/`.
+FAILURE CATEGORY: Verification implementation defect (invalid datasource-query time-range values), not product outage behavior.
+ATTEMPTS: New child budget 1/2; one attempted test-code repair cycle consumed. Parent 2/2 and original role 3/3 remain unchanged.
+NEXT ACTION: Use a valid relative query range (`from: now-1m`, `to: now`), rerun real `scripts/test-grafana-e2e.sh`, and verify the structured datasource-level connection error. One child repair remains.
+LAST MEANINGFUL PROGRESS: Found that the prior test request itself was invalid; preserving the 400 failure and changing the request before re-verification.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor direct implementation; real Compose run 3 starting
+PREVIOUS STATE: IMPLEMENTING (first scoped fix consumed; invalid Grafana range found)
+NEW STATE: IMPLEMENTING (valid query range corrected; retrying real acceptance)
+CANDIDATE SHA: none; diff remains uncommitted on isolated branch
+VERIFICATION: Replaced ISO timestamps with Grafana relative range `now-1m` to `now`, preserving the strict HTTP 200 and datasource-ref error assertions. `bash -n scripts/test-grafana-e2e.sh`, `python3 -m py_compile tests/fixtures/grafana/bootstrap_token.py`, and `git diff --check` all exit 0. Fresh isolated `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` is starting; artifacts will be at `/tmp/incidentlens-grafana-outage-assertion-run-20261204T180500Z/`.
+FAILURE CATEGORY: Verification implementation defect fixed (invalid time range); now verifying the valid request against real Grafana.
+ATTEMPTS: Child 1/2 repair attempts consumed; one remains. Parent/current-base 2/2 and original roles 3/3 unchanged.
+NEXT ACTION: Collect all 3 Grafana Playwright results, real PostgreSQL role integration, actual structured datasource error, and cleanup. If passing, freeze exact SHA and dispatch fresh independent tester and reviewer.
+LAST MEANINGFUL PROGRESS: Corrected invalid query range and all local syntax/diff checks pass; second actual fixture run launched.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor; isolated Compose run 3 completed
+PREVIOUS STATE: IMPLEMENTING (valid relative query range tested)
+NEW STATE: IMPLEMENTING (HTTP 400 contract clarified; response-body assertion and healthy baseline added)
+CANDIDATE SHA: none; current code remains uncommitted
+VERIFICATION: `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` ran 2026-12-04T18:06:00.247118Z–18:07:04.796541Z; exit 1. Real Compose `grafana.spec` and `grafana-states.spec` passed. After Prometheus stopped, the query returned HTTP 400 despite using `from=now-1m`/`to=now`; result body was not captured, so no outage assertion pass is claimed. Grafana API reference documents 400 when one or more datasource queries fail; earlier ISO-range hypothesis in run 2 is explicitly superseded because run 3 had the same status with relative time. Evidence: `docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/diagnosis/pre-candidate-run-3/`.
+FAILURE CATEGORY: Specification/verification contract clarification; must inspect structured response to establish datasource outage, not a production defect.
+ATTEMPTS: New child repair budget remains 1/2; the relative range correction is attempt 1. Criteria refinement is recorded separately (1/2) and does not reset or increase the product repair count. No candidate has been frozen or rejected. Parent/current-base 2/2 and original roles 3/3 unchanged.
+NEXT ACTION: Add a healthy Grafana `/api/ds/query` baseline requiring HTTP 200 before outage, then require exact HTTP 400 and refId A error naming Prometheus connectivity after stop. Keep the actual body sanitized in artifacts. Re-run isolated full Grafana fixture, then freeze SHA and obtain independent exact-SHA test/review.
+LAST MEANINGFUL PROGRESS: Corrected an unsupported earlier diagnosis and refined acceptance to actual pinned Grafana query semantics without accepting generic non-2xx failures.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor direct implementation; bounded real Compose run 4 starting
+PREVIOUS STATE: IMPLEMENTING (outage status contract diagnosed)
+NEW STATE: IMPLEMENTING (healthy baseline + exact outage status/body contract ready for live verification)
+CANDIDATE SHA: none; diff remains uncommitted on isolated branch
+VERIFICATION: Pinned Node 22/pnpm 9.15.4 frontend TypeScript check, bash syntax, Python bootstrap compile, and `git diff --check` pass. Updated `grafana.spec.ts` to require the same datasource query returns HTTP 200 with result frames before outage; updated `grafana-outage.spec.ts` to require exactly HTTP 400 and structured refId A error indicating Prometheus connectivity after the runner stops Prometheus. This reconciles the real 400 observations with Grafana's documented datasource-query status behavior while rejecting all generic/unrelated failures. E2E fixture now provisions per-spec auth identities. Fresh `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` starts now; artifacts `/tmp/incidentlens-grafana-outage-assertion-run-20261204T181200Z/`.
+FAILURE CATEGORY: None for this candidate iteration; acceptance is being verified against the actual service.
+ATTEMPTS: Distinct child repair budget 1/2; spec refinement 1/2 tracked separately, not a reset. Parent/current-base and original roles budgets remain exhausted and unchanged.
+NEXT ACTION: Collect exact healthy query response, outage response JSON/error, PostgreSQL integration, all Playwright specs, exit status, and cleanup. If all pass, freeze SHA and dispatch independent tester/reviewer.
+LAST MEANINGFUL PROGRESS: Exact request now has a real healthy baseline and a specific outage status plus provider error assertion; static checks pass.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor; isolated real Compose run 4 completed
+PREVIOUS STATE: IMPLEMENTING (healthy baseline and exact HTTP400 assertion added)
+NEW STATE: IMPLEMENTING (actual downstream outage response captured; matcher repair pending)
+CANDIDATE SHA: none; uncommitted child changes
+VERIFICATION: `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` ran 2026-12-04T18:13:13.044394Z–18:14:18.047920Z; exit 1. Real PostgreSQL role integration passed 7/7, healthy query returned HTTP 200 with result frames, Grafana state E2E passed. After Prometheus stop, outer Grafana HTTP status was exactly 400, with `results.A.errorSource=downstream`, nested status 502, and error `Post "http://prometheus:9090/api/v1/query": dial tcp: lookup prometheus on 127.0.0.11:53: no such host`. The body contained no fixture credential. The test failed because its matcher omitted DNS lookup/no-such-host; the rest of the strict assertions passed. Cleanup ran and project-filtered resources were absent. Evidence: `docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/diagnosis/pre-candidate-run-4/`.
+FAILURE CATEGORY: Verification assertion omitted a valid service-down DNS resolution error. No product implementation defect.
+ATTEMPTS: One child repair consumed for valid range; second/final repair budget 1/2 remains for this matcher update. Spec clarification 1/2 recorded separately. Parent role budgets unchanged.
+NEXT ACTION: Require errorSource downstream + nested HTTP 502 + Prometheus endpoint and accept DNS lookup/no-such-host, refused/connect, unavailable, or timeout text. Run the full isolated fixture; freeze exact SHA if all pass.
+LAST MEANINGFUL PROGRESS: Captured real Grafana outage body after a healthy baseline and narrowed the remaining issue to one missing DNS error matcher.
+
+
+TASK: IL-INFRA-DOCKER-POOL-RECOVERY-20261204
+AGENT: Supervisor direct infrastructure recovery
+PREVIOUS STATE: PENDING
+NEW STATE: PREFLIGHT
+CANDIDATE SHA: none (host-infrastructure task)
+VERIFICATION: Read-only Docker inventory captured under `docs/engineering/evidence/IL-INFRA-DOCKER-POOL-RECOVERY-20261204/preflight/`. Docker reports 0 running containers; 36 stopped containers; 34 `incidentlens*` networks with 0 attached endpoints; named IncidentLens volumes listed in the inventory and preserved. Host has 20 GB free disk, 2.2 GB available RAM, swap nearly exhausted. `/etc/docker/daemon.json` and systemd drop-ins are absent; standard `dockerd -H fd://` service is active. No Docker mutations yet.
+FAILURE CATEGORY: Infrastructure diagnosis in progress; pool exhaustion must be confirmed by allocation smoke after scoped cleanup.
+ATTEMPTS: New independent task budget 0/3; historical `IL-INFRA-DOCKER-RECOVERY` remains 2/3 (historical counter 4/3 from earlier evidence unchanged).
+NEXT ACTION: Revalidate and remove only empty, stale IncidentLens networks; preserve named volumes and unrelated Docker resources; then prove isolated Compose stacks can start and clean up.
+LAST MEANINGFUL PROGRESS: Captured complete ownership inventory and preserved a pre-task state snapshot at 2026-12-04 18:22:09 UTC.
+
+
+TASK: IL-INFRA-DOCKER-POOL-RECOVERY-20261204
+AGENT: Supervisor direct infrastructure recovery
+PREVIOUS STATE: PREFLIGHT
+NEW STATE: RECOVERING
+CANDIDATE SHA: none (host-infrastructure task)
+VERIFICATION: Revalidated ownership and zero attached endpoints immediately before removal. Removed 34 of 34 empty stale `incidentlens*` networks by exact network ID; no network prune, containers, or volumes were used. Evidence: `docs/engineering/evidence/IL-INFRA-DOCKER-POOL-RECOVERY-20261204/recovery-attempt-1/`. The 81 pre-existing IncidentLens named volumes remain present (before/after inventory recorded). No unrelated network was targeted.
+FAILURE CATEGORY: Address-pool capacity recovery; Compose allocation proof pending.
+ATTEMPTS: New recovery attempt 1/3 in progress; historical Docker task remains 2/3 and its older 4/3 diagnostic count unchanged.
+NEXT ACTION: Run two simultaneous isolated Compose PostgreSQL smoke stacks using default project networks and verify health, subnet separation, cleanup, and volume preservation.
+LAST MEANINGFUL PROGRESS: Removed stale subnet reservations while preserving all stopped containers and 81 named IncidentLens volumes; 2026-12-04 18:23:59 UTC.
+
+
+TASK: IL-INFRA-DOCKER-POOL-RECOVERY-20261204
+AGENT: Supervisor direct infrastructure recovery
+PREVIOUS STATE: RECOVERING
+NEW STATE: COMPLETED
+CANDIDATE SHA: none (host-infrastructure task)
+VERIFICATION: Removed 34 empty stale IncidentLens networks; all named volumes and stopped containers remain. Two Compose PostgreSQL stacks started and were healthy on distinct default networks `172.21.0.0/16` and `172.22.0.0/16`, with no host-published ports. Each `timeout 120s docker compose ... up -d --wait --wait-timeout 90` exited 0. Both `timeout 60s docker compose ... down --remove-orphans` commands exited 0; post-cleanup project container and network inventories were empty. All 81 pre-existing IncidentLens volumes were unchanged. Docker daemon config was not changed. Evidence: `docs/engineering/evidence/IL-INFRA-DOCKER-POOL-RECOVERY-20261204/recovery-attempt-1/`.
+FAILURE CATEGORY: None; scoped recovery succeeded on first attempt.
+ATTEMPTS: New dedicated recovery task 1/3 used, 2/3 remain; repair counter 0/3. Historical `IL-INFRA-DOCKER-RECOVERY` remains 2/3 and its previous 4/3 diagnostic count/evidence is unchanged.
+NEXT ACTION: Resume the preserved Grafana outage assertion candidate; correct only its missing DNS/no-such-host matcher, run the bounded real Grafana fixture, then obtain fresh exact-SHA independent test/review.
+LAST MEANINGFUL PROGRESS: Isolated Compose startup, network allocation, health, and owned-only cleanup passed at 2026-12-04 18:26:12 UTC.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor direct implementation on `/tmp/incidentlens-p4-grafana-outage-assertion`
+PREVIOUS STATE: IMPLEMENTING (run 4 exposed a missing DNS failure matcher)
+NEW STATE: REPAIRING (second and final child repair; matcher narrowed to observed Grafana response)
+CANDIDATE SHA: none; uncommitted diff remains on `fix/p4-grafana-outage-assertion`, base `631fe57617a4dc42b06d2cd04bb756fc83005a99`
+VERIFICATION: Run 4 preserved actual body evidence: HTTP 400, `results.A.errorSource=downstream`, nested status 502, Prometheus `:9090` request, DNS `lookup ... no such host`; no fixture credential. Updated only the outage matcher to require downstream source, exact nested 502, Prometheus endpoint, and DNS/refusal/connectivity failure text; added an explicit check that the Authorization header value is absent from the response. Existing healthy 200 baseline remains. No application/provider, quota, or production auth logic changed.
+FAILURE CATEGORY: Verification assertion defect; real service behavior matches the intended outage contract.
+ATTEMPTS: This child is now at its final repair cycle 2/2. Parent current-base task remains 2/2 and original roles task 3/3; no counters reset.
+NEXT ACTION: Run local `git diff --check`, `bash -n`, pinned TypeScript check, then one isolated real Grafana/PostgreSQL/Prometheus suite with a bounded timeout.
+LAST MEANINGFUL PROGRESS: Reconciled the matcher against the captured real DNS outage response and recorded the final child repair budget.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor; candidate frozen at `b2834c3f45dbdaf6fabc207a0822acb54c60efa9`
+PREVIOUS STATE: REPAIRING (final repair 2/2)
+NEW STATE: TESTING (fresh independent exact-SHA test/review pending)
+CANDIDATE SHA: `b2834c3f45dbdaf6fabc207a0822acb54c60efa9` on `fix/p4-grafana-outage-assertion`; parent is `631fe57617a4dc42b06d2cd04bb756fc83005a99`
+VERIFICATION: Local pre-freeze tree matched the committed candidate; `git diff --check`, `bash -n scripts/test-grafana-e2e.sh`, `python3 -m py_compile tests/fixtures/grafana/bootstrap_token.py`, and pinned frontend TypeScript check exited 0. Exact focused command `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` exited 0 at exact candidate tree (run 18:30:20Z–18:31:11Z): PostgreSQL role integration 7/7; real Grafana discovery 1/1; live/no-data/stale states 1/1; Prometheus DNS outage assertion 1/1. Cleanup verified no run-owned containers/networks/volumes and all 81 existing IncidentLens named volumes unchanged. Evidence: `docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/b2834c3f45dbdaf6fabc207a0822acb54c60efa9/supervisor/`.
+FAILURE CATEGORY: Prior run 4 exposed a missing DNS lookup/no-such-host matcher; final allowed repair fixed the test assertion.
+ATTEMPTS: Child 2/2 exhausted for further repairs; current-base parent remains 2/2 and original roles task 3/3; no counters reset.
+ANCESTRY: Direct parent is `631fe576`. Known rejected ancestors include `4711f1d`, `5a2774a`, `80b4478`, `43398c3`, and `db96f21`, inherited from already-accepted integration history/repair chain; later accepted fixes are in base or descendants. `d37ad99` is superseded/unreviewed, not independently rejected. No unrelated rejected role candidates `fd12e00`, `b51c54f`, `458bb0a`, `6904787`, or security candidate `b4a5c07` are ancestors. Exact diff `631fe576..b2834c3` is only the scoped five-file Grafana child. Full ancestry rationale: `docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/b2834c3f45dbdaf6fabc207a0822acb54c60efa9/supervisor/ANCESTRY.md`.
+NEXT ACTION: Dispatch a fresh independent tester to run the exact frozen child suite and a fresh read-only reviewer to inspect the exact SHA, full criteria, and ancestry statement. If both approve, fast-forward only into the unapproved roles candidate branch, then run independent umbrella full gate and final review.
+LAST MEANINGFUL PROGRESS: Exact candidate commit frozen and local real Grafana/PostgreSQL/browser evidence recorded at 2026-12-04T18:38:09.527953+00:00.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: `/root/grafana_outage_exact_sha_tester_b2834c3` (RUNNING); `/root/grafana_outage_exact_sha_reviewer_b2834c3` (RUNNING)
+PREVIOUS STATE: TESTING (frozen candidate and supervisor run recorded)
+NEW STATE: TESTING (fresh independent exact-SHA verification dispatched)
+CANDIDATE SHA: `b2834c3f45dbdaf6fabc207a0822acb54c60efa9`
+VERIFICATION: Tester and reviewer are in separate detached worktrees at exact SHA `b2834c3`; tester must run the focused real Compose/PostgreSQL/Grafana suite and record logs/exit, reviewer must independently inspect the candidate diff, criteria, and ancestry. Their reports are pending and no independent result is claimed.
+FAILURE CATEGORY: None currently; waiting on bounded independent verification.
+ATTEMPTS: Child repair budget exhausted at 2/2; parent current-base 2/2 and original roles 3/3 remain unchanged.
+NEXT ACTION: Reconcile both executions; if and only if PASS/APPROVED, fast-forward this child to the unapproved roles candidate branch, then run the umbrella full `scripts/verify.sh` gate and fresh final review.
+LAST MEANINGFUL PROGRESS: Fresh independent executions dispatched at 2026-12-04T18:39:57.701380+00:00.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Independent tester `/root/grafana_outage_exact_sha_tester_b2834c3` (RUNNING, diagnosing); reviewer `/root/grafana_outage_exact_sha_reviewer_b2834c3` (RUNNING)
+PREVIOUS STATE: TESTING (fresh exact-SHA tester started)
+NEW STATE: DIAGNOSING (tester run exited 1 before Grafana assertions; root cause pending)
+CANDIDATE SHA: `b2834c3f45dbdaf6fabc207a0822acb54c60efa9`
+VERIFICATION: Independent command `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` exited 1 from 18:41:59Z–18:43:06Z. Real PostgreSQL role tests passed 7/7; first Grafana discovery Playwright spec failed when POST `/api/v1/incidents` received `ECONNREFUSED 172.21.0.4:8000`; no Grafana discovery/outage assertion passed in this run. Tester reports its unique Compose resources were cleaned. Raw command/log metadata is in the tester worktree evidence directory and is not yet collected as terminal evidence. The candidate itself is unchanged.
+FAILURE CATEGORY: UNCLASSIFIED; likely API fixture/service availability or resource issue, but not asserted until logs and container evidence are inspected.
+ATTEMPTS: Product repair remains 2/2 exhausted; no retry/relabel/reset. Docker recovery task used 1/3 and completed its separate network-pool scope.
+NEXT ACTION: Obtain tester's evidence-backed root-cause classification and reviewer result. Do not rerun until a relevant condition changes; if distinct infrastructure/harness issue, recover within appropriate separate budget; if product defect, preserve candidate and decompose because this child budget is exhausted.
+LAST MEANINGFUL PROGRESS: Captured independent test failure signature and preserved exact candidate/evidence references at 2026-12-04T18:45:41.922541+00:00.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Independent reviewer `/root/grafana_outage_exact_sha_reviewer_b2834c3` COMPLETED; tester `/root/grafana_outage_exact_sha_tester_b2834c3` RUNNING while finalizing evidence
+PREVIOUS STATE: DIAGNOSING (independent test failure observed)
+NEW STATE: DIAGNOSING (review collected; candidate rejected pending decomposition)
+CANDIDATE SHA: `b2834c3f45dbdaf6fabc207a0822acb54c60efa9` (preserved, unmerged)
+VERIFICATION: Fresh read-only reviewer returned CHANGES_REQUIRED at 2026-12-04T18:43:56Z. Findings: MEDIUM healthy baseline misses frame `schema.refId=A`/shape; MEDIUM outage check accepts malformed truthy objects and an unanchored endpoint/port match; LOW cleanup trap is installed after generated credentials may be written. Report copied to `docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/b2834c3f45dbdaf6fabc207a0822acb54c60efa9/reviewer/REPORT.md`. No tests were run by reviewer. Tester exact command exited 1 before Grafana assertions after role integration 7/7; ECONNREFUSED on `/api/v1/incidents`. Docker event diagnosis indicates Compose `run --build e2e` recreates API after first healthy start; healthcheck then recovers after E2E starts. Final tester report pending; no retry authorized yet.
+FAILURE CATEGORY: Verification harness startup race plus missing assertion precision/cleanup ordering.
+ATTEMPTS: Rejected frozen candidate `b2834c3`; this task repair budget remains exhausted 2/2; no counter reset and no integration.
+ANCESTRY: Reviewer independently confirms the listed `db96f21`, `43398c3`, and `d37ad99` are inherited, not introduced in the child diff; additional preexisting ancestors are enumerated in the reviewer report.
+NEXT ACTION: Collect terminal tester evidence, then create only distinct recovery subtasks for the newly identified exact assertion and test-harness lifecycle defects, preserving candidate and evidence.
+LAST MEANINGFUL PROGRESS: Independent review findings and container event timeline changed the recovery diagnosis at 2026-12-04T18:49:51.278839+00:00.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Supervisor; independent reviewer `/root/grafana_outage_exact_sha_reviewer_b2834c3` COMPLETED; exact-SHA tester `/root/grafana_outage_exact_sha_tester_b2834c3` RUNNING only to persist its terminal report
+PREVIOUS STATE: DIAGNOSING
+NEW STATE: DECOMPOSING
+CANDIDATE SHA: `b2834c3f45dbdaf6fabc207a0822acb54c60efa9` preserved, rejected, unmerged
+VERIFICATION: Exact independent command `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` exited 1 before Grafana assertions: role integration 7/7 passed, then POST `/api/v1/incidents` received ECONNREFUSED. Persisted Docker event timeline shows Compose replaced/restarted API during `compose run --build e2e`; E2E request occurred before replacement API became healthy. Reviewer returned CHANGES_REQUIRED with two MEDIUM assertion gaps (healthy frame refId/shape; malformed error and wrong endpoint can match) and one LOW late cleanup-trap gap. Reviewer report: `docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/b2834c3f45dbdaf6fabc207a0822acb54c60efa9/reviewer/REPORT.md`; tester artifacts are preserved at `/tmp/incidentlens-il-p4-grafana-tester-b2834c3/.../tester/` pending terminal report. Candidate local focused run had passed earlier, but independent exact run is FAIL and Grafana assertions were not reached.
+FAILURE CATEGORY: Verification infrastructure lifecycle race + missing assertion precision + cleanup ordering
+ATTEMPTS: Original Grafana child repair budget remains 2/2 exhausted; no reset. Distinct lifecycle recovery 0/2 and assertion-precision recovery 0/2 created. Docker pool recovery completed separately at 1/3.
+NEXT ACTION: Implement and verify `IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY` on an isolated worktree from b2834c3; then do assertion precision on that approved SHA.
+LAST MEANINGFUL PROGRESS: Docker network allocation and cleanup passed; exact-SHA review exposed actionable, separately scoped harness and matcher defects at 2026-12-04T18:55:56+00:00.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION
+AGENT: Independent tester `/root/grafana_outage_exact_sha_tester_b2834c3`
+PREVIOUS STATE: DECOMPOSING (tester report pending; reviewer CHANGES_REQUIRED already collected)
+NEW STATE: DECOMPOSING (exact-SHA tester result collected; recovery children READY/PENDING)
+CANDIDATE SHA: `b2834c3f45dbdaf6fabc207a0822acb54c60efa9` rejected and preserved unmerged
+VERIFICATION: Exact command `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` exited 1 at 2026-12-04T18:43:06Z. PostgreSQL role integration: 7 passed. First Playwright spec failed before Grafana assertions with ECONNREFUSED during API dependency replacement; downstream Grafana state/outage specs were skipped. Docker event timeline records SIGTERM/SIGKILL on replaced API, replacement healthy after the request; no Docker OOM event. Tester cleanup preserved all 36 pre-existing containers, 6 networks, 155 volumes and 1,537 tagged image IDs; its run-owned four images, containers/networks/volume and generated Python artifacts were cleaned. Durable report: `docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/b2834c3f45dbdaf6fabc207a0822acb54c60efa9/tester/RESULT.md`; exact commands: `.../tester/COMMANDS.md`.
+FAILURE CATEGORY: Compose harness startup/recreation race; candidate verification failed.
+ATTEMPTS: Original child repair budget remains exhausted 2/2. Recovery children retain 0/2 each; no reset.
+NEXT ACTION: Execute lifecycle recovery first on its isolated branch; exact real-fixture tester and reviewer must approve before starting the dependent assertion-precision recovery.
+LAST MEANINGFUL PROGRESS: Independent evidence confirms API readiness race and complete owned-resource cleanup; 2026-12-04T18:56:34+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Supervisor
+PREVIOUS STATE: READY
+NEW STATE: PREFLIGHT
+CANDIDATE SHA: none; explicit base `b2834c3f45dbdaf6fabc207a0822acb54c60efa9`
+VERIFICATION: Docker recovery smoke already proved isolated default Compose networks, healthy PostgreSQL, and owned cleanup; no new product tests run in this transition. Preflight will verify isolated worktree path and exact base identity.
+FAILURE CATEGORY: None
+ATTEMPTS: 0/2 product recovery repairs; historical parent counters remain unchanged.
+NEXT ACTION: Create isolated branch/worktree and inspect run script/service graph before editing.
+LAST MEANINGFUL PROGRESS: New distinct recovery child is scheduled based on independently observed harness lifecycle race; 2026-12-04T18:56:48+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Supervisor implementer in isolated worktree `/tmp/incidentlens-p4-grafana-e2e-lifecycle`
+PREVIOUS STATE: PREFLIGHT
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: base `b2834c3f45dbdaf6fabc207a0822acb54c60efa9`; no recovery commit yet
+VERIFICATION: Worktree created clean at exact base; rejected intermediate ancestry is preserved and will be disclosed for final diff review. No tests run in this transition.
+FAILURE CATEGORY: Test infrastructure lifecycle race, distinct from product behavior and exhausted assertion task.
+ATTEMPTS: 0/2 lifecycle recovery repairs; original Grafana child remains 2/2 exhausted.
+NEXT ACTION: Change only `scripts/test-grafana-e2e.sh` startup/build/run/cleanup order, then run shell syntax and one bounded real PostgreSQL/Grafana/Prometheus suite.
+LAST MEANINGFUL PROGRESS: Reproduced API recreation race from exact Docker event order and began isolated harness recovery; 2026-12-04T18:57:50+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Supervisor implementer in `/tmp/incidentlens-p4-grafana-e2e-lifecycle`
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: uncommitted focused change based on `b2834c3f45dbdaf6fabc207a0822acb54c60efa9`
+VERIFICATION: `git diff --check` exit 0; `bash -n scripts/test-grafana-e2e.sh` exit 0. One changed file only. The runner now creates the cleanup trap before writing credentials; builds the E2E and service images before starting app services; health-waits for API/frontend/worker; and runs Playwright containers with `--no-deps` and no build. Docker baseline showed no running containers.
+FAILURE CATEGORY: None yet; testing the harness lifecycle correction.
+ATTEMPTS: 0/2 recovery repairs.
+NEXT ACTION: Execute one bounded real PostgreSQL/Grafana/Prometheus run and inspect its exact result and cleanup.
+LAST MEANINGFUL PROGRESS: Removed the identified dependency-recreation window from the runner and confirmed the diff is clean; 2026-12-04T18:59:03+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Supervisor; fresh independent tester `/root/grafana_lifecycle_exact_sha_tester_94c3b54` and reviewer `/root/grafana_lifecycle_exact_sha_reviewer_94c3b54` RUNNING
+PREVIOUS STATE: TESTING (supervisor focused real-stack run active)
+NEW STATE: REVIEWING (candidate frozen; independent results pending)
+CANDIDATE SHA: `94c3b54ef656453dfaaefc079d218155cb9ddfdd`, parent rejected intermediate `b2834c3f45dbdaf6fabc207a0822acb54c60efa9`; task scope is only the lifecycle delta, not parent assertion approval
+VERIFICATION: Pre-freeze working-tree command `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` exited 0 (recorded after completion at `2026-12-04T19:05:02+00:00`; exact start timestamp not captured). PostgreSQL role integration 7/7; real Grafana discovery, states, and outage Playwright specs 1/1 each. Compose output showed API healthy before first spec; event log shows API healthy 18:59:33Z, first E2E container starts 18:59:40Z, and intentional API stop only after first spec at 19:00:00Z. No dependency rebuild/recreation occurred. Owned containers, networks, and test volume are gone; four project-tagged images were retained. Evidence: `docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/94c3b54ef656453dfaaefc079d218155cb9ddfdd/supervisor/`. `git diff --check` and `bash -n` exited 0 before commit.
+FAILURE CATEGORY: None in local lifecycle recovery run.
+ATTEMPTS: 0/2 recovery repairs; original Grafana outage task remains 2/2 exhausted.
+ANCESTRY: Candidate directly descends from rejected `b2834c3`; those earlier Grafana assertion findings remain pending in a separate dependent task. The final role candidate will be reviewed from accepted role base and squash-integrated only after all defects are fixed.
+NEXT ACTION: Wait boundedly for exact-SHA tester and reviewer, reconcile both, then start `IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION` on approved lifecycle SHA.
+LAST MEANINGFUL PROGRESS: Real-stack run passed all three Grafana specs without API recreation; 2026-12-04T19:05:02+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Tester `/root/grafana_lifecycle_exact_sha_tester_94c3b54` COMPLETED PASS; reviewer `/root/grafana_lifecycle_exact_sha_reviewer_94c3b54` COMPLETED CHANGES_REQUIRED
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING (after collecting both independent outcomes)
+CANDIDATE SHA: `94c3b54ef656453dfaaefc079d218155cb9ddfdd` preserved, not approved for integration
+VERIFICATION: Exact-SHA command `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` exited 0 from 2026-12-04T19:04:47Z to 19:05:51Z; 7 PostgreSQL role tests and 3 real Grafana Playwright specs passed. Tester confirms run-owned resources were cleaned and pre-existing inventory preserved. Tester evidence: `docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/94c3b54ef656453dfaaefc079d218155cb9ddfdd/tester/`. Reviewer found MEDIUM: `docker compose down` errors are suppressed, so success can be reported with leaked resources; no tests run. Reviewer evidence: `.../reviewer/REPORT.md`.
+FAILURE CATEGORY: Cleanup failure propagation / false-success path.
+ATTEMPTS: Lifecycle recovery repair 1/2; original Grafana outage task remains 2/2 exhausted.
+NEXT ACTION: Make teardown errors and residual project containers/networks/volumes fail an otherwise-successful run, preserving the original test failure when one exists. Then freeze and independently retest/review a new SHA.
+LAST MEANINGFUL PROGRESS: Tester confirmed lifecycle race correction under a fresh exact-SHA run; reviewer supplied a narrow cleanup repair at 2026-12-04T19:09:59+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Supervisor implementer on recovery branch `recovery/il-p4-grafana-e2e-lifecycle`
+PREVIOUS STATE: REPAIRING (repair 1/2 allocated from reviewer finding)
+NEW STATE: IMPLEMENTING (narrow teardown propagation correction)
+CANDIDATE SHA: prior rejected `94c3b54ef656453dfaaefc079d218155cb9ddfdd`; repair uncommitted
+VERIFICATION: Exact-SHA tester PASS and reviewer CHANGES_REQUIRED are persisted. Criteria now explicitly cover success + failing `down`, success + residual resources, body failure with cleanup failure (preserve original body exit), and failed resource queries. No test rerun yet.
+FAILURE CATEGORY: Verification harness false-success risk.
+ATTEMPTS: Lifecycle child repair 1/2; original Grafana outage child repair 2/2 exhausted.
+NEXT ACTION: Implement cleanup exit propagation and project-labeled container/network/volume verification, then run one real fixture and freeze a new candidate.
+LAST MEANINGFUL PROGRESS: Reviewer finding converted into testable negative and boundary criteria before the scoped repair; 2026-12-04T19:13:31+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Supervisor implementer on isolated branch `/tmp/incidentlens-p4-grafana-e2e-lifecycle`
+PREVIOUS STATE: REPAIRING
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: `94c3b54ef656453dfaaefc079d218155cb9ddfdd` remains preserved; second candidate not frozen yet
+VERIFICATION: Added exact cleanup-result handling to fail on Compose down errors, failed inventory queries, or remaining project containers/networks/volumes while preserving the original test failure code. Added pytest regression cases with a stubbed Docker CLI for success+down failure, each residual resource kind, inventory timeout, and test+cleanup dual failure. Existing independent lifecycle run on 94c3 passed; its reviewer finding triggered repair 1/2.
+FAILURE CATEGORY: Cleanup false-success path.
+ATTEMPTS: Lifecycle recovery repair 1/2.
+NEXT ACTION: Run targeted cleanup regression tests, `bash -n`, and the real Compose Grafana suite.
+LAST MEANINGFUL PROGRESS: Implemented reviewer-directed exit semantics and added negative/boundary test coverage; 2026-12-04T19:16:12+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Supervisor implementer
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING
+CANDIDATE SHA: uncommitted repair based on `94c3b54ef656453dfaaefc079d218155cb9ddfdd`
+VERIFICATION: `uv run ruff check tests/test_grafana_e2e_runner_cleanup.py` exit 0; `uv run ruff format tests/test_grafana_e2e_runner_cleanup.py` exit 0; `uv run pytest tests/test_grafana_e2e_runner_cleanup.py -q` exit 0 (6 passed); `bash -n scripts/test-grafana-e2e.sh` exit 0; `git diff --check` exit 0. New cases prove down failure causes nonzero, any residual container/network/volume fails, timed-out inventory cannot report success, and original E2E failure code survives concurrent cleanup failure.
+FAILURE CATEGORY: None in targeted checks.
+ATTEMPTS: Lifecycle child repair 1/2.
+NEXT ACTION: Run one real service fixture with the exact Grafana/PostgreSQL/Playwright tests and cleanup verification.
+LAST MEANINGFUL PROGRESS: Independent cleanup failure modes now have six passing automated regression cases; 2026-12-04T19:17:30+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Supervisor implementation complete; fresh tester `/root/grafana_lifecycle_exact_sha_tester_5f2cdbc` and reviewer `/root/grafana_lifecycle_exact_sha_reviewer_5f2cdbc` RUNNING
+PREVIOUS STATE: TESTING (repair-1 code and real fixture passed locally)
+NEW STATE: TESTING (candidate frozen for independent exact-SHA verification)
+CANDIDATE SHA: `5f2cdbc378907bbe42ce084a9b758514bc0a448d` on `recovery/il-p4-grafana-e2e-lifecycle`; parent `94c3b54` preserved as reviewer-rejected
+VERIFICATION: On the same tracked code/test contents immediately before commit: Ruff check/format and shell syntax passed; six cleanup-control regression tests passed; real focused command `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` returned exit 0 with 7 PostgreSQL role tests and all 3 Grafana Playwright specs passing. New cleanup handler reported zero project containers/networks/volumes, independently confirmed by project-label queries. Local evidence is under `docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/5f2cdbc378907bbe42ce084a9b758514bc0a448d/supervisor/`; full raw local log was not captured due a missing evidence subdirectory, explicitly disclosed. Fresh exact-SHA execution must provide the acceptance log.
+FAILURE CATEGORY: Prior cleanup false-success corrected; no new local failure.
+ATTEMPTS: Lifecycle child repair 1/2; remaining 1. Original outage child remains exhausted 2/2.
+ANCESTRY: Rejected ancestors are listed in `.../ANCESTRY.md`; candidate retains b283/94c recovery commits, and rejected 43398/db96 role intermediates outside accepted SHA 3547. This child is not being integrated; final role candidate must be reviewed against accepted 3547 and squash-integrated after all findings pass.
+NEXT ACTION: Collect exact-SHA independent test/review for 5f2cdbc; then proceed to assertion precision.
+LAST MEANINGFUL PROGRESS: Added six negative cleanup-control cases, passed the real service fixture with reliable teardown verification, and froze a clean two-file candidate at 2026-12-04T19:24:00+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Fresh exact-SHA tester `/root/grafana_lifecycle_exact_sha_tester_5f2cdbc` RUNNING; reviewer `/root/grafana_lifecycle_exact_sha_reviewer_5f2cdbc` RUNNING
+PREVIOUS STATE: TESTING
+NEW STATE: TESTING (tester preflight and focused cleanup regression checks complete)
+CANDIDATE SHA: `5f2cdbc378907bbe42ce084a9b758514bc0a448d`
+VERIFICATION: In detached exact-SHA worktree, `bash -n scripts/test-grafana-e2e.sh`, `uv run ruff check tests/test_grafana_e2e_runner_cleanup.py`, `uv run ruff format --check tests/test_grafana_e2e_runner_cleanup.py`, and `timeout --signal=TERM --kill-after=10s 300s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -q` all exited 0; cleanup regression suite 6/6. Pre-run Docker inventory was captured at 2026-12-04T19:26:06Z. Exact real Compose command `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` is currently running in the tester's isolated project. Reviewer is read-only and active.
+FAILURE CATEGORY: None observed.
+ATTEMPTS: Lifecycle repair 1/2.
+NEXT ACTION: Collect exact-SHA focused result and reviewer decision; do not run a competing Compose fixture while tester is active.
+LAST MEANINGFUL PROGRESS: Tester completed all four local checks on the frozen SHA and launched the real stack; 2026-12-04T19:27:28+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Reviewer `/root/grafana_lifecycle_exact_sha_reviewer_5f2cdbc` COMPLETED CHANGES_REQUIRED; tester `/root/grafana_lifecycle_exact_sha_tester_5f2cdbc` RUNNING while finalizing durable PASS evidence
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING
+CANDIDATE SHA: `5f2cdbc378907bbe42ce084a9b758514bc0a448d` preserved unmerged; reviewer report copied to `docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/5f2cdbc378907bbe42ce084a9b758514bc0a448d/reviewer/REPORT.md`
+VERIFICATION: Independent reviewer found MEDIUM: only an EXIT trap exists, so run-level SIGTERM/SIGINT can bypass cleanup and leave project resources. All other lifecycle deltas (down error, resource checks, readiness, --no-deps, network/port isolation) were approved within scope; reviewer ran no tests. Tester reports the exact-SHA real suite passed at 2026-12-04T19:28:00Z: 7 PostgreSQL role tests and all 3 Grafana specs; owned cleanup verified; durable log/report still pending.
+FAILURE CATEGORY: Cancellation cleanup gap.
+ATTEMPTS: Lifecycle child repair 2/2 (final cycle); no reset. Original Grafana outage repair remains exhausted 2/2.
+NEXT ACTION: Add SIGTERM/SIGINT exit handling that invokes the existing cleanup and preserves 130/143 plus prior test failures; automate process-signal cleanup regressions, rerun local focused checks, then request fresh exact-SHA test/review.
+LAST MEANINGFUL PROGRESS: Independent reviewer identified the remaining cancellation path; task criteria now cover signal and cancellation behavior at 2026-12-04T19:31:25+00:00.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Supervisor implementer; fresh exact-SHA tester and reviewer pending dispatch
+PREVIOUS STATE: REPAIRING (final repair cycle 2/2; candidate 5f2cdbc had reviewer CHANGES_REQUIRED)
+NEW STATE: TESTING
+CANDIDATE SHA: `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8` on `recovery/il-p4-grafana-e2e-lifecycle`
+VERIFICATION: On the committed candidate, `git diff --check`, `bash -n scripts/test-grafana-e2e.sh`, `uv run ruff check tests/test_grafana_e2e_runner_cleanup.py`, `uv run ruff format --check tests/test_grafana_e2e_runner_cleanup.py`, and `timeout --signal=TERM --kill-after=5s 90s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -q` all exited 0; cleanup tests 10/10 (2026-12-04T19:49:52Z–19:49:59Z). `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` exited 0 with 7 real PostgreSQL role tests and all 3 Grafana Playwright specs passing; the runner and follow-up inventory found 0 owned containers, networks, and volumes. Evidence: `docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/33bd981ac9b78d0a77d8c5930c383ede0db6b4e8/supervisor/`. Prior candidate 5f2 tester PASS and reviewer CHANGES_REQUIRED are collected under its evidence directory. Ancestry: accepted base 3547bd2 is an ancestor; this isolated candidate also retains rejected intermediate ancestors b2d14dcc, 43398c3, 4711f1d, 5a2774a, 80b4478, a43191e, db96f21, b2834c3, 94c3b54, and 5f2cdbc. It is not integrated; the final roles candidate requires full diff review and squash integration from accepted code.
+FAILURE CATEGORY: Cancellation cleanup gap found by independent review; fixed. An initial regression run exposed Bash trap deferral on foreground timeout; tracked background timeout groups now terminate and cleanup within bounds. Signal-start and signal-during-cleanup cases pass.
+ATTEMPTS: Repair 2/2 unchanged. Candidate 5f2cdbc and all prior rejected SHAs remain recorded and unmerged.
+NEXT ACTION: Dispatch and collect fresh exact-SHA tester PASS and reviewer APPROVED for `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`. Then proceed to the dependent Grafana assertion precision task; do not reset repair counters.
+LAST MEANINGFUL PROGRESS: The final-cycle signal fix passed 10 cleanup regressions and a real isolated Grafana/PostgreSQL/Playwright suite; 2026-12-04T19:50:18Z.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Independent tester `/root/grafana_lifecycle_33bd_tester` and independent reviewer `/root/grafana_lifecycle_33bd_reviewer`
+PREVIOUS STATE: TESTING (candidate frozen; local verification complete)
+NEW STATE: TESTING (fresh exact-SHA independent executions dispatched)
+CANDIDATE SHA: `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`
+VERIFICATION: Candidate source/test tree passed the supervisor's exact-commit focused suite and real Compose fixture as recorded under `docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/33bd981ac9b78d0a77d8c5930c383ede0db6b4e8/supervisor/`. Tester is running the prescribed focused and real fixture commands; reviewer is read-only. Both received the exact SHA, criteria, and ancestry report.
+FAILURE CATEGORY: None currently observed for `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; prior 5f2 reviewer finding remains preserved and was addressed in this final-cycle candidate.
+ATTEMPTS: Repair 2/2; unchanged.
+NEXT ACTION: Reconcile both fresh exact-SHA results; only then approve the lifecycle child and start the dependent outage assertion precision work.
+LAST MEANINGFUL PROGRESS: Independent executions are active on frozen candidate `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; 2026-12-04T19:53:39Z.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Independent tester `/root/grafana_lifecycle_33bd_tester` and reviewer `/root/grafana_lifecycle_33bd_reviewer` completed
+PREVIOUS STATE: TESTING
+NEW STATE: DIAGNOSING → DECOMPOSING
+CANDIDATE SHA: `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8` preserved unmerged
+VERIFICATION: Tester result BLOCKED for task acceptance: every prescribed exact-SHA command exited 0 (10 cleanup tests, 7 PostgreSQL authorization tests, 3 Grafana browser specs), owned inventory empty and global resource fingerprints unchanged, but repeated-signal-during-cleanup behavior has no direct evidence. Reviewer result CHANGES_REQUIRED (MEDIUM): signal can arrive after `timeout &` launches but before `$!` is stored, so cleanup may race an untracked Compose command. Reports and logs: `docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/33bd981ac9b78d0a77d8c5930c383ede0db6b4e8/tester/` and `.../33bd981ac9b78d0a77d8c5930c383ede0db6b4e8/reviewer/REPORT.md`.
+FAILURE CATEGORY: Distinct launch/registration implementation race plus missing repeated-signal boundary coverage.
+ATTEMPTS: Parent repair 2/2 exhausted and unchanged. Candidate 33bd and previous rejected SHAs remain preserved.
+NEXT ACTION: Decompose into `IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY` with a new 0/2 budget. Architect validates deterministic synchronization and criteria; then implement from exact base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8` and obtain fresh exact-SHA independent test/review. After child approval, rerun the original lifecycle acceptance before any dependent Grafana assertion task.
+LAST MEANINGFUL PROGRESS: Both independent results and evidence were collected; exact blocker is classified and a distinct recovery child recorded; 2026-12-04T19:57:00Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Architect/planner pending dispatch
+PREVIOUS STATE: New recovery task
+NEW STATE: PLANNING
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; no candidate yet
+VERIFICATION: Initial measurable criteria recorded in `docs/engineering/state/tasks.json`, including signal before/within/after PID registration, repeated signals during cleanup, signal/exit races, cleanup error precedence, deterministic tests, and the real Compose suite.
+FAILURE CATEGORY: Implementation race and verification coverage gap distinct from completed parent repair attempts.
+ATTEMPTS: 0/2 new child budget; parent task remains exhausted at 2/2.
+NEXT ACTION: Architect validates the failure decomposition and proposes a deterministic regression seam; then assign isolated implementation from `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`.
+LAST MEANINGFUL PROGRESS: Distinct child task created without resetting the parent budget; 2026-12-04T19:57:00Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Architect `/root/grafana_signal_boundary_architect`
+PREVIOUS STATE: PLANNING (decomposition criteria drafted)
+NEW STATE: PLANNING (architecture diagnosis active)
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; no recovery candidate yet
+VERIFICATION: Architect is inspecting the exact reviewer finding and tester gap in a fresh detached worktree; no product tests are being run during planning. It must propose deterministic coverage for the timeout launch-to-PID-registration interval and repeated signals during cleanup without weakening existing bounds or error precedence.
+FAILURE CATEGORY: Distinct implementation race and missing boundary coverage after the parent lifecycle repair budget exhausted at 2/2.
+ATTEMPTS: New child 0/2; parent counter unchanged.
+NEXT ACTION: Collect the design note, finalize measurable criteria, then dispatch implementation from the exact base into an isolated worktree.
+LAST MEANINGFUL PROGRESS: Architect diagnosis dispatched with exact SHA, failure evidence, and negative/race/boundary requirements; 2026-12-04T20:03:15Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Architect `/root/grafana_signal_boundary_architect` completed; implementer pending dispatch
+PREVIOUS STATE: PLANNING
+NEW STATE: READY
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`
+VERIFICATION: Architect design note collected at `docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/diagnosis/SIGNAL-BOUNDARY-DESIGN.md`. It specifies queued signal handling while child launch/PID registration is pending, termination/reaping before `down`, a test-scoped `BASH_ENV` DEBUG trap at the exact registration boundary, and marker/release synchronization for repeated signals during teardown/inventory. No tests were run by the architect. The note explicitly excludes untrappable SIGKILL/host termination/power loss.
+FAILURE CATEGORY: Distinct implementation race and missing repeated-signal verification, not a retry of the exhausted parent task.
+ATTEMPTS: Child budget 0/2; parent budget remains exhausted 2/2.
+NEXT ACTION: Dispatch an implementer in `/tmp/incidentlens-p4-grafana-signal-boundary` from exact base 33bd, implement only these boundaries, run focused checks and the real fixture, then freeze for fresh independent test/review.
+LAST MEANINGFUL PROGRESS: Architect finalized measurable boundary criteria and deterministic synchronization; 2026-12-04T20:04:30Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer `/root/grafana_signal_boundary_implementer`
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; implementation candidate pending
+VERIFICATION: Isolated branch `recovery/il-p4-grafana-signal-boundary` and worktree `/tmp/incidentlens-p4-grafana-signal-boundary` are assigned. Implementer received architect-approved criteria, exact base, bounded checks, and evidence requirements. No code result has been reported yet.
+FAILURE CATEGORY: Implementation race + boundary test coverage
+ATTEMPTS: Recovery child 0/2; parent lifecycle repair remains exhausted at 2/2.
+NEXT ACTION: Collect committed candidate SHA and implementation evidence, then launch fresh exact-SHA tester/reviewer.
+LAST MEANINGFUL PROGRESS: Isolated implementation execution dispatched against exact approved parent candidate base 33bd; 2026-12-04T20:05:20Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer `/root/grafana_signal_boundary_implementer`
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (launch-pending fix started)
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; uncommitted child diff
+VERIFICATION: Read-only inspection of the isolated worktree shows `run_timeout` now sets `timeout_launch_pending` before launching and queues the first signal status/name before PID publication; it publishes `active_timeout_pid`, clears pending, then consumes the queued signal. This is implementation progress only; no test pass is claimed.
+FAILURE CATEGORY: Launch/registration race (distinct recovery child).
+ATTEMPTS: Child 0/2; parent lifecycle remains exhausted at 2/2.
+NEXT ACTION: Add deterministic boundary and repeated-cleanup tests, run focused suite and real Compose, commit exact candidate, then obtain fresh independent verification.
+LAST MEANINGFUL PROGRESS: The launch-pending state and deferred signal consumption are visible in the isolated implementation diff; 2026-12-04T20:10:56Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer `/root/grafana_signal_boundary_implementer`
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (boundary coverage being completed)
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; uncommitted
+VERIFICATION: Draft now contains a test-scoped `BASH_ENV` DEBUG-trap seam for signal delivery immediately before PID publication, plus fake Compose event/marker synchronization. Supervisor review caught that the repeated-signal marker must trigger on every `record_signal_during_cleanup` call and that inventory timeout must use a genuinely blocking fake command, not only an immediate exit 124; implementer acknowledged both. No tests are claimed for the draft.
+FAILURE CATEGORY: Boundary test determinism gap being closed inside the distinct recovery child.
+ATTEMPTS: Child 0/2; parent lifecycle remains 2/2 exhausted.
+NEXT ACTION: Complete corrected tests, run focused gate and real fixture, commit candidate, then obtain fresh independent tester/reviewer.
+LAST MEANINGFUL PROGRESS: Reviewer-driven deterministic boundary strategy refined without changing acceptance semantics; 2026-12-04T20:15:44Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer `/root/grafana_signal_boundary_implementer`
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (focused test harness repair)
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; no commit
+VERIFICATION: Focused command `timeout --signal=TERM --kill-after=5s 120s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -vv -k signal` exited 1: 2 passed, 8 failed, 6 deselected. Diagnosed failures: BASH_ENV template replacement renamed the signal marker variable; the run-level event assertion expected `down-start` without enabling fake down blocking; repeated-signal DEBUG predicate did not match actual command/function context. Evidence currently resides in implementer run output/temp traces; these are test-harness failures, not a product acceptance result.
+FAILURE CATEGORY: Deterministic test harness/injection defects; no app behavior change inferred from this run.
+ATTEMPTS: Child remains 0/2; parent lifecycle remains exhausted 2/2.
+NEXT ACTION: Narrowly fix the harness based on observed DEBUG context, rerun focused signal cases, then full cleanup tests and one real Compose fixture.
+LAST MEANINGFUL PROGRESS: Three exact harness defects isolated; implementer is correcting before rerunning; 2026-12-04T20:19:15Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer `/root/grafana_signal_boundary_implementer`
+PREVIOUS STATE: IMPLEMENTING (signal-boundary tests failing)
+NEW STATE: IMPLEMENTING (focused signal tests pass)
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; uncommitted
+VERIFICATION: Focused command `timeout --signal=TERM --kill-after=5s 45s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -vv -k 'launch_and_pid_publication or repeated_signals or run_level_signal'` exited 0: 8 passed, 8 deselected in 4.07s. A separate regression now holds a fake network query until the existing 5s timeout yields 124. Full cleanup suite, `bash -n`, Ruff, real Compose, and durable command logs are still pending.
+FAILURE CATEGORY: Previous failures were test harness defects; targeted conditions are corrected.
+ATTEMPTS: Child 0/2; parent lifecycle remains exhausted 2/2.
+NEXT ACTION: Capture exact local verification evidence, run full cleanup and real Compose gates once, freeze candidate, then obtain fresh independent exact-SHA test/review.
+LAST MEANINGFUL PROGRESS: Eight focused signal cases pass and the genuine inventory timeout test is added; 2026-12-04T20:21:16Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer `/root/grafana_signal_boundary_implementer`
+PREVIOUS STATE: IMPLEMENTING (focused signal subset passed)
+NEW STATE: IMPLEMENTING (full local lifecycle-control suite passed)
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; code still uncommitted
+VERIFICATION: `timeout --signal=TERM --kill-after=5s 120s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -vv` exited 0 with 16/16 passed from 20:21:49.033802Z to 20:22:03.120572Z. `bash -n scripts/test-grafana-e2e.sh`, `uv run ruff check tests/test_grafana_e2e_runner_cleanup.py`, `uv run ruff format --check tests/test_grafana_e2e_runner_cleanup.py`, and `git diff --check` each exited 0. Logs and timestamps are under `docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/implementer/`. Real Compose fixture remains pending.
+FAILURE CATEGORY: Previous focused failure was test harness-only; corrected injection, event logging, and signal-count predicate are now covered.
+ATTEMPTS: Child 0/2; parent lifecycle remains exhausted at 2/2.
+NEXT ACTION: Run the isolated real Compose/PostgreSQL/Grafana/Playwright fixture once and verify owned cleanup plus preexisting inventory preservation; then freeze and independently verify the exact commit.
+LAST MEANINGFUL PROGRESS: All 16 local cleanup and signal-boundary tests now pass; 2026-12-04T20:22:03Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer `/root/grafana_signal_boundary_implementer`
+PREVIOUS STATE: IMPLEMENTING (16/16 focused lifecycle tests passed)
+NEW STATE: IMPLEMENTING (expanded full suite passed)
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; uncommitted
+VERIFICATION: `timeout --signal=TERM --kill-after=5s 120s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -vv` exited 0 with 17/17 passed in 14.06s. `bash -n scripts/test-grafana-e2e.sh`, Ruff check/format, and `git diff --check` all exited 0 with timestamped logs under `docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/implementer/`. The new case covers signal racing command completion; BASH_ENV launch injection, repeated signals at down and each inventory, primary failure precedence, and a real timeout path are in the suite. Real Compose remains pending.
+FAILURE CATEGORY: Test harness fixes complete; no remaining local targeted failures.
+ATTEMPTS: Child 0/2; parent lifecycle 2/2 exhausted.
+NEXT ACTION: Run one bounded isolated Compose/PostgreSQL/Grafana/Playwright suite, verify own-resource cleanup and preexisting inventory preservation, then commit candidate for fresh independent test/review.
+LAST MEANINGFUL PROGRESS: Expanded cleanup suite and all focused static checks pass; 2026-12-04T20:25:26Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer `/root/grafana_signal_boundary_implementer`
+PREVIOUS STATE: IMPLEMENTING (local cleanup suite passed 17/17)
+NEW STATE: IMPLEMENTING (real service fixture passed)
+CANDIDATE SHA: base `33bd981ac9b78d0a77d8c5930c383ede0db6b4e8`; candidate commit pending
+VERIFICATION: `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` exited 0 from 2026-12-04T20:25:32.110209Z to 20:26:38.328363Z. Real PostgreSQL role-authorization tests 7/7 and all 3 Grafana Playwright specs passed. Runner and independent project-label post-check found 0 containers, 0 networks, 0 volumes for `incidentlens-grafana-2610142-11425`. Implementer reports 155 preexisting volumes remain; sanitized before/after fingerprint evidence is pending. Fixture log is `docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/implementer/real-compose-fixture.log`.
+FAILURE CATEGORY: None observed in the real fixture.
+ATTEMPTS: Child 0/2; parent lifecycle remains exhausted 2/2.
+NEXT ACTION: Keep unrelated host resource names out of shared evidence, record count/hash inventory checks, stage only source and tests, commit exact candidate, then obtain fresh exact-SHA independent tester/reviewer.
+LAST MEANINGFUL PROGRESS: Real focused stack and all browser/authorization specs passed with project cleanup; 2026-12-04T20:27:31Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer /root/grafana_signal_boundary_implementer; supervisor collected candidate
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING (candidate frozen; independent tester/reviewer pending)
+CANDIDATE SHA: 43fa0e6fcef303be740a5e6710b776cd6a72261d (base 33bd981ac9b78d0a77d8c5930c383ede0db6b4e8)
+VERIFICATION: timeout --signal=TERM --kill-after=5s 120s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -vv exit 0, 17 passed; bash -n scripts/test-grafana-e2e.sh, uv run ruff check tests/test_grafana_e2e_runner_cleanup.py, uv run ruff format --check tests/test_grafana_e2e_runner_cleanup.py, and git diff --check exit 0. timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh exit 0: PostgreSQL role tests 7/7 and Grafana Playwright specs 3/3; project labels 0 containers/networks/volumes. Sanitized Docker inventory unchanged (36 containers, 6 networks, 155 volumes; before/after fingerprints match). Evidence: docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/43fa0e6fcef303be740a5e6710b776cd6a72261d/implementer/. Independent evidence not yet collected.
+FAILURE CATEGORY: No local candidate verification failure. Prior parent defect was a signal launch-to-PID-registration race plus missing repeated-signal evidence.
+ATTEMPTS: Child 0/2; parent lifecycle remains exhausted at 2/2.
+NEXT ACTION: Fresh detached tester and reviewer verify exact SHA. Ancestry and inherited rejected/unaccepted commits are listed in the candidate evidence; reviewer must inspect the child delta and the parent must later receive fresh review of its full diff before any squash integration.
+LAST MEANINGFUL PROGRESS: Candidate frozen; local real fixture evidence persisted; 2026-12-04T20:36:43Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Independent tester /root/grafana_signal_boundary_exact_tester; reviewer /root/grafana_signal_boundary_exact_reviewer
+PREVIOUS STATE: TESTING (frozen candidate; verifiers pending)
+NEW STATE: TESTING (fresh exact-SHA tester and reviewer RUNNING)
+CANDIDATE SHA: 43fa0e6fcef303be740a5e6710b776cd6a72261d
+VERIFICATION: Tester assigned all acceptance commands and real Compose lifecycle checks in fresh detached worktree; reviewer assigned exact 33bd..43fa child delta and ancestry review in separate fresh detached worktree. No independent result collected yet.
+FAILURE CATEGORY: None observed.
+ATTEMPTS: Child 0/2; parent lifecycle 2/2 exhausted.
+NEXT ACTION: Reconcile both live agent results, collect durable logs, then either approve child scope or diagnose/recover the exact failing criterion.
+LAST MEANINGFUL PROGRESS: Independent verification dispatched; 2026-12-04T20:37:54Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Independent reviewer /root/grafana_signal_boundary_exact_reviewer
+PREVIOUS STATE: TESTING (candidate 43fa0e6 verification active)
+NEW STATE: TESTING (review result collected; tester report pending)
+CANDIDATE SHA: 43fa0e6fcef303be740a5e6710b776cd6a72261d
+VERIFICATION: Read-only exact delta review, no tests run. CHANGES_REQUIRED, MEDIUM at tests/test_grafana_e2e_runner_cleanup.py:453-492: completion-race DEBUG hook waits on a marker written before fake child exit, so the test can inject while the command is still running. Reviewer confirms launch boundary and repeated cleanup signal behavior are otherwise covered by inspection. Full report: docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/43fa0e6fcef303be740a5e6710b776cd6a72261d/reviewer/REPORT.md.
+FAILURE CATEGORY: Missing deterministic verification coverage for the child-completion/timeout-reap boundary.
+ATTEMPTS: Child 0/2 until a corrected candidate repair is dispatched; parent lifecycle remains exhausted 2/2.
+NEXT ACTION: Collect exact-SHA tester result, repair only exit synchronization in the race fixture, then obtain fresh tester/reviewer approval on the corrected candidate.
+LAST MEANINGFUL PROGRESS: Independent review finding persisted; 2026-12-04T20:44:45Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Exact-SHA independent tester /root/grafana_signal_boundary_exact_tester and reviewer /root/grafana_signal_boundary_exact_reviewer; supervisor reconciled
+PREVIOUS STATE: TESTING
+NEW STATE: REPAIRING (first distinct child repair)
+CANDIDATE SHA: 43fa0e6fcef303be740a5e6710b776cd6a72261d (preserved rejected/unaccepted)
+VERIFICATION: Tester commands all exited 0: git diff --check 33bd..43fa; bash -n; Ruff check/format; timeout 300s cleanup suite (17 passed); timeout 900s real Compose lifecycle (PostgreSQL authorization 7/7 and Grafana Playwright 3/3; owned labels empty and global fingerprints unchanged). Tester overall BLOCKED because the completion-race test does not prove signal after actual child exit. Reviewer CHANGES_REQUIRED MEDIUM for the same gap. Full exact-SHA reports and logs: docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/43fa0e6fcef303be740a5e6710b776cd6a72261d/tester/ and reviewer/.
+FAILURE CATEGORY: Missing mandatory verification coverage; marker is written before the fake child exits.
+ATTEMPTS: Child repair 1/2; parent lifecycle remains exhausted at 2/2.
+NEXT ACTION: Add explicit child-exit/timeout-wrapper synchronization and assert signal event ordering; freeze a new SHA and obtain fresh independent test/review. Candidate 43fa0e6 remains rejected/unmerged.
+LAST MEANINGFUL PROGRESS: Independent reports collected and first repair selected; 2026-12-04T20:47:13Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer /root/grafana_signal_boundary_implementer (follow-up)
+PREVIOUS STATE: REPAIRING (first child repair selected; candidate 43fa rejected)
+NEW STATE: REPAIRING (repair attempt 1/2 running)
+CANDIDATE SHA: base 43fa0e6fcef303be740a5e6710b776cd6a72261d; corrected candidate pending
+VERIFICATION: Independent tester BLOCKED overall (all commands exit 0; completion-race not proven); reviewer CHANGES_REQUIRED MEDIUM for same criterion. Reports copied under docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/43fa0e6fcef303be740a5e6710b776cd6a72261d/tester/ and reviewer/.
+FAILURE CATEGORY: Missing deterministic test synchronization after child completion.
+ATTEMPTS: Child 1/2; parent 2/2 exhausted.
+NEXT ACTION: Implement the narrow exit-state synchronization and ordering assertion; run focused cleanup checks; freeze a new SHA for fresh independent exact-SHA acceptance.
+LAST MEANINGFUL PROGRESS: Repair agent dispatched; 2026-12-04T20:48:21Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer /root/grafana_signal_boundary_implementer
+PREVIOUS STATE: REPAIRING (completion-race test synchronization being corrected)
+NEW STATE: REPAIRING (focused boundary regression passes; full local suite running)
+CANDIDATE SHA: working changes based on 43fa0e6fcef303be740a5e6710b776cd6a72261d; new SHA pending
+VERIFICATION: timeout --signal=TERM --kill-after=5s 45s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -vv -k command_completion exited 0, 1 passed, 16 deselected. Evidence: docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/implementer/repair1-completion-focused.log. Harness publishes timeout PID, test helper waits for /proc exit/zombie, then event asserts timeout completion < signal injection < down. Full suite/static checks are running.
+FAILURE CATEGORY: Missing mandatory verification coverage; bounded repair in progress.
+ATTEMPTS: Child repair 1/2; parent lifecycle 2/2 exhausted.
+NEXT ACTION: Collect full cleanup suite and static-check exit codes, inspect staged paths, commit corrected candidate, and dispatch fresh exact-SHA tester/reviewer.
+LAST MEANINGFUL PROGRESS: Focused completion-race regression passed with explicit process-state synchronization; 2026-12-04T20:50:23Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer /root/grafana_signal_boundary_implementer
+PREVIOUS STATE: REPAIRING (cycle 1/2)
+NEW STATE: TESTING (corrected candidate frozen; fresh exact-SHA agents dispatched)
+CANDIDATE SHA: feb2493afb8074efe27b028539b063de41411072; repair parent 43fa0e6fcef303be740a5e6710b776cd6a72261d; original base 33bd981ac9b78d0a77d8c5930c383ede0db6b4e8
+VERIFICATION: Implementer ran timeout --signal=TERM --kill-after=5s 45s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -vv -k command_completion (1 passed), timeout --signal=TERM --kill-after=5s 120s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -vv (17 passed), bash -n, Ruff check, Ruff format check, and git diff --check (all exit 0). Logs under docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/feb2493afb8074efe27b028539b063de41411072/implementer/. Real Compose will be re-run by the fresh exact-SHA tester.
+FAILURE CATEGORY: Previous missing completion-boundary evidence is addressed in test code; independent verification pending.
+ATTEMPTS: Child repair 1/2; parent lifecycle 2/2 exhausted.
+NEXT ACTION: Collect fresh exact-SHA tester (including real PostgreSQL/Grafana/Prometheus Playwright and resource fingerprints) and reviewer results. Then rerun original lifecycle acceptance before outage assertion and the full roles/dashboard gate.
+LAST MEANINGFUL PROGRESS: Candidate feb2493afb8074efe27b028539b063de41411072 committed and isolated worktrees prepared; 2026-12-04T20:52:36Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Independent tester /root/grafana_signal_boundary_repair1_tester and reviewer /root/grafana_signal_boundary_repair1_reviewer
+PREVIOUS STATE: TESTING (candidate feb2493)
+NEW STATE: REPAIRING (final child repair 2/2; portability finding)
+CANDIDATE SHA: feb2493afb8074efe27b028539b063de41411072 (not accepted)
+VERIFICATION: Reviewer CHANGES_REQUIRED P2: absent /proc is treated as process exit. Tester real Compose attempt 1 exited 1 during isolated_database multi-table TRUNCATE (6 passed, 1 setup deadlock, no browser tests); a fresh randomized project retry exited 0 with role auth 7/7 and all three Grafana Playwright specs. Owned cleanup and global resource hashes unchanged on attempt 1; retry after hashes recorded by tester. Cause is unconfirmed; API/worker share TEST_DATABASE_URL DB and worker-lock overlap is plausible. Evidence: docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/feb2493afb8074efe27b028539b063de41411072/reviewer/REPORT.md and tester/DIAGNOSIS.md, tester/COMPOSE-ATTEMPTS.md.
+FAILURE CATEGORY: Test harness portability; separate Compose verification-fixture concurrency remains under diagnosis.
+ATTEMPTS: Child repair 2/2 active; parent remains exhausted at 2/2.
+NEXT ACTION: Finish portable observer without false pass, run focused/full cleanup tests and static checks, freeze new SHA, then fresh exact-SHA test/review including real Compose. Do not repeat same DB command again without a new isolation condition.
+LAST MEANINGFUL PROGRESS: Portability finding and both Compose outcomes persisted; 2026-12-04T21:06:36Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Implementer /root/grafana_signal_boundary_implementer
+PREVIOUS STATE: REPAIRING (child cycle 2/2)
+NEW STATE: TESTING (final child candidate frozen; fresh exact-SHA agents dispatched)
+CANDIDATE SHA: 81be328b383463f3213473a8b3aa5d9938699764; repair base feb2493afb8074efe27b028539b063de41411072; original base 33bd981ac9b78d0a77d8c5930c383ede0db6b4e8
+VERIFICATION: Local focused completion test 1 passed; cleanup suite 17/17; bash -n, Ruff check/format, and diff check all exit 0. Logs under docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/81be328b383463f3213473a8b3aa5d9938699764/implementer/. Real Compose to be run by the fresh tester. Prior exact candidate feb2493 had first Compose attempt exit 1 due fixture TRUNCATE deadlock and a fresh-project retry exit 0; root cause remains unconfirmed and both results are preserved.
+FAILURE CATEGORY: Prior review/test findings repaired in test harness; independent verification pending. Separate PostgreSQL fixture contention remains a recorded risk.
+ATTEMPTS: Child repair 2/2 exhausted; parent lifecycle 2/2 exhausted.
+NEXT ACTION: Collect exact-SHA tester (including real Compose) and reviewer results; only then repeat original lifecycle acceptance and continue outage assertion/roles dashboard gate.
+LAST MEANINGFUL PROGRESS: Candidate 81be328b383463f3213473a8b3aa5d9938699764 committed; exact worktrees prepared; 2026-12-04T21:08:49Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Independent reviewer /root/grafana_signal_boundary_final_reviewer
+PREVIOUS STATE: TESTING (candidate 81be328)
+NEW STATE: TESTING (scoped reviewer APPROVED; tester pending)
+CANDIDATE SHA: 81be328b383463f3213473a8b3aa5d9938699764
+VERIFICATION: Reviewer APPROVED for the scoped repair delta from feb2493; read-only review, no tests run. Report: docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/81be328b383463f3213473a8b3aa5d9938699764/reviewer/REPORT.md. Approval does not endorse inherited rejected history or the full roles/parent candidate.
+FAILURE CATEGORY: None in scoped review.
+ATTEMPTS: Child 2/2 exhausted; parent 2/2 exhausted.
+NEXT ACTION: Collect exact-SHA tester evidence, especially the real Compose lifecycle outcome; only after tester PASS rerun parent acceptance on this SHA.
+LAST MEANINGFUL PROGRESS: Scoped independent review approved; 2026-12-04T21:14:12Z.
+
+
+TASK: IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY
+AGENT: Independent tester /root/grafana_signal_boundary_final_tester and reviewer /root/grafana_signal_boundary_final_reviewer
+PREVIOUS STATE: TESTING (candidate 81be328)
+NEW STATE: APPROVED (child scope only; no product integration)
+CANDIDATE SHA: 81be328b383463f3213473a8b3aa5d9938699764
+VERIFICATION: Tester PASS: diff check, shell syntax, Ruff check/format, cleanup suite 17/17, and one real Compose run exit 0 (PostgreSQL role authorization 7/7; all three Grafana Playwright specs passed; owned labels empty; global inventory hashes unchanged). Reviewer APPROVED for the child delta only. Evidence: docs/engineering/evidence/IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY/81be328b383463f3213473a8b3aa5d9938699764/tester/REPORT.md and reviewer/REPORT.md.
+FAILURE CATEGORY: None in final child acceptance; prior rejected candidate evidence retained.
+ATTEMPTS: Child repair 2/2 exhausted; parent lifecycle repair 2/2 exhausted.
+NEXT ACTION: Run parent-specific fresh exact-SHA acceptance on 81be328, then outage assertion precision if approved. Do not integrate broad candidate history until roles umbrella full gate and full-diff review.
+LAST MEANINGFUL PROGRESS: Child tester and reviewer results collected; 2026-12-04T21:16:44Z.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Supervisor; recovery child IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY approved
+PREVIOUS STATE: DECOMPOSING
+NEW STATE: TESTING (candidate 81be328; fresh parent-scope tester/reviewer pending)
+CANDIDATE SHA: 81be328b383463f3213473a8b3aa5d9938699764; parent repair count remains 2/2 exhausted
+VERIFICATION: Child exact-SHA tester real lifecycle passed and child reviewer approved; parent acceptance still requires fresh exact-SHA runs against its original broader criteria.
+FAILURE CATEGORY: None currently established for parent; parent task remains unaccepted until fresh gates pass.
+ATTEMPTS: Parent 2/2 exhausted; no reset. Distinct child 2/2 exhausted.
+NEXT ACTION: Run original lifecycle acceptance on 81be328 with fresh independent tester/reviewer, then advance to outage assertion precision.
+LAST MEANINGFUL PROGRESS: Parent acceptance restarted on the approved child candidate; 2026-12-04T21:16:44Z.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Independent tester /root/grafana_lifecycle_final_tester; reviewer /root/grafana_lifecycle_final_reviewer
+PREVIOUS STATE: TESTING (candidate 81be328; scoped child approved)
+NEW STATE: TESTING (fresh parent-scope exact-SHA tester/reviewer RUNNING)
+CANDIDATE SHA: 81be328b383463f3213473a8b3aa5d9938699764; parent repair budget remains 2/2 exhausted
+VERIFICATION: Fresh parent tester is running real PostgreSQL/Grafana/Prometheus lifecycle and all signal/cleanup assertions; reviewer is read-only on the lifecycle delta from 5f2cdbc. Child scoped tester PASS/reviewer APPROVED is recorded under the separate signal-boundary task. Parent gate not yet passed.
+FAILURE CATEGORY: No new failure observed; independent parent acceptance pending.
+ATTEMPTS: Parent 2/2 exhausted; do not reset.
+NEXT ACTION: Collect both fresh parent results, then move to outage assertion precision only if approved.
+LAST MEANINGFUL PROGRESS: Parent exact-SHA verification and review dispatched; 2026-12-04T21:18:32Z.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Independent reviewer /root/grafana_lifecycle_final_reviewer
+PREVIOUS STATE: TESTING (candidate 81be328; parent tester running)
+NEW STATE: TESTING (parent reviewer APPROVED; tester pending)
+CANDIDATE SHA: 81be328b383463f3213473a8b3aa5d9938699764
+VERIFICATION: Fresh read-only review APPROVED for parent lifecycle scope only; no Docker/tests run. Ancestry lists inherited rejected/unaccepted SHAs and does not endorse them. Report: docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/81be328b383463f3213473a8b3aa5d9938699764/reviewer/REPORT.md.
+FAILURE CATEGORY: None in parent lifecycle review.
+ATTEMPTS: Parent repair budget remains exhausted at 2/2.
+NEXT ACTION: Collect exact-SHA parent tester and real Compose readiness/restart/resource evidence; do not integrate before umbrella roles full gate.
+LAST MEANINGFUL PROGRESS: Parent independent review approved; 2026-12-04T21:21:44Z.
+
+
+TASK: IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY
+AGENT: Independent tester /root/grafana_lifecycle_final_tester; independent reviewer /root/grafana_lifecycle_final_reviewer
+PREVIOUS STATE: TESTING (exact candidate 81be328b383463f3213473a8b3aa5d9938699764)
+NEW STATE: APPROVED (scoped lifecycle recovery; not integrated)
+CANDIDATE SHA: 81be328b383463f3213473a8b3aa5d9938699764
+VERIFICATION: Fresh tester PASS and reviewer APPROVED on the exact SHA. `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` exit 0 (2026-12-04T21:23:19Z–21:24:22Z); 7 PostgreSQL authorization tests, all three Grafana Playwright specs, service readiness before E2E, no API restart/recreate, zero owned resources, global resource counts unchanged. Cleanup suite 17 passed; bash syntax, diff check, Ruff check, and Ruff format check all exit 0. Evidence: docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/81be328b383463f3213473a8b3aa5d9938699764/tester/report.md and reviewer/REPORT.md.
+FAILURE CATEGORY: None for this scoped lifecycle candidate. Full umbrella verification remains pending.
+ATTEMPTS: Parent repair budget exhausted 2/2; child repair budget exhausted 2/2; counters unchanged.
+NEXT ACTION: Start IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION from approved SHA 81be328b383463f3213473a8b3aa5d9938699764; retain the candidate unintegrated until the full roles/dashboard diff passes independent gates and `scripts/verify.sh`.
+LAST MEANINGFUL PROGRESS: Exact-SHA lifecycle tester and reviewer results collected; 2026-12-04T21:27:51Z.
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION
+AGENT: Supervisor
+PREVIOUS STATE: PENDING
+NEW STATE: READY
+CANDIDATE SHA: None; implementation base 81be328b383463f3213473a8b3aa5d9938699764
+VERIFICATION: No checks run for this child yet. Existing acceptance criteria require actual Grafana+Prometheus outage fixture behavior, including strict response shape, URL/port/host boundary validation, and secret-redaction cases.
+FAILURE CATEGORY: None.
+ATTEMPTS: 0/2 repairs.
+NEXT ACTION: Create isolated worktree from 81be328b383463f3213473a8b3aa5d9938699764; implement only the precise real outage-response assertions; then freeze a candidate and obtain fresh exact-SHA independent tester/reviewer results.
+LAST MEANINGFUL PROGRESS: Dependency satisfied by parent lifecycle PASS; 2026-12-04T21:27:51Z.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION
+AGENT: /root/grafana_outage_assertion_implementer
+PREVIOUS STATE: READY
+NEW STATE: IMPLEMENTING
+CANDIDATE SHA: None; base 81be328b383463f3213473a8b3aa5d9938699764
+VERIFICATION: No implementation verification yet. Isolated branch recovery/il-p4-grafana-outage-assertion-precision created at the exact approved lifecycle base; worktree /tmp/incidentlens-p4-grafana-outage-assertion-precision.
+FAILURE CATEGORY: None.
+ATTEMPTS: 0/2 repairs.
+NEXT ACTION: Implement the strict real Grafana outage contract and negative/boundary assertions; commit a clean candidate and collect independent exact-SHA tester and reviewer evidence.
+LAST MEANINGFUL PROGRESS: Isolated implementation dispatched after parent lifecycle tester PASS/reviewer APPROVED; 2026-12-04T21:29:30Z.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION
+AGENT: /root/grafana_outage_assertion_implementer
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (repair of first implementation assertion failure)
+CANDIDATE SHA: None; worktree base 81be328b383463f3213473a8b3aa5d9938699764
+VERIFICATION: First bounded real Compose attempt exited 1 on the newly added healthy-frame assertion: test expected fields at the frame root, while the actual Grafana response locates them under `schema.fields`. This is a test implementation defect; no product defect is identified. Preserve the first-run log. No independent acceptance is claimed.
+FAILURE CATEGORY: Implementation defect in test assertion schema path.
+ATTEMPTS: Repair 1/2 for this distinct task; parent/child historical repair budgets unchanged.
+NEXT ACTION: Correct only the assertion path, then rerun the bounded real Compose fixture once because the tested condition changed.
+LAST MEANINGFUL PROGRESS: Real Grafana response exposed the wrong assertion path; 2026-12-04T21:34:25Z.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION
+AGENT: /root/grafana_outage_assertion_implementer
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: IMPLEMENTING (final bounded verification after two scoped corrections)
+CANDIDATE SHA: None; implementation remains uncommitted on base 81be328b383463f3213473a8b3aa5d9938699764
+VERIFICATION: Two real Compose attempts failed before candidate freeze. Attempt 1 (2026-12-04T21:32:43Z–21:33:40Z, exit 1) found the healthy Grafana frame fields are at `schema.fields`, not the frame root; corrected. Attempt 2 (2026-12-04T21:34:22Z–21:35:19Z, exit 1) stopped at Playwright parse because a negative-case object literal lacked closing braces; corrected. Both cleanups passed and no product defect was identified. Sanitized evidence is pending copy from the task-owned run directory.
+FAILURE CATEGORY: Test implementation defects (incorrect schema assertion, then test syntax); distinct and corrected.
+ATTEMPTS: 2/2 product-task repairs consumed; do not reset. One final bounded run verifies the current corrected source; any new failure requires diagnosis, not another blind retry.
+NEXT ACTION: Preserve both failed-run logs/meta, then run one bounded real Compose fixture on corrected source; if successful, freeze and independently verify exact SHA.
+LAST MEANINGFUL PROGRESS: Both root causes identified and corrected; 2026-12-04T21:36:28Z.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION
+AGENT: /root/grafana_outage_assertion_implementer
+PREVIOUS STATE: IMPLEMENTING (two repairs consumed; candidate unfrozen)
+NEW STATE: IMPLEMENTING (corrected real fixture passes; precommit hygiene pending)
+CANDIDATE SHA: None; source remains based on 81be328b383463f3213473a8b3aa5d9938699764
+VERIFICATION: Final bounded real Compose run `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` passed exit 0 at 2026-12-04T21:36:49Z–21:37:51Z; 7 PostgreSQL tests, Grafana discovery 1/1, states 1/1, outage 2/2 (actual HTTP fixture plus negative cases); owned-resource cleanup verified. Earlier failed attempts are preserved and counted. Local `pnpm` command was unavailable (exit 127); real Playwright ran in the pinned Compose toolchain.
+FAILURE CATEGORY: Two repaired test implementation defects; no product defect observed.
+ATTEMPTS: 2/2 repairs exhausted. No reset.
+NEXT ACTION: Complete diff/artifact hygiene and focused commit; then obtain fresh independent tester and reviewer on that exact SHA. Do not change code unless a materially distinct diagnosis permits a bounded recovery task.
+LAST MEANINGFUL PROGRESS: Corrected real Grafana contract assertions pass against Compose services; 2026-12-04T21:38:46Z.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION
+AGENT: Implementer /root/grafana_outage_assertion_implementer
+PREVIOUS STATE: IMPLEMENTING
+NEW STATE: TESTING (candidate frozen; independent exact-SHA acceptance dispatched next)
+CANDIDATE SHA: 54804287f5b7a673eb4a5bd8b0d0d9343690d2cb; base 81be328b383463f3213473a8b3aa5d9938699764; branch recovery/il-p4-grafana-outage-assertion-precision
+VERIFICATION: Clean commit changes only the two intended Grafana E2E spec files. `timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh` passed exit 0 at 2026-12-04T21:36:49Z–21:37:51Z: PostgreSQL 7/7, Grafana discovery 1/1, states 1/1, outage 2/2 against real HTTP fixture, owned cleanup. Diff/staged/final commit checks exit 0. Host `timeout 120s pnpm --dir frontend run test` exited 127 (host Node/pnpm unavailable); no pass claimed for that command. Evidence: docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/implementer/REPORT.md and `ANCESTRY.md`; two earlier failed-run summaries are retained under `IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/attempts/`.
+FAILURE CATEGORY: Two corrected implementation-test defects, recorded; no product defect observed.
+ATTEMPTS: 2/2 repairs exhausted and preserved; no reset.
+NEXT ACTION: Run independent exact-SHA tester and reviewer in detached worktrees; do not integrate unless both pass/approve and the umbrella roles/dashboard full gate passes.
+LAST MEANINGFUL PROGRESS: Corrected real outage response and healthy frame assertions committed; 2026-12-04T21:40:22Z.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION
+AGENT: Independent tester /root/grafana_outage_assertion_candidate_tester; independent reviewer /root/grafana_outage_assertion_candidate_reviewer
+PREVIOUS STATE: TESTING (candidate frozen; implementer evidence recorded)
+NEW STATE: TESTING (fresh detached exact-SHA independent gates running)
+CANDIDATE SHA: 54804287f5b7a673eb4a5bd8b0d0d9343690d2cb; base 81be328b383463f3213473a8b3aa5d9938699764; branch recovery/il-p4-grafana-outage-assertion-precision
+VERIFICATION: Candidate worktree clean; exact diff contains only frontend/e2e/grafana-outage.spec.ts and frontend/e2e/grafana.spec.ts. Implementer real Compose run passed exit 0 and is recorded at docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/implementer/REPORT.md. Tester and reviewer received the same frozen SHA, acceptance criteria, diff boundary, and ancestry report in independent detached worktrees. No independent result yet.
+FAILURE CATEGORY: None new. Historical local assertion/syntax implementation defects remain retained; no counter reset.
+ATTEMPTS: Repair budget exhausted 2/2.
+NEXT ACTION: Collect both independent exact-SHA verdicts and their logs; do not integrate until both approve and umbrella full verification succeeds.
+LAST MEANINGFUL PROGRESS: Frozen candidate independently accepted for execution; 2026-12-04T21:43:28Z.
+
+
+TASK: IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION
+AGENT: Independent tester /root/grafana_outage_assertion_candidate_tester; independent reviewer /root/grafana_outage_assertion_candidate_reviewer
+PREVIOUS STATE: TESTING (candidate 54804287f5b7a673eb4a5bd8b0d0d9343690d2cb)
+NEW STATE: BLOCKED (candidate preserved unmerged; acceptance incomplete)
+CANDIDATE SHA: 54804287f5b7a673eb4a5bd8b0d0d9343690d2cb; base 81be328b383463f3213473a8b3aa5d9938699764; branch recovery/il-p4-grafana-outage-assertion-precision; repair budget 2/2 exhausted
+VERIFICATION: Fresh tester exact-SHA Compose run passed exit 0 (2026-12-04 21:44:47–21:45:55 UTC): 7 PostgreSQL tests, Grafana discovery 1/1, states 1/1, outage 2/2 against real HTTP fixture, and owned cleanup. `git diff --check` exited 0. Required `pnpm --dir frontend run test` exited 127 (`pnpm: command not found`), so tester result is BLOCKED for the complete prescribed command set. Fresh reviewer returned CHANGES_REQUIRED, MEDIUM at `frontend/e2e/grafana.spec.ts:113`: an empty `frame.data.values` array passes. Evidence: docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/tester/RESULT.md and reviewer/REPORT.md. Candidate diff is only the two Grafana E2E spec files; ancestry is documented in `ANCESTRY.md` and does not approve inherited history.
+FAILURE CATEGORY: Reviewer implementation finding plus host toolchain dependency failure.
+ATTEMPTS: 2/2 repairs consumed; do not reset. Earlier implementer failures and the rejected candidate SHA remain recorded.
+NEXT ACTION: After explicit resume, create a genuinely distinct recovery task for nonempty healthy-query values and run the required frontend command in the pinned Node/pnpm environment; preserve 54804287 unmerged. Then obtain fresh exact-SHA test/review before any roles/dashboard full gate.
+LAST MEANINGFUL PROGRESS: Exact-SHA tester and reviewer results collected; 2026-12-04T21:50:57Z.
+
+
+TASK: SUPERVISOR-CHECKPOINT
+AGENT: Supervisor
+PREVIOUS STATE: Product mission RUNNING
+NEW STATE: PAUSED at explicit user request; product mission incomplete
+CANDIDATE SHA: Product candidate 54804287f5b7a673eb4a5bd8b0d0d9343690d2cb remains unmerged; latest accepted integration is 3547bd206db17c725e1ce1e5de4d2e15c6646be5.
+VERIFICATION: All current exact-SHA executions are terminal. Outage candidate tester BLOCKED overall (host pnpm exit 127; real Compose E2E exit 0) and reviewer CHANGES_REQUIRED (MEDIUM: empty data.values passes). Prior lifecycle tester/reviewer both approved their scoped candidate 81be328. Latest Compose runs reported successful owned-resource teardown; no active Compose/test process remains.
+FAILURE CATEGORY: Existing test assertion finding and host toolchain availability; no product integration occurred.
+ATTEMPTS: Outage task repair 2/2 exhausted; lifecycle parent 2/2 and signal child 2/2 exhausted; no counters reset. All other task budgets preserved.
+NEXT ACTION: Resume only on explicit user request. First create a distinct bounded recovery for the healthy frame nonempty data.values finding and run the frontend type check in the pinned Node/pnpm toolchain; then fresh exact-SHA test/review, roles dashboard full gate, seven-scenario demo, release docs/clean clone, final acceptance.
+LAST MEANINGFUL PROGRESS: Checkpoint reconciled and prepared; 2026-12-04T21:50:57Z.
