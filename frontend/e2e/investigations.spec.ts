@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
-test("shows investigation detail loading and recovers from a failed history detail request", async ({ page }) => {
+test("shows investigation detail loading and recovers from a failed history detail request", async ({ page, workspace }) => {
   test.setTimeout(60_000);
   const title = `Detail retry journey ${Date.now()}`;
   await page.goto("/");
@@ -28,11 +28,11 @@ test("shows investigation detail loading and recovers from a failed history deta
   const detailUrl = `**/api/v1/investigations/${investigationId}`;
   await page.route(detailUrl, async (route) => {
     if (route.request().method() !== "GET" || !failFirstDetailRequest) {
-      await route.continue();
+      await route.fallback();
       return;
     }
     failFirstDetailRequest = false;
-    const actualResponse = await route.fetch(); // Reach the real Compose API before holding the response.
+    const actualResponse = await route.fetch({ headers: { ...route.request().headers(), authorization: workspace.ownerAuthorization } }); // Reach the real Compose API before holding the response.
     detailStarted();
     await detailGate;
     await route.fulfill({
@@ -59,7 +59,7 @@ test("shows investigation detail loading and recovers from a failed history deta
   await expect(page.getByRole("heading", { name: "Supporting evidence and provenance" })).toBeVisible();
 });
 
-test("shows persisted investigation findings and replays missed SSE events after reconnect", async ({ page }) => {
+test("shows persisted investigation findings and replays missed SSE events after reconnect", async ({ page, workspace }) => {
   const title = `History and replay journey ${Date.now()}`;
   await page.goto("/");
   await page.getByLabel("New incident").fill(title);
@@ -75,10 +75,10 @@ test("shows persisted investigation findings and replays missed SSE events after
 
   // Read one real event from the Compose API, then close the HTTP stream deliberately.
   // This creates a deterministic cursor while the worker continues processing.
-  const first = await page.evaluate(async (id) => {
+  const first = await page.evaluate(async ({ id, authorization }) => {
     const controller = new AbortController();
     const response = await fetch(`http://api:8000/api/v1/investigations/${id}/events`, {
-      headers: { Authorization: "Bearer dev-owner-token", "Last-Event-ID": "0" },
+      headers: { Authorization: authorization, "Last-Event-ID": "0" },
       signal: controller.signal,
     });
     if (!response.ok || !response.body) throw new Error(`SSE request failed: ${response.status}`);
@@ -99,21 +99,21 @@ test("shows persisted investigation findings and replays missed SSE events after
       await reader.cancel().catch(() => undefined);
       return { eventId, kind };
     }
-  }, investigationId);
+  }, { id: investigationId, authorization: workspace.ownerAuthorization });
   expect(first.eventId).toBeGreaterThan(0);
 
-  await expect.poll(async () => page.evaluate(async (id) => {
+  await expect.poll(async () => page.evaluate(async ({ id, authorization }) => {
     const response = await fetch(`http://api:8000/api/v1/investigations/${id}`, {
-      headers: { Authorization: "Bearer dev-owner-token" },
+      headers: { Authorization: authorization },
     });
     if (!response.ok) return "unavailable";
     return ((await response.json()) as { status: string }).status;
-  }, investigationId), { timeout: 20_000 }).toBe("completed");
+  }, { id: investigationId, authorization: workspace.ownerAuthorization }), { timeout: 20_000 }).toBe("completed");
 
-  const replay = await page.evaluate(async ({ id, cursor }) => {
+  const replay = await page.evaluate(async ({ id, cursor, authorization }) => {
     const controller = new AbortController();
     const response = await fetch(`http://api:8000/api/v1/investigations/${id}/events`, {
-      headers: { Authorization: "Bearer dev-owner-token", "Last-Event-ID": String(cursor) },
+      headers: { Authorization: authorization, "Last-Event-ID": String(cursor) },
       signal: controller.signal,
     });
     if (!response.ok || !response.body) throw new Error(`SSE replay failed: ${response.status}`);
@@ -141,7 +141,7 @@ test("shows persisted investigation findings and replays missed SSE events after
       }
     }
     return events;
-  }, { id: investigationId, cursor: first.eventId });
+  }, { id: investigationId, cursor: first.eventId, authorization: workspace.ownerAuthorization });
   expect(replay.length).toBeGreaterThan(0);
   expect(replay.every((event) => event.id > first.eventId)).toBe(true);
   expect(replay.map((event) => event.id)).toEqual([...replay.map((event) => event.id)].sort((a, b) => a - b));

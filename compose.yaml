@@ -40,10 +40,10 @@ services:
     build: {context: ., dockerfile: frontend/e2e.Dockerfile}
     environment:
       E2E_BASE_URL: http://frontend:5173
-      E2E_SPEC_FILE: ${E2E_SPEC_FILE:-/app/e2e/*.spec.ts}
       PLAYWRIGHT_OUTPUT_DIR: ${PLAYWRIGHT_OUTPUT_DIR:-/artifacts/playwright}
       PLAYWRIGHT_JSON_OUTPUT_FILE: ${PLAYWRIGHT_JSON_OUTPUT_FILE:-/artifacts/results.json}
       RUN_GRAFANA_E2E: ${RUN_GRAFANA_E2E:-0}
+      E2E_SPEC_IDENTITIES: ${E2E_SPEC_IDENTITIES:-}
     depends_on: [frontend, worker]
 volumes:
   postgres_data:

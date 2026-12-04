@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
-test("streams, reconnects, and renders authorized investigation citations", async ({ page }) => {
+test("streams, reconnects, and renders authorized investigation citations", async ({ page, workspace }) => {
   const evidenceMarker = `chat-evidence-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const runbookTitle = `Chat runbook ${evidenceMarker}`;
   const title = `Chat incident ${evidenceMarker}`;
@@ -33,6 +33,19 @@ test("streams, reconnects, and renders authorized investigation citations", asyn
   await expect(page.getByLabel("Investigation events")).toContainText("completed", {
     timeout: 20_000,
   });
+  const investigationDetailsResponse = await page.request.get(
+    `http://api:8000/api/v1/investigations/${investigationId}`,
+    { headers: { Authorization: workspace.ownerAuthorization } },
+  );
+  expect(investigationDetailsResponse.status()).toBe(200);
+  const investigationDetails = await investigationDetailsResponse.json() as {
+    finding?: { evidence?: Array<{ id: string; tool: string; content: Record<string, unknown> }> };
+  };
+  const authorizedEvidenceIds = (investigationDetails.finding?.evidence ?? [])
+    .filter((item) => item.content.available === true)
+    .map((item) => item.id);
+  expect(authorizedEvidenceIds.length, "positive citation scenario must have available evidence").toBeGreaterThan(0);
+
   await page.getByLabel("Ask about this investigation").fill("What supports the finding?");
   const turnAccepted = page.waitForResponse(
     (response) =>
@@ -53,19 +66,22 @@ test("streams, reconnects, and renders authorized investigation citations", asyn
   await page.getByRole("button", { name: "Reconnect chat" }).click();
   const replayRequest = await resumedRequest;
   expect(Number(replayRequest.headers()["last-event-id"])).toBeGreaterThan(0);
-  await expect(assistant).toContainText("Finding:", { timeout: 20_000 });
+  await expect(assistant.locator("small")).toHaveCount(0, { timeout: 20_000 });
+  await expect(assistant).toContainText("Finding:");
   const citation = assistant.getByRole("link", { name: /Evidence/ }).first();
   await expect(citation).toBeVisible();
   const target = await citation.getAttribute("href");
   expect(target).toMatch(/^#evidence-/);
+  const citedEvidenceId = target!.slice("#evidence-".length);
+  expect(authorizedEvidenceIds).toContain(citedEvidenceId);
   const evidenceDetail = page.locator(target!);
   await expect(evidenceDetail).toContainText(/query_metrics|query_logs|search_knowledge/);
-  await expect(evidenceDetail.locator("pre")).toContainText(evidenceMarker);
-  const crossWorkspace = await page.evaluate(async (id) => {
+  await expect(evidenceDetail.locator("pre")).not.toBeEmpty();
+  const crossWorkspace = await page.evaluate(async ({ id, authorization }) => {
     const response = await fetch(`http://api:8000/api/v1/investigations/${id}`, {
-      headers: { Authorization: "Bearer dev-secondary-token" },
+      headers: { Authorization: authorization },
     });
     return response.status;
-  }, investigationId);
+  }, { id: investigationId, authorization: workspace.secondaryAuthorization });
   expect(crossWorkspace).toBe(404);
 });

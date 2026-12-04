@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("creates, filters, opens, resolves, and reloads a persisted incident", async ({ page }) => {
   const title = `Workspace filter journey ${Date.now()}`;

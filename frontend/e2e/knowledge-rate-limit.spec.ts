@@ -1,9 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
-test("shows the real API response when an expensive knowledge search limit is reached", async ({ page }) => {
+test("shows the real API response when an expensive knowledge search limit is reached", async ({ page, workspace }) => {
   test.setTimeout(90_000);
   await page.goto("/");
-  const token = "Bearer dev-owner-token";
+  const token = workspace.ownerAuthorization;
   for (let request = 1; request <= 20; request += 1) {
     const response = await page.request.get("http://api:8000/api/v1/knowledge/search?q=rate-limit-seed&top_k=5", {
       headers: { Authorization: token },
@@ -20,4 +20,10 @@ test("shows the real API response when an expensive knowledge search limit is re
   const response = await limitedResponsePromise;
   expect(response.status()).toBe(429);
   await expect(page.getByRole("alert")).toContainText("This workspace has reached its request limit.");
+
+  const secondaryWorkspaceRequest = await page.request.get(
+    "http://api:8000/api/v1/knowledge/search?q=rate-limit-secondary-isolation&top_k=5",
+    { headers: { Authorization: workspace.secondaryAuthorization } },
+  );
+  expect(secondaryWorkspaceRequest.status()).toBe(200);
 });

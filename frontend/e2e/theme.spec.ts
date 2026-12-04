@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("theme preference survives reload, handles invalid storage, keyboard input and responsive layouts", async ({ page }) => {
   test.setTimeout(60_000);

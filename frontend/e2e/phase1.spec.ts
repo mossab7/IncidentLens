@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("investigates, reconnects the stream, and resolves a real incident", async ({ page }) => {
   const title = `Browser checkout regression ${Date.now()}`;

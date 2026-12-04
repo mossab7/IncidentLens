@@ -3,37 +3,35 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 compose=(docker compose -f "$repo_root/compose.yaml" -f "$repo_root/compose.e2e.yaml" --profile e2e)
-run_id="${INCIDENTLENS_E2E_PROJECT:-incidentlens-e2e${CI:+-ci}}-${BASHPID}-${RANDOM}"
-artifacts_root="${INCIDENTLENS_E2E_ARTIFACTS_DIR:-${TMPDIR:-/tmp}/incidentlens-e2e-artifacts-$run_id}"
-db_base="${INCIDENTLENS_E2E_DB_PORT:-15433}"
-api_base="${INCIDENTLENS_E2E_API_PORT:-18000}"
-frontend_base="${INCIDENTLENS_E2E_FRONTEND_PORT:-15173}"
-network_base="${INCIDENTLENS_E2E_NETWORK:-incidentlens-e2e}-${BASHPID}-${RANDOM}"
-subnet_base="${INCIDENTLENS_E2E_SUBNET-}"
-export VITE_API_BASE_URL="http://api:8000"
-
-if [[ -n "$subnet_base" ]]; then
-  # Accept only a canonical IPv4 /24 network. Incrementing the third octet
-  # must remain a valid subnet for every selected spec.
-  if [[ ! "$subnet_base" =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.0/24$ ]]; then
-    echo "Invalid INCIDENTLENS_E2E_SUBNET '$subnet_base'; expected IPv4 network A.B.C.0/24" >&2
-    exit 2
-  fi
-  subnet_a="${BASH_REMATCH[1]}"
-  subnet_b="${BASH_REMATCH[2]}"
-  subnet_c="${BASH_REMATCH[3]}"
-  for octet in "$subnet_a" "$subnet_b" "$subnet_c"; do
-    if ((10#$octet > 255)); then
-      echo "Invalid INCIDENTLENS_E2E_SUBNET '$subnet_base'; octets must be between 0 and 255" >&2
-      exit 2
-    fi
-  done
-  subnet_a=$((10#$subnet_a))
-  subnet_b=$((10#$subnet_b))
-  subnet_c=$((10#$subnet_c))
+project_prefix="${INCIDENTLENS_E2E_PROJECT:-incidentlens-e2e${CI:+-ci}}"
+if [[ ! "$project_prefix" =~ ^[a-z0-9][a-z0-9_-]{0,23}$ ]]; then
+  echo "Invalid INCIDENTLENS_E2E_PROJECT prefix; use 1-24 lowercase letters, digits, underscores, or hyphens" >&2
+  exit 2
 fi
+run_id="${project_prefix}-${BASHPID}-${RANDOM}"
+artifacts_root="${INCIDENTLENS_E2E_ARTIFACTS_DIR:-${TMPDIR:-/tmp}/incidentlens-e2e-artifacts-$run_id}"
+artifacts_root="$(python3 - "$repo_root" "$artifacts_root" <<'PY'
+from pathlib import Path
+import sys
 
-# Each spec gets a new project, database volume, and owned bridge network.
+root = Path(sys.argv[1]).resolve()
+artifacts = Path(sys.argv[2]).expanduser().resolve()
+try:
+    artifacts.relative_to(root)
+except ValueError:
+    print(artifacts)
+else:
+    raise SystemExit("INCIDENTLENS_E2E_ARTIFACTS_DIR must be outside the repository")
+PY
+)"
+mkdir -p "$artifacts_root"
+export COMPOSE_PROJECT_NAME="$run_id"
+export INCIDENTLENS_E2E_ARTIFACTS_DIR="$artifacts_root"
+export PLAYWRIGHT_OUTPUT_DIR="/artifacts/playwright"
+export PLAYWRIGHT_JSON_OUTPUT_FILE="/artifacts/results.json"
+export VITE_API_BASE_URL="http://api:8000"
+unset INCIDENTLENS_E2E_SUBNET
+
 specs=("$repo_root"/frontend/e2e/*.spec.ts)
 if [[ "${RUN_GRAFANA_E2E:-0}" != "1" ]]; then
   filtered=()
@@ -46,94 +44,75 @@ if ((${#specs[@]} == 0)); then
   echo "No Playwright specs selected" >&2
   exit 2
 fi
-if [[ -n "$subnet_base" ]] && ((subnet_c + ${#specs[@]} - 1 > 255)); then
-  echo "INCIDENTLENS_E2E_SUBNET '$subnet_base' has too few consecutive /24 subnets for ${#specs[@]} specs" >&2
-  exit 2
-fi
-artifacts_root="$(mkdir -p "$artifacts_root" && cd "$artifacts_root" && pwd)"
 
-for index in "${!specs[@]}"; do
-  spec="${specs[$index]}"
+token_map=()
+identities=()
+declare -A seen_slugs=()
+for spec in "${specs[@]}"; do
   name="$(basename "$spec" .spec.ts)"
-  project="$run_id-$name"
-  network="$network_base-$name"
-  artifact_dir="$artifacts_root/$name"
-  mkdir -p "$artifact_dir"
-  export COMPOSE_PROJECT_NAME="$project"
-  export INCIDENTLENS_E2E_NETWORK="$network"
-  network_args=(--driver bridge)
-  if [[ -n "$subnet_base" ]]; then
-    subnet="$subnet_a.$subnet_b.$((subnet_c + index)).0/24"
-    export INCIDENTLENS_E2E_SUBNET="$subnet"
-    network_args+=(--subnet "$subnet")
-  else
-    unset INCIDENTLENS_E2E_SUBNET
-  fi
-  export INCIDENTLENS_DB_PORT=$((db_base + index))
-  export INCIDENTLENS_API_PORT=$((api_base + index))
-  export INCIDENTLENS_FRONTEND_PORT=$((frontend_base + index))
-  export INCIDENTLENS_E2E_ARTIFACTS_DIR="$artifact_dir"
-  export E2E_SPEC_FILE="/app/frontend/e2e/$name.spec.ts"
-  export PLAYWRIGHT_OUTPUT_DIR="/artifacts/playwright"
-  export PLAYWRIGHT_JSON_OUTPUT_FILE="/artifacts/results.json"
-  owned_network=0
-
-  cleanup_spec() {
-    local status="${1:-$?}"
-    local cleanup_status=0
-    if ((status != 0)); then
-      timeout --signal=TERM --kill-after=5s 20s "${compose[@]}" logs --no-color > "$artifact_dir/compose.log" 2>&1 || true
+  workspace_run_id="${run_id//_/-}"
+  owner_token="e2e_owner_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+  secondary_token="e2e_secondary_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+  owner_slug="e2e-${workspace_run_id:0:18}-${name}-owner"
+  secondary_slug="e2e-${workspace_run_id:0:18}-${name}-secondary"
+  for slug in "$owner_slug" "$secondary_slug"; do
+    if ((${#slug} > 80)); then
+      echo "Generated workspace slug exceeds 80 characters: $slug" >&2
+      exit 2
     fi
-    if timeout --signal=TERM --kill-after=5s 30s "${compose[@]}" down --remove-orphans --volumes > "$artifact_dir/cleanup-compose.log" 2>&1; then
-      :
-    else
-      cleanup_status=$?
-      echo "Compose cleanup failed for project $project (exit $cleanup_status); see $artifact_dir/cleanup-compose.log" >&2
+    if [[ -n "${seen_slugs[$slug]:-}" ]]; then
+      echo "Duplicate E2E workspace slug generated: $slug" >&2
+      exit 2
     fi
-    if ((owned_network)); then
-      if timeout --signal=TERM --kill-after=5s 10s docker network rm "$network" > "$artifact_dir/cleanup-network.log" 2>&1; then
-        :
-      else
-        local network_status=$?
-        echo "Owned network cleanup failed for $network (exit $network_status); see $artifact_dir/cleanup-network.log" >&2
-        if ((cleanup_status == 0)); then
-          cleanup_status=$network_status
-        fi
-      fi
-    fi
-    if ((status != 0)); then
-      return "$status"
-    fi
-    return "$cleanup_status"
-  }
-  cleanup_on_exit() {
-    local status=$?
-    trap - EXIT
-    set +e
-    cleanup_spec "$status"
-    local cleanup_status=$?
-    if ((status == 0 && cleanup_status != 0)); then
-      exit "$cleanup_status"
-    fi
-    exit "$status"
-  }
-  trap cleanup_on_exit EXIT
-
-  timeout --signal=TERM --kill-after=5s 10s docker network create "${network_args[@]}" "$network" >/dev/null
-  owned_network=1
-  echo "Running $name in project $project (artifacts: $artifact_dir)"
-  set +e
-  timeout --signal=TERM --kill-after=10s "${INCIDENTLENS_E2E_SPEC_TIMEOUT:-300s}" \
-    "${compose[@]}" up --build --abort-on-container-exit --exit-code-from e2e e2e
-  status=$?
-  cleanup_spec "$status"
-  cleanup_status=$?
-  trap - EXIT
-  set -e
-  if ((status != 0)); then
-    exit "$status"
-  fi
-  if ((cleanup_status != 0)); then
-    exit "$cleanup_status"
-  fi
+    seen_slugs[$slug]=1
+  done
+  token_map+=("$owner_token:$owner_slug" "$secondary_token:$secondary_slug")
+  identities+=("$name|$owner_token|$owner_slug|$secondary_token|$secondary_slug")
 done
+printf -v DEV_WORKSPACE_TOKENS '%s,' "${token_map[@]}"
+export DEV_WORKSPACE_TOKENS="${DEV_WORKSPACE_TOKENS%,}"
+printf -v E2E_SPEC_IDENTITIES '%s;' "${identities[@]}"
+export E2E_SPEC_IDENTITIES="${E2E_SPEC_IDENTITIES%;}"
+
+cleanup() {
+  local status=$?
+  trap - EXIT
+  if ((status != 0)); then
+    timeout --signal=TERM --kill-after=5s 20s "${compose[@]}" logs --no-color > "$artifacts_root/compose.log" 2>&1 || true
+  fi
+  local cleanup_status=0
+  if timeout --signal=TERM --kill-after=5s 45s "${compose[@]}" down --remove-orphans --volumes > "$artifacts_root/cleanup-compose.log" 2>&1; then
+    :
+  else
+    cleanup_status=$?
+    echo "Compose cleanup failed for owned project $run_id (exit $cleanup_status); see $artifacts_root/cleanup-compose.log" >&2
+  fi
+  if ((status == 0 && cleanup_status != 0)); then exit "$cleanup_status"; fi
+  exit "$status"
+}
+trap cleanup EXIT
+
+# Start only services that do not need the embedding CIDR so Compose creates its
+# ordinary project network. Read that assigned CIDR, validate it, then configure
+# the API and worker with precisely that network range for SSRF allowlisting.
+timeout --signal=TERM --kill-after=5s 180s "${compose[@]}" up -d db embedding
+default_network="${run_id}_default"
+if ! cidr="$(timeout --signal=TERM --kill-after=5s 10s docker network inspect -f '{{(index .IPAM.Config 0).Subnet}}' "$default_network")"; then
+  echo "CIDR inspection failed for Compose-owned network $default_network" >&2
+  exit 1
+fi
+python3 - "$cidr" <<'PY'
+import ipaddress
+import sys
+
+try:
+    network = ipaddress.ip_network(sys.argv[1], strict=True)
+except (ValueError, IndexError) as error:
+    raise SystemExit(f"Invalid Compose-assigned E2E network CIDR: {error}")
+if not isinstance(network, ipaddress.IPv4Network):
+    raise SystemExit("Compose-assigned E2E network must be IPv4")
+PY
+export INCIDENTLENS_E2E_SUBNET="$cidr"
+echo "Running real Playwright specs sequentially in project $run_id with isolated per-spec workspaces; artifacts: $artifacts_root"
+timeout --signal=TERM --kill-after=10s "${INCIDENTLENS_E2E_STACK_TIMEOUT:-900s}" \
+  "${compose[@]}" up --build --abort-on-container-exit --exit-code-from e2e e2e

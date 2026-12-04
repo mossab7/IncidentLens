@@ -6,33 +6,23 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
-    networks: [default]
   db:
     ports: !reset []
-    networks: [default]
   api:
     ports: !reset []
-    networks: [default]
     environment:
       OLLAMA_URL: http://embedding:11434
-      OLLAMA_ALLOWED_CIDRS: ${INCIDENTLENS_E2E_SUBNET:?set INCIDENTLENS_E2E_SUBNET to the isolated E2E network CIDR}
+      OLLAMA_ALLOWED_CIDRS: ${INCIDENTLENS_E2E_SUBNET:-}
     depends_on:
       embedding: {condition: service_healthy}
   worker:
-    networks: [default]
     environment:
       OLLAMA_URL: http://embedding:11434
-      OLLAMA_ALLOWED_CIDRS: ${INCIDENTLENS_E2E_SUBNET:?set INCIDENTLENS_E2E_SUBNET to the isolated E2E network CIDR}
+      OLLAMA_ALLOWED_CIDRS: ${INCIDENTLENS_E2E_SUBNET:-}
     depends_on:
       embedding: {condition: service_healthy}
   frontend:
     ports: !reset []
-    networks: [default]
   e2e:
-    networks: [default]
     volumes:
       - ${INCIDENTLENS_E2E_ARTIFACTS_DIR:?set INCIDENTLENS_E2E_ARTIFACTS_DIR}:/artifacts
-networks:
-  default:
-    external: true
-    name: ${INCIDENTLENS_E2E_NETWORK:?set INCIDENTLENS_E2E_NETWORK}

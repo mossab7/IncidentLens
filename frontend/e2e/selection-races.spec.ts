@@ -1,14 +1,14 @@
-import { expect, Page, test } from "@playwright/test";
+import { expect, Page, test } from "./fixtures";
 import { createServer, IncomingMessage, Server, ServerResponse } from "node:http";
 import { AddressInfo } from "node:net";
 
-test("late detail, chat, citation, and event work cannot replace the selected investigation", async ({ page }) => {
+test("late detail, chat, citation, and event work cannot replace the selected investigation", async ({ page, workspace }) => {
   test.setTimeout(90_000);
   await page.goto("/");
-  const first = await createInvestigation(page, `Selection race first ${Date.now()}`);
-  const second = await createInvestigation(page, `Selection race second ${Date.now()}`);
-  const firstEvents = await readEventIds(page, first.id);
-  const secondEvents = await readEventIds(page, second.id);
+  const first = await createInvestigation(page, `Selection race first ${Date.now()}`, workspace.ownerAuthorization);
+  const second = await createInvestigation(page, `Selection race second ${Date.now()}`, workspace.ownerAuthorization);
+  const firstEvents = await readEventIds(page, first.id, workspace.ownerAuthorization);
+  const secondEvents = await readEventIds(page, second.id, workspace.ownerAuthorization);
 
   let releaseFirstDetail!: () => void;
   let detailPending!: () => void;
@@ -17,11 +17,11 @@ test("late detail, chat, citation, and event work cannot replace the selected in
   let delayedFirstDetail = false;
   await page.route(`**/api/v1/investigations/${first.id}`, async (route) => {
     if (route.request().method() !== "GET" || delayedFirstDetail) {
-      await route.continue();
+      await route.fallback();
       return;
     }
     delayedFirstDetail = true;
-    const response = await route.fetch(); // Preserve the real authorized API response; delay only delivery.
+    const response = await route.fetch({ headers: { ...route.request().headers(), authorization: workspace.ownerAuthorization } }); // Preserve the real authorized API response; delay only delivery.
     detailPending();
     await firstDetailGate;
     await route.fulfill({ response });
@@ -45,7 +45,7 @@ test("late detail, chat, citation, and event work cannot replace the selected in
   const chatGate = new Promise<void>((resolve) => { releaseChat = resolve; });
   const chatStarted = new Promise<void>((resolve) => { chatPending = resolve; });
   await page.route(`**/api/v1/investigations/${second.id}/chat/turns`, async (route) => {
-    const response = await route.fetch(); // Queue a genuine chat turn, but hold its real 202 response.
+    const response = await route.fetch({ headers: { ...route.request().headers(), authorization: workspace.ownerAuthorization } }); // Queue a genuine chat turn, but hold its real 202 response.
     chatPending();
     await chatGate;
     await route.fulfill({ response });
@@ -69,7 +69,7 @@ test("late detail, chat, citation, and event work cannot replace the selected in
   const citationStarted = new Promise<void>((resolve) => { citationPending = resolve; });
   let capturedCitation = false;
   await page.route(`**/api/v1/investigations/${first.id}/chat/evidence/*`, async (route) => {
-    const response = await route.fetch(); // Actual workspace-scoped citation result.
+    const response = await route.fetch({ headers: { ...route.request().headers(), authorization: workspace.ownerAuthorization } }); // Actual workspace-scoped citation result.
     if (!capturedCitation) {
       capturedCitation = true;
       citationPending();
@@ -90,21 +90,21 @@ test("late detail, chat, citation, and event work cannot replace the selected in
   await page.unroute(`**/api/v1/investigations/${first.id}/chat/evidence/*`);
 });
 
-test("cancels a held real SSE event when selection changes", async ({ page }) => {
+test("cancels a held real SSE event when selection changes", async ({ page, workspace }) => {
   test.setTimeout(60_000);
   await page.goto("/");
-  const first = await createInvestigation(page, `Held SSE first ${Date.now()}`);
-  const second = await createInvestigation(page, `Held SSE second ${Date.now()}`);
-  const firstEvents = await readEventIds(page, first.id);
-  const secondEvents = await readEventIds(page, second.id);
+  const first = await createInvestigation(page, `Held SSE first ${Date.now()}`, workspace.ownerAuthorization);
+  const second = await createInvestigation(page, `Held SSE second ${Date.now()}`, workspace.ownerAuthorization);
+  const firstEvents = await readEventIds(page, first.id, workspace.ownerAuthorization);
+  const secondEvents = await readEventIds(page, second.id, workspace.ownerAuthorization);
   const heldStream = await HeldEventStream.create(first.id);
 
   await page.route(`**/api/v1/investigations/${first.id}/events`, async (route) => {
     if (route.request().method() !== "GET") {
-      await route.continue();
+      await route.fallback();
       return;
     }
-    await route.continue({ url: heldStream.url });
+    await route.fallback({ url: heldStream.url, headers: { ...route.request().headers(), authorization: workspace.ownerAuthorization } });
   });
 
   try {
@@ -143,7 +143,7 @@ test("cancels a held real SSE event when selection changes", async ({ page }) =>
   }
 });
 
-async function createInvestigation(page: Page, title: string): Promise<{ title: string; id: string }> {
+async function createInvestigation(page: Page, title: string, authorization: string): Promise<{ title: string; id: string }> {
   await page.getByLabel("New incident").fill(title);
   await page.getByRole("button", { name: "Create", exact: true }).click();
   const row = page.locator(".incident-row").filter({ hasText: title });
@@ -155,19 +155,19 @@ async function createInvestigation(page: Page, title: string): Promise<{ title: 
   const id = (await accepted.json()).id as string;
   await expect(selectedInvestigationHeading(page, id)).toBeVisible();
   await expect(page.getByLabel("Investigation events")).toContainText("completed", { timeout: 20_000 });
-  await expect.poll(async () => page.evaluate(async (investigationId) => {
-    const response = await fetch(`http://api:8000/api/v1/investigations/${investigationId}`, { headers: { Authorization: "Bearer dev-owner-token" } });
+  await expect.poll(async () => page.evaluate(async ({ investigationId, authorization }) => {
+    const response = await fetch(`http://api:8000/api/v1/investigations/${investigationId}`, { headers: { Authorization: authorization } });
     if (!response.ok) return "missing";
     return ((await response.json()) as { status: string }).status;
-  }, id), { timeout: 20_000 }).toBe("completed");
+  }, { investigationId: id, authorization }), { timeout: 20_000 }).toBe("completed");
   return { title, id };
 }
 
-async function readEventIds(page: Page, id: string): Promise<number[]> {
-  return page.evaluate(async (investigationId) => {
+async function readEventIds(page: Page, id: string, authorization: string): Promise<number[]> {
+  return page.evaluate(async ({ investigationId, authorization }) => {
     const controller = new AbortController();
     const response = await fetch(`http://api:8000/api/v1/investigations/${investigationId}/events`, {
-      headers: { Authorization: "Bearer dev-owner-token", "Last-Event-ID": "0" },
+      headers: { Authorization: authorization, "Last-Event-ID": "0" },
       signal: controller.signal,
     });
     if (!response.ok || !response.body) throw new Error(`event request failed: ${response.status}`);
@@ -194,7 +194,7 @@ async function readEventIds(page: Page, id: string): Promise<number[]> {
       }
     }
     return ids;
-  }, id);
+  }, { investigationId: id, authorization });
 }
 
 async function openHistory(page: Page, incidentTitle: string, investigationId: string) {

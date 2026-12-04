@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 function unique(label: string): string {
   return `${label}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-test("ingests a workspace runbook through the API and searches its persisted chunks", async ({ page }) => {
+test("ingests a workspace runbook through the API and searches its persisted chunks", async ({ page, workspace }) => {
   test.setTimeout(90_000);
   const marker = unique("knowledge-marker");
   const title = `Runbook ${marker}`;
@@ -16,9 +16,9 @@ test("ingests a workspace runbook through the API and searches its persisted chu
   const started = new Promise<void>((resolve) => { postStarted = resolve; });
 
   await page.route("**/api/v1/knowledge/sources", async (route) => {
-    if (route.request().method() !== "POST") return route.continue();
+    if (route.request().method() !== "POST") return route.fallback();
     postCount += 1;
-    const actualResponse = await route.fetch();
+    const actualResponse = await route.fetch({ headers: { ...route.request().headers(), authorization: workspace.ownerAuthorization } });
     postStarted();
     await postGate;
     await route.fulfill({ response: actualResponse });
@@ -101,7 +101,7 @@ test("ingests a workspace runbook through the API and searches its persisted chu
       await route.abort("failed");
       return;
     }
-    await route.continue();
+    await route.fallback();
   });
   const searchForm = page.getByRole("form", { name: "Search workspace knowledge" });
   await searchForm.getByLabel("Search runbooks and knowledge").fill(marker);
@@ -122,7 +122,7 @@ test("ingests a workspace runbook through the API and searches its persisted chu
 
   const isolatedSearch = await page.request.get(
     `http://api:8000/api/v1/knowledge/search?q=${encodeURIComponent(marker)}&top_k=5`,
-    { headers: { Authorization: "Bearer dev-secondary-token" } },
+    { headers: { Authorization: workspace.secondaryAuthorization } },
   );
   expect(isolatedSearch.status()).toBe(200);
   expect(JSON.stringify(await isolatedSearch.json())).not.toContain(marker);
@@ -197,11 +197,11 @@ test("validates Unicode code points without truncating or submitting over-limit 
   let searches = 0;
   await page.route("**/api/v1/knowledge/sources", async (route) => {
     if (route.request().method() === "POST") sourcePosts += 1;
-    await route.continue();
+    await route.fallback();
   });
   await page.route("**/api/v1/knowledge/search?**", async (route) => {
     searches += 1;
-    await route.continue();
+    await route.fallback();
   });
   await page.goto("/");
 
@@ -270,7 +270,7 @@ test("reports an embedding provider outage safely and retries successfully", asy
   await expect(sourceForm.getByRole("status")).toContainText(source.id);
 });
 
-test("a slower earlier search cannot overwrite the newer query result", async ({ page }) => {
+test("a slower earlier search cannot overwrite the newer query result", async ({ page, workspace }) => {
   test.setTimeout(60_000);
   const first = unique("earlier-query");
   const second = unique("latest-query");
@@ -313,7 +313,7 @@ test("a slower earlier search cannot overwrite the newer query result", async ({
   const firstQueryUrl = new RegExp(`/api/v1/knowledge/search\\?q=${encodeURIComponent(first)}`);
   await page.route("**/api/v1/knowledge/search?**", async (route) => {
     if (route.request().url().includes(encodeURIComponent(first))) {
-      const actualResponse = await route.fetch();
+      const actualResponse = await route.fetch({ headers: { ...route.request().headers(), authorization: workspace.ownerAuthorization } });
       firstActualResults = await actualResponse.json() as { source_id: string; content: string }[];
       firstStarted();
       await firstGate;
@@ -321,7 +321,7 @@ test("a slower earlier search cannot overwrite the newer query result", async ({
       finally { finishFirstHandler(); }
       return;
     }
-    await route.continue();
+    await route.fallback();
   });
   const searchForm = page.getByRole("form", { name: "Search workspace knowledge" });
   const query = searchForm.getByLabel("Search runbooks and knowledge");
