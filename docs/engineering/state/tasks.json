@@ -383,17 +383,20 @@
       "id": "IL-P4-UI",
       "title": "Accessible responsive operations UI",
       "priority": "P1",
-      "state": "COMPLETED",
+      "state": "BLOCKED",
       "dependencies": [
         "IL-P3-LLM",
         "IL-P3-CHAT",
-        "IL-P3-GRAFANA"
+        "IL-P3-GRAFANA",
+        "IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME"
       ],
       "base_commit": "454fee76642aa4e90fbd8eeb455344c3fe03ef6b",
       "candidate_commit": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
       "repair_count": 0,
-      "blockers": [],
-      "next_action": "UI acceptance complete; select IL-P4-ROLES-DASHBOARD as next task per current product sequence.",
+      "blockers": [
+        "Original umbrella gate passed at e1b3c46, but current approved delivery sequence requires remaining responsive/accessibility UI child tasks; IL-P4-UI-LONG-CONTENT-E2E is blocked by Docker network-pool exhaustion."
+      ],
+      "next_action": "Resume the remaining UI child acceptance when isolated default Compose network allocation is safely available; do not repeat the accepted e1b3c46 phase gate without a code change.",
       "assigned_agent": "supervisor (integrated)",
       "acceptance_criteria": [
         "Users can operate the mandatory incident and investigation workflow through the real frontend and backend without developer-only API commands.",
@@ -405,13 +408,19 @@
         "tester": "PASS exact SHA e1b3c46c7553891b8b712502e11c2920feb7d3d0; timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh exit 0 at 2026-12-03T18:23:51Z; 121 unit, 60 PostgreSQL integration, frontend/Compose checks, 9 real browser suites/16 tests. Evidence: docs/engineering/evidence/IL-P4-UI-CROSS-THEME-OVERFLOW/e1b3c46c7553891b8b712502e11c2920feb7d3d0/tester/.",
         "reviewer": "APPROVED exact SHA e1b3c46c7553891b8b712502e11c2920feb7d3d0 after umbrella acceptance audit. Evidence: docs/engineering/evidence/IL-P4-UI/e1b3c46c7553891b8b712502e11c2920feb7d3d0/final-review/REPORT.md.",
         "integration": "Exact SHA e1b3c46 is feat/phase2-planning HEAD."
+      },
+      "historical_acceptance": {
+        "state_before_reconciliation": "COMPLETED",
+        "candidate_sha": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
+        "verification": "Original exact-SHA Phase 4 gate and review passed; evidence retained in verification.",
+        "reconciliation": "Current mission requires the remaining UI child scope to complete before IL-P4-UI is considered complete."
       }
     },
     {
       "id": "IL-P5-DEMO",
       "title": "Reproducible instrumented seven-scenario demo",
       "priority": "P1",
-      "state": "DECOMPOSING",
+      "state": "BLOCKED",
       "dependencies": [
         "IL-P4-UI",
         "IL-P4-SECURITY"
@@ -420,9 +429,10 @@
       "candidate_commit": "cc2590c69c85569f5470ab348deb3365be56acd2",
       "repair_count": 3,
       "blockers": [
-        "Parent repair budget exhausted at 3/3. Exact-SHA review found missing browser regression assertions: frontend/e2e/demo.spec.ts verifies evidence cards but not that persisted fact/recommendation citation IDs resolve to finding evidence IDs and rendered citation targets. Full PostgreSQL/Compose/browser/full gate remains infrastructure-blocked (Docker infra 4/3)."
+        "Parent repair budget remains exhausted at 3/3. Approved manifest and seed-version children are preserved; citation E2E child 567bbc2 is focused-test/review approved but real browser blocked by Docker recovery budget 4/3.",
+        "Current delivery dependency IL-P4-UI remains incomplete until its long-content real-browser child passes."
       ],
-      "next_action": "Implement distinct child IL-P5-DEMO-CITATION-E2E from cc2590c to assert persisted finding evidence references and their UI targets; then obtain fresh exact-SHA tester/reviewer and reconstruct parent candidate.",
+      "next_action": "After the UI child scope and Docker availability are resolved, reconstruct a clean parent candidate, reuse the already approved manifest/seed children, run the seven-scenario real PostgreSQL/Compose/browser suite, obtain fresh exact-SHA tester/reviewer and full gate. Do not repeat child checks already accepted.",
       "branch": "feat/p5-demo",
       "worktree": "/tmp/incidentlens-p5-demo-impl",
       "assigned_agent": null,
@@ -564,17 +574,27 @@
           "candidate_sha": "af86b951d53d1b534a7e513eb3b7f65489380693",
           "base_sha": "35668bf9f08ccb02d50d2dec92b7b31546021bb7",
           "budget": "0/2",
-          "tester": "PASS focused; 18 tests",
-          "reviewer": "APPROVED for child",
+          "tester": "PASS focused; reviewer APPROVED",
           "evidence": "docs/engineering/evidence/IL-P5-DEMO-SCENARIO-MANIFEST/af86b951d53d1b534a7e513eb3b7f65489380693/"
         },
         {
           "id": "IL-P5-DEMO-SEED-VERSION",
-          "state": "READY",
-          "candidate_sha": null,
+          "state": "APPROVED",
+          "candidate_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
           "base_sha": "af86b951d53d1b534a7e513eb3b7f65489380693",
           "budget": "0/2",
-          "scope": "persisted scenario/seed version and manifest digest with backward-safe state migration"
+          "tester": "PASS focused; reviewer APPROVED",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO-SEED-VERSION/cc2590c69c85569f5470ab348deb3365be56acd2/"
+        },
+        {
+          "id": "IL-P5-DEMO-CITATION-E2E",
+          "state": "BLOCKED",
+          "candidate_sha": "567bbc2cb241c092ca6553c964a93b449f7b5c52",
+          "base_sha": "cc2590c69c85569f5470ab348deb3365be56acd2",
+          "budget": "1/2",
+          "tester": "Focused PASS; actual browser BLOCKED",
+          "reviewer": "APPROVED for focused test repair",
+          "evidence": "docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/567bbc2cb241c092ca6553c964a93b449f7b5c52/"
         }
       ]
     },
@@ -672,7 +692,7 @@
       "blockers": [
         "The docs diff is verified, but candidate ancestry contains rejected/unaccepted demo implementation. Wait for IL-P5-DEMO acceptance, reconstruct docs on accepted product base, then repeat exact-SHA acceptance. Clean-clone validation remains a final release requirement."
       ],
-      "next_action": "Wait on the dependency task IL-P5-DEMO; after it is accepted, reconstruct docs on latest accepted base, obtain fresh exact-SHA docs acceptance, and run documented clean-clone release check.",
+      "next_action": "Wait for accepted UI and demo dependencies. Then reconstruct docs on the accepted product base, reuse no speculative ancestry, obtain exact-SHA docs acceptance, and run the documented clean-clone release check.",
       "branch": "feat/p5-release-docs",
       "worktree": "/tmp/incidentlens-p5-release-docs",
       "assigned_agent": null,
@@ -978,9 +998,10 @@
       "candidate_commit": "690478792ec63b2d508704430bb44a6a031ee89b",
       "repair_count": 3,
       "blockers": [
-        "Mandatory exact-SHA full gate cannot start integration services: Docker reports all predefined address pools fully subnetted. Tester full gate on parent b51c54f exited 2 before integration tests; infrastructure attempts 4/3 exhausted. Final candidate 6904787 has focused tester PASS and independent reviewer APPROVED, but Compose/PostgreSQL/Playwright/full gate remain unverified. Preserve candidate; do not integrate or retry until Docker pool availability changes safely."
+        "Mandatory exact-SHA full gate cannot start integration services: historical Docker failure reports all predefined address pools fully subnetted; recovery budget 4/3. Final candidate 6904787 has focused tester PASS and independent reviewer APPROVED, but Compose/PostgreSQL/Playwright/full gate remain unverified.",
+        "Current delivery order requires remaining IL-P4-UI child scope before roles dashboard acceptance."
       ],
-      "next_action": "Continue dependency-ready IL-P5-DEMO from accepted base e1b3c46. Revisit this preserved roles candidate only after Docker can allocate a unique default Compose project network; full exact-SHA gate remains mandatory.",
+      "next_action": "Preserve exact candidate and evidence; do not rerun or integrate until UI dependencies are complete and an isolated default Compose project network is safely available.",
       "assigned_agent": null,
       "acceptance_criteria": [
         "Define and document a compact viewer/responder/owner permission matrix for existing workspace operations. Roles are deployment-configured alongside bearer credentials and are derived only from the authenticated credential; never trust role/workspace values supplied by the client. Existing token-to-workspace configuration remains compatible with a documented legacy role mapping, or any compatibility change is explicitly tested.",
@@ -2488,7 +2509,7 @@
       "id": "IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME",
       "title": "Persisted theme and responsive accessible UI coverage",
       "priority": "P1",
-      "state": "DECOMPOSING",
+      "state": "BLOCKED",
       "dependencies": [
         "IL-P4-UI-KNOWLEDGE",
         "IL-P4-UI-INVESTIGATIONS"
@@ -2500,7 +2521,9 @@
       "repair_budget": 3,
       "infrastructure_repair_count": 3,
       "infrastructure_repair_budget": 3,
-      "blockers": [],
+      "blockers": [
+        "All implementation subchildren are preserved; remaining long-content real-browser acceptance is blocked by Docker network-pool exhaustion. Repair budget remains 3/3."
+      ],
       "acceptance_criteria": [
         "Provide labeled light and dark theme controls; apply consistently to page, form, link, status, error, disabled states with readable contrast and visible focus.",
         "Persist selection across reload/navigation; missing or corrupt storage uses the documented safe default without errors, rapid toggles persist final choice.",
@@ -2573,7 +2596,7 @@
       "assigned_agent": "independent exact-SHA tester and reviewer",
       "branch": "feat/p4-ui-accessibility-theme",
       "worktree": "/tmp/incidentlens-p4-ui-accessibility-theme",
-      "next_action": "After responsive-overflow diagnosis, combine approved responsive and keyboard-flow changes on the current accepted base, then independently verify exact SHA.",
+      "next_action": "Preserve existing child candidates and evidence. Resume the real isolated browser/full gate only after Docker can allocate a default project network safely.",
       "verification": {
         "candidate_sha": "dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b",
         "implementer": "Pinned Node22 frontend lint/typecheck/build PASS; standard isolated Compose investigations E2E 2/2 and theme E2E 3/3 PASS, cleanup 0 for both. E2E citation test now checks actual scroll into view. Evidence under docs/engineering/evidence/IL-P4-UI-ACCESSIBILITY-RESPONSIVE-THEME/dd0b19f6f1ebf61ea95fcbfca757aa50e182a93b/implementer/.",
@@ -2704,10 +2727,11 @@
       "id": "IL-P4-UI-RESPONSIVE-LONG-CONTENT",
       "title": "Recover narrow-screen overflow for long persisted evidence and knowledge URIs",
       "priority": "P1",
-      "state": "DECOMPOSING",
+      "state": "BLOCKED",
       "dependencies": [
         "IL-P4-UI-KNOWLEDGE",
-        "IL-P4-UI-INVESTIGATIONS"
+        "IL-P4-UI-INVESTIGATIONS",
+        "IL-P4-UI-LONG-CONTENT-E2E"
       ],
       "parent": "IL-P4-UI",
       "base_commit": "706097d15c260ccb259d46fb28fc676391617d1b",
@@ -2716,7 +2740,9 @@
       "repair_budget": 2,
       "infrastructure_repair_count": 0,
       "infrastructure_repair_budget": 1,
-      "blockers": [],
+      "blockers": [
+        "Theme preference, overflow diagnostics, and focus-order children are already completed; the long-content E2E child is blocked on real Compose/browser verification. Repair budget remains 2/2."
+      ],
       "acceptance_criteria": [
         "Reproduce the real Compose workflow that ingests a long knowledge URI and evidence text, starts an investigation, and expands evidence/chat/knowledge surfaces.",
         "At 320, 768, and 1280 CSS px in both themes, document scrollWidth must not exceed viewport width after layout settles; test reports the actual offending elements/widths on failure.",
@@ -2773,7 +2799,7 @@
       "branch": "feat/p4-ui-responsive-long-content",
       "worktree": "/tmp/incidentlens-p4-ui-responsive-long-content",
       "speculative_upstream": "IL-P4-UI-ACCESSIBILITY-THEME-FOCUS-ORDER candidate 706097d15c260ccb259d46fb28fc676391617d1b; do not integrate unless upstream accepted or final exact diff independently covers it.",
-      "next_action": "After diagnostic child integration, implement theme persistence/contrast child and keyboard flow; then verify all original long-content criteria across themes and widths. Parent repairs remain exhausted 2/2.",
+      "next_action": "Preserve existing child candidates and evidence. Resume the real isolated browser/full gate only after Docker can allocate a default project network safely.",
       "recovery_children": [
         "IL-P4-UI-OVERFLOW-DIAGNOSTICS",
         "IL-P4-UI-LONG-CONTENT-E2E"
@@ -3314,7 +3340,7 @@
       ],
       "failure_history": [],
       "blockers": [],
-      "next_action": "Use approved manifest child in parent candidate af86b95; obtain fresh independent full focused testing and full-diff review at exact SHA; full product gate remains Docker-blocked.",
+      "next_action": "Reuse the already independently approved child in the parent candidate; do not rerun child checks. Parent exact-SHA acceptance and seven-scenario Compose/browser/full gate remain pending.",
       "implementation_commit": "65bc9d5767fcdee43bbe3d6f57a7db7ec6677705",
       "verification": {
         "status": "Child independently tested and APPROVED; parent acceptance remains pending",
@@ -3334,10 +3360,10 @@
           "evidence": "docs/engineering/evidence/IL-P5-DEMO-SCENARIO-MANIFEST/af86b951d53d1b534a7e513eb3b7f65489380693/reviewer/REVIEW.md",
           "findings": "No blocking findings for child. Parent IL-P5-DEMO remains unaccepted pending full PostgreSQL/Compose/E2E/full-gate verification."
         },
-        "pending": [
-          "fresh exact-SHA focused tester",
-          "fresh exact-SHA reviewer",
-          "parent full PostgreSQL concurrency, seven-scenario browser E2E and full verify gate remain infrastructure-blocked"
+        "pending_parent_gates": [
+          "Fresh combined parent exact-SHA review/test",
+          "Real PostgreSQL/Compose seven-scenario browser coverage",
+          "Full scripts/verify.sh"
         ]
       }
     },
@@ -3400,14 +3426,14 @@
           "evidence": "docs/engineering/evidence/IL-P5-DEMO-SEED-VERSION/cc2590c69c85569f5470ab348deb3365be56acd2/reviewer/REVIEW.md",
           "summary": "No blocking findings on schema-v2 version/digest state, v1 migration, persistence or tests. Parent remains unaccepted."
         },
-        "pending": [
-          "Fresh exact-HEAD independent focused testing",
-          "Fresh exact-HEAD independent review",
-          "Parent real PostgreSQL/Compose/browser/full gate remains blocked"
+        "pending_parent_gates": [
+          "Fresh combined parent exact-SHA test/review after citation child",
+          "Real PostgreSQL/Compose seven-scenario browser verification",
+          "Full scripts/verify.sh"
         ]
       },
       "blockers": [],
-      "next_action": "Child integrated into unaccepted feat/p5-demo candidate branch; parent fresh exact-SHA tester/reviewer required."
+      "next_action": "Reuse this independently approved child in the speculative demo parent candidate; do not repeat child testing/review. After the citation child is incorporated, obtain fresh exact-SHA acceptance for the combined parent and full demo gates."
     },
     {
       "id": "IL-P5-DEMO-CITATION-E2E",
@@ -3670,7 +3696,7 @@
       "id": "IL-TEST-E2E-ONE-STACK-WORKSPACES",
       "title": "One-stack Playwright suite with per-spec workspace quota isolation",
       "priority": "P1",
-      "state": "DECOMPOSING",
+      "state": "BLOCKED",
       "dependencies": [
         "IL-P4-SEC-LIMITS",
         "IL-TEST-E2E-SPEC-ISOLATION"
@@ -3684,7 +3710,7 @@
       "repair_count": 2,
       "repair_budget": 2,
       "blockers": [
-        "Final repair budget exhausted at 2/2. Reviewer found missing repeated-marker workspace isolation coverage and a destructive test cleanup risk. Exact candidate f7b remains unmerged; actual Compose/browser/full gate also blocked by Docker recovery budget 4/3."
+        "Recovery children e044 repeated-marker and f8 artifact-path have focused independent testing/review; e044 remains blocked because real one-stack HTTP/browser coverage is required. Parent candidate f7 is rejected and repair budget 2/2 exhausted. Compose/browser/full gate remain blocked by exhausted Docker network-pool recovery budget 4/3. Candidate branch ancestry contains rejected history and cannot be integrated by fast-forward."
       ],
       "parent_reconciliation": "The accepted parent task remains COMPLETED at 80d12ff with its historical repair count 2/2 preserved. User-provided repair count 1/2 conflicts with durable ledger and evidence; no historical counter was reset. This distinct child implements the newly directed one-stack workspace strategy.",
       "acceptance_criteria": [
@@ -3761,7 +3787,7 @@
         "ancestry": "Candidate descends through rejected repair commits b253d07e09db199a704f1fd8a12e2ee88b33a46d and b448c1ad94f72f10f67cb2809f67c080333170df. It also inherits rejected historical SHAs 5a2774a39fed859807e8bff0a57c7e1b339cc309 and 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b, plus pending-auth c3ab51fc3cefa574940754036639d9d823755a3a, through accepted base e1b3c46c7553891b8b712502e11c2920feb7d3d0. No rejected commit should be fast-forwarded into integration; if this final tree is later approved, use a squash from accepted base and freshly verify the exact resulting tree. Other checked refs f481396, e3f2c881, 244edba5, b4a5c078, 7066ec53, 61ee9b9, b6791a8, 83727c1, dd0b19f are not ancestors.",
         "evidence": "docs/engineering/evidence/IL-TEST-E2E-ONE-STACK-WORKSPACES/f7bff28195a258b845df926d04749ba7e8d533b5/"
       },
-      "next_action": "Resume repeated-marker independent testing with a frozen Node22 install; then independently test/review artifact-path candidate f8d8eb0. Keep actual one-stack/full-gate integration blocked until Docker pool recovery changes.",
+      "next_action": "Preserve all child candidates and evidence. Resume parent recovery only after Docker can safely allocate an isolated Compose network; reconstruct the accepted changes from a clean accepted base, obtain fresh exact-SHA tester/reviewer and full gate, then run post-integration gate. Continue unrelated product tasks meanwhile.",
       "failure_history": [
         {
           "category": "missing mandatory positive citation coverage / test weakening",
@@ -3810,7 +3836,7 @@
       "repair_count": 0,
       "repair_budget": 2,
       "blockers": [
-        "Independent focused frontend checks remain incomplete; tester retry was stopped at user suspension. Actual real browser/HTTP and full gate remain blocked by Docker recovery budget 4/3."
+        "Focused independent checks passed, but the mandatory real one-stack API/browser and full Phase 1 gate remain blocked by exhausted Docker network-pool recovery budget (4/3). Candidate ancestry includes rejected parent history; it cannot be fast-forwarded for integration."
       ],
       "acceptance_criteria": [
         "Against the one-stack harness, create distinct owner and secondary workspace objects using the exact same unique data marker, with distinguishable payloads and different IDs.",
@@ -3838,26 +3864,26 @@
       "candidate_history": [
         {
           "sha": "e04459b002d94d7518afe37f329287d95ce9656a",
-          "status": "UNACCEPTED; supervisor focused frontend checks passed; independent tester BLOCKED (deps absent), reviewer not run; real browser not run",
+          "status": "FOCUSED TEST PASS; REVIEW APPROVED; actual API/browser/full gate blocked; unintegrated",
           "base": "f7bff28195a258b845df926d04749ba7e8d533b5",
           "repair_cycle": 0
         }
       ],
       "verification": {
-        "status": "SOURCE_REVIEW_APPROVED; TESTER_BLOCKED; RETRY_CANCELLED_BY_USER; REAL_STACK_BLOCKED",
+        "status": "FOCUSED_TEST_PASS; REVIEW_APPROVED; REAL_STACK_BLOCKED",
         "candidate_sha": "e04459b002d94d7518afe37f329287d95ce9656a",
         "supervisor": "PASS exit 0: pinned Node22/pnpm9 typecheck, lint, Playwright discovery 18 tests/11 specs, git diff check. Logs under docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/supervisor/.",
-        "tester": "Earlier independent tester BLOCKED because detached worktree lacked node_modules; fresh retry was CANCELLED at user suspension before report. Do not mark as pass. Preserve logs under docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/tester/.",
+        "tester": "Independent exact-SHA focused PASS at e04459b002d94d7518afe37f329287d95ce9656a. Frozen Node 22/pnpm 9.15.4 install, TypeScript check, lint, Playwright discovery (18 tests/11 files), and diff check exited 0. Logs: docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/tester/resume-2026-12-04/. No Docker, API/browser runtime, or full gate run.",
         "reviewer": "APPROVED source review at exact SHA; actual HTTP/browser behavior not run. Report docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/reviewer/REVIEW.md.",
         "evidence": "docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/"
       },
-      "next_action": "On resume, create a fresh detached tester worktree, install frozen Node22/pnpm dependencies using /tmp/incidentlens-node22/bin, rerun typecheck/lint/Playwright discovery and diff check, then update tester evidence. Reviewer already APPROVED source diff; real HTTP/browser remains required before parent acceptance."
+      "next_action": "Preserve this independently reviewed/tested child. Continue the next focused recovery child IL-TEST-E2E-ARTIFACT-PATH-SAFETY at f8d8eb0. Parent one-stack integration remains blocked until real isolated Compose/browser and full gate are safely available; rebuild from accepted base if integration is ever attempted because rejected SHAs are ancestors."
     },
     {
       "id": "IL-TEST-E2E-ARTIFACT-PATH-SAFETY",
       "title": "Ensure E2E artifact-path regression never deletes user data",
       "priority": "P1",
-      "state": "TESTING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-TEST-E2E-ONE-STACK-WORKSPACES"
       ],
@@ -3890,21 +3916,22 @@
       "candidate_history": [
         {
           "sha": "f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad",
-          "status": "IMPLEMENTED; supervisor focused cleanup test PASS (4 passed); independent tester/reviewer not run; preserve unaccepted",
+          "status": "CHILD COMPLETE: independent focused tester PASS, reviewer APPROVED; ancestry contains rejected history; not integrated",
           "base": "e04459b002d94d7518afe37f329287d95ce9656a",
           "repair_cycle": 0
         }
       ],
       "verification": {
-        "status": "SUPERVISOR_FOCUSED_PASS; INDEPENDENT_TEST_REVIEW_NOT_STARTED",
+        "status": "FOCUSED_TEST_PASS; REVIEW_APPROVED; child acceptance complete; parent gate remains unverified",
         "candidate_sha": "f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad",
         "supervisor": "`timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py` exited 0, 4 passed; warning: unknown asyncio_mode pytest config option. Evidence docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/supervisor/runner-cleanup-tests.log and result.meta.json. No Docker executed.",
-        "tester": "NOT DISPATCHED before user suspension.",
-        "reviewer": "NOT DISPATCHED before user suspension.",
+        "tester": "Independent fresh exact-SHA PASS: timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py exit 0 (4 passed) and git diff --check e04459b002d94d7518afe37f329287d95ce9656a f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad exit 0; evidence docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/tester/resume-2026-12-04/.",
+        "reviewer": "Independent read-only APPROVED at exact SHA f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad; report docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/reviewer/resume-2026-12-04/REVIEW.md.",
         "real_stack": "Not applicable to this child test-only behavior; parent real Compose/browser acceptance remains blocked.",
-        "evidence": "docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/"
+        "evidence": "docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/",
+        "ancestry": "Candidate inherits rejected b253d07, b448c1a, and f7bff28. Do not fast-forward this candidate branch; reconstruct accepted diff from authorized base if needed."
       },
-      "next_action": "On resume, obtain fresh independent exact-SHA tester and reviewer for f8d8eb0; preserve candidate and do not mark accepted from supervisor-only focused run."
+      "next_action": "Child acceptance is complete. Preserve candidate unmerged. Continue independent product work; parent one-stack Compose/browser/full gate remains blocked and must be rerun on a clean exact candidate when infrastructure allows."
     }
   ]
 }

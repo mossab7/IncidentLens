@@ -4720,3 +4720,80 @@ FAILURE CATEGORY: User-requested suspension; no task failure inferred.
 ATTEMPTS: One-stack parent repair 2/2 exhausted; repeated-marker child 0/2; artifact-path child 0/2; original E2E parent 2/2; Docker recovery 4/3; all budgets preserved.
 NEXT ACTION: On explicit resume, complete repeated-marker tester rerun with frozen Node22 install, then fresh tester/reviewer for f8d8eb0. After both children pass, build and independently verify a fresh parent candidate; no fast-forward through rejected b253d07/b448c1a/f7bff28, and no integration until actual real-stack/full-gate checks can run.
 LAST MEANINGFUL PROGRESS: User suspension checkpoint recorded 2026-12-03T23:32:09+00:00.
+
+TASK: IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: /root/repeated_marker_tester_resume (fresh independent tester); supervisor reconciled checkpoint
+PREVIOUS STATE: BLOCKED (prior tester lacked installed frontend dependencies; source reviewer approved exact e04459b)
+NEW STATE: TESTING
+CANDIDATE SHA: `e04459b002d94d7518afe37f329287d95ce9656a`
+VERIFICATION: Reconciled exact candidate and existing evidence. Prior tester result is BLOCKED (pnpm test/lint and Playwright discovery could not run without node_modules); it is not a pass. Fresh tester is assigned to install frozen dependencies with Node 22/pnpm 9.15.4 and run focused frontend checks plus diff check. No Docker, browser runtime, or full gate will run because Docker recovery is exhausted. Existing exact-SHA source review remains APPROVED. Candidate ancestry includes rejected `b253d07`, `b448c1a`, and parent `f7bff28`; do not integrate through this branch history.
+FAILURE CATEGORY: Prior independent test environment provisioning failure; real-stack infrastructure blocker remains separate.
+ATTEMPTS: Child product repair 0/2; parent repair 2/2 exhausted; Docker recovery 4/3 exhausted. No counters reset.
+NEXT ACTION: Collect tester result; then independently verify artifact-path candidate `f8d8eb0` as recorded, while preserving the real-stack blocker.
+LAST MEANINGFUL PROGRESS: Resumed task transition and fresh exact-SHA test dispatch on 2026-12-04 UTC.
+
+TASK: IL-TEST-E2E-REPEATED-MARKER-ISOLATION
+AGENT: Independent tester `/root/repeated_marker_tester_resume`; supervisor processed result
+PREVIOUS STATE: TESTING
+NEW STATE: BLOCKED (focused child checks accepted; parent real-stack acceptance still unavailable)
+CANDIDATE SHA: `e04459b002d94d7518afe37f329287d95ce9656a`
+VERIFICATION: Fresh detached exact-SHA tester PASS for frozen Node 22/pnpm 9.15.4 install (exit 0), `corepack pnpm@9.15.4 test` / TypeScript check (exit 0), lint (exit 0), Playwright discovery (exit 0; 18 tests in 11 files), and `git diff --check f7bff28195a258b845df926d04749ba7e8d533b5 e04459b002d94d7518afe37f329287d95ce9656a` (exit 0). Logs and exact metadata: `docs/engineering/evidence/IL-TEST-E2E-REPEATED-MARKER-ISOLATION/e04459b002d94d7518afe37f329287d95ce9656a/tester/resume-2026-12-04/`. Reviewer source approval remains exact-SHA and previously recorded. Actual HTTP/browser, Compose, and full gate were not run; no integration approval claimed. Ancestry contains rejected `b253d07`, `b448c1a`, and parent `f7bff28`; preserve and reconstruct from accepted base before any future integration.
+FAILURE CATEGORY: External infrastructure blocker for real-stack acceptance; focused verification passed.
+ATTEMPTS: Child repair 0/2; parent repair 2/2 exhausted; Docker recovery 4/3 exhausted. No counter changes.
+NEXT ACTION: Independently test and review artifact-path child `f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad`; keep all candidates unmerged until parent real-stack gate becomes available.
+LAST MEANINGFUL PROGRESS: Independent focused test completed 2026-12-04T11:34Z.
+
+TASK: IL-TEST-E2E-ARTIFACT-PATH-SAFETY
+AGENT: Independent tester `/root/artifact_path_tester_resume` and independent reviewer `/root/artifact_path_reviewer_resume`
+PREVIOUS STATE: TESTING (supervisor focused tests passed; no independent results)
+NEW STATE: TESTING (fresh exact-SHA independent test and review dispatched)
+CANDIDATE SHA: `f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad`
+VERIFICATION: Supervisor's earlier focused `timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py` exited 0 (4 passed); evidence exists under `docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/supervisor/`. Fresh independent tester is running the focused pytest and diff check in a detached worktree. Independent reviewer is examining the exact e04459b..f8d8eb0 diff. Docker/Compose/full gate not required for this scoped test-safety child and were not started; the parent real-stack acceptance remains blocked.
+FAILURE CATEGORY: None observed; independent evidence pending.
+ATTEMPTS: Child repair 0/2; parent one-stack repair 2/2 exhausted; Docker recovery 4/3 exhausted. No counter changes.
+NEXT ACTION: Collect exact-SHA reports; if both approve, preserve the child and continue parent verification only when isolated Docker allocation is safely available.
+LAST MEANINGFUL PROGRESS: Independent exact-SHA tester and reviewer dispatched 2026-12-04 UTC.
+
+TASK: IL-TEST-E2E-ARTIFACT-PATH-SAFETY
+AGENT: Independent tester artifact_path_tester_resume; independent reviewer artifact_path_reviewer_resume; supervisor processed both
+PREVIOUS STATE: TESTING
+NEW STATE: COMPLETED (scoped child acceptance only; candidate remains unintegrated)
+CANDIDATE SHA: f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad
+VERIFICATION: Fresh detached tester PASS: timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py exit 0 (4 passed; system pytest warned that asyncio_mode is unknown), and git diff --check e04459b002d94d7518afe37f329287d95ce9656a f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad exit 0. Exact-SHA evidence is under docs/engineering/evidence/IL-TEST-E2E-ARTIFACT-PATH-SAFETY/f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad/. Independent read-only review APPROVED, no findings; exact report reviewer/resume-2026-12-04/REVIEW.md. Child tests a unique UUID path, sentinel preservation, runner rejection before Docker, and cleanup only after test-owned creation. Candidate ancestry includes rejected b253d07, b448c1a, and f7bff28; do not fast-forward or integrate this branch.
+FAILURE CATEGORY: None for scoped child; parent integration still infrastructure-blocked.
+ATTEMPTS: Child repair 0/2; parent one-stack 2/2 exhausted; Docker recovery 4/3 exhausted. No budgets reset.
+NEXT ACTION: Parent IL-TEST-E2E-ONE-STACK-WORKSPACES remains BLOCKED because repeated-marker real HTTP/browser and full gate are still required. Preserve candidates. Continue dependency-ready product work; return to clean parent reconstruction only when Docker allocation is available.
+LAST MEANINGFUL PROGRESS: Exact-SHA independent tester and reviewer completed 2026-12-04T11:37Z.
+
+TASK: IL-P4-UI remaining child scope reconciliation
+AGENT: Supervisor
+PREVIOUS STATE: IL-P4-UI umbrella COMPLETED at historical e1b3c46 gate; responsive child tasks DECOMPOSING
+NEW STATE: IL-P4-UI umbrella BLOCKED; responsive/accessibility parents BLOCKED
+CANDIDATE SHA: Historical accepted code remains e1b3c46c7553891b8b712502e11c2920feb7d3d0; no product code changed
+VERIFICATION: Historical exact-SHA UI gate/review at e1b3c46 remains valid and preserved. Current delivery sequence requires remaining UI children before umbrella completion. Existing IL-P4-UI-LONG-CONTENT-E2E candidate a312471a9fac33eec6745b5b45c031f465ce0221 has focused independent checks/review, but actual browser/Compose/full gate are blocked. No test rerun.
+FAILURE CATEGORY: External Docker infrastructure blocker for required real-browser acceptance.
+ATTEMPTS: UI accessibility parent repair 3/3; responsive long-content parent 2/2; Docker recovery 4/3. All counters preserved.
+NEXT ACTION: Continue with real browser/full-gate acceptance only after isolated default Compose network allocation is safely available; do not repeat accepted e1b3 gate.
+LAST MEANINGFUL PROGRESS: Dependency graph reconciled against current accepted child records at 2026-12-04T11:46Z.
+
+TASK: IL-P5-DEMO
+AGENT: Supervisor
+PREVIOUS STATE: DECOMPOSING
+NEW STATE: BLOCKED
+CANDIDATE SHA: Parent candidate cc2590c69c85569f5470ab348deb3365be56acd2 remains speculative/unintegrated
+VERIFICATION: Approved scenario-manifest child af86b95 and seed-version child cc2590c retain exact-SHA focused tester/reviewer evidence. Citation E2E child 567bbc2 retains focused PASS and reviewer APPROVED, but actual browser/PostgreSQL/Compose/full gate were not run. No evidence was repeated or fabricated.
+FAILURE CATEGORY: External Docker infrastructure blocker plus incomplete UI dependency.
+ATTEMPTS: Parent demo repair 3/3 exhausted; citation child 1/2; Docker recovery 4/3. Counters unchanged.
+NEXT ACTION: After UI acceptance and safe Docker availability, reuse approved child work, reconstruct/verify a clean parent candidate, then run all seven scenarios and final gates.
+LAST MEANINGFUL PROGRESS: Task graph and stale recovery-child status reconciled at 2026-12-04T11:46Z.
+
+TASK: PRODUCT VERIFICATION INFRASTRUCTURE PREFLIGHT
+AGENT: Supervisor
+PREVIOUS STATE: Docker and PostgreSQL availability unknown since checkpoint
+NEW STATE: Diagnosed external blocker; no safe dispatchable full-stack task
+CANDIDATE SHA: Current product evidence still references accepted e1b3c46; no product candidate created
+VERIFICATION: Read-only timeout 10s docker info --format '{{json .DefaultAddressPools}}' exit 0 returned null; timeout 10s docker network ls --format '{{.Name}} {{.Driver}}' | wc -l exit 0 returned 46; timeout 10s docker ps --format '{{.Names}} {{.Status}}' exit 0 showed four existing project DB containers Up. timeout 5s pg_isready -h 127.0.0.1 -p 5432 exit 0 reports accepting, but TEST_DATABASE_URL is unset and PostgreSQL 15 main is owned by system postgres. No network probe, connection, container operation, or database mutation was made. Evidence: docs/engineering/evidence/DOCKER-PREFLIGHT/2026-12-04/READ_ONLY_STATUS.md.
+FAILURE CATEGORY: External infrastructure / ownership boundary; Docker recovery budget exhausted.
+ATTEMPTS: Docker recovery remains 4/3; no attempt was consumed by read-only inspection.
+NEXT ACTION: Provide an isolated Docker daemon with default network capacity, or have the owners of observed resources release verified obsolete networks/containers. Then resume in order: E2E workspace isolation clean candidate; long-content UI browser gate; roles dashboard; seven-scenario demo; release docs and final acceptance.
+LAST MEANINGFUL PROGRESS: Read-only environment diagnosis recorded at 2026-12-04T11:46Z.
