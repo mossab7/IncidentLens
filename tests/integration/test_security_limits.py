@@ -1,4 +1,5 @@
 import asyncio
+import time
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
@@ -180,21 +181,53 @@ async def test_general_fixed_window_is_shared_atomic_and_saturates_at_quota(
     api_client: AsyncClient,
     session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
+    # Start just after a database-minute boundary. The limiter deliberately uses
+    # PostgreSQL's clock, so a burst that straddles a boundary may correctly admit
+    # requests in both windows and cannot prove single-window saturation.
+    async with session_factory() as session:
+        database_now = await session.scalar(select(func.clock_timestamp()))
+    assert database_now is not None
+    fractional_second = database_now.second + database_now.microsecond / 1_000_000
+    anchor_wait_started = time.monotonic()
+    await asyncio.sleep(62 - fractional_second)
+    anchor_wait_elapsed = time.monotonic() - anchor_wait_started
+    async with session_factory() as session:
+        batch_window = await session.scalar(
+            select(func.date_trunc("minute", func.clock_timestamp()))
+        )
+    assert batch_window is not None
+
     async def request() -> int:
         response = await api_client.get("/api/v1/incidents", headers=PRIMARY)
         if response.status_code == 429:
             assert 1 <= int(response.headers["Retry-After"]) <= 60
         return response.status_code
 
+    burst_started = time.monotonic()
     statuses = await asyncio.gather(*(request() for _ in range(125)))
-    assert statuses.count(200) == 120
-    assert statuses.count(429) == 5
+    burst_elapsed = time.monotonic() - burst_started
     async with session_factory() as session:
+        observed_window = await session.scalar(
+            select(func.date_trunc("minute", func.clock_timestamp()))
+        )
         workspace = await session.scalar(select(Workspace).where(Workspace.slug == "demo"))
         assert workspace is not None
         counter = await session.get(WorkspaceRateLimit, (workspace.id, "general"))
         assert counter is not None
+        print(
+            "fixed_window_quota_diagnostic "
+            f"window={batch_window.isoformat()} "
+            f"observed_window={observed_window.isoformat() if observed_window else None} "
+            f"anchor_wait={anchor_wait_elapsed:.3f}s burst_elapsed={burst_elapsed:.3f}s "
+            f"http_200={statuses.count(200)} http_429={statuses.count(429)} "
+            f"counter={counter.request_count} "
+            f"counter_window={counter.window_started_at.isoformat()}"
+        )
+        assert observed_window == batch_window, "quota burst crossed its anchored DB minute"
+        assert counter.window_started_at == batch_window
         assert counter.request_count == 121
+    assert statuses.count(200) == 120
+    assert statuses.count(429) == 5
 
 
 @pytest.mark.integration
