@@ -46,6 +46,7 @@ if ((${#specs[@]} == 0)); then
 fi
 
 token_map=()
+role_token_map=()
 identities=()
 declare -A seen_slugs=()
 for spec in "${specs[@]}"; do
@@ -53,6 +54,8 @@ for spec in "${specs[@]}"; do
   workspace_run_id="${run_id//_/-}"
   owner_token="e2e_owner_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
   secondary_token="e2e_secondary_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+  viewer_token="e2e_viewer_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+  responder_token="e2e_responder_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
   owner_slug="e2e-${workspace_run_id:0:18}-${name}-owner"
   secondary_slug="e2e-${workspace_run_id:0:18}-${name}-secondary"
   for slug in "$owner_slug" "$secondary_slug"; do
@@ -67,10 +70,13 @@ for spec in "${specs[@]}"; do
     seen_slugs[$slug]=1
   done
   token_map+=("$owner_token:$owner_slug" "$secondary_token:$secondary_slug")
-  identities+=("$name|$owner_token|$owner_slug|$secondary_token|$secondary_slug")
+  role_token_map+=("$viewer_token:$owner_slug:viewer" "$responder_token:$owner_slug:responder")
+  identities+=("$name|$owner_token|$owner_slug|$secondary_token|$secondary_slug|$viewer_token|$responder_token")
 done
 printf -v DEV_WORKSPACE_TOKENS '%s,' "${token_map[@]}"
 export DEV_WORKSPACE_TOKENS="${DEV_WORKSPACE_TOKENS%,}"
+printf -v DEV_WORKSPACE_ROLE_TOKENS '%s,' "${role_token_map[@]}"
+export DEV_WORKSPACE_ROLE_TOKENS="${DEV_WORKSPACE_ROLE_TOKENS%,}"
 printf -v E2E_SPEC_IDENTITIES '%s;' "${identities[@]}"
 export E2E_SPEC_IDENTITIES="${E2E_SPEC_IDENTITIES%;}"
 

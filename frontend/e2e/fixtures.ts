@@ -1,5 +1,6 @@
 import { basename } from "node:path";
 import { expect, test as base } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 export interface WorkspaceCredentials {
   ownerToken: string;
@@ -8,6 +9,10 @@ export interface WorkspaceCredentials {
   secondaryToken: string;
   secondaryAuthorization: string;
   secondarySlug: string;
+  viewerToken: string;
+  viewerAuthorization: string;
+  responderToken: string;
+  responderAuthorization: string;
 }
 
 type Fixtures = { workspace: WorkspaceCredentials };
@@ -18,15 +23,18 @@ export function parseWorkspaceIdentities(encoded: string): Map<string, Workspace
   const seenTokens = new Set<string>();
   const seenSlugs = new Set<string>();
   for (const entry of encoded.split(";")) {
-    const [spec, ownerToken, ownerSlug, secondaryToken, secondarySlug, ...extra] = entry.split("|");
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(spec ?? "") || !ownerToken || !ownerSlug || !secondaryToken || !secondarySlug || extra.length > 0) {
+    const [spec, ownerToken, ownerSlug, secondaryToken, secondarySlug, viewerToken, responderToken, ...extra] = entry.split("|");
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(spec ?? "") || !ownerToken || !ownerSlug || !secondaryToken || !secondarySlug || !viewerToken || !responderToken || extra.length > 0) {
       throw new Error(`Malformed E2E workspace identity entry: ${entry}`);
     }
     if (identities.has(spec)) throw new Error(`Duplicate E2E workspace identity for spec ${spec}`);
-    if (ownerToken === secondaryToken || ownerSlug === secondarySlug) {
-      throw new Error(`Owner and secondary E2E credentials must be distinct for spec ${spec}`);
+    if (new Set([ownerToken, secondaryToken, viewerToken, responderToken]).size !== 4 || ownerSlug === secondarySlug) {
+      throw new Error(`Owner, secondary, and role E2E credentials must be distinct for spec ${spec}`);
     }
-    for (const token of [ownerToken, secondaryToken]) {
+    if (![ownerToken, secondaryToken, viewerToken, responderToken].every((token) => /^[A-Za-z0-9_-]+$/.test(token))) {
+      throw new Error(`Malformed E2E credential token for spec ${spec}`);
+    }
+    for (const token of [ownerToken, secondaryToken, viewerToken, responderToken]) {
       if (seenTokens.has(token)) throw new Error(`E2E workspace token is reused by spec ${spec}`);
       seenTokens.add(token);
     }
@@ -42,6 +50,10 @@ export function parseWorkspaceIdentities(encoded: string): Map<string, Workspace
       secondaryToken,
       secondaryAuthorization: `Bearer ${secondaryToken}`,
       secondarySlug,
+      viewerToken,
+      viewerAuthorization: `Bearer ${viewerToken}`,
+      responderToken,
+      responderAuthorization: `Bearer ${responderToken}`,
     });
   }
   if (identities.size === 0) throw new Error("At least one E2E workspace identity is required");
@@ -56,35 +68,33 @@ export function requireWorkspaceIdentity(identities: Map<string, WorkspaceCreden
 
 function readWorkspaceIdentities(): Map<string, WorkspaceCredentials> {
   const encoded = process.env.E2E_SPEC_IDENTITIES;
-  if (!encoded) {
-    return new Map([["default", {
-      ownerToken: "dev-owner-token",
-      ownerAuthorization: "Bearer dev-owner-token",
-      ownerSlug: "demo",
-      secondaryToken: "dev-secondary-token",
-      secondaryAuthorization: "Bearer dev-secondary-token",
-      secondarySlug: "secondary",
-    }]]);
-  }
+  if (!encoded) return new Map();
   return parseWorkspaceIdentities(encoded);
 }
 
 const workspaceIdentities = readWorkspaceIdentities();
 
 export const test = base.extend<Fixtures>({
-  workspace: [async ({ page }, use, testInfo) => {
+  workspace: [async ({}, use, testInfo) => {
     const spec = basename(testInfo.file).replace(/\.spec\.ts$/, "");
-    const credentials = workspaceIdentities.get("default") ?? requireWorkspaceIdentity(workspaceIdentities, spec);
-    await page.route("**/api/**", async (route) => {
-      const headers = { ...route.request().headers() };
-      if (headers.authorization === "Bearer dev-owner-token") {
-        headers.authorization = credentials.ownerAuthorization;
-      }
-      await route.continue({ headers });
-    });
-    await use(credentials);
+    await use(requireWorkspaceIdentity(workspaceIdentities, spec));
   }, { auto: true }],
 });
+
+export async function authenticate(page: Page, token: string): Promise<void> {
+  await page.goto("/");
+  await connectCredential(page, token);
+}
+
+export async function connectCredential(page: Page, token: string): Promise<void> {
+  await page.getByLabel("Bearer credential").fill(token);
+  const sessionResponsePromise = page.waitForResponse((response) => response.url().endsWith("/api/v1/session"));
+  await page.getByRole("button", { name: "Connect" }).click();
+  const sessionResponse = await sessionResponsePromise;
+  expect(sessionResponse.status()).toBe(200);
+  expect(sessionResponse.request().headers().authorization).toBe(`Bearer ${token}`);
+  await expect(page.getByRole("status").filter({ hasText: "Workspace:" })).toBeVisible();
+}
 
 export { expect };
 export type { Page } from "@playwright/test";

@@ -1,24 +1,31 @@
-import { expect, parseWorkspaceIdentities, requireWorkspaceIdentity, test } from "./fixtures";
+import { authenticate, expect, parseWorkspaceIdentities, requireWorkspaceIdentity, test } from "./fixtures";
 
-test("validates per-spec owner and secondary workspace identities", async ({ page, workspace }) => {
+test("validates per-spec workspace and role identities", async ({ page, workspace }) => {
   expect(workspace.ownerToken).not.toBe(workspace.secondaryToken);
   expect(workspace.ownerSlug).not.toBe(workspace.secondarySlug);
+  expect(new Set([workspace.ownerToken, workspace.secondaryToken, workspace.viewerToken, workspace.responderToken]).size).toBe(4);
 
   expect(() => parseWorkspaceIdentities("")).toThrow("must not be empty");
   expect(() => parseWorkspaceIdentities("chat|token-only")).toThrow("Malformed E2E workspace identity");
-  expect(() => parseWorkspaceIdentities("chat|same|owner|same|secondary")).toThrow("must be distinct");
-  expect(() => parseWorkspaceIdentities("chat|owner|same|secondary|same")).toThrow("must be distinct");
+  expect(() => parseWorkspaceIdentities("chat|same|owner|secondary|secondary-ws|viewer|viewer")).toThrow("must be distinct");
+  expect(() => parseWorkspaceIdentities("chat|owner|owner-ws|secondary|secondary-ws|owner|responder")).toThrow("must be distinct");
+  expect(() => parseWorkspaceIdentities("chat|owner|owner-ws|secondary|secondary-ws|bad|token|extra")).toThrow("Malformed E2E workspace identity");
+  expect(() => parseWorkspaceIdentities("chat|owner|owner-ws|secondary|secondary-ws|bad token|responder")).toThrow("Malformed E2E credential token");
   expect(() => parseWorkspaceIdentities(
-    "chat|owner|chat-owner|secondary|chat-secondary;chat|other|other-owner|other-secondary|other-secondary-workspace",
+    "chat|owner|chat-owner|secondary|chat-secondary|viewer|responder;chat|other|other-owner|other-secondary|other-secondary-workspace|viewer2|responder2",
   )).toThrow("Duplicate E2E workspace identity");
   expect(() => parseWorkspaceIdentities(
-    "chat|owner|chat-owner|secondary|chat-secondary;incidents|owner|incident-owner|incident-secondary|incident-secondary-workspace",
+    "chat|owner|chat-owner|secondary|chat-secondary|viewer|responder;incidents|owner|incident-owner|incident-secondary|incident-secondary-workspace|viewer2|responder2",
+  )).toThrow("token is reused");
+  expect(() => parseWorkspaceIdentities(
+    "chat|chat-owner|chat-owner-ws|chat-secondary|chat-secondary-ws|shared-viewer|chat-responder;incidents|incident-owner|incident-owner-ws|incident-secondary|incident-secondary-ws|shared-viewer|incident-responder",
   )).toThrow("token is reused");
 
   const identities = parseWorkspaceIdentities(
-    "chat|chat-owner|chat-owner-ws|chat-secondary|chat-secondary-ws;incidents|incident-owner|incident-owner-ws|incident-secondary|incident-secondary-ws",
+    "chat|chat-owner|chat-owner-ws|chat-secondary|chat-secondary-ws|chat-viewer|chat-responder;incidents|incident-owner|incident-owner-ws|incident-secondary|incident-secondary-ws|incident-viewer|incident-responder",
   );
   expect(requireWorkspaceIdentity(identities, "chat").ownerAuthorization).toBe("Bearer chat-owner");
+  expect(requireWorkspaceIdentity(identities, "chat").viewerAuthorization).toBe("Bearer chat-viewer");
   expect(() => requireWorkspaceIdentity(identities, "missing-spec")).toThrow("No isolated workspace credentials");
 
   const autoProvisionRequests = await Promise.all([
@@ -35,7 +42,7 @@ test("validates per-spec owner and secondary workspace identities", async ({ pag
   expect(createdIncident.status()).toBe(201);
   const { id } = await createdIncident.json() as { id: string };
 
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   const frontendOrigin = new URL(process.env.E2E_BASE_URL ?? "http://localhost:5173").origin;
   expect(new URL(page.url()).origin).toBe(frontendOrigin);
   await expect(page.getByRole("listitem").filter({ hasText: marker })).toBeVisible();
@@ -52,7 +59,7 @@ test("validates per-spec owner and secondary workspace identities", async ({ pag
   expect(secondaryResponse).toBe(404);
   const realSecondaryRequest = await secondaryRequest;
   expect(realSecondaryRequest.headers().authorization).toBe(workspace.secondaryAuthorization);
-  expect(realSecondaryRequest.headers().origin).toBe(frontendOrigin);
+  expect((await realSecondaryRequest.allHeaders()).origin).toBe(frontendOrigin);
 
   const repeatedMarker = `same-marker-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const ownerRecordResponse = await page.request.post("http://api:8000/api/v1/incidents", {

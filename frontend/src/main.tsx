@@ -85,18 +85,15 @@ type ChatEvidence = {
   content: Record<string, unknown>;
 };
 type Cursor = { before_created_at: string; before_id: string };
+type WorkspaceSession = { workspace: string; role: "viewer" | "responder" | "owner" };
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
-const authToken = "Bearer dev-owner-token";
-const headers = { Authorization: authToken, "Content-Type": "application/json" };
 
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${baseUrl}${path}`, {
-    ...init,
-    headers: { ...headers, ...init?.headers },
-  });
-  if (!response.ok) throw new Error(`Request failed (${response.status})`);
-  return response.json() as Promise<T>;
+function isWorkspaceSession(value: unknown): value is WorkspaceSession {
+  if (typeof value !== "object" || value === null) return false;
+  const session = value as Record<string, unknown>;
+  return typeof session.workspace === "string" &&
+    (session.role === "viewer" || session.role === "responder" || session.role === "owner");
 }
 
 function parseEventFrame(frame: string): StreamEvent | null {
@@ -130,6 +127,13 @@ function readTheme(): Theme {
 
 function App() {
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const [credentialInput, setCredentialInput] = useState("");
+  const [bearerToken, setBearerToken] = useState<string | null>(null);
+  const [session, setSession] = useState<WorkspaceSession | null>(null);
+  const [credentialError, setCredentialError] = useState<string | null>(null);
+  const [validating, setValidating] = useState(false);
+  const credentialAttempt = useRef(0);
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
@@ -138,6 +142,108 @@ function App() {
       // The selected theme remains usable for this page even when storage is unavailable.
     }
   }, [theme]);
+
+  function disconnect(message: string | null = null, expectedAttempt?: number) {
+    if (expectedAttempt !== undefined && credentialAttempt.current !== expectedAttempt) return;
+    credentialAttempt.current += 1;
+    setBearerToken(null);
+    setSession(null);
+    setCredentialInput("");
+    setCredentialError(message);
+    setValidating(false);
+  }
+
+  async function connect(event: FormEvent) {
+    event.preventDefault();
+    const attempt = ++credentialAttempt.current;
+    const candidate = credentialInput.trim();
+    setBearerToken(null);
+    setSession(null);
+    setCredentialInput("");
+    setCredentialError(null);
+    if (!candidate) {
+      setCredentialError("Enter a bearer credential to connect.");
+      return;
+    }
+    setValidating(true);
+    try {
+      const response = await fetch(`${baseUrl}/api/v1/session`, {
+        headers: { Authorization: `Bearer ${candidate}` },
+      });
+      if (!response.ok) throw new Error("Unable to verify bearer credential.");
+      const payload: unknown = await response.json();
+      if (!isWorkspaceSession(payload)) throw new Error("Unable to verify bearer credential.");
+      if (attempt !== credentialAttempt.current) return;
+      setSession(payload);
+      setBearerToken(candidate);
+    } catch {
+      if (attempt === credentialAttempt.current) {
+        setCredentialError("Unable to verify bearer credential. Check it and try again.");
+      }
+    } finally {
+      if (attempt === credentialAttempt.current) setValidating(false);
+    }
+  }
+
+  if (bearerToken && session) {
+    const connectedAttempt = credentialAttempt.current;
+    return <OperationsApp
+      key={connectedAttempt}
+      bearerToken={bearerToken}
+      session={session}
+      theme={theme}
+      setTheme={setTheme}
+      onDisconnect={() => disconnect()}
+      onUnauthorized={() => disconnect("Your bearer credential is no longer valid. Enter it again.", connectedAttempt)}
+    />;
+  }
+
+  return <main>
+    <header>
+      <p className="eyebrow">INCIDENTLENS · LOCAL DEMO MODE</p>
+      <h1>Incident operations</h1>
+      <p>Connect with a deployment-provided bearer credential to view its workspace.</p>
+    </header>
+    <section aria-labelledby="connect-heading">
+      <h2 id="connect-heading">Connect to a workspace</h2>
+      <form className="credential-form" aria-label="Workspace access" onSubmit={(event) => void connect(event)}>
+        <label htmlFor="bearer-credential">Bearer credential
+          <input
+            id="bearer-credential"
+            type="password"
+            value={credentialInput}
+            onChange={(event) => setCredentialInput(event.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            aria-describedby="credential-help"
+            required
+          />
+        </label>
+        <p id="credential-help" className="muted">The credential stays in memory for this page and is checked before workspace data loads.</p>
+        {credentialError && <p className="error" role="alert">{credentialError}</p>}
+        <button type="submit" disabled={validating || !credentialInput.trim()}>{validating ? "Verifying…" : "Connect"}</button>
+      </form>
+    </section>
+  </main>;
+}
+
+function OperationsApp({
+  bearerToken,
+  session,
+  theme,
+  setTheme,
+  onDisconnect,
+  onUnauthorized,
+}: {
+  bearerToken: string;
+  session: WorkspaceSession;
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  onDisconnect: () => void;
+  onUnauthorized: () => void;
+}) {
+  const [monitoringDashboard, setMonitoringDashboard] = useState<GrafanaDashboard | null>(null);
+  const [monitoringUnavailable, setMonitoringUnavailable] = useState(false);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -191,6 +297,36 @@ function App() {
   const historyRequestGeneration = useRef(0);
   const selectedIncidentId = useRef<string | null>(null);
   const activeInvestigationId = useRef<string | null>(null);
+  const activeRequests = useRef(new Set<AbortController>());
+
+  async function authorizedFetch(path: string, init?: RequestInit): Promise<Response> {
+    const headers = new Headers(init?.headers);
+    headers.set("Authorization", `Bearer ${bearerToken}`);
+    if (init?.body !== undefined && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+    const response = await fetch(`${baseUrl}${path}`, { ...init, headers });
+    if (response.status === 401) {
+      onUnauthorized();
+      throw new Error("Request failed (401)");
+    }
+    return response;
+  }
+
+  async function api<T>(path: string, init?: RequestInit): Promise<T> {
+    const controller = new AbortController();
+    const externalSignal = init?.signal;
+    const abortFromExternal = () => controller.abort();
+    if (externalSignal?.aborted) controller.abort();
+    else externalSignal?.addEventListener("abort", abortFromExternal, { once: true });
+    activeRequests.current.add(controller);
+    try {
+      const response = await authorizedFetch(path, { ...init, signal: controller.signal });
+      if (!response.ok) throw new Error(`Request failed (${response.status})`);
+      return await response.json() as T;
+    } finally {
+      externalSignal?.removeEventListener("abort", abortFromExternal);
+      activeRequests.current.delete(controller);
+    }
+  }
 
   async function refresh() {
     const generation = selectionGeneration.current;
@@ -213,6 +349,9 @@ function App() {
   }
 
   useEffect(() => {
+    void api<{ dashboard: GrafanaDashboard }>("/api/v1/monitoring/dashboard")
+      .then((result) => setMonitoringDashboard(result.dashboard))
+      .catch(() => setMonitoringUnavailable(true));
     void refresh();
     return () => {
       selectionGeneration.current += 1;
@@ -221,8 +360,13 @@ function App() {
       stream.current?.abort();
       chatStream.current?.abort();
       knowledgeSearchStream.current?.abort();
+      activeRequests.current.forEach((controller) => controller.abort());
+      activeRequests.current.clear();
     };
   }, []);
+
+  const canRespond = session.role === "responder" || session.role === "owner";
+  const canManageKnowledge = session.role === "owner";
 
   const visibleIncidents = incidents.filter((incident) => {
     const matchesSearch = incident.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase());
@@ -349,8 +493,8 @@ function App() {
     stream.current = controller;
     setStreamState("connecting");
     try {
-      const response = await fetch(`${baseUrl}/api/v1/investigations/${item.id}/events`, {
-        headers: { Authorization: authToken, "Last-Event-ID": String(lastEventId.current) },
+      const response = await authorizedFetch(`/api/v1/investigations/${item.id}/events`, {
+        headers: { "Last-Event-ID": String(lastEventId.current) },
         signal: controller.signal,
       });
       if (generation !== selectionGeneration.current || activeInvestigationId.current !== item.id) return;
@@ -493,11 +637,9 @@ function App() {
     chatStream.current?.abort();
     const controller = new AbortController();
     chatStream.current = controller;
-    const requestHeaders = {
-      Authorization: authToken,
-      ...(lastChatEventId.current ? { "Last-Event-ID": String(lastChatEventId.current) } : {}),
-    };
-    const response = await fetch(`${baseUrl}/api/v1/investigations/${item.id}/chat/turns/${turnId}/events`, {
+    const requestHeaders: Record<string, string> = {};
+    if (lastChatEventId.current) requestHeaders["Last-Event-ID"] = String(lastChatEventId.current);
+    const response = await authorizedFetch(`/api/v1/investigations/${item.id}/chat/turns/${turnId}/events`, {
       headers: requestHeaders,
       signal: controller.signal,
     });
@@ -744,21 +886,25 @@ function App() {
         <p className="eyebrow">INCIDENTLENS · LOCAL DEMO MODE</p>
         <h1>Incident operations</h1>
         <p>Evidence-backed investigations. Demo telemetry is clearly labeled.</p>
+        <p className="workspace-identity" role="status">Workspace: <strong>{session.workspace}</strong> · Role: <strong>{session.role}</strong></p>
+        {monitoringDashboard && <p><a className="monitoring-dashboard-link" href={monitoringDashboard.href} target="_blank" rel="noreferrer">IncidentLens self-monitoring dashboard</a></p>}
+        {monitoringUnavailable && <p className="muted" role="status">Self-monitoring dashboard is not configured for this workspace.</p>}
         <div className="theme-controls" role="group" aria-label="Color theme">
           <button type="button" className="secondary" aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Light</button>
           <button type="button" className="secondary" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Dark</button>
         </div>
         <nav className="product-nav" aria-label="Incident operations sections"><a href="#incidents-heading">Incidents</a><a href="#knowledge-heading">Knowledge and runbooks</a></nav>
+        <button type="button" className="secondary credential-disconnect" onClick={onDisconnect}>Disconnect</button>
       </header>
       <section aria-labelledby="incidents-heading">
         <div className="section-heading">
           <div><h2 id="incidents-heading">Incidents</h2><p className="muted">Showing up to 100 most recent incidents in this workspace.</p></div>
           <button type="button" onClick={() => void refresh()} disabled={refreshing}>{refreshing ? "Refreshing…" : "Refresh incidents"}</button>
         </div>
-        <form className="create-form" onSubmit={(event) => void submit(event)}>
+        {canRespond && <form className="create-form" onSubmit={(event) => void submit(event)}>
           <label htmlFor="new-incident">New incident<input id="new-incident" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Describe the incident" /></label>
           <button type="submit" disabled={!title.trim()}>Create</button>
-        </form>
+        </form>}
         {error && <p role="alert" className="error">{error} <button onClick={() => void refresh()}>Retry</button></p>}
         {loading ? <p role="status" aria-busy="true">Loading incidents…</p> : error && incidents.length === 0 ? null : incidents.length === 0 ? <p role="status" className="empty">No incidents yet.</p> : <>
           <div className="filters" aria-label="Incident filters">
@@ -769,7 +915,7 @@ function App() {
           </div>
           {visibleIncidents.length === 0 ? <p role="status" className="empty">No incidents match these filters.</p> : <ul className="incident-list">{visibleIncidents.map((incident) => <li key={incident.id} className="incident-row">
             <div className="incident-summary"><strong>{incident.title}</strong><span>{incident.severity} · {incident.status}</span>{grafana[incident.id] && <div aria-label="Grafana dashboards">{grafana[incident.id]?.map((dashboard) => <a key={dashboard.uid} href={dashboard.href} target="_blank" rel="noreferrer">{dashboard.title}</a>)}</div>}</div>
-            <div className="actions"><button className="secondary" onClick={() => void openIncident(incident)}>Details</button><button onClick={() => void findGrafana(incident)} disabled={grafanaBusy === incident.id}>{grafanaBusy === incident.id ? "Searching…" : "Grafana dashboards"}</button><button onClick={() => void investigate(incident)}>Investigate</button>{incident.status !== "resolved" && <button className="danger" onClick={() => void resolve(incident)}>Resolve</button>}</div>
+            <div className="actions"><button className="secondary" onClick={() => void openIncident(incident)}>Details</button><button onClick={() => void findGrafana(incident)} disabled={grafanaBusy === incident.id}>{grafanaBusy === incident.id ? "Searching…" : "Grafana dashboards"}</button>{canRespond && <><button onClick={() => void investigate(incident)}>Investigate</button>{incident.status !== "resolved" && <button className="danger" onClick={() => void resolve(incident)}>Resolve</button>}</>}</div>
           </li>)}</ul>}
         </>}
         {detailLoading && <p role="status" aria-busy="true">Loading incident details…</p>}
@@ -777,7 +923,7 @@ function App() {
         {selectedIncident && !detailLoading && !detailError && <aside className="incident-detail" aria-label="Incident details" aria-labelledby="incident-detail-heading">
           <div className="section-heading"><div><p className="eyebrow">INCIDENT DETAIL</p><h3 id="incident-detail-heading">{selectedIncident.title}</h3></div><button type="button" className="secondary" onClick={closeIncidentDetails}>Close details</button></div>
           <dl><div><dt>Status</dt><dd>{selectedIncident.status}</dd></div><div><dt>Severity</dt><dd>{selectedIncident.severity}</dd></div><div><dt>Created</dt><dd><time dateTime={selectedIncident.created_at}>{new Date(selectedIncident.created_at).toLocaleString()}</time></dd></div><div><dt>Labels</dt><dd>{Object.keys(selectedIncident.labels).length ? Object.entries(selectedIncident.labels).map(([key, value]) => <span key={key} className="label-chip">{key}: {value}</span>) : "No labels"}</dd></div></dl>
-          {selectedIncident.status !== "resolved" && <button className="danger" onClick={() => void resolve(selectedIncident)}>Resolve incident</button>}
+          {canRespond && selectedIncident.status !== "resolved" && <button className="danger" onClick={() => void resolve(selectedIncident)}>Resolve incident</button>}
           <section className="history-panel" aria-labelledby="history-heading">
             <div className="section-heading"><div><h4 id="history-heading">Investigation history</h4><p className="muted">Persisted investigations for this incident.</p></div></div>
             {historyLoading ? <p role="status" aria-busy="true">Loading investigation history…</p> : historyError ? <p role="alert" className="error">{historyError} <button onClick={() => void loadHistory(selectedIncident.id)}>Retry history</button></p> : history.length === 0 ? <p role="status" className="empty">No investigations have been recorded.</p> : <ul className="history-list">{history.map((item) => <li key={item.id} className="history-row">
@@ -790,7 +936,7 @@ function App() {
       </section>
       <section aria-labelledby="knowledge-heading">
         <div className="section-heading"><div><h2 id="knowledge-heading">Knowledge and runbooks</h2><p className="muted">Add workspace runbooks and search persisted knowledge used by investigations.</p></div></div>
-        <form className="knowledge-form" aria-label="Add a knowledge source" onSubmit={(event) => { event.preventDefault(); void ingestKnowledge(); }}>
+        {canManageKnowledge ? <form className="knowledge-form" aria-label="Add a knowledge source" onSubmit={(event) => { event.preventDefault(); void ingestKnowledge(); }}>
           <label htmlFor="knowledge-title">Source title<input id="knowledge-title" value={knowledgeTitle} onChange={(event) => { setKnowledgeTitle(event.target.value); setKnowledgeIngestError(null); }} required aria-invalid={Boolean(knowledgeIngestError && !knowledgeTitle.trim())} /></label>
           <label htmlFor="knowledge-content">Runbook content<textarea id="knowledge-content" value={knowledgeContent} onChange={(event) => { setKnowledgeContent(event.target.value); setKnowledgeIngestError(null); }} rows={7} required aria-describedby="knowledge-content-help" /></label>
           <p id="knowledge-content-help" className="muted">Plain text or Markdown, up to 500,000 characters and bytes. Content is indexed for this workspace.</p>
@@ -803,7 +949,7 @@ function App() {
           <button type="submit" disabled={knowledgeIngestBusy || Boolean(knowledgeInputError())}>{knowledgeIngestBusy ? "Indexing source…" : "Add runbook"}</button>
           {knowledgeIngestBusy && <p role="status" aria-busy="true">Saving and indexing source…</p>}
           {knowledgeSource && <div role="status" className="knowledge-source-result"><strong>Source indexed: {knowledgeSource.title}</strong><dl><div><dt>Source ID</dt><dd>{knowledgeSource.id}</dd></div><div><dt>Content hash</dt><dd>{knowledgeSource.content_hash}</dd></div><div><dt>URI</dt><dd>{knowledgeSource.source_uri ?? "Not provided"}</dd></div><div><dt>Author / license</dt><dd>{knowledgeSource.author ?? "Unknown"} · {knowledgeSource.license ?? "Unspecified"}</dd></div></dl></div>}
-        </form>
+        </form> : <p className="muted" role="status">Only workspace owners can add or replace runbooks.</p>}
         <form className="knowledge-search" aria-label="Search workspace knowledge" onSubmit={(event) => { event.preventDefault(); void searchKnowledge(); }}>
           <label htmlFor="knowledge-query">Search runbooks and knowledge<input id="knowledge-query" type="search" value={knowledgeQuery} onChange={(event) => updateKnowledgeQuery(event.target.value)} required /></label>
           <button type="submit" disabled={knowledgeSearchBusy || !knowledgeQuery.trim() || Array.from(knowledgeQuery).length > 1000}>{knowledgeSearchBusy ? "Searching…" : "Search knowledge"}</button>
@@ -829,7 +975,7 @@ function App() {
           <h3>Investigation chat</h3>
           <div className="chat" aria-live="polite">{chat.map((item) => <article key={item.id} data-role={item.role}><strong>{item.role === "user" ? "You" : "IncidentLens"}</strong><p>{item.text}</p>{item.status && item.status !== "completed" && <small>{item.status}</small>}{item.evidenceIds?.map((id) => <a key={id} href={`#evidence-${id}`}>Evidence {id.slice(0, 8)}</a>)}</article>)}</div>
           {Object.keys(citationEvidence).length > 0 && <div aria-label="Chat citation details" className="chat">{Object.entries(citationEvidence).map(([id, evidence]) => <article key={id} id={`evidence-${id}`}><strong>Evidence {id.slice(0, 8)}</strong>{evidence ? <><p>{evidence.tool} · {evidence.provenance}</p><pre>{JSON.stringify(evidence.content, null, 2)}</pre></> : <small>Loading authorized evidence…</small>}</article>)}</div>}
-          <form onSubmit={(event) => void sendChat(event)}><label>Question<input aria-label="Ask about this investigation" value={chatInput} onChange={(event) => setChatInput(event.target.value)} maxLength={4000} placeholder="What evidence supports the finding?" /></label><button type="submit" disabled={chatBusy || !chatInput.trim()}>Send</button>{chatTurn.current && <button type="button" onClick={reconnectChat}>Reconnect chat</button>}</form>
+          {canRespond ? <form onSubmit={(event) => void sendChat(event)}><label>Question<input aria-label="Ask about this investigation" value={chatInput} onChange={(event) => setChatInput(event.target.value)} maxLength={4000} placeholder="What evidence supports the finding?" /></label><button type="submit" disabled={chatBusy || !chatInput.trim()}>Send</button>{chatTurn.current && <button type="button" onClick={reconnectChat}>Reconnect chat</button>}</form> : <p role="status">Viewers can inspect persisted findings and citations but cannot create chat turns.</p>}
         </>}
       </section>}
     </main>

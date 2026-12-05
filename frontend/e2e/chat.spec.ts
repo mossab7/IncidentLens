@@ -1,10 +1,10 @@
-import { expect, test } from "./fixtures";
+import { authenticate, expect, test } from "./fixtures";
 
 test("streams, reconnects, and renders authorized investigation citations", async ({ page, workspace }) => {
   const evidenceMarker = `chat-evidence-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const runbookTitle = `Chat runbook ${evidenceMarker}`;
   const title = `Chat incident ${evidenceMarker}`;
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   await page.getByLabel("Source title").fill(runbookTitle);
   await page.getByLabel("Runbook content").fill(
     `# ${evidenceMarker}\n\nFor incident ${evidenceMarker}, verify the worker queue and database readiness before restarting the worker. This unique evidence must support the chat citation.`,
@@ -26,9 +26,14 @@ test("streams, reconnects, and renders authorized investigation citations", asyn
       response.request().method() === "POST" &&
       /\/api\/v1\/incidents\/[^/]+\/investigations$/.test(response.url()),
   );
+  const investigationEventsRequestPromise = page.waitForRequest((request) =>
+    request.url().includes("/api/v1/investigations/") && request.url().endsWith("/events"),
+  );
   await incident.getByRole("button", { name: "Investigate" }).click();
   const investigationResponse = await investigationCreated;
   const investigationId = (await investigationResponse.json()).id as string;
+  const investigationEventsRequest = await investigationEventsRequestPromise;
+  expect(investigationEventsRequest.headers().authorization).toBe(workspace.ownerAuthorization);
   await expect(page.getByRole("heading", { name: /^Investigation [0-9a-f]{8}$/ })).toBeVisible();
   await expect(page.getByLabel("Investigation events")).toContainText("completed", {
     timeout: 20_000,
@@ -52,9 +57,14 @@ test("streams, reconnects, and renders authorized investigation citations", asyn
       response.request().method() === "POST" &&
       /\/api\/v1\/investigations\/[^/]+\/chat\/turns$/.test(response.url()),
   );
+  const chatEventsRequestPromise = page.waitForRequest((request) =>
+    request.url().includes("/api/v1/investigations/") && request.url().includes("/chat/turns/") && request.url().endsWith("/events"),
+  );
   await page.getByRole("button", { name: "Send" }).click();
   const turnResponse = await turnAccepted;
   expect(turnResponse.status()).toBe(202);
+  const chatEventsRequest = await chatEventsRequestPromise;
+  expect(chatEventsRequest.headers().authorization).toBe(workspace.ownerAuthorization);
   const assistant = page.locator("article[data-role='assistant']").last();
   // Unvalidated provider text stays private until citation validation succeeds;
   // reconnect from the queued cursor while generation is still in progress.

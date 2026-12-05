@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { authenticate, expect, test } from "./fixtures";
 
 function unique(label: string): string {
   return `${label}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -43,7 +43,7 @@ async function assertNoHorizontalOverflow(page: import("@playwright/test").Page,
   expect(layout.offPageCount, `elements extending beyond ${width}px viewport: ${JSON.stringify(layout)}`).toBe(0);
 }
 
-test("long persisted knowledge and investigation evidence remain inspectable without horizontal page overflow", async ({ page }) => {
+test("long persisted knowledge and investigation evidence remain inspectable without horizontal page overflow", async ({ page, workspace }) => {
   test.setTimeout(120_000);
   const marker = unique("overflow-evidence");
   const uri = `https://runbooks.example.test/${"unbroken-segment".repeat(90)}`;
@@ -56,7 +56,7 @@ test("long persisted knowledge and investigation evidence remain inspectable wit
   expect(longJson.length).toBeGreaterThan(3_072);
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   await page.setViewportSize({ width: 320, height: 900 });
   const emptyQuery = unique("empty-knowledge");
   await page.getByLabel("Search runbooks and knowledge").fill(emptyQuery);

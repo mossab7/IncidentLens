@@ -13,6 +13,7 @@ def _production_settings(**overrides: object) -> Settings:
     values: dict[str, object] = {
         "security_mode": "production",
         "dev_workspace_tokens": "",
+        "dev_workspace_role_tokens": "",
         "workspace_tokens": SecretStr(USER_TOKEN + ":demo"),
         "webhook_workspace_tokens": SecretStr(WEBHOOK_TOKEN + ":demo"),
     }
@@ -28,6 +29,13 @@ def test_development_credentials_remain_available_and_secret_safe() -> None:
         "dev-secondary-token": "secondary",
     }
     assert settings.alertmanager_workspace_tokens() == {"change-me-in-production": "demo"}
+    assert settings.user_identity_tokens() == {
+        "dev-owner-token": ("demo", "owner"),
+        "dev-secondary-token": ("secondary", "owner"),
+        "dev-viewer-token": ("demo", "viewer"),
+        "dev-responder-token": ("demo", "responder"),
+        "dev-other-viewer-token": ("secondary", "viewer"),
+    }
     assert "dev-owner-token" not in repr(settings)
     assert "change-me-in-production" not in repr(settings)
 
@@ -80,6 +88,69 @@ def test_production_accepts_generated_hex_credentials() -> None:
     settings.validate_security_configuration()
 
     assert settings.user_workspace_tokens() == {token: "demo"}
+
+
+def test_production_role_credentials_are_strong_unique_and_separate() -> None:
+    viewer = secrets.token_hex(32)
+    responder = secrets.token_hex(32)
+    owner = secrets.token_hex(32)
+    webhook = secrets.token_hex(32)
+    settings = _production_settings(
+        workspace_tokens=SecretStr(f"{owner}:demo"),
+        workspace_role_tokens=SecretStr(f"{viewer}:demo:viewer,{responder}:demo:responder"),
+        webhook_workspace_tokens=SecretStr(f"{webhook}:demo"),
+    )
+
+    settings.validate_security_configuration()
+
+    assert settings.user_identity_tokens() == {
+        owner: ("demo", "owner"),
+        viewer: ("demo", "viewer"),
+        responder: ("demo", "responder"),
+    }
+    assert owner not in repr(settings)
+    assert viewer not in repr(settings)
+
+
+@pytest.mark.parametrize(
+    "role_tokens",
+    [
+        "malformed",
+        f"{USER_TOKEN}:demo:administrator",
+        f"{USER_TOKEN}:demo:viewer,{USER_TOKEN}:demo:responder",
+        f"{USER_TOKEN}:InvalidSlug:viewer",
+    ],
+)
+def test_production_rejects_invalid_or_duplicate_role_mappings(role_tokens: str) -> None:
+    settings = _production_settings(
+        workspace_role_tokens=SecretStr(role_tokens),
+    )
+
+    with pytest.raises(ValueError, match="role credential map is (malformed|invalid)") as error:
+        settings.validate_security_configuration()
+
+    assert USER_TOKEN not in str(error.value)
+
+
+def test_production_rejects_conflicting_legacy_and_role_mappings() -> None:
+    settings = _production_settings(
+        workspace_tokens=SecretStr(f"{USER_TOKEN}:demo"),
+        workspace_role_tokens=SecretStr(f"{USER_TOKEN}:demo:viewer"),
+    )
+
+    with pytest.raises(ValueError, match="legacy and role-aware"):
+        settings.validate_security_configuration()
+
+
+def test_production_rejects_role_credential_reused_for_alertmanager() -> None:
+    role_token = secrets.token_hex(32)
+    settings = _production_settings(
+        workspace_role_tokens=SecretStr(f"{role_token}:demo:viewer"),
+        webhook_workspace_tokens=SecretStr(f"{role_token}:demo"),
+    )
+
+    with pytest.raises(ValueError, match="user and Alertmanager"):
+        settings.validate_security_configuration()
 
 
 @pytest.mark.parametrize(

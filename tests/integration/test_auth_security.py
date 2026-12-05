@@ -16,6 +16,7 @@ def production_credentials(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     settings = Settings(
         security_mode="production",
         dev_workspace_tokens="",
+        dev_workspace_role_tokens="",
         workspace_tokens=SecretStr(f"{USER_DEMO}:demo,{USER_OTHER}:other"),
         webhook_workspace_tokens=SecretStr(f"{WEBHOOK_OTHER}:other"),
     )

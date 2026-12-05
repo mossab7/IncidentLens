@@ -51,6 +51,9 @@ button:disabled { opacity: .55; cursor: wait; }
   .actions { flex-direction: column; align-items: stretch; }
 }
 .filter-field { display: grid; gap: .35rem; min-width: 0; }
+.credential-form { max-width: 38rem; align-items: stretch; flex-direction: column; }
+.credential-form .muted { margin: 0; line-height: 1.5; }
+.credential-disconnect { margin-top: .5rem; }
 
 .history-panel, .finding-panel { margin-top: 1.25rem; padding: 1.1rem; border: 1px solid var(--panel-border); border-radius: 8px; background: var(--surface-alt); }
 .history-panel h4, .finding-panel h4 { margin: 0 0 .5rem; }

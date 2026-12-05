@@ -19,7 +19,9 @@ services:
       DATABASE_URL: postgresql+asyncpg://incidentlens:incidentlens@db:5432/incidentlens
       SECURITY_MODE: ${SECURITY_MODE-development}
       WORKSPACE_TOKENS: ${WORKSPACE_TOKENS-}
+      WORKSPACE_ROLE_TOKENS: ${WORKSPACE_ROLE_TOKENS-}
       DEV_WORKSPACE_TOKENS: ${DEV_WORKSPACE_TOKENS-dev-owner-token:demo,dev-secondary-token:secondary}
+      DEV_WORKSPACE_ROLE_TOKENS: ${DEV_WORKSPACE_ROLE_TOKENS-dev-viewer-token:demo:viewer,dev-responder-token:demo:responder,dev-other-viewer-token:secondary:viewer}
       WEBHOOK_WORKSPACE_TOKENS: ${WEBHOOK_WORKSPACE_TOKENS-change-me-in-production:demo}
     depends_on: {db: {condition: service_healthy}}
     ports: ["${INCIDENTLENS_API_PORT:-8000}:8000"]

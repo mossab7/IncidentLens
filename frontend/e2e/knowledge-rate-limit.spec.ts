@@ -1,24 +1,32 @@
-import { expect, test } from "./fixtures";
+import { authenticate, expect, test } from "./fixtures";
 
 test("shows the real API response when an expensive knowledge search limit is reached", async ({ page, workspace }) => {
   test.setTimeout(90_000);
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   const token = workspace.ownerAuthorization;
-  for (let request = 1; request <= 20; request += 1) {
-    const response = await page.request.get("http://api:8000/api/v1/knowledge/search?q=rate-limit-seed&top_k=5", {
-      headers: { Authorization: token },
-    });
-    expect(response.status(), `seed expensive request ${request}`).toBe(200);
-  }
+  let responseStatus: number | null = null;
+  // Keep the real HTTP quota exercise deterministic across minute-window boundaries.
+  // If the window rolls between API seeding and the UI request, seed the new window too.
+  for (let windowAttempt = 1; windowAttempt <= 3 && responseStatus !== 429; windowAttempt += 1) {
+    for (let request = 1; request <= 20; request += 1) {
+      const seeded = await page.request.get("http://api:8000/api/v1/knowledge/search?q=rate-limit-seed&top_k=5", {
+        headers: { Authorization: token },
+      });
+      if (seeded.status() === 429) break;
+      expect(seeded.status(), `seed expensive request ${request} in window attempt ${windowAttempt}`).toBe(200);
+    }
 
-  const query = `ui-rate-limit-${Date.now()}`;
-  await page.getByLabel("Search runbooks and knowledge").fill(query);
-  const limitedResponsePromise = page.waitForResponse(
-    (response) => response.request().method() === "GET" && response.url().includes(encodeURIComponent(query)),
-  );
-  await page.getByRole("button", { name: "Search knowledge" }).click();
-  const response = await limitedResponsePromise;
-  expect(response.status()).toBe(429);
+    const query = `ui-rate-limit-${Date.now()}-${windowAttempt}`;
+    await page.getByLabel("Search runbooks and knowledge").fill(query);
+    const limitedResponsePromise = page.waitForResponse(
+      (candidate) => candidate.request().method() === "GET" && candidate.url().includes(encodeURIComponent(query)),
+    );
+    await page.getByRole("button", { name: "Search knowledge" }).click();
+    const response = await limitedResponsePromise;
+    responseStatus = response.status();
+    if (responseStatus !== 429) expect(responseStatus, `UI search attempt ${windowAttempt}`).toBe(200);
+  }
+  expect(responseStatus).toBe(429);
   await expect(page.getByRole("alert")).toContainText("This workspace has reached its request limit.");
 
   const secondaryWorkspaceRequest = await page.request.get(

@@ -47,5 +47,4 @@ if not isinstance(key, str) or not key:
     raise SystemExit("Grafana service token creation failed")
 with open(sys.argv[1], "w", encoding="utf-8") as env_file:
     env_file.write(f"GRAFANA_TEST_TOKEN={key}\n")
-    env_file.write(f"GRAFANA_TEST_CIDR={os.environ.get('GRAFANA_TEST_CIDR', '10.240.0.0/24')}\n")
 os.chmod(sys.argv[1], 0o600)

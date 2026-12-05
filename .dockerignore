@@ -10,3 +10,7 @@ frontend/test-results
 frontend/playwright-report
 frontend/.cache
 frontend/blob-report
+frontend/dist
+frontend/vite.config.js
+frontend/vite.config.d.ts
+*.tsbuildinfo

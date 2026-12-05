@@ -15,7 +15,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.cors import CORSMiddleware
 
-from app.auth import expensive_workspace_for_request, workspace_for_request
+from app.auth import (
+    expensive_workspace_for_request,
+    require_roles,
+    workspace_for_request,
+    workspace_role_for_request,
+)
 from app.chat_api import router as chat_router
 from app.config import get_settings
 from app.db import SessionLocal, get_session
@@ -46,8 +51,16 @@ from app.schemas import (
 from app.services.incidents import apply_alert
 from app.services.incidents import get_incident as get_workspace_incident
 
-REQUESTS = Counter("incidentlens_api_requests_total", "API requests", ["route", "status"])
+REQUESTS = Counter("incidentlens_api_requests_total", "API requests", ["route", "method", "status"])
 LATENCY = Histogram("incidentlens_api_request_duration_seconds", "API request latency", ["route"])
+METRIC_METHODS = frozenset(
+    {"CONNECT", "DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT", "TRACE"}
+)
+
+
+def metric_method_label(method: str) -> str:
+    normalized = method.upper()
+    return normalized if normalized in METRIC_METHODS else "OTHER"
 
 
 @asynccontextmanager
@@ -70,10 +83,17 @@ app.include_router(chat_router)
 @app.middleware("http")
 async def correlation_and_metrics(request: Request, call_next: RequestResponseEndpoint) -> Response:
     correlation_id = request.headers.get("X-Correlation-ID", secrets.token_hex(12))
-    with LATENCY.labels(request.url.path).time():
-        response = await call_next(request)
+    started = asyncio.get_running_loop().time()
+    response = await call_next(request)
+    route = request.scope.get("route")
+    route_label = getattr(route, "path", None)
+    if not isinstance(route_label, str) or not route_label.startswith("/"):
+        route_label = "unmatched"
+    LATENCY.labels(route_label).observe(asyncio.get_running_loop().time() - started)
     response.headers["X-Correlation-ID"] = correlation_id
-    REQUESTS.labels(request.url.path, str(response.status_code)).inc()
+    REQUESTS.labels(
+        route_label, metric_method_label(request.method), str(response.status_code)
+    ).inc()
     return response
 
 
@@ -93,10 +113,32 @@ async def metrics() -> Response:
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
+@app.get("/api/v1/session")
+async def session_identity(
+    workspace: Workspace = Depends(workspace_for_request),
+    role: str = Depends(workspace_role_for_request),
+) -> dict[str, str]:
+    """Return the workspace and role derived from the bearer credential."""
+    return {"workspace": workspace.slug, "role": role}
+
+
+@app.get("/api/v1/monitoring/dashboard")
+async def self_monitoring_dashboard(
+    workspace: Workspace = Depends(workspace_for_request),
+) -> dict[str, dict[str, str]]:
+    provider = configured_grafana(get_settings())
+    if provider is None:
+        raise HTTPException(status_code=503, detail="Grafana is unavailable")
+    href = provider.dashboard_url(workspace.slug, "incidentlens_api")
+    if href is None:
+        raise HTTPException(status_code=404, detail="dashboard not available for this workspace")
+    return {"dashboard": {"uid": "incidentlens_api", "title": "IncidentLens API", "href": href}}
+
+
 @app.post("/api/v1/incidents", response_model=IncidentOut, status_code=201)
 async def create_incident(
     payload: IncidentCreate,
-    workspace: Workspace = Depends(workspace_for_request),
+    workspace: Workspace = Depends(require_roles("responder", "owner")),
     session: AsyncSession = Depends(get_session),
 ) -> Incident:
     incident = Incident(workspace_id=workspace.id, **payload.model_dump())
@@ -208,7 +250,7 @@ async def grafana_dashboards(
 @app.post("/api/v1/knowledge/sources", response_model=KnowledgeSourceOut, status_code=201)
 async def ingest_knowledge_source(
     payload: KnowledgeIngest,
-    workspace: Workspace = Depends(expensive_workspace_for_request),
+    workspace: Workspace = Depends(require_roles("owner", expensive=True)),
     session: AsyncSession = Depends(get_session),
 ) -> KnowledgeSource:
     try:
@@ -253,7 +295,7 @@ async def search_knowledge(
 @app.post("/api/v1/incidents/{incident_id}/resolve", response_model=IncidentOut)
 async def resolve_incident(
     incident_id: UUID,
-    workspace: Workspace = Depends(workspace_for_request),
+    workspace: Workspace = Depends(require_roles("responder", "owner")),
     session: AsyncSession = Depends(get_session),
 ) -> Incident:
     incident = await get_workspace_incident(session, workspace.id, incident_id)
@@ -270,7 +312,7 @@ async def resolve_incident(
 )
 async def start_investigation(
     incident_id: UUID,
-    workspace: Workspace = Depends(expensive_workspace_for_request),
+    workspace: Workspace = Depends(require_roles("responder", "owner", expensive=True)),
     session: AsyncSession = Depends(get_session),
 ) -> Investigation:
     await get_workspace_incident(session, workspace.id, incident_id)

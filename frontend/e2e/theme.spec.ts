@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { authenticate, expect, test } from "./fixtures";
 
 async function expectSettledPageWidth(page: import("@playwright/test").Page, width: number, theme: "light" | "dark") {
   await page.setViewportSize({ width, height: 900 });
@@ -58,9 +58,9 @@ async function expectSettledPageWidth(page: import("@playwright/test").Page, wid
   expect(["hidden", "clip"], `${theme} body must not clip overflow`).not.toContain(layout.bodyOverflowX);
 }
 
-test("theme preference survives reload, handles invalid storage, keyboard input and responsive layouts", async ({ page }) => {
+test("theme preference survives reload, handles invalid storage, keyboard input and responsive layouts", async ({ page, workspace }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   const light = page.getByRole("button", { name: "Light", exact: true });
   const dark = page.getByRole("button", { name: "Dark", exact: true });
   await expect(dark).toHaveAttribute("aria-pressed", "true");
@@ -68,8 +68,10 @@ test("theme preference survives reload, handles invalid storage, keyboard input 
   await expect.poll(() => page.evaluate(() => localStorage.getItem("incidentlens-theme"))).toBe("dark");
   await page.evaluate(() => localStorage.setItem("incidentlens-theme", "sepia"));
   await page.reload();
+  await expect(page.getByLabel("Bearer credential")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect.poll(() => page.evaluate(() => localStorage.getItem("incidentlens-theme"))).toBe("dark");
+  await authenticate(page, workspace.ownerToken);
 
   await page.keyboard.press("Tab");
   await expect(light).toBeFocused();
@@ -94,7 +96,9 @@ test("theme preference survives reload, handles invalid storage, keyboard input 
   await expect.poll(() => page.evaluate(() => localStorage.getItem("incidentlens-theme"))).toBe("light");
 
   await page.reload();
+  await expect(page.getByLabel("Bearer credential")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await authenticate(page, workspace.ownerToken);
   await expect(light).toHaveAttribute("aria-pressed", "true");
   await dark.focus();
   await page.keyboard.press("Space");
@@ -154,7 +158,7 @@ test("selected theme persists through real knowledge, investigation, and chat wo
   const marker = `theme-flow-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const longUri = `https://runbooks.example.test/${"sourcepath".repeat(180)}`;
   const longPayload = `${marker} ${"evidencepayload".repeat(240)}`;
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   await page.getByRole("button", { name: "Light", exact: true }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("incidentlens-theme"))).toBe("light");
 
@@ -278,6 +282,8 @@ test("selected theme persists through real knowledge, investigation, and chat wo
   }
 
   await page.reload();
+  await expect(page.getByLabel("Bearer credential")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await authenticate(page, workspace.ownerToken);
   await expect(page.getByRole("button", { name: "Dark", exact: true })).toHaveAttribute("aria-pressed", "true");
 });

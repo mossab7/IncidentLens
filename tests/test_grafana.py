@@ -1,6 +1,7 @@
 import asyncio
 import json
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
 import httpx
 import pytest
@@ -85,6 +86,105 @@ async def test_dashboard_search_uses_fixed_target_and_only_allowlisted_uids_and_
     assert "attacker.invalid" not in str(dashboards)
     assert "secret" not in str(dashboards)
     assert "super-secret-token" not in str(dashboards)
+
+
+def test_workspace_dashboard_url_is_allowlisted_and_uses_trusted_origin() -> None:
+    provider = GrafanaProvider(_settings())
+
+    assert (
+        provider.dashboard_url("demo", "service_42")
+        == "https://grafana.example/observe/d/service_42"
+    )
+    assert provider.dashboard_url("other", "service_42") is None
+    assert provider.dashboard_url("demo", "bad/uid") is None
+
+
+def test_provisioned_dashboard_uses_bounded_api_metrics_and_no_data_states() -> None:
+    dashboard_path = (
+        Path(__file__).parents[1]
+        / "observability"
+        / "grafana"
+        / "dashboards"
+        / "incidentlens-api.json"
+    )
+    dashboard = json.loads(dashboard_path.read_text())
+    fixture_dashboard = Path(__file__).parent / "fixtures/grafana/dashboards/incidentlens-api.json"
+    assert fixture_dashboard.read_text() == dashboard_path.read_text()
+    assert dashboard["uid"] == "incidentlens_api"
+    panels = {panel["title"]: panel for panel in dashboard["panels"]}
+    request_expr = panels["API request rate by route"]["targets"][0]["expr"]
+    latency_expr = panels["API request latency (p95)"]["targets"][0]["expr"]
+    assert "incidentlens_api_requests_total" in request_expr
+    assert "sum by (route)" in request_expr
+    assert "incidentlens_api_request_duration_seconds_bucket" in latency_expr
+    assert "histogram_quantile(0.95" in latency_expr
+    assert panels["API request rate by route"]["fieldConfig"]["defaults"]["noValue"]
+    api_status = panels["API scrape status"]
+    api_status_defaults = api_status["fieldConfig"]["defaults"]
+    assert api_status_defaults["noValue"] == "No scrape data"
+    assert api_status_defaults["mappings"][0]["options"] == {
+        "0": {"text": "API/provider failure"},
+        "1": {"text": "API up"},
+    }
+    assert "datasource/provider failure" in api_status["description"]
+
+    scrape_age = panels["Scrape data age (stale after 60s)"]
+    scrape_age_defaults = scrape_age["fieldConfig"]["defaults"]
+    assert scrape_age_defaults["noValue"] == "No scrape data"
+    assert scrape_age_defaults["thresholds"] == {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 30},
+            {"color": "red", "value": 60},
+        ],
+    }
+    assert "yellow at 30 seconds and red at 60 seconds or above" in scrape_age["description"]
+    assert "datasource/provider failure" in scrape_age["description"]
+    provider_status = panels["Prometheus provider status"]
+    provider_defaults = provider_status["fieldConfig"]["defaults"]
+    assert provider_defaults["noValue"] == "No provider scrape data"
+    assert provider_defaults["mappings"][0]["options"] == {
+        "0": {"text": "Prometheus provider failure"},
+        "1": {"text": "Prometheus provider up"},
+    }
+    assert provider_status["targets"][0]["expr"] == 'max(up{job="prometheus"})'
+    assert "datasource query errors" in provider_status["description"].casefold()
+    fixture_compose = (Path(__file__).parent / "fixtures/grafana/docker-compose.yaml").read_text()
+    grafana_runner = (Path(__file__).parents[1] / "scripts/test-grafana-e2e.sh").read_text()
+    assert "GRAFANA_WORKSPACE_DASHBOARDS: ${GRAFANA_WORKSPACE_DASHBOARDS:?" in fixture_compose
+    expected_dashboard_map = (
+        "printf -v GRAFANA_WORKSPACE_DASHBOARDS "
+        '\'{"%s":["payments_42","incidentlens_api"]}\' '
+        '"$grafana_owner_slug"'
+    )
+    assert expected_dashboard_map in grafana_runner
+    role_test_command = 'uv run pytest "$repo_root/tests/integration/test_role_authorization.py" -q'
+    worker_start_command = "up -d --build --wait --wait-timeout 180 worker"
+    assert grafana_runner.index(role_test_command) < grafana_runner.index(worker_start_command)
+
+    dashboard_root = "path: /var/lib/grafana/dashboards"
+    production_provider_path = (
+        "../../../observability/grafana/provisioning/dashboards/incidentlens-provider.yaml:"
+        "/etc/grafana/provisioning/dashboards/incidentlens-provider.yaml:ro"
+    )
+    production_dashboard_provider = (
+        Path(__file__).parents[1]
+        / "observability/grafana/provisioning/dashboards/incidentlens-provider.yaml"
+    ).read_text()
+    assert production_provider_path in fixture_compose
+    assert dashboard_root in production_dashboard_provider
+    fixture_datasource = (
+        Path(__file__).parent / "fixtures/grafana/provisioning/datasources/prometheus.yaml"
+    )
+    production_datasource = (
+        Path(__file__).parents[1] / "observability/grafana/provisioning/datasources/prometheus.yaml"
+    )
+    assert fixture_datasource.read_text() == production_datasource.read_text()
+    prometheus_config = (Path(__file__).parent / "fixtures/grafana/prometheus.yml").read_text()
+    assert "job_name: incidentlens-api" in prometheus_config
+    assert "job_name: prometheus" in prometheus_config
+    assert "targets: [prometheus:9090]" in prometheus_config
 
 
 @pytest.mark.asyncio

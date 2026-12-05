@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     dev_workspace_tokens: SecretStr = SecretStr(
         "dev-owner-token:demo,dev-secondary-token:secondary"
     )
+    workspace_role_tokens: SecretStr = SecretStr("")
+    dev_workspace_role_tokens: SecretStr = SecretStr(
+        "dev-viewer-token:demo:viewer,dev-responder-token:demo:responder,"
+        "dev-other-viewer-token:secondary:viewer"
+    )
     webhook_workspace_tokens: SecretStr = SecretStr("change-me-in-production:demo")
     investigation_poll_seconds: float = 1.0
     max_investigation_seconds: int = 60
@@ -68,11 +73,20 @@ class Settings(BaseSettings):
     def token_map(cls, value: str | SecretStr) -> dict[str, str]:
         result: dict[str, str] = {}
         for part in cls._secret_value(value).split(","):
-            if ":" not in part:
+            entry = part.strip()
+            if not entry:
                 continue
-            token, workspace = part.strip().split(":", 1)
-            if token and workspace:
-                result[token] = workspace
+            if entry.count(":") != 1:
+                raise ValueError("credential map is malformed")
+            token, workspace = entry.split(":", 1)
+            if (
+                not token
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", workspace)
+                or len(workspace) > 80
+                or token in result
+            ):
+                raise ValueError("credential map is invalid")
+            result[token] = workspace
         return result
 
     @staticmethod
@@ -124,20 +138,84 @@ class Settings(BaseSettings):
             result[token] = workspace
         return result
 
+    @classmethod
+    def _role_token_map(
+        cls, value: str | SecretStr, *, production: bool
+    ) -> dict[str, tuple[str, str]]:
+        raw = cls._secret_value(value)
+        result: dict[str, tuple[str, str]] = {}
+        if not raw.strip():
+            return result
+        for part in raw.split(","):
+            entry = part.strip()
+            if entry.count(":") != 2:
+                raise ValueError("role credential map is malformed")
+            token, workspace, role = entry.split(":", 2)
+            valid_token = bool(token) and (
+                not production
+                or (
+                    re.fullmatch(r"[0-9a-f]{64}", token) is not None
+                    and not cls._looks_like_low_entropy_hex(token)
+                )
+            )
+            if (
+                not valid_token
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", workspace)
+                or len(workspace) > 80
+                or role not in {"viewer", "responder", "owner"}
+                or token in result
+            ):
+                raise ValueError("role credential map is invalid")
+            result[token] = (workspace, role)
+        return result
+
     def validate_security_configuration(self) -> None:
         if self.security_mode == "development":
+            user_tokens = self.token_map(self.dev_workspace_tokens)
+            role_tokens = self._role_token_map(self.dev_workspace_role_tokens, production=False)
+            webhook_tokens = self.token_map(self.webhook_workspace_tokens)
+            if user_tokens.keys() & role_tokens.keys():
+                raise ValueError("legacy and role-aware user credential maps must be distinct")
+            if (user_tokens.keys() | role_tokens.keys()) & webhook_tokens.keys():
+                raise ValueError("user and Alertmanager credential maps must be distinct")
             return
-        if self._secret_value(self.dev_workspace_tokens).strip():
+        if (
+            self._secret_value(self.dev_workspace_tokens).strip()
+            or self._secret_value(self.dev_workspace_role_tokens).strip()
+        ):
             raise ValueError("development authentication must be disabled in production")
         user_tokens = self._validated_token_map(self.workspace_tokens)
         webhook_tokens = self._validated_token_map(self.webhook_workspace_tokens)
+        role_tokens = self._role_token_map(self.workspace_role_tokens, production=True)
+        if user_tokens.keys() & role_tokens.keys():
+            raise ValueError("legacy and role-aware user credential maps must be distinct")
         if user_tokens.keys() & webhook_tokens.keys():
+            raise ValueError("user and Alertmanager credential maps must be distinct")
+        if role_tokens.keys() & webhook_tokens.keys():
             raise ValueError("user and Alertmanager credential maps must be distinct")
 
     def user_workspace_tokens(self) -> dict[str, str]:
         if self.security_mode == "production":
             return self._validated_token_map(self.workspace_tokens)
         return self.token_map(self.dev_workspace_tokens)
+
+    def user_identity_tokens(self) -> dict[str, tuple[str, str]]:
+        if self.security_mode == "production":
+            identities = {
+                token: (workspace, "owner")
+                for token, workspace in self._validated_token_map(self.workspace_tokens).items()
+            }
+            role_tokens = self._role_token_map(self.workspace_role_tokens, production=True)
+        else:
+            identities = {
+                token: (workspace, "owner")
+                for token, workspace in self.token_map(self.dev_workspace_tokens).items()
+            }
+            role_tokens = self._role_token_map(self.dev_workspace_role_tokens, production=False)
+        if identities.keys() & role_tokens.keys():
+            raise ValueError("legacy and role-aware user credential maps must be distinct")
+        identities.update(role_tokens)
+        return identities
 
     def alertmanager_workspace_tokens(self) -> dict[str, str]:
         if self.security_mode == "production":

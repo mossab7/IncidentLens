@@ -1,9 +1,9 @@
-import { expect, test } from "./fixtures";
+import { authenticate, expect, test } from "./fixtures";
 
 test("shows investigation detail loading and recovers from a failed history detail request", async ({ page, workspace }) => {
   test.setTimeout(60_000);
   const title = `Detail retry journey ${Date.now()}`;
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   await page.getByLabel("New incident").fill(title);
   await page.getByRole("button", { name: "Create", exact: true }).click();
   const incident = page.getByRole("listitem").filter({ hasText: title });
@@ -32,7 +32,7 @@ test("shows investigation detail loading and recovers from a failed history deta
       return;
     }
     failFirstDetailRequest = false;
-    const actualResponse = await route.fetch({ headers: { ...route.request().headers(), authorization: workspace.ownerAuthorization } }); // Reach the real Compose API before holding the response.
+    const actualResponse = await route.fetch(); // Reach the real Compose API before holding the response.
     detailStarted();
     await detailGate;
     await route.fulfill({
@@ -61,7 +61,7 @@ test("shows investigation detail loading and recovers from a failed history deta
 
 test("shows persisted investigation findings and replays missed SSE events after reconnect", async ({ page, workspace }) => {
   const title = `History and replay journey ${Date.now()}`;
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   await page.getByLabel("New incident").fill(title);
   await page.getByRole("button", { name: "Create", exact: true }).click();
   const incident = page.getByRole("listitem").filter({ hasText: title });

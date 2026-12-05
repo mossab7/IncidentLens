@@ -1,6 +1,6 @@
 apiVersion: 1
 providers:
-  - name: IncidentLens test dashboards
+  - name: IncidentLens self-monitoring
     orgId: 1
     folder: IncidentLens
     type: file

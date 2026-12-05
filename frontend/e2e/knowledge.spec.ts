@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { authenticate, expect, test } from "./fixtures";
 
 function unique(label: string): string {
   return `${label}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -18,13 +18,13 @@ test("ingests a workspace runbook through the API and searches its persisted chu
   await page.route("**/api/v1/knowledge/sources", async (route) => {
     if (route.request().method() !== "POST") return route.fallback();
     postCount += 1;
-    const actualResponse = await route.fetch({ headers: { ...route.request().headers(), authorization: workspace.ownerAuthorization } });
+    const actualResponse = await route.fetch();
     postStarted();
     await postGate;
     await route.fulfill({ response: actualResponse });
   });
 
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   await page.keyboard.press("Tab");
   const lightTheme = page.getByRole("button", { name: "Light", exact: true });
   const darkTheme = page.getByRole("button", { name: "Dark", exact: true });
@@ -136,9 +136,9 @@ test("ingests a workspace runbook through the API and searches its persisted chu
   }
 });
 
-test("rejects source field boundaries and malformed HTML safely", async ({ page }) => {
+test("rejects source field boundaries and malformed HTML safely", async ({ page, workspace }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   const sourceForm = page.getByRole("form", { name: "Add a knowledge source" });
   const addButton = sourceForm.getByRole("button", { name: "Add runbook" });
   await expect(addButton).toBeDisabled();
@@ -191,7 +191,7 @@ test("rejects source field boundaries and malformed HTML safely", async ({ page 
   await expect(searchForm.getByRole("button", { name: "Search knowledge" })).toBeDisabled();
 });
 
-test("validates Unicode code points without truncating or submitting over-limit values", async ({ page }) => {
+test("validates Unicode code points without truncating or submitting over-limit values", async ({ page, workspace }) => {
   test.setTimeout(60_000);
   let sourcePosts = 0;
   let searches = 0;
@@ -203,7 +203,7 @@ test("validates Unicode code points without truncating or submitting over-limit 
     searches += 1;
     await route.fallback();
   });
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
 
   const sourceForm = page.getByRole("form", { name: "Add a knowledge source" });
   const title = sourceForm.getByLabel("Source title");
@@ -243,9 +243,9 @@ test("validates Unicode code points without truncating or submitting over-limit 
   expect(searches).toBe(1);
 });
 
-test("reports an embedding provider outage safely and retries successfully", async ({ page }) => {
+test("reports an embedding provider outage safely and retries successfully", async ({ page, workspace }) => {
   test.setTimeout(60_000);
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   const sourceForm = page.getByRole("form", { name: "Add a knowledge source" });
   await sourceForm.getByLabel("Source title").fill("Provider retry runbook");
   await sourceForm.getByLabel("Runbook content").fill("incidentlens-e2e-provider-unavailable-once retry scenario.");
@@ -274,7 +274,7 @@ test("a slower earlier search cannot overwrite the newer query result", async ({
   test.setTimeout(60_000);
   const first = unique("earlier-query");
   const second = unique("latest-query");
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   const sourceForm = page.getByRole("form", { name: "Add a knowledge source" });
   const sourceTitle = sourceForm.getByLabel("Source title");
   const sourceContent = sourceForm.getByLabel("Runbook content");
@@ -313,7 +313,7 @@ test("a slower earlier search cannot overwrite the newer query result", async ({
   const firstQueryUrl = new RegExp(`/api/v1/knowledge/search\\?q=${encodeURIComponent(first)}`);
   await page.route("**/api/v1/knowledge/search?**", async (route) => {
     if (route.request().url().includes(encodeURIComponent(first))) {
-      const actualResponse = await route.fetch({ headers: { ...route.request().headers(), authorization: workspace.ownerAuthorization } });
+      const actualResponse = await route.fetch();
       firstActualResults = await actualResponse.json() as { source_id: string; content: string }[];
       firstStarted();
       await firstGate;

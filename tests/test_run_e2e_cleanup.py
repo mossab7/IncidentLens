@@ -32,7 +32,8 @@ def test_single_stack_runner_isolates_project_and_reports_owned_cleanup_failures
         'if [[ "$1" == compose ]]; then\n'
         '  if [[ " $* " == *" up -d db embedding "* ]]; then\n'
         '    printf "%s\\n" "$COMPOSE_PROJECT_NAME" '
-        '"$DEV_WORKSPACE_TOKENS" "$E2E_SPEC_IDENTITIES" > "$PLAN_LOG"; fi\n'
+        '"$DEV_WORKSPACE_TOKENS" "$DEV_WORKSPACE_ROLE_TOKENS" '
+        '"$E2E_SPEC_IDENTITIES" > "$PLAN_LOG"; fi\n'
         '  if [[ " $* " == *" down "* && "${DOCKER_FAIL:-}" == compose_down ]]; then exit 42; fi\n'
         "  exit 0\n"
         "fi\n"
@@ -80,21 +81,41 @@ def test_single_stack_runner_isolates_project_and_reports_owned_cleanup_failures
     assert " down --remove-orphans --volumes" in calls
     assert "network create" not in calls
     assert "network rm" not in calls
-    project_name, token_pairs, identity_entries = plan_log.read_text(encoding="utf-8").splitlines()
+    project_name, token_pairs, role_pairs, identity_entries = plan_log.read_text(
+        encoding="utf-8"
+    ).splitlines()
     assert project_name.startswith("single-stack-cleanup-")
     project_suffix = project_name.removeprefix("single-stack-cleanup-")
     assert len(project_suffix.split("-")) == 2
     assert all(part.isdigit() for part in project_suffix.split("-"))
     tokens = [pair.split(":", maxsplit=1)[0] for pair in token_pairs.split(",")]
     slugs = [pair.split(":", maxsplit=1)[1] for pair in token_pairs.split(",")]
+    role_entries = [pair.split(":", maxsplit=2) for pair in role_pairs.split(",")]
     identities = [entry.split("|") for entry in identity_entries.split(";")]
     assert len(tokens) == len(set(tokens)) == len(slugs) == len(set(slugs))
+    assert all(len(entry) == 3 for entry in role_entries)
+    role_tokens = [entry[0] for entry in role_entries]
+    assert len(role_tokens) == len(set(role_tokens))
+    role_identity_map = {entry[0]: (entry[1], entry[2]) for entry in role_entries}
+    assert len(role_identity_map) == len(role_entries)
     assert len(identities) == len({entry[0] for entry in identities})
-    assert all(len(entry) == 5 for entry in identities)
-    for _spec, owner_token, owner_slug, secondary_token, secondary_slug in identities:
+    assert all(len(entry) == 7 for entry in identities)
+    assert len(role_entries) == len(identities) * 2
+    for (
+        _spec,
+        owner_token,
+        owner_slug,
+        secondary_token,
+        secondary_slug,
+        viewer_token,
+        responder_token,
+    ) in identities:
         assert f"{owner_token}:{owner_slug}" in token_pairs
         assert f"{secondary_token}:{secondary_slug}" in token_pairs
+        assert role_identity_map[viewer_token] == (owner_slug, "viewer")
+        assert role_identity_map[responder_token] == (owner_slug, "responder")
         assert owner_token != secondary_token and owner_slug != secondary_slug
+        assert len({owner_token, secondary_token, viewer_token, responder_token}) == 4
         assert len(owner_slug) <= 80 and len(secondary_slug) <= 80
 
 

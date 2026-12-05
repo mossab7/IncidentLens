@@ -1,8 +1,8 @@
-import { expect, test } from "./fixtures";
+import { authenticate, expect, test } from "./fixtures";
 
-test("creates, filters, opens, resolves, and reloads a persisted incident", async ({ page }) => {
+test("creates, filters, opens, resolves, and reloads a persisted incident", async ({ page, workspace }) => {
   const title = `Workspace filter journey ${Date.now()}`;
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   await expect(page.getByText("INCIDENTLENS · LOCAL DEMO MODE")).toBeVisible();
   await page.getByLabel("New incident").fill(title);
   await page.getByRole("button", { name: "Create", exact: true }).click();
@@ -14,7 +14,7 @@ test("creates, filters, opens, resolves, and reloads a persisted incident", asyn
   await page.getByLabel("Severity", { exact: true }).selectOption("warning");
   await expect(incident).toBeVisible();
   await page.getByLabel("Search incidents").fill("no matching incident title");
-  await expect(page.getByRole("status")).toContainText("No incidents match these filters");
+  await expect(page.locator("p.empty[role='status']")).toContainText("No incidents match these filters");
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page.getByLabel("Search incidents")).toHaveValue("");
   await expect(page.getByLabel("Status", { exact: true })).toHaveValue("all");
@@ -50,6 +50,8 @@ test("creates, filters, opens, resolves, and reloads a persisted incident", asyn
   }
 
   await page.reload();
+  await expect(page.getByLabel("Bearer credential")).toBeVisible();
+  await authenticate(page, workspace.ownerToken);
   await page.getByLabel("Search incidents").fill(title);
   await page.getByLabel("Status", { exact: true }).selectOption("resolved");
   const reloadedIncident = page.getByRole("listitem").filter({ hasText: title });

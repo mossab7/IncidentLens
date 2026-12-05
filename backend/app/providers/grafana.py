@@ -124,6 +124,13 @@ class GrafanaProvider(SafeHttpProvider):
             )
         return dashboards
 
+    def dashboard_url(self, workspace_slug: str, uid: str) -> str | None:
+        """Build a URL only for a fixed UID present in this workspace's allowlist."""
+        allowed_uids = self.dashboard_allowlist.get(workspace_slug, frozenset())
+        if not _UID.fullmatch(uid) or uid not in allowed_uids:
+            return None
+        return f"{self.public_url}/d/{uid}"
+
 
 def configured_grafana(settings: Settings) -> GrafanaProvider | None:
     """Build only complete Grafana configuration; invalid settings fail closed."""

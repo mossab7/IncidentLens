@@ -1,8 +1,8 @@
-import { expect, test } from "./fixtures";
+import { authenticate, expect, test } from "./fixtures";
 
-test("investigates, reconnects the stream, and resolves a real incident", async ({ page }) => {
+test("investigates, reconnects the stream, and resolves a real incident", async ({ page, workspace }) => {
   const title = `Browser checkout regression ${Date.now()}`;
-  await page.goto("/");
+  await authenticate(page, workspace.ownerToken);
   await expect(page.getByRole("heading", { name: "Incident operations" })).toBeVisible();
   await page.getByLabel("New incident").fill(title);
   await page.getByRole("button", { name: "Create", exact: true }).click();
