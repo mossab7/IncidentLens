@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-05T14:06:00Z",
+  "updated_at": "2026-12-05T14:26:13Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -424,19 +424,20 @@
       "id": "IL-P5-DEMO",
       "title": "Reproducible instrumented seven-scenario demo",
       "priority": "P1",
-      "state": "BLOCKED",
+      "state": "DECOMPOSING",
       "dependencies": [
         "IL-P4-UI",
-        "IL-P4-SECURITY"
+        "IL-P4-SECURITY",
+        "IL-P4-ROLES-DASHBOARD",
+        "IL-P5-DEMO-CURRENT-BASE-RECOVERY"
       ],
       "base_commit": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
       "candidate_commit": "cc2590c69c85569f5470ab348deb3365be56acd2",
       "repair_count": 3,
       "blockers": [
-        "Parent repair budget remains exhausted at 3/3; approved manifest and seed-version children are preserved and not reset.",
-        "Dependency IL-P4-ROLES-DASHBOARD is still awaiting current-base recovery/acceptance; after that, resume the seven-scenario real Compose/PostgreSQL/browser workflow. Docker recovery is complete, so the historical network-pool blocker is no longer current."
+        "Parent implementation repair budget remains exhausted at 3/3; preserved candidate cc2590c remains unaccepted. Its diff removes/replaces engineering progress/task-state files and overlaps the now-accepted roles/auth/E2E contracts, so it must not be merged wholesale. A distinct current-base recovery child is being planned; approved scenario-manifest and seed-version child work remains preserved."
       ],
-      "next_action": "After roles dashboard acceptance, resume the preserved demo candidate/approved children and complete all seven instrumented scenarios with real Compose/PostgreSQL/browser verification; decompose only distinct remaining findings under a new bounded child.",
+      "next_action": "Plan and implement IL-P5-DEMO-CURRENT-BASE-RECOVERY from accepted integrated SHA 5361802c; selectively port the seven-scenario product implementation and approved manifest/seed/citation changes, preserve current roles/auth/E2E behavior and all docs/state, then run the parent real Compose/PostgreSQL/browser and full acceptance.",
       "branch": "feat/p5-demo",
       "worktree": "/tmp/incidentlens-p5-demo-impl",
       "assigned_agent": null,
@@ -601,7 +602,7 @@
           "evidence": "docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/567bbc2cb241c092ca6553c964a93b449f7b5c52/"
         }
       ],
-      "last_progress": "2026-12-04T15:51:36Z"
+      "last_progress": "2026-12-05T14:26:13Z"
     },
     {
       "id": "IL-P5-INVESTIGATION-EVAL",
@@ -993,19 +994,17 @@
       "id": "IL-P4-ROLES-DASHBOARD",
       "title": "Expanded roles and self-monitoring dashboard",
       "priority": "P2",
-      "state": "BLOCKED",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P4-UI",
         "IL-P4-SECURITY",
         "IL-P3-GRAFANA"
       ],
       "base_commit": "e1b3c46c7553891b8b712502e11c2920feb7d3d0",
-      "candidate_commit": "690478792ec63b2d508704430bb44a6a031ee89b",
+      "candidate_commit": "4671988db098a895c7b302993c041b3e87f71274",
       "repair_count": 3,
-      "blockers": [
-        "Original repair budget remains exhausted at 3/3. Historical candidate 6904787 has focused test PASS and reviewer APPROVED but is based on e1b3c46 and lacks mandatory real Compose/Grafana/full-gate acceptance. Docker recovery is complete; a distinct current-base compatibility/verification recovery child is READY."
-      ],
-      "next_action": "Use recovery child IL-P4-ROLES-DASHBOARD-CURRENT-BASE from integrated base 3547bd2 to carry forward the reviewed role/dashboard diff, adapt only current E2E/Compose contracts, then obtain fresh exact-SHA full test/review and integration gate.",
+      "blockers": [],
+      "next_action": "Completed and independently accepted in the integrated product tree; continue the Phase 5 demo recovery.",
       "assigned_agent": null,
       "acceptance_criteria": [
         "Define and document a compact viewer/responder/owner permission matrix for existing workspace operations. Roles are deployment-configured alongside bearer credentials and are derived only from the authenticated credential; never trust role/workspace values supplied by the client. Existing token-to-workspace configuration remains compatible with a documented legacy role mapping, or any compatibility change is explicitly tested.",
@@ -1140,7 +1139,13 @@
         "historical_blockers": [
           "Mandatory exact-SHA full gate cannot start integration services: historical Docker failure reports all predefined address pools fully subnetted; recovery budget 4/3. Final candidate 6904787 has focused tester PASS and independent reviewer APPROVED, but Compose/PostgreSQL/Playwright/full gate remain unverified.",
           "Current delivery order requires remaining IL-P4-UI child scope before roles dashboard acceptance."
-        ]
+        ],
+        "status": "ACCEPTED_INTEGRATED",
+        "integrated_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+        "product_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c",
+        "post_integration_full_gate": "PASS: `timeout 1200 ./scripts/verify.sh` exit 0; 2026-12-05T14:09:12Z\u201314:14:38Z; evidence docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/RESULT.md",
+        "tester": "PASS: exact integrated SHA 5361802c207ca6e07911b546c782aced4f92ac0f; full gate exit 0; owned-resource cleanup verified. See docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/RESULT.md",
+        "reviewer": "APPROVED exact product candidate 4671988db098a895c7b302993c041b3e87f71274; full diff reviewed, no findings. See docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/reviewer/REPORT.md"
       },
       "branch": "feat/p4-roles-dashboard",
       "worktree": "/tmp/incidentlens-p4-roles-dashboard-impl",
@@ -1171,9 +1176,16 @@
           "parent": "458bb0a1a48588e5280dfc0562101c3275666daf",
           "status": "IMPLEMENTED_UNVERIFIED; exact-SHA independent focused test/review pending; full gate BLOCKED by Docker pool exhaustion; not integrated",
           "ancestry": "Rejected SHAs 4711f1d21c5eb07b5b7d620d1077ca5edca2f98b and c3ab51fc3cefa574940754036639d9d823755a3a are ancestors through accepted base e1b3c46 only; neither is introduced by candidate delta."
+        },
+        {
+          "sha": "4671988db098a895c7b302993c041b3e87f71274",
+          "status": "APPROVED exact-SHA full gate/reviewer; squash integrated as 0dc7df40cddcbd8dd65dd504935f3df8085ffd3c; post-integration gate PASS at 5361802c207ca6e07911b546c782aced4f92ac0f"
         }
       ],
-      "last_progress": "2026-12-04T15:51:36Z"
+      "last_progress": "2026-12-05T14:26:13Z",
+      "integration_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c",
+      "integrated_tree_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+      "accepted_candidate_sha": "4671988db098a895c7b302993c041b3e87f71274"
     },
     {
       "id": "ORCH-STATE-SNAPSHOT-RECOVERY",
@@ -3523,7 +3535,8 @@
       "state": "BLOCKED",
       "dependencies": [
         "IL-P4-UI",
-        "IL-P4-SECURITY"
+        "IL-P4-SECURITY",
+        "IL-P5-DEMO-CURRENT-BASE-RECOVERY"
       ],
       "decomposes": "IL-P5-DEMO",
       "base_commit": "cc2590c69c85569f5470ab348deb3365be56acd2",
@@ -3594,9 +3607,9 @@
         ]
       },
       "blockers": [
-        "Dependency order: resume after roles dashboard; prior Docker allocation blocker is resolved. Preserve candidate 567bbc2 and repair count 1/2; obtain real browser/full-gate acceptance on an appropriate combined candidate."
+        "Preserved candidate 567bbc2 is based on the old demo branch; carry its citation-resolution assertions into the clean current-base demo candidate after the reconstruction child produces the demo page. Keep repair count 1/2."
       ],
-      "next_action": "After the role dashboard task, carry the reviewed citation E2E change into the demo candidate, run actual Compose/PostgreSQL/browser acceptance, and preserve the original parent demo budget.",
+      "next_action": "Reuse the exact citation assertion delta from candidate 567bbc2 in the current-base recovery candidate; verify persisted fact/recommendation citation IDs resolve to evidence and rendered controls target the correct evidence; do not repeat its focused checks unless code changes.",
       "candidate_history": [
         {
           "sha": "5cb92f0c2f93c688686d5c2505c0dc44034d1eac",
@@ -3643,7 +3656,7 @@
           "tester_evidence": "docs/engineering/evidence/IL-P5-DEMO-CITATION-E2E/567bbc2cb241c092ca6553c964a93b449f7b5c52/tester/RESULT.md"
         }
       ],
-      "last_progress": "2026-12-04T15:51:36Z"
+      "last_progress": "2026-12-05T14:26:13Z"
     },
     {
       "id": "IL-P4-UI-LONG-CONTENT-E2E",
@@ -4392,7 +4405,7 @@
       "id": "IL-P4-ROLES-DASHBOARD-CURRENT-BASE",
       "title": "Synchronize and independently verify the roles dashboard on the current accepted base",
       "priority": "P1",
-      "state": "DECOMPOSING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P4-UI"
       ],
@@ -4401,7 +4414,7 @@
       "candidate_commit": "631fe57617a4dc42b06d2cd04bb756fc83005a99",
       "branch": "feat/p4-roles-dashboard-current-base",
       "worktree": "/tmp/incidentlens-p4-roles-dashboard-current-base",
-      "assigned_agent": "Supervisor; credential child completed on candidate branch; IL-P4-GRAFANA-OUTAGE-ASSERTION implementing",
+      "assigned_agent": null,
       "repair_count": 2,
       "repair_budget": 2,
       "parent_repair_count_preserved": "3/3",
@@ -4435,9 +4448,7 @@
         "exact-SHA independent tester/reviewer reports",
         "full gate logs and cleanup evidence"
       ],
-      "blockers": [
-        "Recovery candidate 631fe576 remains unapproved and repair budget is exhausted 2/2. The outage assertion candidate 54804287 has a reviewer finding and is not accepted; the umbrella full verification and fresh review remain pending."
-      ],
+      "blockers": [],
       "failure_history": [
         {
           "attempt": 1,
@@ -4507,7 +4518,7 @@
         }
       ],
       "verification": {
-        "status": "Current unapproved candidate branch at 631fe57617a4dc42b06d2cd04bb756fc83005a99. Approved fixture child b16342a and approved credential child 631fe57 are fast-forwarded into it. Remaining inherited Grafana outage assertion finding blocks umbrella acceptance; fresh full gate and final exact-SHA review still required.",
+        "status": "ACCEPTED_INTEGRATED",
         "parent_candidate": "690478792ec63b2d508704430bb44a6a031ee89b",
         "full_gate": "PENDING until all reviewer findings are fixed on the assembled candidate",
         "implementer_update": {
@@ -4619,10 +4630,19 @@
             "reviewer_evidence": "docs/engineering/evidence/IL-P4-UI-ROLE-CREDENTIAL-FLOW/631fe57617a4dc42b06d2cd04bb756fc83005a99/reviewer/REVIEW.md"
           }
         ],
-        "current_candidate_sha": "631fe57617a4dc42b06d2cd04bb756fc83005a99"
+        "current_candidate_sha": "631fe57617a4dc42b06d2cd04bb756fc83005a99",
+        "integrated_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+        "product_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c",
+        "post_integration_full_gate": "PASS: `timeout 1200 ./scripts/verify.sh` exit 0; 2026-12-05T14:09:12Z\u201314:14:38Z; evidence docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/RESULT.md",
+        "tester": "PASS: exact integrated SHA 5361802c207ca6e07911b546c782aced4f92ac0f; full gate exit 0; owned-resource cleanup verified. See docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/RESULT.md",
+        "reviewer": "APPROVED exact product candidate 4671988db098a895c7b302993c041b3e87f71274; full diff reviewed, no findings. See docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/reviewer/REPORT.md"
       },
-      "next_action": "Its 2/2 budget remains exhausted. Distinct child IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY is READY from candidate 631fe576; only proceed through that child and preserve all prior candidates/findings.",
-      "last_progress": "2026-12-04T21:50:57Z"
+      "next_action": "Completed and independently accepted in the integrated product tree; continue the Phase 5 demo recovery.",
+      "last_progress": "2026-12-05T14:26:13Z",
+      "integration_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c",
+      "integrated_tree_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+      "recovered_by": "IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY",
+      "accepted_candidate_sha": "4671988db098a895c7b302993c041b3e87f71274"
     },
     {
       "id": "IL-P4-ROLES-LEGACY-AUTH-FIXTURE",
@@ -4894,7 +4914,7 @@
     {
       "id": "IL-P4-GRAFANA-OUTAGE-ASSERTION",
       "title": "Assert the specific Grafana datasource failure during Prometheus outage",
-      "state": "DECOMPOSING",
+      "state": "COMPLETED",
       "priority": "P1",
       "recovery_of": "IL-P4-ROLES-DASHBOARD-CURRENT-BASE",
       "base_commit": "631fe57617a4dc42b06d2cd04bb756fc83005a99",
@@ -4947,18 +4967,15 @@
           "evidence": "docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/diagnosis/pre-candidate-run-4/"
         }
       ],
-      "blockers": [
-        "Candidate b2834c3 is preserved and unmerged. Exact-SHA independent tester command exited 1 before Grafana assertions with ECONNREFUSED on POST /api/v1/incidents; Compose event timeline shows API replacement during `compose run --build e2e`, then health recovery after the request. Independent reviewer returned CHANGES_REQUIRED: missing frame refId/shape checks, weak error type/endpoint checks, and late cleanup trap. The tester is finalizing its durable report; existing logs and resource-preservation evidence are retained.",
-        "Original child repair budget remains exhausted at 2/2; parent recovery counters unchanged. New distinct recovery child budgets are 0/2 each."
-      ],
+      "blockers": [],
       "assigned_agent": [
         "/root/grafana_outage_exact_sha_tester_b2834c3",
         "/root/grafana_outage_exact_sha_reviewer_b2834c3"
       ],
-      "last_progress": "2026-12-04T18:56:34+00:00",
-      "next_action": "Complete IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY, then IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION; re-run exact real fixture and obtain fresh exact-SHA testing/review. Do not integrate b2834c3 itself.",
+      "last_progress": "2026-12-05T14:26:13Z",
+      "next_action": "Completed within the accepted roles/dashboard integration; historical repair counts and rejected candidate records remain unchanged.",
       "verification": {
-        "status": "Real evidence now confirms exact expected outage semantics: healthy query succeeds HTTP 200; after stop, Grafana returns HTTP 400 with results.A.errorSource downstream, nested status 502, and a Prometheus DNS lookup/no-such-host error. Current test failed only because the regex omitted DNS failures. No candidate SHA exists; repair counter remains 1/2 until applying the narrow second repair.",
+        "status": "ACCEPTED_INTEGRATED",
         "review_finding": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-CURRENT-BASE/db96f21a054639f143e87b53ea185ce41ae5fed1/reviewer/review.md",
         "architect_rationale": "No unresolved architecture choice: the existing fixture already stops Prometheus before the outage spec; assertion must distinguish a successful Grafana HTTP envelope containing a datasource-level Prometheus error from unrelated HTTP failures.",
         "independent_test_and_review": "Required for exact frozen child SHA.",
@@ -5045,7 +5062,9 @@
             "MEDIUM: outage matcher stringifies any truthy error object and uses unanchored endpoint/connectivity regexes, so malformed unrelated nested values or wrong Prometheus ports can pass. Require string error, exact Prometheus endpoint and DNS/connectivity failure.",
             "LOW: EXIT cleanup trap is installed after generated per-spec bearer credentials are written; generator failure can leave the temp credential file behind. Install trap immediately after scratch creation."
           ]
-        }
+        },
+        "integrated_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+        "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/RESULT.md; Grafana states/outage browser specs passed 1+1+2 and role PostgreSQL tests 7/7."
       },
       "criteria_history": [
         {
@@ -5100,7 +5119,9 @@
       "recovery_children": [
         "IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY",
         "IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION"
-      ]
+      ],
+      "integrated_tree_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+      "integration_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c"
     },
     {
       "id": "IL-INFRA-DOCKER-POOL-RECOVERY-20261204",
@@ -5225,8 +5246,8 @@
         "Parent lifecycle acceptance passed at exact SHA 81be328; candidate remains unintegrated pending the full roles/dashboard diff gate and integration verification.",
         "Parent repair budget remains exhausted at 2/2; preserve all rejected candidate history."
       ],
-      "next_action": "On resume, retain scoped approval at 81be328 but do not integrate alone; complete outage precision and the roles/dashboard full diff gate first.",
-      "last_progress": "2026-12-04T21:27:51Z",
+      "next_action": "Scoped candidate 81be328 remains APPROVED but unintegrated; current roles integration uses a different Grafana runner implementation. Reassess after the seven-scenario demo and only port the remaining signal/lifecycle behavior if its acceptance remains required; do not claim this candidate is integrated.",
+      "last_progress": "2026-12-05T14:26:13Z",
       "working_tree_evidence": {
         "candidate_sha": "81be328b383463f3213473a8b3aa5d9938699764",
         "candidate_status": "APPROVED for parent lifecycle scope; unintegrated",
@@ -5461,7 +5482,7 @@
       "id": "IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION",
       "title": "Tighten healthy and outage Grafana response assertions",
       "priority": "P1",
-      "state": "BLOCKED",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY"
       ],
@@ -5495,12 +5516,9 @@
       "assigned_agent": null,
       "candidate_branch": "recovery/il-p4-grafana-outage-assertion-precision",
       "candidate_worktree": "/tmp/incidentlens-p4-grafana-outage-assertion-precision",
-      "blockers": [
-        "This task repair budget is exhausted at 2/2. Do not repair the same task by resetting its counter; resume through a genuinely distinct, bounded recovery task.",
-        "Historical candidate 54804287 remains rejected/unmerged; its scoped healthy-frame finding is fixed and independently approved in child candidate 2e7b681, but the full roles/dashboard umbrella still requires its own exact-SHA full gate and final review."
-      ],
-      "next_action": "Distinct recovery child IL-P4-GRAFANA-HEALTHY-FRAME-DATA is independently approved on 2e7b681c63ec558c52aa9222632a5513dee6af92; preserve parent repair count 2/2. Carry only that approved assertion into the roles/dashboard umbrella candidate and run its full exact-SHA gate/review.",
-      "last_progress": "2026-12-04T21:50:57Z",
+      "blockers": [],
+      "next_action": "Completed within the accepted roles/dashboard integration; historical repair counts and rejected candidate records remain unchanged.",
+      "last_progress": "2026-12-05T14:26:13Z",
       "working_tree_evidence": {
         "candidate_sha": "54804287f5b7a673eb4a5bd8b0d0d9343690d2cb",
         "base_sha": "81be328b383463f3213473a8b3aa5d9938699764",
@@ -5588,7 +5606,14 @@
           "tester_evidence": "docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/tester/RESULT.md",
           "reviewer_evidence": "docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/reviewer/REPORT.md"
         }
-      ]
+      ],
+      "integrated_tree_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+      "integration_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c",
+      "verification": {
+        "status": "ACCEPTED_INTEGRATED",
+        "integrated_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+        "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/RESULT.md; Grafana states/outage browser specs passed 1+1+2 and role PostgreSQL tests 7/7."
+      }
     },
     {
       "id": "IL-P4-GRAFANA-SIGNAL-BOUNDARY-RECOVERY",
@@ -5637,8 +5662,8 @@
       "blockers": [
         "Scoped signal-boundary child is APPROVED and the original lifecycle parent independently passed; both remain unintegrated pending the roles/dashboard umbrella full-diff acceptance."
       ],
-      "next_action": "On resume, retain scoped approval at 81be328 but do not integrate alone; complete outage precision and the roles/dashboard full diff gate first.",
-      "last_progress": "2026-12-04T21:16:44Z",
+      "next_action": "Scoped candidate 81be328 remains APPROVED but unintegrated; current roles integration uses a different Grafana runner implementation. Reassess after the seven-scenario demo and only port the remaining signal/lifecycle behavior if its acceptance remains required; do not claim this candidate is integrated.",
+      "last_progress": "2026-12-05T14:26:13Z",
       "candidate_history": [
         {
           "sha": "43fa0e6fcef303be740a5e6710b776cd6a72261d",
@@ -5981,7 +6006,7 @@
       "id": "IL-P4-GRAFANA-HEALTHY-FRAME-DATA",
       "title": "Require nonempty healthy Grafana frame values and verify pinned frontend toolchain",
       "priority": "P1",
-      "state": "APPROVED",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION",
         "IL-INFRA-DOCKER-POOL-RECOVERY-20261204"
@@ -6021,8 +6046,8 @@
       "candidate_branch": "recovery/il-p4-grafana-data-presence",
       "candidate_worktree": "/tmp/incidentlens-p4-grafana-data-presence-20261205",
       "blockers": [],
-      "next_action": "Its complete tested two-file Grafana E2E content is included in umbrella candidate 79a7a4ee0fe04f1da8f106d6ea56befbd4c59104 (identical blob IDs). Await the umbrella full gate and fresh full-diff review before integration.",
-      "last_progress": "2026-12-05T12:24:00Z",
+      "next_action": "Completed within the accepted roles/dashboard integration; historical repair counts and rejected candidate records remain unchanged.",
+      "last_progress": "2026-12-05T14:26:13Z",
       "candidate_history": [
         {
           "sha": "2e7b681c63ec558c52aa9222632a5513dee6af92",
@@ -6034,7 +6059,7 @@
         }
       ],
       "verification": {
-        "status": "PASS_SCOPED_ONLY",
+        "status": "ACCEPTED_INTEGRATED",
         "candidate_sha": "2e7b681c63ec558c52aa9222632a5513dee6af92",
         "tester": {
           "status": "PASS",
@@ -6048,14 +6073,18 @@
           "exact_sha": true
         },
         "full_gate": "NOT_RUN_FOR_SCOPED_CHILD; required for umbrella candidate before integration",
-        "integration": "PENDING"
-      }
+        "integration": "PENDING",
+        "integrated_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+        "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/RESULT.md; Grafana states/outage browser specs passed 1+1+2 and role PostgreSQL tests 7/7."
+      },
+      "integrated_tree_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+      "integration_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c"
     },
     {
       "id": "IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY",
       "title": "Complete exact-SHA full acceptance for the roles/dashboard umbrella",
       "priority": "P0",
-      "state": "TESTING",
+      "state": "COMPLETED",
       "dependencies": [
         "IL-P4-GRAFANA-HEALTHY-FRAME-DATA",
         "IL-INFRA-DOCKER-POOL-RECOVERY-20261204",
@@ -6100,12 +6129,12 @@
         "exact-SHA independent reviewer report",
         "post-integration full-gate evidence"
       ],
-      "assigned_agent": "Supervisor; post-integration exact-tree verification",
+      "assigned_agent": null,
       "candidate_branch": "recovery/il-p4-roles-dashboard-acceptance-20261205",
       "candidate_worktree": "/tmp/incidentlens-p4-roles-dashboard-acceptance-20261205",
       "blockers": [],
-      "next_action": "Sync the current verified candidate evidence and task ledger onto feat/phase2-planning as docs-only, commit that checkpoint, fast-forward the authoritative ref, then run timeout 1200 ./scripts/verify.sh against the integrated tree.",
-      "last_progress": "2026-12-05T14:06:00Z",
+      "next_action": "Completed and independently accepted in the integrated product tree; continue the Phase 5 demo recovery.",
+      "last_progress": "2026-12-05T14:26:13Z",
       "candidate_history": [
         {
           "sha": "79a7a4ee0fe04f1da8f106d6ea56befbd4c59104",
@@ -6174,21 +6203,83 @@
         }
       ],
       "verification": {
-        "status": "VERIFIED_UNINTEGRATED",
+        "status": "ACCEPTED_INTEGRATED",
         "candidate_sha": "4671988db098a895c7b302993c041b3e87f71274",
         "scoped_grafana_child": "2e7b681c63ec558c52aa9222632a5513dee6af92 tester PASS/reviewer APPROVED, but umbrella candidate requires its own exact-SHA gates.",
         "preflight": {
           "effective_e2e_compose_config": "project has a default isolated network; api/db/e2e/embedding/frontend/worker have no published ports; named DB volume is run-scoped. Command exit 0 after setting INCIDENTLENS_E2E_ARTIFACTS_DIR."
         },
-        "full_gate": "Candidate full gate PASS at 4671988. Post-integration gate PENDING on feat/phase2-planning integrated tree; exact tree SHA will be recorded before execution.",
-        "tester": "PASS: exact candidate SHA; full gate exit 0; no stages skipped; clean worktree before/after and owned resource cleanup verified. See tester/RESULT.md.",
-        "reviewer": "APPROVED: exact candidate SHA, full 46-path diff from accepted base 3547bd2, no findings, 2026-12-05T13:54:07Z. See reviewer/REPORT.md.",
-        "integration": "Integrated product squash at 0dc7df40cddcbd8dd65dd504935f3df8085ffd3c is now feat/phase2-planning HEAD by fast-forward CAS from 6e059e7. Candidate 4671988 tester/reviewer gates passed; post-integration full gate pending.",
+        "full_gate": "Candidate 4671988 gate PASS exit 0. Required post-integration `timeout 1200 ./scripts/verify.sh` is pending on exact integrated tree 5361802c207ca6e07911b546c782aced4f92ac0f.",
+        "tester": "PASS: exact integrated SHA 5361802c207ca6e07911b546c782aced4f92ac0f; full gate exit 0; owned-resource cleanup verified. See docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/RESULT.md",
+        "reviewer": "APPROVED exact product candidate 4671988db098a895c7b302993c041b3e87f71274; full diff reviewed, no findings. See docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/reviewer/REPORT.md",
+        "integration": "The squash commit 0dc7df40 is fast-forwarded to feat/phase2-planning. A docs/evidence-only checkpoint commit produced integrated tree SHA 5361802c207ca6e07911b546c782aced4f92ac0f; product paths remain byte-identical to accepted candidate.",
         "targeted": "PASS: bash -n; Ruff check/format; tests/test_grafana.py 9 passed; git diff --check; real `timeout --signal=TERM --kill-after=10s 900s ./scripts/test-grafana-e2e.sh` exit 0 (role authorization 7 passed; Grafana browser 1+1+2 passed). Role suite ran before worker start. Evidence: docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/.",
-        "current_stage": "Exact-SHA full gate progressed through 133 unit tests, 67 PostgreSQL integration tests, frontend/build/Compose stages, 24 primary Playwright specs, 7 dedicated role authorization tests, and first dedicated Grafana browser spec (1 passed); three Grafana specs/agent setup and final exit still pending."
+        "current_stage": "Exact-SHA full gate progressed through 133 unit tests, 67 PostgreSQL integration tests, frontend/build/Compose stages, 24 primary Playwright specs, 7 dedicated role authorization tests, and first dedicated Grafana browser spec (1 passed); three Grafana specs/agent setup and final exit still pending.",
+        "post_integration_gate": "RUNNING at exact SHA 5361802c207ca6e07911b546c782aced4f92ac0f: 133 unit, 67 PostgreSQL, frontend checks/build, Compose build/config and 24/24 primary Playwright passed; dedicated Grafana stage active.",
+        "integrated_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+        "product_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c",
+        "post_integration_full_gate": "PASS: `timeout 1200 ./scripts/verify.sh` exit 0; 2026-12-05T14:09:12Z\u201314:14:38Z; evidence docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/RESULT.md"
       },
       "implementation_scope": "The umbrella branch 631fe576 lacks the healthy live datasource-values check and retains an overly broad outage assertion. Carry the complete independently reviewed/tested Grafana E2E delta from candidate 2e7b681 into these two files only; preserve all other umbrella files for full diff review.",
-      "integration_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c"
+      "integration_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c",
+      "integrated_tree_sha": "5361802c207ca6e07911b546c782aced4f92ac0f"
+    },
+    {
+      "id": "IL-P5-DEMO-CURRENT-BASE-RECOVERY",
+      "title": "Reconstruct the seven-scenario demo on the latest accepted product base",
+      "priority": "P0",
+      "state": "READY",
+      "recovery_of": "IL-P5-DEMO",
+      "dependencies": [
+        "IL-P4-UI",
+        "IL-P4-SECURITY",
+        "IL-P4-ROLES-DASHBOARD",
+        "IL-P5-DEMO-SCENARIO-MANIFEST",
+        "IL-P5-DEMO-SEED-VERSION"
+      ],
+      "base_commit": "5361802c207ca6e07911b546c782aced4f92ac0f",
+      "candidate_commit": null,
+      "branch": "recovery/il-p5-demo-current-base-20261205",
+      "worktree": "/tmp/incidentlens-p5-demo-current-base-20261205",
+      "assigned_agent": null,
+      "scope": "Port preserved demo product functionality from the unaccepted cc2590 candidate and approved manifest/seed/citation child deltas onto the exact accepted integration SHA without overwriting accepted role/auth/E2E contracts or engineering state.",
+      "acceptance_criteria": [
+        "Candidate begins at accepted integrated SHA 5361802c and has an isolated clean worktree; all prior branches, candidate SHAs, rejected findings, repair budgets, tasks.json and PROGRESS history remain preserved.",
+        "The reconstruction includes only intended product/demo files and required tests/docs; it does not delete or roll back docs/engineering state, and its diff explicitly accounts for every overlap with accepted role/auth/workspace/E2E files.",
+        "The seven-scenario versioned manifest and idempotent workspace-scoped seed/reset behavior from approved child work are present; all scenarios have deterministic inputs and expected telemetry, alert/incident, investigation, and evidence outcomes.",
+        "Citation assertions cover persisted finding/recommendation citation IDs resolving to evidence IDs and visible citation controls targeting the corresponding evidence; no fabricated result or mocked IncidentLens HTTP API is used.",
+        "Negative, boundary and race cases remain covered: unknown scenario, malformed input, duplicate alert, unauthorized/cross-workspace reset, repeated/concurrent reset, interrupted setup/reset, empty evidence, unavailable telemetry/model provider, and repeated/reconnect SSE behavior.",
+        "Any overlaps with roles/auth/Compose/E2E are merged without weakening production quota, authentication, workspace isolation, or existing tests; source inspection records no inherited rejected finding unresolved.",
+        "Candidate receives exact-SHA independent tester PASS and reviewer APPROVED; full verify gate and real Compose/PostgreSQL/telemetry/browser seven-scenario acceptance pass before integration."
+      ],
+      "verification_commands": [
+        "uv run ruff check backend tests",
+        "uv run ruff format --check backend tests",
+        "uv run mypy backend",
+        "uv run pytest tests/test_demo_manifest.py tests/test_demo_cli.py tests/test_demo_lock.py tests/test_demo_workload.py tests/test_demo_reset_route.py -q",
+        "isolated real PostgreSQL/Compose/Prometheus/Loki/Playwright seven-scenario demo run",
+        "timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "unique Compose project/default networks",
+        "no host publication or dynamically selected loopback ports",
+        "isolated PostgreSQL, Prometheus, Loki, frontend, API, worker, deterministic local decision provider"
+      ],
+      "expected_artifacts": [
+        "clean current-base demo candidate",
+        "overlap/source-path reconciliation against cc2590 and accepted role commit",
+        "seven-scenario real-stack/browser evidence",
+        "independent exact-SHA tester and reviewer reports",
+        "full gate log and cleanup inventory"
+      ],
+      "execution_budget_seconds": 5400,
+      "repair_count": 0,
+      "repair_budget": 2,
+      "failure_history": [],
+      "candidate_history": [],
+      "blockers": [],
+      "next_action": "Assign architect to validate the source-porting plan and acceptance boundaries before implementation; preserve cc2590 and all historical counters.",
+      "last_progress": "2026-12-05T14:26:13Z"
     }
   ],
   "agent_executions": [
@@ -6368,18 +6459,37 @@
       "completed_at": "2026-12-05T13:54:07Z",
       "result": "APPROVED exact-SHA source review with no findings.",
       "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/reviewer/REPORT.md"
+    },
+    {
+      "agent_id": "/root/roles_5361802_postgate_tester",
+      "task_id": "IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY",
+      "role": "tester",
+      "state": "COMPLETED",
+      "started_at": "2026-12-05T14:07:38Z",
+      "deadline": "2026-12-05T14:36:36Z",
+      "deadline_basis": "Post-integration full gate with 1200-second command timeout and bounded cleanup.",
+      "worktree": "/tmp/incidentlens-p4-roles-postgate-5361802",
+      "base_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+      "candidate_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
+      "result_collected": true,
+      "current_command": "timeout 1200 ./scripts/verify.sh",
+      "last_progress": "2026-12-05T14:13:14Z",
+      "progress_note": "Post-integration gate passed 24/24 actual frontend/API Playwright tests in 1.2 minutes. Dedicated Grafana/PostgreSQL/browser stage is running; final agent setup and cleanup remain.",
+      "completed_at": "2026-12-05T14:14:38Z",
+      "result": "PASS: timeout 1200 ./scripts/verify.sh exit 0 on integrated SHA 5361802c; all 14 stages passed; owned containers/networks/volumes/image tags cleaned and post-inventory empty.",
+      "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/RESULT.md"
     }
   ],
   "last_checkpoint": {
-    "timestamp_utc": "2026-12-05T14:06:00Z",
-    "status": "ACTIVE; roles product diff integrated on feat/phase2-planning; post-integration verification pending",
+    "timestamp_utc": "2026-12-05T14:26:13Z",
+    "status": "ACTIVE; roles/dashboard integrated and fully verified; Phase 5 demo current-base recovery is next",
     "integration_branch": "feat/phase2-planning",
-    "latest_accepted_product_sha": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
+    "latest_accepted_product_sha": "5361802c207ca6e07911b546c782aced4f92ac0f",
     "active_agents": [],
-    "candidate_sha": "4671988db098a895c7b302993c041b3e87f71274",
-    "candidate_status": "Integrated product squash 0dc7df40; candidate 4671988 independently approved; post-integration gate not yet run.",
-    "next_action": "Commit the latest durable state/evidence docs to feat/phase2-planning as docs-only, then run one full verification gate on that exact integrated SHA.",
-    "integration_head_before_checkpoint_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c",
+    "candidate_sha": null,
+    "candidate_status": "Roles candidate 4671988 independently approved and integrated as 0dc7df4; integrated tree 5361802 passed post-integration full gate exit 0. Demo remains incomplete; preserved parent candidate cc2590 is unaccepted and not to be merged wholesale.",
+    "next_action": "Dispatch architect for IL-P5-DEMO-CURRENT-BASE-RECOVERY; then implement a clean candidate from accepted SHA 5361802, using approved manifest/seed/citation changes while preserving roles and engineering state.",
+    "integration_head_before_checkpoint_commit": "5361802c207ca6e07911b546c782aced4f92ac0f",
     "integration_checkpoint_sha": "6e059e7f8269c773f51047651b620849d8bd8798"
   }
 }

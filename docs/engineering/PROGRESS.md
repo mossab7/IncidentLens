@@ -6617,3 +6617,80 @@ FAILURE CATEGORY: None.
 ATTEMPTS: Recovery remains 3/3; original budgets unchanged.
 NEXT ACTION: Sync the latest candidate acceptance evidence and task ledger onto the product integration branch with a docs-only commit, fast-forward that docs commit, then run `timeout 1200 ./scripts/verify.sh` on the resulting exact integration SHA.
 LAST MEANINGFUL PROGRESS: Accepted product integration advanced the authoritative branch; 2026-12-05T14:06:00Z.
+
+TASK: IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY
+AGENT: Supervisor; post-integration tester CREATED and ready to dispatch
+PREVIOUS STATE: TESTING; product commit merged to feat/phase2-planning, full post-merge gate pending
+NEW STATE: TESTING; exact integrated tree and isolated verification worktree prepared
+CANDIDATE SHA: 4671988db098a895c7b302993c041b3e87f71274; integrated code commit `0dc7df40cddcbd8dd65dd504935f3df8085ffd3c`; current integration tree `5361802c207ca6e07911b546c782aced4f92ac0f`
+VERIFICATION: The authoritative branch is fast-forwarded through the product squash and documentation/evidence checkpoint. The isolated detached worktree `/tmp/incidentlens-p4-roles-postgate-5361802` is clean at exact integrated SHA 5361802c. Candidate full gate PASS and independent review APPROVED remain recorded. Post-integration gate has not run yet.
+FAILURE CATEGORY: None.
+ATTEMPTS: All repair budgets unchanged; post-integration verification does not consume a repair attempt.
+NEXT ACTION: Dispatch one tester to run exactly `timeout 1200 ./scripts/verify.sh` at 5361802c, then collect exit, full log, and cleanup inventory.
+LAST MEANINGFUL PROGRESS: Product integration and evidence checkpoint were advanced on feat/phase2-planning; 2026-12-05T14:06:36Z.
+
+TASK: IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY
+AGENT: /root/roles_5361802_postgate_tester (RUNNING)
+PREVIOUS STATE: TESTING; exact integrated tree prepared
+NEW STATE: TESTING; independent post-integration full gate dispatched
+CANDIDATE SHA: integrated tree 5361802c207ca6e07911b546c782aced4f92ac0f (product candidate 4671988db098a895c7b302993c041b3e87f71274)
+VERIFICATION: Tester is dispatched in detached worktree `/tmp/incidentlens-p4-roles-postgate-5361802`. Pre-run inventories were collected; at 14:09:13Z no gate log/process was observable. The supervisor requested the current stage and start of the single exact `timeout 1200 ./scripts/verify.sh` run; no result or evidence yet.
+FAILURE CATEGORY: None observed; verification active.
+ATTEMPTS: Repair budgets unchanged; this is the required post-integration gate, not a repair.
+NEXT ACTION: Reconcile process and agent after a bounded wait; collect exact exit, logs and owned-resource cleanup evidence.
+LAST MEANINGFUL PROGRESS: Preflight inventories collected; agent liveness reconciled and gate-start status requested; 2026-12-05T14:09:32Z.
+
+TASK: IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY
+AGENT: /root/roles_5361802_postgate_tester (RUNNING)
+PREVIOUS STATE: TESTING; integrated full gate in real PostgreSQL stage
+NEW STATE: TESTING; PostgreSQL completed PASS; frontend stage active
+CANDIDATE SHA: integrated tree 5361802c207ca6e07911b546c782aced4f92ac0f
+VERIFICATION: The single exact `timeout 1200 ./scripts/verify.sh` run has passed formatter/Ruff/mypy, 133 unit tests, and 67 real PostgreSQL integration tests in 94.84 seconds. Frontend frozen install and lint passed; TypeScript typecheck/build is active. Overall gate exit and later Compose/browser/Grafana/cleanup results remain pending. Log: `/tmp/incidentlens-evidence/roles-postgate-5361802/verify.log`.
+FAILURE CATEGORY: None observed on the integrated tree so far.
+ATTEMPTS: Post-integration verification is not a repair attempt; all repair budgets remain unchanged.
+NEXT ACTION: Reconcile the same bounded invocation through the remaining frontend, Compose, Playwright, Grafana and final cleanup stages.
+LAST MEANINGFUL PROGRESS: 67 PostgreSQL integration tests passed; 2026-12-05T14:11:33Z.
+
+TASK: IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY
+AGENT: /root/roles_5361802_postgate_tester (RUNNING)
+PREVIOUS STATE: TESTING; frontend checks/build complete
+NEW STATE: TESTING; integrated real browser suite active
+CANDIDATE SHA: integrated tree 5361802c207ca6e07911b546c782aced4f92ac0f
+VERIFICATION: Post-integration full gate has passed formatting/Ruff/mypy, 133 unit tests, 67 PostgreSQL tests (94.84s), frontend frozen install/lint/typecheck/build, and Compose build/config. The actual frontend/API Playwright suite is running 24 tests; initial readiness retries resolved and test execution began. Grafana and final agent-setup stages remain pending. Log continues at `/tmp/incidentlens-evidence/roles-postgate-5361802/verify.log`.
+FAILURE CATEGORY: None observed; primary E2E is in progress.
+ATTEMPTS: No repair attempt consumed.
+NEXT ACTION: Reconcile browser progress and later Grafana/agent-setup stages; collect final exact exit and owned-resource cleanup.
+LAST MEANINGFUL PROGRESS: Frontend, Compose and real PostgreSQL stages passed; the primary browser suite began; 2026-12-05T14:12:11Z.
+
+TASK: IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY
+AGENT: /root/roles_5361802_postgate_tester (RUNNING)
+PREVIOUS STATE: TESTING; primary real browser suite active
+NEW STATE: TESTING; 24/24 primary browser tests passed; dedicated Grafana stage active
+CANDIDATE SHA: integrated tree 5361802c207ca6e07911b546c782aced4f92ac0f
+VERIFICATION: The exact post-integration `timeout 1200 ./scripts/verify.sh` run has passed 133 unit tests, 67 real PostgreSQL integration tests, frontend frozen install/lint/typecheck/build, Compose build/config, and all 24 primary actual frontend/API Playwright tests (1.2 minutes). `scripts/test-grafana-e2e.sh` is now running; role DB/browser results, final `verify-agent-setup.sh`, overall exit, and cleanup remain pending. Log: `/tmp/incidentlens-evidence/roles-postgate-5361802/verify.log`.
+FAILURE CATEGORY: None observed.
+ATTEMPTS: No repair attempt consumed.
+NEXT ACTION: Reconcile the dedicated Grafana role suite, browser specs and final cleanup; record the exact full-gate exit.
+LAST MEANINGFUL PROGRESS: All 24 primary real browser tests passed; 2026-12-05T14:13:14Z.
+
+TASK: IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY
+AGENT: /root/roles_5361802_postgate_tester COMPLETED PASS; supervisor integrated
+PREVIOUS STATE: TESTING; post-integration full gate active
+NEW STATE: COMPLETED; roles/dashboard accepted and integrated
+CANDIDATE SHA: 4671988db098a895c7b302993c041b3e87f71274
+VERIFICATION: Candidate tester `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exited 0; candidate reviewer APPROVED with no findings. Product diff was squash-integrated as `0dc7df40cddcbd8dd65dd504935f3df8085ffd3c` onto `feat/phase2-planning`; rejected intermediate SHAs are excluded from integration ancestry. The resulting exact integrated tree `5361802c207ca6e07911b546c782aced4f92ac0f` passed the independent post-integration command `timeout 1200 ./scripts/verify.sh`, exit 0 from 2026-12-05T14:09:12Z to 14:14:38Z. All 14 stages passed: 133 unit, 67 PostgreSQL, frontend checks/build, Compose config/build, 24 primary Playwright, 7 role PostgreSQL tests, Grafana browser 1+1+2, and agent-setup validation. Run-owned resources and image tags were cleaned; post-clean inventory is empty. Evidence: `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/` and candidate review at `.../4671988db098a895c7b302993c041b3e87f71274/reviewer/REPORT.md`.
+FAILURE CATEGORY: None on accepted candidate/integration. Earlier rejected candidates and repair counters remain preserved.
+ATTEMPTS: Original role repair counter remains 3/3; current-base 2/2; final recovery 3/3. No counters reset.
+NEXT ACTION: Continue with Phase 5 demo. Parent demo repair budget remains exhausted 3/3; the old `cc2590c` candidate is preserved but must not be merged wholesale because its diff removes/rolls back engineering task state and overlaps the now-accepted role/auth/E2E implementation. A distinct current-base reconstruction child `IL-P5-DEMO-CURRENT-BASE-RECOVERY` is READY; the citation E2E child remains budget 1/2 and waits for the clean demo page.
+LAST MEANINGFUL PROGRESS: Post-integration full gate passed and role dashboard task closed; 2026-12-05T14:26:13Z.
+
+TASK: IL-P5-DEMO-CURRENT-BASE-RECOVERY
+AGENT: pending architect assignment
+PREVIOUS STATE: DECOMPOSING under parent IL-P5-DEMO (budget 3/3 exhausted)
+NEW STATE: READY for architecture review
+CANDIDATE SHA: none; implementation base 5361802c207ca6e07911b546c782aced4f92ac0f
+VERIFICATION: Read-only comparison showed the preserved `cc2590c` diff spans 72 paths, deletes/rewrites engineering state files, and overlaps 21 paths with accepted role/dashboard code. The old implementation and child deltas remain preserved; no implementation or tests have started on this recovery child. Original seven-scenario acceptance remains unchanged.
+FAILURE CATEGORY: Current-base integration conflict / Git hygiene, not a new product correctness result.
+ATTEMPTS: New distinct recovery child budget 0/2; parent demo counter remains 3/3; citation child remains 1/2.
+NEXT ACTION: Have an architect define a narrow port/merge plan and verify negative/race/boundary criteria; then implement in an isolated worktree at accepted SHA 5361802c.
+LAST MEANINGFUL PROGRESS: Safe recovery decomposition created after roles integration; 2026-12-05T14:26:13Z.
