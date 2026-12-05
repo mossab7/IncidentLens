@@ -1,0 +1,6 @@
+# Independent acceptance for candidate `5c6d92fea837057dfdbd23fae9cb28bf4c1bf480`
+
+- Tester: PASS, fresh detached worktree. Exact focused PostgreSQL HTTP/SSE/chat/auth suite passed 17; Ruff, format and mypy passed; complete `timeout 1200 ./scripts/verify.sh` exited 0 at 16:00:18 UTC (111 unit, 40 PostgreSQL integration, frontend lint/type/build, Compose config/build, agent setup, 2 Playwright E2E). Isolated project `ilp4-sec-isolation-r1-tester`, DB subnet `10.242.20.0/24`, port 5551; E2E subnet `10.242.21.0/24`, ports 15551/18041/15181.
+- Reviewer: APPROVED exact SHA. Composite constraints and migration lifecycle are coherent; added HTTP regressions cover actual SSE content, chat citation/evidence isolation, webhook tenant mapping, and workspace-selection attempts; no weakening observed. Full report is `reviewer.md`.
+- Separate finding: one standalone failure in the existing chat cancellation regression is recorded in `preexisting-chat-cancellation-flake.log.gz`; unchanged focused and full suites passed afterward. It is tracked as a distinct follow-up task and was not treated as fixed by these gates.
+- Logs are gzip-compressed to preserve raw output, including trailing spaces. Full tester reports/logs originated in the fresh tester worktree; source code was not modified there.

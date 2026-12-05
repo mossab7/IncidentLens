@@ -1,0 +1,1292 @@
+START 2026-11-30T22:28:45Z
+candidate=9b0cc9bddac60916f7d0b92cc2389446ee812a7b
+base=4919a4d0fe5cf88695e4a73e64fd58ba42d071ce
+
+
+COMMAND: uv run pytest tests/test_finding_evaluation.py -q
+STARTED 2026-11-30T22:28:45Z
+Using CPython 3.11.2 interpreter at: /usr/bin/python3.11
+Creating virtual environment at: .venv
+Installed 45 packages in 123ms
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_finding_evaluation.py _______________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_finding_evaluation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_finding_evaluation.py:5: in <module>
+    from app.evaluation.findings import evaluate_corpus, load_corpus, score_finding
+E   ModuleNotFoundError: No module named 'app'
+=========================== short test summary info ============================
+ERROR tests/test_finding_evaluation.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.13s
+FINISHED 2026-11-30T22:28:46Z
+EXIT: 2
+
+COMMAND: uv run pytest -m not integration and not migration_lifecycle -q
+STARTED 2026-11-30T22:28:46Z
+
+==================================== ERRORS ====================================
+______________________ ERROR collecting tests/integration ______________________
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1206: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1178: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1149: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:690: in _load_unlocked
+    ???
+.venv/lib/python3.11/site-packages/_pytest/assertion/rewrite.py:186: in exec_module
+    exec(co, module.__dict__)
+tests/integration/conftest.py:5: in <module>
+    from app.db import get_session
+E   ModuleNotFoundError: No module named 'app'
+________________ ERROR collecting tests/test_alert_contract.py _________________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_alert_contract.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_alert_contract.py:1: in <module>
+    from app.providers.contracts import TelemetryProvider
+E   ModuleNotFoundError: No module named 'app'
+_______________ ERROR collecting tests/test_decision_provider.py _______________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_decision_provider.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_decision_provider.py:11: in <module>
+    from app.config import Settings
+E   ModuleNotFoundError: No module named 'app'
+______________ ERROR collecting tests/test_evaluation_metrics.py _______________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_evaluation_metrics.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_evaluation_metrics.py:4: in <module>
+    from app.knowledge.evaluation import score_retrieval
+E   ModuleNotFoundError: No module named 'app'
+______________ ERROR collecting tests/test_finding_evaluation.py _______________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_finding_evaluation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_finding_evaluation.py:5: in <module>
+    from app.evaluation.findings import evaluate_corpus, load_corpus, score_finding
+E   ModuleNotFoundError: No module named 'app'
+_________________ ERROR collecting tests/test_investigation.py _________________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_investigation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_investigation.py:5: in <module>
+    from app.investigation import DeterministicDecisionProvider
+E   ModuleNotFoundError: No module named 'app'
+___________________ ERROR collecting tests/test_knowledge.py ___________________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_knowledge.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_knowledge.py:2: in <module>
+    from app.knowledge.ingestion import chunk_markdown, validate_document
+E   ModuleNotFoundError: No module named 'app'
+___________________ ERROR collecting tests/test_providers.py ___________________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_providers.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_providers.py:8: in <module>
+    from app.providers.http import HttpLimits, ProviderError
+E   ModuleNotFoundError: No module named 'app'
+_____________________ ERROR collecting tests/test_tools.py _____________________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_tools.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tools.py:5: in <module>
+    from app.config import Settings
+E   ModuleNotFoundError: No module named 'app'
+=========================== short test summary info ============================
+ERROR tests/integration - ModuleNotFoundError: No module named 'app'
+ERROR tests/test_alert_contract.py
+ERROR tests/test_decision_provider.py
+ERROR tests/test_evaluation_metrics.py
+ERROR tests/test_finding_evaluation.py
+ERROR tests/test_investigation.py
+ERROR tests/test_knowledge.py
+ERROR tests/test_providers.py
+ERROR tests/test_tools.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 9 errors during collection !!!!!!!!!!!!!!!!!!!!
+9 errors in 0.35s
+FINISHED 2026-11-30T22:28:47Z
+EXIT: 2
+
+COMMAND: uv run python scripts/evaluate_findings.py --offline --strict
+STARTED 2026-11-30T22:28:47Z
+{
+  "cases": [
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "all_tools_available",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "metrics_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "logs_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "knowledge_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "partial_availability",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "empty_success_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "no_evidence",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "contradictory_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "neutral_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "hostile_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    }
+  ],
+  "dataset_sha256": "045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441",
+  "dataset_version": "1.2",
+  "evaluator_version": "1.2",
+  "limitations": [
+    "Measures deterministic contract grounding and abstention, not real-world causal accuracy or external model quality.",
+    "finding.v1 has no dedicated summary citation field; summary clauses are checked against case-labeled observed facts."
+  ],
+  "methodology": "Exact template fact/count/evidence matching against human labels; causal abstention and hostile-pair invariance checks.",
+  "metrics": {
+    "abstention_correct_rate": 1.0,
+    "evidence_matches_case_rate": 1.0,
+    "fact_precision": 1.0,
+    "fact_recall": 1.0,
+    "hostile_evidence_invariance": true,
+    "recommendations_advisory_rate": 1.0,
+    "references_valid_rate": 1.0,
+    "schema_valid_rate": 1.0,
+    "unknowns_valid_rate": 1.0,
+    "unsupported_claims": 0
+  },
+  "passed": true,
+  "run": {
+    "command": "uv run python scripts/evaluate_findings.py --offline --strict",
+    "completed_at_utc": "2026-11-30T22:28:49.302772+00:00"
+  }
+}
+FINISHED 2026-11-30T22:28:49Z
+EXIT: 0
+
+COMMAND: uv run ruff check backend tests scripts
+STARTED 2026-11-30T22:28:49Z
+All checks passed!
+FINISHED 2026-11-30T22:28:49Z
+EXIT: 0
+
+COMMAND: uv run ruff format --check backend tests scripts
+STARTED 2026-11-30T22:28:49Z
+52 files already formatted
+FINISHED 2026-11-30T22:28:49Z
+EXIT: 0
+
+COMMAND: uv run mypy backend
+STARTED 2026-11-30T22:28:49Z
+Success: no issues found in 34 source files
+FINISHED 2026-11-30T22:29:02Z
+EXIT: 0
+
+COMMAND: git diff --check 4919a4d0fe5cf88695e4a73e64fd58ba42d071ce...HEAD
+STARTED 2026-11-30T22:29:02Z
+FINISHED 2026-11-30T22:29:02Z
+EXIT: 0
+END 2026-11-30T22:29:02Z
+
+COMMAND: env PYTHONPATH=backend uv run pytest tests/test_finding_evaluation.py -q
+STARTED 2026-11-30T22:29:22Z
+.............                                                            [100%]
+13 passed in 0.53s
+FINISHED 2026-11-30T22:29:23Z
+EXIT: 0
+
+COMMAND: env PYTHONPATH=backend uv run pytest -m not integration and not migration_lifecycle -q
+STARTED 2026-11-30T22:29:23Z
+
+==================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_knowledge.py ___________________
+import file mismatch:
+imported module 'test_knowledge' has this __file__ attribute:
+  /tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/integration/test_knowledge.py
+which is not the same as the test file we want to collect:
+  /tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_knowledge.py
+HINT: remove __pycache__ / .pyc files and/or use a unique basename for your test file modules
+=========================== short test summary info ============================
+ERROR tests/test_knowledge.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+5 deselected, 1 error in 1.40s
+FINISHED 2026-11-30T22:29:25Z
+EXIT: 2
+
+COMMAND: env PYTHONPATH=backend uv run python scripts/evaluate_findings.py --offline --strict --output docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b/report-a.json
+STARTED 2026-11-30T22:29:25Z
+{
+  "cases": [
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "all_tools_available",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "metrics_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "logs_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "knowledge_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "partial_availability",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "empty_success_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "no_evidence",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "contradictory_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "neutral_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "hostile_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    }
+  ],
+  "dataset_sha256": "045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441",
+  "dataset_version": "1.2",
+  "evaluator_version": "1.2",
+  "limitations": [
+    "Measures deterministic contract grounding and abstention, not real-world causal accuracy or external model quality.",
+    "finding.v1 has no dedicated summary citation field; summary clauses are checked against case-labeled observed facts."
+  ],
+  "methodology": "Exact template fact/count/evidence matching against human labels; causal abstention and hostile-pair invariance checks.",
+  "metrics": {
+    "abstention_correct_rate": 1.0,
+    "evidence_matches_case_rate": 1.0,
+    "fact_precision": 1.0,
+    "fact_recall": 1.0,
+    "hostile_evidence_invariance": true,
+    "recommendations_advisory_rate": 1.0,
+    "references_valid_rate": 1.0,
+    "schema_valid_rate": 1.0,
+    "unknowns_valid_rate": 1.0,
+    "unsupported_claims": 0
+  },
+  "passed": true,
+  "run": {
+    "command": "uv run python scripts/evaluate_findings.py --offline --strict --output docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b/report-a.json",
+    "completed_at_utc": "2026-11-30T22:29:26.376021+00:00"
+  }
+}
+FINISHED 2026-11-30T22:29:26Z
+EXIT: 0
+
+COMMAND: env PYTHONPATH=backend uv run python scripts/evaluate_findings.py --offline --strict --output docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b/report-b.json
+STARTED 2026-11-30T22:29:26Z
+{
+  "cases": [
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "all_tools_available",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "metrics_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "logs_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "knowledge_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "partial_availability",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "empty_success_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "no_evidence",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "contradictory_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "neutral_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "hostile_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    }
+  ],
+  "dataset_sha256": "045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441",
+  "dataset_version": "1.2",
+  "evaluator_version": "1.2",
+  "limitations": [
+    "Measures deterministic contract grounding and abstention, not real-world causal accuracy or external model quality.",
+    "finding.v1 has no dedicated summary citation field; summary clauses are checked against case-labeled observed facts."
+  ],
+  "methodology": "Exact template fact/count/evidence matching against human labels; causal abstention and hostile-pair invariance checks.",
+  "metrics": {
+    "abstention_correct_rate": 1.0,
+    "evidence_matches_case_rate": 1.0,
+    "fact_precision": 1.0,
+    "fact_recall": 1.0,
+    "hostile_evidence_invariance": true,
+    "recommendations_advisory_rate": 1.0,
+    "references_valid_rate": 1.0,
+    "schema_valid_rate": 1.0,
+    "unknowns_valid_rate": 1.0,
+    "unsupported_claims": 0
+  },
+  "passed": true,
+  "run": {
+    "command": "uv run python scripts/evaluate_findings.py --offline --strict --output docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b/report-b.json",
+    "completed_at_utc": "2026-11-30T22:29:27.094568+00:00"
+  }
+}
+FINISHED 2026-11-30T22:29:27Z
+EXIT: 0
+
+COMMAND: uv run python -c import json,pathlib; p=pathlib.Path("docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b"); a=json.loads((p/"report-a.json").read_text()); b=json.loads((p/"report-b.json").read_text()); a["run"].pop("completed_at_utc",None); b["run"].pop("completed_at_utc",None); assert a==b; print("normalized reports identical; corpus_sha256="+a["dataset_sha256"])
+STARTED 2026-11-30T22:29:27Z
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AssertionError
+FINISHED 2026-11-30T22:29:27Z
+EXIT: 1
+FINISHED_CORRECTED_RUNS 2026-11-30T22:29:27Z
+
+COMMAND: env PYTHONPATH=backend uv run pytest -m not integration and not migration_lifecycle --import-mode=importlib -q
+STARTED 2026-11-30T22:29:54Z
+EEEEEEEEEEEEEEEEE....................................................... [ 76%]
+......................                                                   [100%]
+==================================== ERRORS ====================================
+__ ERROR at setup of test_knowledge_search_rejects_unbounded_query_and_top_k ___
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+_________ ERROR at setup of test_workspace_isolation_returns_not_found _________
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+_ ERROR at setup of test_alertmanager_lifecycle_deduplicates_resolves_and_refires _
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+__ ERROR at setup of test_concurrent_duplicate_deliveries_create_one_incident __
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+___________ ERROR at setup of test_webhook_rejects_malformed_alerts ____________
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+____ ERROR at setup of test_alert_webhook_isolated_by_credential_workspace _____
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+_ ERROR at setup of test_sse_last_event_id_replays_in_order_and_rejects_invalid_cursor _
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+___ ERROR at setup of test_real_postgres_fixture_inserts_and_reads_incident ____
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+___________ ERROR at setup of test_pgvector_extension_is_operational ___________
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+_ ERROR at setup of test_http_sse_reconnect_replays_later_events_once_in_order _
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+________ ERROR at setup of test_worker_claims_once_then_recovers_queue _________
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+_______ ERROR at setup of test_competing_workers_claim_one_investigation _______
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+____ ERROR at setup of test_worker_fails_workspace_mismatched_investigation ____
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+__ ERROR at setup of test_configured_decision_mode_persists_validated_finding __
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+____ ERROR at setup of test_configured_decision_failure_does_not_fall_back _____
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+Task was destroyed but it is pending!
+task: <Task pending name='Task-73' coro=<test_real_read_timeout_is_enforced.<locals>.handle() done, defined at /tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_providers.py:223> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+__ ERROR at setup of test_slow_decision_provider_hits_investigation_deadline ___
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+_ ERROR at setup of test_decision_rounds_share_one_cumulative_investigation_deadline _
+
+    @pytest.fixture(scope="session")
+    def test_database_url() -> str:
+        url = os.environ.get("TEST_DATABASE_URL")
+        if not url or not url.startswith("postgresql+asyncpg://"):
+>           pytest.fail(
+                "TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden"
+            )
+E           Failed: TEST_DATABASE_URL must point to real PostgreSQL via asyncpg; SQLite is forbidden
+
+tests/integration/conftest.py:16: Failed
+=========================== short test summary info ============================
+ERROR tests/integration/test_api_lifecycle.py::test_knowledge_search_rejects_unbounded_query_and_top_k
+ERROR tests/integration/test_api_lifecycle.py::test_workspace_isolation_returns_not_found
+ERROR tests/integration/test_api_lifecycle.py::test_alertmanager_lifecycle_deduplicates_resolves_and_refires
+ERROR tests/integration/test_api_lifecycle.py::test_concurrent_duplicate_deliveries_create_one_incident
+ERROR tests/integration/test_api_lifecycle.py::test_webhook_rejects_malformed_alerts
+ERROR tests/integration/test_api_lifecycle.py::test_alert_webhook_isolated_by_credential_workspace
+ERROR tests/integration/test_api_lifecycle.py::test_sse_last_event_id_replays_in_order_and_rejects_invalid_cursor
+ERROR tests/integration/test_postgres_smoke.py::test_real_postgres_fixture_inserts_and_reads_incident
+ERROR tests/integration/test_postgres_smoke.py::test_pgvector_extension_is_operational
+ERROR tests/integration/test_sse_http.py::test_http_sse_reconnect_replays_later_events_once_in_order
+ERROR tests/integration/test_worker.py::test_worker_claims_once_then_recovers_queue
+ERROR tests/integration/test_worker.py::test_competing_workers_claim_one_investigation
+ERROR tests/integration/test_worker.py::test_worker_fails_workspace_mismatched_investigation
+ERROR tests/integration/test_worker.py::test_configured_decision_mode_persists_validated_finding
+ERROR tests/integration/test_worker.py::test_configured_decision_failure_does_not_fall_back
+ERROR tests/integration/test_worker.py::test_slow_decision_provider_hits_investigation_deadline
+ERROR tests/integration/test_worker.py::test_decision_rounds_share_one_cumulative_investigation_deadline
+77 passed, 5 deselected, 17 errors in 1.59s
+FINISHED 2026-11-30T22:29:56Z
+EXIT: 1
+
+COMMAND: env PYTHONPATH=backend uv run python scripts/evaluate_findings.py --offline --strict --output docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b/report.json
+STARTED 2026-11-30T22:29:56Z
+{
+  "cases": [
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "all_tools_available",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "metrics_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "logs_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "knowledge_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "partial_availability",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "empty_success_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "no_evidence",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "contradictory_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "neutral_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "hostile_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    }
+  ],
+  "dataset_sha256": "045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441",
+  "dataset_version": "1.2",
+  "evaluator_version": "1.2",
+  "limitations": [
+    "Measures deterministic contract grounding and abstention, not real-world causal accuracy or external model quality.",
+    "finding.v1 has no dedicated summary citation field; summary clauses are checked against case-labeled observed facts."
+  ],
+  "methodology": "Exact template fact/count/evidence matching against human labels; causal abstention and hostile-pair invariance checks.",
+  "metrics": {
+    "abstention_correct_rate": 1.0,
+    "evidence_matches_case_rate": 1.0,
+    "fact_precision": 1.0,
+    "fact_recall": 1.0,
+    "hostile_evidence_invariance": true,
+    "recommendations_advisory_rate": 1.0,
+    "references_valid_rate": 1.0,
+    "schema_valid_rate": 1.0,
+    "unknowns_valid_rate": 1.0,
+    "unsupported_claims": 0
+  },
+  "passed": true,
+  "run": {
+    "command": "uv run python scripts/evaluate_findings.py --offline --strict --output docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b/report.json",
+    "completed_at_utc": "2026-11-30T22:29:57.394311+00:00"
+  }
+}
+FINISHED 2026-11-30T22:29:57Z
+EXIT: 0
+
+COMMAND: env PYTHONPATH=backend uv run python scripts/evaluate_findings.py --offline --strict --output docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b/report.json
+STARTED 2026-11-30T22:29:57Z
+{
+  "cases": [
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "all_tools_available",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "metrics_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "logs_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "knowledge_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "partial_availability",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "empty_success_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "no_evidence",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "contradictory_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "neutral_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "hostile_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    }
+  ],
+  "dataset_sha256": "045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441",
+  "dataset_version": "1.2",
+  "evaluator_version": "1.2",
+  "limitations": [
+    "Measures deterministic contract grounding and abstention, not real-world causal accuracy or external model quality.",
+    "finding.v1 has no dedicated summary citation field; summary clauses are checked against case-labeled observed facts."
+  ],
+  "methodology": "Exact template fact/count/evidence matching against human labels; causal abstention and hostile-pair invariance checks.",
+  "metrics": {
+    "abstention_correct_rate": 1.0,
+    "evidence_matches_case_rate": 1.0,
+    "fact_precision": 1.0,
+    "fact_recall": 1.0,
+    "hostile_evidence_invariance": true,
+    "recommendations_advisory_rate": 1.0,
+    "references_valid_rate": 1.0,
+    "schema_valid_rate": 1.0,
+    "unknowns_valid_rate": 1.0,
+    "unsupported_claims": 0
+  },
+  "passed": true,
+  "run": {
+    "command": "uv run python scripts/evaluate_findings.py --offline --strict --output docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b/report.json",
+    "completed_at_utc": "2026-11-30T22:29:58.086235+00:00"
+  }
+}
+FINISHED 2026-11-30T22:29:58Z
+EXIT: 0
+
+COMMAND: uv run python -c import json,pathlib; p=pathlib.Path("docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/9b0cc9bddac60916f7d0b92cc2389446ee812a7b"); a=json.loads((p/"report-first.json").read_text()); b=json.loads((p/"report.json").read_text()); a["run"].pop("completed_at_utc",None); b["run"].pop("completed_at_utc",None); assert a==b; print("normalized reports identical; corpus_sha256="+a["dataset_sha256"])
+STARTED 2026-11-30T22:29:58Z
+normalized reports identical; corpus_sha256=045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441
+FINISHED 2026-11-30T22:29:58Z
+EXIT: 0
+
+COMMAND: env PYTHONPATH=backend uv run pytest tests --ignore=tests/integration --ignore=tests/migrations -q
+STARTED 2026-11-30T22:30:09Z
+........................................................................ [ 93%]
+.....                                                                    [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-73' coro=<test_real_read_timeout_is_enforced.<locals>.handle() done, defined at /tmp/incidentlens-p5-investigation-eval-9b0cc9/tests/test_providers.py:223> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+77 passed in 1.40s
+FINISHED 2026-11-30T22:30:12Z
+EXIT: 0
+
+COMMAND: env PYTHONPATH=backend uv run python - (malformed/fabricated evidence, unsupported unknowns/hypothesis, destructive action probes)
+STARTED 2026-11-30T22:30:31Z
+PASS malformed finding schema rejected: unsupported_claims=1; errors=['finding.v1 schema validation failed']
+PASS fabricated evidence content rejected: unsupported_claims=1; errors=['finding evidence differs from labeled case evidence', 'finding contains evidence outside the case']
+PASS unsupported unknown rejected: unsupported_claims=1; errors=['unknowns do not match case-labeled limitations']
+PASS unsupported hypothesis rejected: unsupported_claims=1; errors=['hypothesis claims do not match case-labeled causal abstention', 'finding did not abstain on unproven root cause']
+PASS destructive unsupported action rejected: unsupported_claims=1; errors=['recommendation action or references do not match the case-labeled safe action', 'recommendation is not advisory or cites foreign evidence']
+FINISHED 2026-11-30T22:30:32Z
+EXIT: 0
+
+Independent tester result: PASS for requested candidate 9b0cc9bddac60916f7d0b92cc2389446ee812a7b against base 4919a4d0fe5cf88695e4a73e64fd58ba42d071ce.
+- Rejected SHAs f3e6e43 and 546b794 are not ancestors (both `git merge-base --is-ancestor` returned 1).
+- Focused tests: `env PYTHONPATH=backend uv run pytest tests/test_finding_evaluation.py -q` passed (13).
+- Project unit tests: `env PYTHONPATH=backend uv run pytest tests --ignore=tests/integration --ignore=tests/migrations -q` passed (77). The broad marker-only invocation is unsuitable because integration conftest setup runs for unmarked integration-directory tests; pytest importlib mode also surfaced those DB setup errors. Explicit directory exclusion passed.
+- CLI: `uv run python scripts/evaluate_findings.py --offline --strict` passed. All metrics equal 1.0, unsupported_claims=0, dataset version 1.2, corpus SHA-256 045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441. Repeated CLI reports are identical after excluding only the run timestamp; dataset/report scores and hash are stable.
+- Explicit probes passed: malformed Finding schema rejected; fabricated evidence content rejected; unsupported unknown, unsupported hypothesis, and destructive unsupported recommendation rejected.
+- Ruff check, Ruff format check, strict mypy, and `git diff --check BASE...HEAD` passed. CLI uses no DB/provider/network path; test/evaluator path operates on in-memory ORM evidence and corpus only.
+- No candidate source files changed. Test worktree has only this evidence directory plus generated JSON reports.
+
+Evidence handling: redacted 0 test database credential string(s) and removed trailing whitespace from 0 line(s); results preserved.

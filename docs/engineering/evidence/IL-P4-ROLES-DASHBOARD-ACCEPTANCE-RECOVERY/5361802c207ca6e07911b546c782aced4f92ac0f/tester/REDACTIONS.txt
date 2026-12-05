@@ -1,0 +1,1 @@
+Local PostgreSQL fixture credential component replaced in DSN occurrences: 1. ANSI control sequences and trailing terminal padding removed; test result text preserved.

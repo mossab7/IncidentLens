@@ -1,0 +1,1 @@
+Raw command output is stored in accompanying `.log` or `.log.gz` files. Gzip files preserve the original bytes exactly and are used where Compose output trailing whitespace would fail `git diff --check`. `tester.md` and `reviewer.md` contain the reports.

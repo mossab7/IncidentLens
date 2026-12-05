@@ -1,0 +1,5 @@
+
+[2026-11-30T23:02:22Z] COMMAND: env PYTHONPATH=backend uv run pytest tests/test_chat.py -q
+.........                                                                [100%]
+9 passed in 1.39s
+[2026-11-30T23:02:24Z] EXIT: 0

@@ -1,0 +1,65 @@
+{
+  "candidate_sha": "81be328b383463f3213473a8b3aa5d9938699764",
+  "command": "timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh",
+  "started_utc": "2026-12-04T21:23:19+00:00",
+  "ended_utc": "2026-12-04T21:24:22+00:00",
+  "exit": 0,
+  "docker_events_stream_started": true,
+  "docker_events_parse_errors": 0,
+  "docker_events_project_event_count": 260,
+  "project_identified": true,
+  "project_resources_after": {
+    "containers": 0,
+    "networks": 0,
+    "volumes": 0
+  },
+  "project_inventory_errors": [],
+  "runner_reported_cleanup_success": true,
+  "scratch_directories_after": 0,
+  "required_service_readiness_before_first_e2e_start": {
+    "db": true,
+    "grafana": true,
+    "api": true,
+    "frontend": true,
+    "worker": true
+  },
+  "first_e2e_start_observed": true,
+  "api_create_event_count": 1,
+  "api_start_event_count": 1,
+  "api_create_start_restart_after_first_e2e_start": false,
+  "playwright_specs_in_output": [
+    "grafana.spec.ts",
+    "grafana-states.spec.ts",
+    "grafana-outage.spec.ts"
+  ],
+  "role_authorization_pass_summaries": [
+    "7 passed in 2.00s",
+    "\u001b[1A\u001b[2K  1 passed (4.8s)",
+    "\u001b[1A\u001b[2K  1 passed (1.2s)",
+    "\u001b[1A\u001b[2K  1 passed (1.2s)"
+  ],
+  "global_inventory_before_counts": {
+    "containers": 36,
+    "networks": 6,
+    "volumes": 155
+  },
+  "global_inventory_after_counts": {
+    "containers": 36,
+    "networks": 6,
+    "volumes": 155
+  },
+  "global_inventory_matches": true,
+  "global_inventory_errors": [],
+  "raw_logs_and_event_ids_persisted": false,
+  "event_log_fields": "timestamp, action, service only",
+  "log_redactions": [
+    "Compose project name",
+    "URLs",
+    "IPv4 endpoints",
+    "resource/image IDs",
+    "token/password/secret/key values"
+  ],
+  "docker_event_action_values_sanitized": true,
+  "role_authorization_test_count_passed": 7,
+  "playwright_spec_pass_count": 3
+}

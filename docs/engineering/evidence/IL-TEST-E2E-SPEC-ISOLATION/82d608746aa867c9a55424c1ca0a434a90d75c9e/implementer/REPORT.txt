@@ -1,0 +1,20 @@
+Task: IL-TEST-E2E-SPEC-ISOLATION
+Branch: fix/e2e-per-spec-isolation
+Base: a1274a5ca8eee447ccaf62feb98317ca74fa62aa
+Candidate: 82d608746aa867c9a55424c1ca0a434a90d75c9e
+
+Commands:
+- docker compose config --quiet: exit 0
+- bash -n scripts/run-e2e.sh: exit 0
+- INCIDENTLENS_E2E_NETWORK=il-e2e-config-final INCIDENTLENS_E2E_ARTIFACTS_DIR=/tmp/incidentlens-e2e-isolation-evidence/config-final docker compose -f compose.yaml -f compose.e2e.yaml --profile e2e config --quiet: exit 0
+- timeout 900s ./scripts/run-e2e.sh: exit 0; started 2026-12-03T10:46:57Z; ended 2026-12-03T10:48:34Z; external subnet base 10.31.242.0/24; ports 26439, 28006, 25179
+  Evidence log: /tmp/incidentlens-e2e-isolation-evidence/final-run-e2e.log
+  Host results: /tmp/incidentlens-e2e-isolation-evidence/final-playwright/{chat,incidents,phase1}/results.json
+  Chat 1 passed (6.0s), incidents 1 passed (3.3s), phase1 1 passed (2.5s).
+- git diff --cached --check: exit 0
+
+After run: no owned containers, networks, or volumes remained. Working tree clean after commit.
+a2a7b9f013a2bab3049e2c5e0011b99d80bc95889c2bd967a95ba95010819d38  /tmp/incidentlens-e2e-isolation-evidence/final-run-e2e.log
+a8b325e4d5bee7a1d139a1ecbb43605c98a7c43732aa11e38560f146723e0a97  /tmp/incidentlens-e2e-isolation-evidence/final-playwright/chat/results.json
+4e5a8f59b0df9a5423b3047c14a42910309e886fbd7aa965da52615b0ddbc3c4  /tmp/incidentlens-e2e-isolation-evidence/final-playwright/incidents/results.json
+b6e406e56ac3555aa765763cea79a833a5db4257df54b144d7f9efbaf7f310e2  /tmp/incidentlens-e2e-isolation-evidence/final-playwright/phase1/results.json

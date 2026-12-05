@@ -1,0 +1,85 @@
+START 2026-12-01T18:10:18Z
+d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7
+COMMAND: COMPOSE_PROJECT_NAME=incidentlens-history-tester INCIDENTLENS_DB_PORT=55457 make test-integration
+INCIDENTLENS_DB_PORT=55457 docker compose up -d db
+ Network incidentlens-history-tester_default Creating 
+ Volume incidentlens-history-tester_postgres_data Creating 
+ Volume incidentlens-history-tester_postgres_data Creating 
+ Network incidentlens-history-tester_default Creating 
+ Network incidentlens-history-tester_default Error Error response from daemon: all predefined address pools have been fully subnetted
+ network:default failed to create network incidentlens-history-tester_default: Error response from daemon: all predefined address pools have been fully subnetted 
+ Volume incidentlens-history-tester_postgres_data Error error during connect: Post "http://%2Fvar%2Frun%2Fdocker.sock/v1.55/volumes/create": failed to create network incidentlens-history-tester_default: Error response from daemon: all predefined address pools have been fully subnetted
+failed to create network incidentlens-history-tester_default: Error response from daemon: all predefined address pools have been fully subnetted
+make: *** [Makefile:6: test-integration] Error 1
+EXIT_CODE: 2
+END 2026-12-01T18:10:18Z
+START 2026-12-01T18:11:04Z
+d7a4b4b66cc200db4b0ca86e8f2889bfd69a2de7
+COMMAND: COMPOSE_FILE=compose.yaml:/tmp/incidentlens-history-tester-compose.yaml COMPOSE_PROJECT_NAME=incidentlens-history-tester INCIDENTLENS_DB_PORT=55457 make test-integration
+INCIDENTLENS_DB_PORT=55457 docker compose up -d db
+ Container incidentlens-history-tester-db-1 Creating 
+ Container incidentlens-history-tester-db-1 Created 
+ Container incidentlens-history-tester-db-1 Starting 
+ Container incidentlens-history-tester-db-1 Started 
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Image incidentlens-history-tester-api Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 572B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 232B done
+#4 DONE 0.1s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 294.59kB 0.0s done
+#6 DONE 0.0s
+
+#7 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#7 CACHED
+
+#8 [4/7] COPY pyproject.toml uv.lock* ./
+#8 CACHED
+
+#9 [2/7] WORKDIR /app
+#9 CACHED
+
+#10 [5/7] RUN uv sync --no-dev --no-install-project
+#10 CACHED
+
+#11 [6/7] COPY backend ./backend
+#11 CACHED
+
+#12 [7/7] WORKDIR /app/backend
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 writing image sha256:11ea6de6779e8bb0b415388ea41a6d420fbf7f666210aa0544c41cabd5234e6e done
+#13 naming to docker.io/library/incidentlens-history-tester-api done
+#13 DONE 0.0s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image incidentlens-history-tester-api Built 
+ Container incidentlens-history-tester-api-run-72354db0512c Creating 
+ Container incidentlens-history-tester-api-run-72354db0512c Created 
+TEST_DATABASE_URL=postgresql+asyncpg://<redacted>@localhost:55457/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+Using CPython 3.11.2 interpreter at: /usr/bin/python3.11
+Creating virtual environment at: .venv
+Installed 45 packages in 36ms
+.................................................                        [100%]
+49 passed in 29.95s
+EXIT_CODE: 0
+END 2026-12-01T18:11:43Z

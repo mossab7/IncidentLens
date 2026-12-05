@@ -1,0 +1,219 @@
+ Image incidentlens-e2e-frontend Building
+ Image incidentlens-e2e-e2e Building
+ Image incidentlens-e2e-api Building
+ Image incidentlens-e2e-worker Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.95kB done
+#1 DONE 0.0s
+
+#2 [e2e internal] load build definition from e2e.Dockerfile
+#2 transferring dockerfile: 480B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#4 DONE 0.0s
+
+#5 [worker internal] load build definition from Dockerfile
+#5 transferring dockerfile: 358B done
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.0s
+
+#7 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#7 DONE 0.0s
+
+#8 [frontend internal] load build context
+#8 transferring context: 32.02kB done
+#8 DONE 0.0s
+
+#9 [frontend 3/6] RUN corepack enable
+#9 CACHED
+
+#10 [frontend 2/6] WORKDIR /app
+#10 CACHED
+
+#11 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#11 CACHED
+
+#12 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#12 CACHED
+
+#13 [api internal] load metadata for docker.io/library/python:3.11-slim
+#13 DONE 0.4s
+
+#6 [e2e internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.0s
+
+#14 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#14 DONE 0.4s
+
+#15 [api 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#15 DONE 0.0s
+
+#16 [frontend 6/6] COPY frontend ./
+#16 DONE 0.4s
+
+#17 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#17 DONE 0.0s
+
+#18 [api internal] load build context
+#18 transferring context: 294.59kB 0.0s done
+#18 DONE 0.0s
+
+#19 [e2e internal] load build context
+#19 transferring context: 103.77kB 0.0s done
+#19 DONE 0.0s
+
+#20 [worker 2/7] WORKDIR /app
+#20 CACHED
+
+#21 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#21 CACHED
+
+#22 [worker 6/7] COPY backend ./backend
+#22 CACHED
+
+#23 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#23 CACHED
+
+#24 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#24 CACHED
+
+#25 [api 7/7] WORKDIR /app/backend
+#25 CACHED
+
+#26 [e2e 2/5] WORKDIR /app/frontend
+#26 CACHED
+
+#27 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#27 CACHED
+
+#28 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#28 CACHED
+
+#29 [api] exporting to image
+#29 exporting layers done
+#29 writing image sha256:4054ccd4a2fce5ef7ad3492cc96926c38653d34579f3bc56f7a9a01233dae210 done
+#29 naming to docker.io/library/incidentlens-e2e-api done
+#29 DONE 0.0s
+
+#30 [frontend] exporting to image
+#30 exporting layers 0.0s done
+#30 writing image sha256:75bb20854a630aad23f97d52be2b5f8765cc47f38aad65c9814d241490619d8e done
+#30 naming to docker.io/library/incidentlens-e2e-frontend done
+#30 DONE 0.1s
+
+#31 [worker] exporting to image
+#31 exporting layers done
+#31 writing image sha256:987704cb1fa8df07c2e088fd4b885272f2e63b05a8bbbef1ef729f937e5dc9f4 done
+#31 naming to docker.io/library/incidentlens-e2e-worker done
+#31 DONE 0.0s
+
+#32 [e2e 5/5] COPY frontend ./
+#32 DONE 0.0s
+
+#33 [e2e] exporting to image
+#33 exporting layers 0.0s done
+#33 writing image sha256:1451e08db4036430f7067448ce5734baa46a12b6455d0515c042cbd320ecc684 done
+#33 naming to docker.io/library/incidentlens-e2e-e2e done
+#33 DONE 0.0s
+
+#34 [api] resolving provenance for metadata file
+#34 DONE 0.0s
+
+#35 [frontend] resolving provenance for metadata file
+#35 DONE 0.0s
+
+#36 [worker] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [e2e] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image incidentlens-e2e-api Built
+ Image incidentlens-e2e-frontend Built
+ Image incidentlens-e2e-worker Built
+ Image incidentlens-e2e-e2e Built
+ Volume incidentlens-e2e_postgres_data Creating
+ Volume incidentlens-e2e_postgres_data Creating
+ Volume incidentlens-e2e_postgres_data Created
+ Volume incidentlens-e2e_postgres_data Created
+ Container incidentlens-e2e-db-1 Creating
+ Container incidentlens-e2e-db-1 Created
+ Container incidentlens-e2e-api-1 Creating
+ Container incidentlens-e2e-worker-1 Creating
+ Container incidentlens-e2e-worker-1 Created
+ Container incidentlens-e2e-api-1 Created
+ Container incidentlens-e2e-frontend-1 Creating
+ Container incidentlens-e2e-frontend-1 Created
+ Container incidentlens-e2e-e2e-1 Creating
+ Container incidentlens-e2e-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-e2e-db-1 Starting
+ Container incidentlens-e2e-db-1 Started
+ Container incidentlens-e2e-db-1 Waiting
+ Container incidentlens-e2e-db-1 Waiting
+ Container incidentlens-e2e-db-1 Healthy
+ Container incidentlens-e2e-worker-1 Starting
+ Container incidentlens-e2e-db-1 Healthy
+ Container incidentlens-e2e-api-1 Starting
+ Container incidentlens-e2e-worker-1 Started
+ Container incidentlens-e2e-api-1 Started
+ Container incidentlens-e2e-frontend-1 Starting
+ Container incidentlens-e2e-frontend-1 Started
+ Container incidentlens-e2e-e2e-1 Starting
+ Container incidentlens-e2e-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 2 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test "--grep-invert" "@grafana"
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 4 tests using 1 worker
+e2e-1  |
+e2e-1  | [1A[2K[1/4] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K[2/4] e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1  | [1A[2K[3/4] e2e/investigations.spec.ts:3:1 › shows persisted investigation findings and replays missed SSE events after reconnect
+e2e-1  | [1A[2K[4/4] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K  4 passed (19.0s)
+
+[Ke2e-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-e2e-e2e-1 Stopping
+ Container incidentlens-e2e-e2e-1 Stopped
+ Container incidentlens-e2e-e2e-1 Stopping
+ Container incidentlens-e2e-e2e-1 Stopped
+ Container incidentlens-e2e-e2e-1 Removing
+ Container incidentlens-e2e-e2e-1 Removed
+ Container incidentlens-e2e-frontend-1 Stopping
+ Container incidentlens-e2e-worker-1 Stopping
+ Container incidentlens-e2e-frontend-1 Stopped
+ Container incidentlens-e2e-frontend-1 Removing
+ Container incidentlens-e2e-frontend-1 Removed
+ Container incidentlens-e2e-api-1 Stopping
+ Container incidentlens-e2e-worker-1 Stopped
+ Container incidentlens-e2e-worker-1 Removing
+ Container incidentlens-e2e-worker-1 Removed
+ Container incidentlens-e2e-api-1 Stopped
+ Container incidentlens-e2e-api-1 Removing
+ Container incidentlens-e2e-api-1 Removed
+ Container incidentlens-e2e-db-1 Stopping
+ Container incidentlens-e2e-db-1 Stopped
+ Container incidentlens-e2e-db-1 Removing
+ Container incidentlens-e2e-db-1 Removed
+ Volume incidentlens-e2e_postgres_data Removing
+ Volume incidentlens-e2e_postgres_data Removed

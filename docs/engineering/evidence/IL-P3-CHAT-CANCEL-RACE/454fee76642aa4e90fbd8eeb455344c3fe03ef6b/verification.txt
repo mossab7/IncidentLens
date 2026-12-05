@@ -1,0 +1,14 @@
+Task: IL-P3-CHAT-CANCEL-RACE post-integration verification
+Integration SHA: 454fee76642aa4e90fbd8eeb455344c3fe03ef6b
+Candidate SHA: fe0af1c075057fa1b9b64b289bc08dcc91ad9f34
+Branch: feat/phase2-planning
+Started: 2026-12-01 17:22:19 UTC
+Completed: 2026-12-01 17:23:56 UTC
+
+Command:
+timeout 1200 env CI=1 COMPOSE_PROJECT_NAME=incidentlens-chat-r3 COMPOSE_FILE=compose.yaml:/tmp/incidentlens-chat-r3-compose-network.yaml INCIDENTLENS_DB_PORT=55441 INCIDENTLENS_E2E_DB_PORT=55442 INCIDENTLENS_E2E_API_PORT=18003 INCIDENTLENS_E2E_FRONTEND_PORT=15177 TEST_DATABASE_URL=<redacted disposable PostgreSQL URL> ./scripts/verify.sh
+Exit code: 0 (captured from the completed command session)
+
+Results: Ruff/format/mypy passed; 111 unit tests passed (one existing pending-task warning printed); 45 PostgreSQL integration tests passed; frontend lint/type/test/build passed; Compose config/build passed; 2 Playwright E2E tests passed; workflow documentation validation passed.
+
+The full output is `full-gate.log.gz`. Task-owned Compose project was isolated on existing network `incidentlens-chat-r3-net` (10.31.203.0/24), with E2E isolated on `incidentlens-e2e-ci-net` (10.31.205.0/24). At preflight both networks had zero attached containers and host ports were available. The gate stopped its task-owned DB container and retained the PostgreSQL volume. E2E cleanup removed only its own ephemeral test volume per `scripts/run-e2e.sh`.

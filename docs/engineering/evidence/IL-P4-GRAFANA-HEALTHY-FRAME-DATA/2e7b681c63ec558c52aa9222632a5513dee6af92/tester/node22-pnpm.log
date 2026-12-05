@@ -1,0 +1,39 @@
+v22.23.5
+9.15.4
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +123
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+   ╭───────────────────────────────────────────────────────────────────╮
+   │                                                                   │
+   │                Update available! 9.15.4 → 12.26.0.                │
+   │   Changelog: https://github.com/pnpm/pnpm/releases/tag/v12.26.0   │
+   │         Run "corepack install -g pnpm@12.26.0" to update.         │
+   │                                                                   │
+   ╰───────────────────────────────────────────────────────────────────╯
+
+Progress: resolved 123, reused 0, downloaded 27, added 26
+Progress: resolved 123, reused 0, downloaded 121, added 121
+Progress: resolved 123, reused 0, downloaded 123, added 123, done
+
+dependencies:
++ @vitejs/plugin-react 6.3.0
++ react 19.3.1
++ react-dom 19.3.1
+
+devDependencies:
++ @eslint/js 10.0.1
++ @playwright/test 1.52.0
++ @types/node 22.15.3
++ @types/react 19.2.14
++ @types/react-dom 19.2.3
++ eslint 10.16.0
++ typescript 5.9.3
++ typescript-eslint 8.74.0
++ vite 8.4.0
+
+Done in 3.3s
+
+> incidentlens-frontend@0.1.0 test /workspace
+> tsc -b --pretty false

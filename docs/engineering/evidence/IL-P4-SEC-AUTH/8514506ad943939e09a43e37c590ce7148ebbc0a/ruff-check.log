@@ -1,0 +1,3 @@
+COMMAND: uv run ruff check backend tests
+All checks passed!
+EXIT: 0

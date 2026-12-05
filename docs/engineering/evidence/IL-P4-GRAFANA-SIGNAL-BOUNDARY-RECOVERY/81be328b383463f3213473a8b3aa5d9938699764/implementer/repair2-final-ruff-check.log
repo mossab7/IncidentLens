@@ -1,0 +1,10 @@
+COMMAND: uv run ruff check tests/test_grafana_e2e_runner_cleanup.py
+START_UTC: 2026-12-04T21:06:08.239256+00:00
+END_UTC: 2026-12-04T21:06:08.290443+00:00
+BASE_SHA: feb2493afb8074efe27b028539b063de41411072
+EXIT_CODE: 0
+
+--- STDOUT ---
+All checks passed!
+
+--- STDERR ---

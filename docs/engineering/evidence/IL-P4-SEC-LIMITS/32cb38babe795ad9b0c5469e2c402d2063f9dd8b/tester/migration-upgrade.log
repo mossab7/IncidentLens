@@ -1,0 +1,53 @@
+ Image incidentlens-p4-security-limits-tester-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 596B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 570.49kB 0.1s done
+#6 DONE 0.1s
+
+#7 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#7 CACHED
+
+#8 [4/7] COPY pyproject.toml uv.lock* ./
+#8 CACHED
+
+#9 [2/7] WORKDIR /app
+#9 CACHED
+
+#10 [5/7] RUN uv sync --no-dev --no-install-project
+#10 CACHED
+
+#11 [6/7] COPY backend ./backend
+#11 DONE 0.7s
+
+#12 [7/7] WORKDIR /app/backend
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 0.3s done
+#13 writing image sha256:371eba934b75a777a19cf8bb02191f9797061bfe1b77394a90f17dec3f82d669 done
+#13 naming to docker.io/library/incidentlens-p4-security-limits-tester-api done
+#13 DONE 0.4s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image incidentlens-p4-security-limits-tester-api Built
+ Container incidentlens-p4-security-limits-tester-api-run-03a4cf65003b Creating
+ Container incidentlens-p4-security-limits-tester-api-run-03a4cf65003b Created

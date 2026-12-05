@@ -1,0 +1,14 @@
+SHA: 2672c174833b8de9e221bc2c68552ebc632198a8
+COMMAND: COMPOSE_FILE=compose.yaml:/tmp/incidentlens-sec-tester-2672-compose.yaml COMPOSE_PROJECT_NAME=incidentlens-sec-tester-2672 INCIDENTLENS_DB_PORT=55457 docker compose up -d db
+START_UTC: 2026-12-01T19:09:24Z
+RECOVERY: Explicit task-scoped subnet 10.31.210.0/24 after daemon default address pools were exhausted; preflight found no overlap.
+ Network incidentlens-sec-tester-2672_default Creating
+ Network incidentlens-sec-tester-2672_default Creating
+ Network incidentlens-sec-tester-2672_default Created
+ Network incidentlens-sec-tester-2672_default Created
+ Container incidentlens-sec-tester-2672-db-1 Creating
+ Container incidentlens-sec-tester-2672-db-1 Created
+ Container incidentlens-sec-tester-2672-db-1 Starting
+ Container incidentlens-sec-tester-2672-db-1 Started
+EXIT_CODE: 0
+END_UTC: 2026-12-01T19:09:25Z

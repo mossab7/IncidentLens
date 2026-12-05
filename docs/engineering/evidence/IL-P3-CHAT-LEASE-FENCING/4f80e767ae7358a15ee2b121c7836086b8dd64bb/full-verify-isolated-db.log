@@ -1,0 +1,963 @@
+START 2026-11-30T23:21:21Z
+COMMAND: timeout 1200 ./scripts/verify.sh
+ENV: COMPOSE_FILE=compose.yaml:/tmp/il-chat-fence-network.yaml (external bridge incidentlens-chatfenceverify-net, subnet 10.254.0.0/24); COMPOSE_PROJECT_NAME=incidentlens-chat-fence-verify; INCIDENTLENS_DB_PORT=15543; E2E ports=15544/18044/15174; monitor stops this gate-owned DB after integration suite and before E2E to prevent duplicate `db` DNS alias
+57 files already formatted
+All checks passed!
+Success: no issues found in 32 source files
+........................................................................ [ 83%]
+..............                                                           [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-81' coro=<test_real_read_timeout_is_enforced.<locals>.handle() done, defined at /tmp/incidentlens-p3-chat-fencing-clean/tests/test_providers.py:223> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+86 passed in 2.64s
+INCIDENTLENS_DB_PORT=15543 docker compose up -d db
+ Container incidentlens-chat-fence-verify-db-1 Running
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Container incidentlens-chat-fence-verify-api-run-f1c725289ff1 Creating
+ Container incidentlens-chat-fence-verify-api-run-f1c725289ff1 Created
+TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:incidentlens@localhost:15543/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+................................                                         [100%]
+32 passed in 23.49s
+ Image incidentlens-chat-fence-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.06kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 701B done
+#6 DONE 0.0s
+
+#7 [5/6] RUN pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [3/6] RUN corepack enable
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:37815babfa02dc08d929b8ed7e3598fd53d91d7cc645814891a67d286c692efd done
+#12 naming to docker.io/library/incidentlens-chat-fence-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-chat-fence-verify-frontend Built
+ Container incidentlens-chat-fence-verify-frontend-run-2eb63f213534 Creating
+ Container incidentlens-chat-fence-verify-frontend-run-2eb63f213534 Created
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 855ms
+ Image incidentlens-chat-fence-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.06kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 701B done
+#6 DONE 0.0s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:37815babfa02dc08d929b8ed7e3598fd53d91d7cc645814891a67d286c692efd done
+#12 naming to docker.io/library/incidentlens-chat-fence-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-chat-fence-verify-frontend Built
+ Container incidentlens-chat-fence-verify-frontend-run-e7a6fe0c55d7 Creating
+ Container incidentlens-chat-fence-verify-frontend-run-e7a6fe0c55d7 Created
+
+> incidentlens-frontend@0.1.0 lint /app
+> eslint src --max-warnings=0
+
+ Image incidentlens-chat-fence-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.06kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 701B done
+#6 DONE 0.0s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:37815babfa02dc08d929b8ed7e3598fd53d91d7cc645814891a67d286c692efd done
+#12 naming to docker.io/library/incidentlens-chat-fence-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-chat-fence-verify-frontend Built
+ Container incidentlens-chat-fence-verify-frontend-run-31ee83a5e799 Creating
+ Container incidentlens-chat-fence-verify-frontend-run-31ee83a5e799 Created
+
+> incidentlens-frontend@0.1.0 test /app
+> tsc -b --pretty false
+
+ Image incidentlens-chat-fence-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.06kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 701B done
+#6 DONE 0.0s
+
+#7 [5/6] RUN pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [3/6] RUN corepack enable
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:37815babfa02dc08d929b8ed7e3598fd53d91d7cc645814891a67d286c692efd done
+#12 naming to docker.io/library/incidentlens-chat-fence-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-chat-fence-verify-frontend Built
+ Container incidentlens-chat-fence-verify-frontend-run-85018472963c Creating
+ Container incidentlens-chat-fence-verify-frontend-run-85018472963c Created
+
+> incidentlens-frontend@0.1.0 build /app
+> tsc -b && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.16 kB │ gzip:  0.14 kB
+dist/assets/index-CfCuaFbc.css    1.40 kB │ gzip:  0.65 kB
+dist/assets/index-Ce6jyi3R.js   226.26 kB │ gzip: 70.88 kB
+
+✓ built in 187ms
+ Image incidentlens-chat-fence-verify-frontend Building
+ Image incidentlens-chat-fence-verify-api Building
+ Image incidentlens-chat-fence-verify-worker Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.57kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [api internal] load build definition from Dockerfile
+#3 transferring dockerfile: 358B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#4 DONE 0.0s
+
+#5 [frontend internal] load .dockerignore
+#5 transferring context: 232B 0.0s done
+#5 DONE 0.0s
+
+#6 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#6 DONE 0.0s
+
+#7 [frontend internal] load build context
+#7 transferring context: 701B done
+#7 DONE 0.0s
+
+#8 [frontend 2/6] WORKDIR /app
+#8 CACHED
+
+#9 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [frontend 3/6] RUN corepack enable
+#11 CACHED
+
+#12 [frontend 6/6] COPY frontend ./
+#12 CACHED
+
+#13 [frontend] exporting to image
+#13 exporting layers done
+#13 writing image sha256:37815babfa02dc08d929b8ed7e3598fd53d91d7cc645814891a67d286c692efd done
+#13 naming to docker.io/library/incidentlens-chat-fence-verify-frontend done
+#13 DONE 0.0s
+
+#14 [api internal] load metadata for docker.io/library/python:3.11-slim
+#14 ...
+
+#15 [frontend] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#14 [api internal] load metadata for docker.io/library/python:3.11-slim
+#14 DONE 0.8s
+
+#5 [api internal] load .dockerignore
+#5 CACHED
+
+#16 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#16 DONE 0.0s
+
+#17 [api internal] load build context
+#17 transferring context: 558.65kB 0.0s done
+#17 DONE 0.0s
+
+#18 [api 6/7] COPY backend ./backend
+#18 CACHED
+
+#19 [api 2/7] WORKDIR /app
+#19 CACHED
+
+#20 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#20 CACHED
+
+#21 [api 4/7] COPY pyproject.toml uv.lock* ./
+#21 CACHED
+
+#22 [api 5/7] RUN uv sync --no-dev --no-install-project
+#22 CACHED
+
+#23 [api 7/7] WORKDIR /app/backend
+#23 CACHED
+
+#24 [worker] exporting to image
+#24 exporting layers done
+#24 writing image sha256:cdb3eda1525f8e272f7a5da0bca5fcb4a4ccebe949c93bb69776dbf417837afe done
+#24 naming to docker.io/library/incidentlens-chat-fence-verify-worker done
+#24 DONE 0.0s
+
+#25 [api] exporting to image
+#25 exporting layers done
+#25 writing image sha256:b8c767f16167c09baa1de4a62e9ccf4cfe9c4d11642aa4d0c248c0b30bf99ff3 done
+#25 naming to docker.io/library/incidentlens-chat-fence-verify-api done
+#25 DONE 0.0s
+
+#26 [worker] resolving provenance for metadata file
+#26 DONE 0.1s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image incidentlens-chat-fence-verify-api Built
+ Image incidentlens-chat-fence-verify-worker Built
+ Image incidentlens-chat-fence-verify-frontend Built
+ Image incidentlens-e2e-e2e Building
+ Image incidentlens-e2e-api Building
+ Image incidentlens-e2e-worker Building
+ Image incidentlens-e2e-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.95kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B done
+#3 DONE 0.0s
+
+#4 [e2e internal] load build definition from e2e.Dockerfile
+#4 transferring dockerfile: 386B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.0s
+
+#7 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#7 DONE 0.0s
+
+#8 [frontend internal] load build context
+#8 transferring context: 66.93kB 0.0s done
+#8 DONE 0.0s
+
+#9 [frontend 2/6] WORKDIR /app
+#9 CACHED
+
+#10 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [frontend 3/6] RUN corepack enable
+#11 CACHED
+
+#12 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#12 CACHED
+
+#13 [frontend 6/6] COPY frontend ./
+#13 CACHED
+
+#14 [frontend] exporting to image
+#14 exporting layers done
+#14 writing image sha256:3978303b6956ced8e061a657382d0d88efe09f3e15e17f76d3bf7925d28a52a1 done
+#14 naming to docker.io/library/incidentlens-e2e-frontend done
+#14 DONE 0.1s
+
+#15 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#15 DONE 0.2s
+
+#6 [api internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.0s
+
+#16 [worker internal] load build context
+#16 DONE 0.0s
+
+#17 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#17 DONE 0.0s
+
+#18 [frontend] resolving provenance for metadata file
+#18 DONE 0.0s
+
+#19 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#19 DONE 0.4s
+
+#6 [e2e internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.0s
+
+#20 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#20 DONE 0.0s
+
+#21 [e2e internal] load build context
+#21 transferring context: 66.93kB 0.0s done
+#21 DONE 0.0s
+
+#16 [api internal] load build context
+#16 transferring context: 558.65kB 0.1s done
+#16 DONE 0.1s
+
+#22 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#22 CACHED
+
+#23 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#23 CACHED
+
+#24 [e2e 2/5] WORKDIR /app/frontend
+#24 CACHED
+
+#25 [e2e 5/5] COPY frontend ./
+#25 CACHED
+
+#26 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#26 CACHED
+
+#27 [worker 2/7] WORKDIR /app
+#27 CACHED
+
+#28 [worker 6/7] COPY backend ./backend
+#28 CACHED
+
+#29 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#29 CACHED
+
+#30 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#30 CACHED
+
+#31 [api 7/7] WORKDIR /app/backend
+#31 CACHED
+
+#32 [e2e] exporting to image
+#32 exporting layers done
+#32 writing image sha256:9be420cddbf0bbe47067fe7163192bfa05cac14ff58b970e9da5d333e6c7befa done
+#32 naming to docker.io/library/incidentlens-e2e-e2e done
+#32 DONE 0.0s
+
+#33 [api] exporting to image
+#33 exporting layers done
+#33 writing image sha256:5cda5e4f2a00c289a9ed1cc61ebe71f02729ea5dd142d4dd980ec72aea803fe6 done
+#33 naming to docker.io/library/incidentlens-e2e-api done
+#33 DONE 0.0s
+
+#34 [worker] exporting to image
+#34 exporting layers done
+#34 writing image sha256:1c4fa35ed101f675b5c46bd4d8c81bbf9da0536fe30fca0d9caffa6eaed791ca done
+#34 naming to docker.io/library/incidentlens-e2e-worker done
+#34 DONE 0.0s
+
+#35 [e2e] resolving provenance for metadata file
+#35 DONE 0.0s
+
+#36 [api] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [worker] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image incidentlens-e2e-api Built
+ Image incidentlens-e2e-frontend Built
+ Image incidentlens-e2e-worker Built
+ Image incidentlens-e2e-e2e Built
+ Volume incidentlens-e2e_postgres_data Creating
+ Volume incidentlens-e2e_postgres_data Creating
+ Volume incidentlens-e2e_postgres_data Created
+ Volume incidentlens-e2e_postgres_data Created
+ Container incidentlens-e2e-db-1 Creating
+ Container incidentlens-e2e-db-1 Created
+ Container incidentlens-e2e-api-1 Creating
+ Container incidentlens-e2e-worker-1 Creating
+ Container incidentlens-e2e-worker-1 Created
+ Container incidentlens-e2e-api-1 Created
+ Container incidentlens-e2e-frontend-1 Creating
+ Container incidentlens-e2e-frontend-1 Created
+ Container incidentlens-e2e-e2e-1 Creating
+ Container incidentlens-e2e-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-e2e-db-1 Starting
+ Container incidentlens-e2e-db-1 Started
+ Container incidentlens-e2e-db-1 Waiting
+ Container incidentlens-e2e-db-1 Waiting
+ Container incidentlens-e2e-db-1 Healthy
+ Container incidentlens-e2e-worker-1 Starting
+ Container incidentlens-e2e-db-1 Healthy
+ Container incidentlens-e2e-api-1 Starting
+ Container incidentlens-e2e-worker-1 Started
+ Container incidentlens-e2e-api-1 Started
+ Container incidentlens-e2e-frontend-1 Starting
+ Container incidentlens-e2e-frontend-1 Started
+ Container incidentlens-e2e-e2e-1 Starting
+ Container incidentlens-e2e-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 2 tests using 2 workers
+e2e-1  |
+e2e-1  | [1A[2K[1/2] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K[2/2] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+2026-11-30T23:22:40Z stopping verify DB after E2E services started
+e2e-1  | [1A[2K  1) e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident ────
+e2e-1  |
+e2e-1  |     Error: [31mTimed out 5000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m
+e2e-1  |
+e2e-1  |     Locator: getByRole('listitem').filter({ hasText: 'Browser checkout regression 1796080954967' })
+e2e-1  |     Expected string: [32m"open"[39m
+e2e-1  |     Received: <element(s) not found>
+e2e-1  |     Call log:
+e2e-1  |     [2m  - expect.toContainText with timeout 5000ms[22m
+e2e-1  |     [2m  - waiting for getByRole('listitem').filter({ hasText: 'Browser checkout regression 1796080954967' })[22m
+e2e-1  |
+e2e-1  |
+e2e-1  |        8 |   await page.getByRole("button", { name: "Create", exact: true }).click();
+e2e-1  |        9 |   const incident = page.getByRole("listitem").filter({ hasText: title });
+e2e-1  |     > 10 |   await expect(incident).toContainText("open");
+e2e-1  |          |                          ^
+e2e-1  |       11 |   await incident.getByRole("button", { name: "Investigate" }).click();
+e2e-1  |       12 |   await expect(page.getByRole("heading", { name: "Investigation" })).toBeVisible();
+e2e-1  |       13 |   await expect(page.getByLabel("Investigation events")).toContainText("queued", { timeout: 15_000 });
+e2e-1  |         at /app/frontend/e2e/phase1.spec.ts:10:26
+e2e-1  |
+e2e-1  |     Error Context: test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/error-context.md
+e2e-1  |
+e2e-1  |     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K  2) e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ────
+e2e-1  |
+e2e-1  |     [31mTest timeout of 30000ms exceeded.[39m
+e2e-1  |
+e2e-1  |     Error: page.waitForResponse: Test timeout of 30000ms exceeded.
+e2e-1  |
+e2e-1  |        7 |   await page.getByRole("button", { name: "Create", exact: true }).click();
+e2e-1  |        8 |   const incident = page.getByRole("listitem").filter({ hasText: title });
+e2e-1  |     >  9 |   const investigationCreated = page.waitForResponse(
+e2e-1  |          |                                     ^
+e2e-1  |       10 |     (response) =>
+e2e-1  |       11 |       response.request().method() === "POST" &&
+e2e-1  |       12 |       /\/api\/v1\/incidents\/[^/]+\/investigations$/.test(response.url()),
+e2e-1  |         at /app/frontend/e2e/chat.spec.ts:9:37
+e2e-1  |
+e2e-1  |     Error: locator.click: Test timeout of 30000ms exceeded.
+e2e-1  |     Call log:
+e2e-1  |     [2m  - waiting for getByRole('listitem').filter({ hasText: 'Chat incident 1796080954964' }).getByRole('button', { name: 'Investigate' })[22m
+e2e-1  |
+e2e-1  |
+e2e-1  |       12 |       /\/api\/v1\/incidents\/[^/]+\/investigations$/.test(response.url()),
+e2e-1  |       13 |   );
+e2e-1  |     > 14 |   await incident.getByRole("button", { name: "Investigate" }).click();
+e2e-1  |          |                                                               ^
+e2e-1  |       15 |   const investigationResponse = await investigationCreated;
+e2e-1  |       16 |   const investigationId = (await investigationResponse.json()).id as string;
+e2e-1  |       17 |   await expect(page.getByRole("heading", { name: "Investigation" })).toBeVisible();
+e2e-1  |         at /app/frontend/e2e/chat.spec.ts:14:63
+e2e-1  |
+e2e-1  |     attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K  2 failed
+e2e-1  |     e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ─────
+e2e-1  |     e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident ─────
+e2e-1  |  ELIFECYCLE  Command failed with exit code 1.
+
+[Ke2e-1 exited with code 1
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-e2e-e2e-1 Stopping
+ Container incidentlens-e2e-e2e-1 Stopped
+
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 2 tests using 2 workers
+e2e-1  |
+e2e-1  | [1A[2K[1/2] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K[2/2] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K  1) e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident ────
+e2e-1  |
+e2e-1  |     Error: [31mTimed out 5000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m
+e2e-1  |
+e2e-1  |     Locator: getByRole('listitem').filter({ hasText: 'Browser checkout regression 1796080954967' })
+e2e-1  |     Expected string: [32m"open"[39m
+e2e-1  |     Received: <element(s) not found>
+e2e-1  |     Call log:
+e2e-1  |     [2m  - expect.toContainText with timeout 5000ms[22m
+e2e-1  |     [2m  - waiting for getByRole('listitem').filter({ hasText: 'Browser checkout regression 1796080954967' })[22m
+e2e-1  |
+e2e-1  |
+e2e-1  |        8 |   await page.getByRole("button", { name: "Create", exact: true }).click();
+e2e-1  |        9 |   const incident = page.getByRole("listitem").filter({ hasText: title });
+e2e-1  |     > 10 |   await expect(incident).toContainText("open");
+e2e-1  |          |                          ^
+e2e-1  |       11 |   await incident.getByRole("button", { name: "Investigate" }).click();
+e2e-1  |       12 |   await expect(page.getByRole("heading", { name: "Investigation" })).toBeVisible();
+e2e-1  |       13 |   await expect(page.getByLabel("Investigation events")).toContainText("queued", { timeout: 15_000 });
+e2e-1  |         at /app/frontend/e2e/phase1.spec.ts:10:26
+e2e-1  |
+e2e-1  |     Error Context: test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/error-context.md
+e2e-1  |
+e2e-1  |     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K  2) e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ────
+e2e-1  |
+e2e-1  |     [31mTest timeout of 30000ms exceeded.[39m
+e2e-1  |
+e2e-1  |     Error: page.waitForResponse: Test timeout of 30000ms exceeded.
+e2e-1  |
+e2e-1  |        7 |   await page.getByRole("button", { name: "Create", exact: true }).click();
+e2e-1  |        8 |   const incident = page.getByRole("listitem").filter({ hasText: title });
+e2e-1  |     >  9 |   const investigationCreated = page.waitForResponse(
+e2e-1  |          |                                     ^
+e2e-1  |       10 |     (response) =>
+e2e-1  |       11 |       response.request().method() === "POST" &&
+e2e-1  |       12 |       /\/api\/v1\/incidents\/[^/]+\/investigations$/.test(response.url()),
+e2e-1  |         at /app/frontend/e2e/chat.spec.ts:9:37
+e2e-1  |
+e2e-1  |     Error: locator.click: Test timeout of 30000ms exceeded.
+e2e-1  |     Call log:
+e2e-1  |     [2m  - waiting for getByRole('listitem').filter({ hasText: 'Chat incident 1796080954964' }).getByRole('button', { name: 'Investigate' })[22m
+e2e-1  |
+e2e-1  |
+e2e-1  |       12 |       /\/api\/v1\/incidents\/[^/]+\/investigations$/.test(response.url()),
+e2e-1  |       13 |   );
+e2e-1  |     > 14 |   await incident.getByRole("button", { name: "Investigate" }).click();
+e2e-1  |          |                                                               ^
+e2e-1  |       15 |   const investigationResponse = await investigationCreated;
+e2e-1  |       16 |   const investigationId = (await investigationResponse.json()).id as string;
+e2e-1  |       17 |   await expect(page.getByRole("heading", { name: "Investigation" })).toBeVisible();
+e2e-1  |         at /app/frontend/e2e/chat.spec.ts:14:63
+e2e-1  |
+e2e-1  |     attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K  2 failed
+e2e-1  |     e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ─────
+e2e-1  |     e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident ─────
+e2e-1  |  ELIFECYCLE  Command failed with exit code 1.
+api-1  | INFO:     Started server process [8]
+api-1  | INFO:     Waiting for application startup.
+api-1  | INFO:     Application startup complete.
+db-1   | The files belonging to this database system will be owned by user "postgres".
+db-1   | This user must also own the server process.
+db-1   |
+db-1   | The database cluster will be initialized with locale "en_US.utf8".
+db-1   | The default database encoding has accordingly been set to "UTF8".
+db-1   | The default text search configuration will be set to "english".
+db-1   |
+db-1   | Data page checksums are disabled.
+db-1   |
+db-1   | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+db-1   | creating subdirectories ... ok
+db-1   | selecting dynamic shared memory implementation ... posix
+db-1   | selecting default max_connections ... 100
+db-1   | selecting default shared_buffers ... 128MB
+db-1   | selecting default time zone ... Etc/UTC
+db-1   | creating configuration files ... ok
+db-1   | running bootstrap script ... ok
+db-1   | performing post-bootstrap initialization ... ok
+db-1   | syncing data to disk ... ok
+db-1   |
+db-1   |
+db-1   | Success. You can now start the database server using:
+db-1   |
+db-1   |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+db-1   |
+api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+db-1   | initdb: warning: enabling "trust" authentication for local connections
+api-1  | INFO:     10.254.0.7:58818 - "GET /readyz HTTP/1.1" 200 OK
+db-1   | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+api-1  | INFO:     10.254.0.7:58832 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1  | INFO:     10.254.0.7:58838 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+db-1   | waiting for server to start....2026-11-30 23:22:20.224 UTC [48] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+api-1  | INFO:     10.254.0.7:58846 - "GET /api/v1/incidents HTTP/1.1" 200 OK
+db-1   | 2026-11-30 23:22:20.226 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1   | 2026-11-30 23:22:20.231 UTC [51] LOG:  database system was shut down at 2026-11-30 23:22:19 UTC
+db-1   | 2026-11-30 23:22:20.237 UTC [48] LOG:  database system is ready to accept connections
+db-1   |  done
+db-1   | server started
+api-1  | INFO:     10.254.0.7:58854 - "GET /api/v1/incidents HTTP/1.1" 200 OK
+api-1  | INFO:     10.254.0.7:58838 - "POST /api/v1/incidents HTTP/1.1" 500 Internal Server Error
+api-1  | ERROR:    Exception in ASGI application
+api-1  | Traceback (most recent call last):
+frontend-1  |
+frontend-1  | > incidentlens-frontend@0.1.0 dev /app
+frontend-1  | > vite --host 0.0.0.0
+frontend-1  |
+frontend-1  |
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/uvicorn/protocols/http/httptools_impl.py", line 420, in run_asgi
+api-1       |     result = await app(  # type: ignore[func-returns-value]
+api-1       |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+api-1       |     return await self.app(scope, receive, send)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1224, in __call__
+api-1       |     await super().__call__(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+api-1       |     await self.middleware_stack(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 186, in __call__
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 164, in __call__
+api-1       |     await self.app(scope, receive, _send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/_body_limit.py", line 80, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 203, in __call__
+api-1       |     response = await self.dispatch_func(request, call_next)
+api-1       |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/backend/app/main.py", line 60, in correlation_and_metrics
+api-1       |     response = await call_next(request)
+api-1       |                ^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 179, in call_next
+api-1       |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 149, in coro
+api-1       |     await self.app(scope, receive_or_disconnect, send_no_error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 91, in __call__
+api-1       |     await self.simple_response(scope, receive, send, request_headers=headers)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 149, in simple_response
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+api-1       |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+api-1       |     await app(scope, receive, sender)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+api-1       |     await self.middleware_stack(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2929, in app
+api-1       |     await route.handle(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 1375, in handle
+api-1       |     await super().handle(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/routing.py", line 289, in handle
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 175, in app
+api-1       |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+api-1       |     await app(scope, receive, sender)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 161, in app
+api-1       |     response = await f(request)
+api-1       |                ^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 762, in app
+api-1       |     raw_response = await run_endpoint_function(
+api-1       |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 381, in run_endpoint_function
+api-1       |     return await dependant.call(**values)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/backend/app/main.py", line 91, in create_incident
+api-1       |     await session.refresh(incident)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/ext/asyncio/session.py", line 532, in refresh
+api-1       |     await greenlet_spawn(
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/util/concurrency.py", line 216, in greenlet_spawn
+api-1       |     result = context.switch(value)
+api-1       |              ^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 3401, in refresh
+api-1       |     raise sa_exc.InvalidRequestError(
+api-1       | sqlalchemy.exc.InvalidRequestError: Could not refresh instance '<Incident at 0x7fcf0b31d390>'
+api-1       | INFO:     10.254.0.7:58832 - "POST /api/v1/incidents HTTP/1.1" 500 Internal Server Error
+api-1       | ERROR:    Exception in ASGI application
+api-1       | Traceback (most recent call last):
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/uvicorn/protocols/http/httptools_impl.py", line 420, in run_asgi
+api-1       |     result = await app(  # type: ignore[func-returns-value]
+api-1       |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+api-1       |     return await self.app(scope, receive, send)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1224, in __call__
+api-1       |     await super().__call__(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+api-1       |     await self.middleware_stack(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 186, in __call__
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 164, in __call__
+api-1       |     await self.app(scope, receive, _send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/_body_limit.py", line 80, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 203, in __call__
+api-1       |     response = await self.dispatch_func(request, call_next)
+api-1       |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/backend/app/main.py", line 60, in correlation_and_metrics
+api-1       |     response = await call_next(request)
+api-1       |                ^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 179, in call_next
+api-1       |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 149, in coro
+api-1       |     await self.app(scope, receive_or_disconnect, send_no_error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 91, in __call__
+api-1       |     await self.simple_response(scope, receive, send, request_headers=headers)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 149, in simple_response
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+api-1       |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+api-1       |     await app(scope, receive, sender)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+api-1       |     await self.middleware_stack(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2929, in app
+api-1       |     await route.handle(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 1375, in handle
+api-1       |     await super().handle(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/routing.py", line 289, in handle
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 175, in app
+api-1       |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+api-1       |     await app(scope, receive, sender)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 161, in app
+api-1       |     response = await f(request)
+api-1       |                ^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 762, in app
+api-1       |     raw_response = await run_endpoint_function(
+api-1       |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 381, in run_endpoint_function
+api-1       |     return await dependant.call(**values)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/backend/app/main.py", line 91, in create_incident
+api-1       |     await session.refresh(incident)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/ext/asyncio/session.py", line 532, in refresh
+api-1       |     await greenlet_spawn(
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/util/concurrency.py", line 216, in greenlet_spawn
+api-1       |     result = context.switch(value)
+api-1       |              ^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 3401, in refresh
+api-1       |     raise sa_exc.InvalidRequestError(
+api-1       | sqlalchemy.exc.InvalidRequestError: Could not refresh instance '<Incident at 0x7fcf0b312d90>'
+db-1   | CREATE DATABASE
+db-1        |
+db-1        |
+db-1        | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+db-1        |
+db-1        | 2026-11-30 23:22:20.551 UTC [48] LOG:  received fast shutdown request
+frontend-1  |   VITE v8.4.0  ready in 341 ms
+frontend-1  |
+frontend-1  |   ➜  Local:   http://localhost:5173/
+frontend-1  |   ➜  Network: http://10.254.0.6:5173/  eth0
+db-1        | waiting for server to shut down....2026-11-30 23:22:20.552 UTC [48] LOG:  aborting any active transactions
+db-1        | 2026-11-30 23:22:20.555 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+db-1        | 2026-11-30 23:22:20.555 UTC [49] LOG:  shutting down
+db-1        | 2026-11-30 23:22:20.556 UTC [49] LOG:  checkpoint starting: shutdown immediate
+db-1        | 2026-11-30 23:22:20.723 UTC [49] LOG:  checkpoint complete: wrote 931 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.017 s, sync=0.147 s, total=0.169 s; sync files=301, longest=0.089 s, average=0.001 s; distance=4328 kB, estimate=4328 kB; lsn=0/1935FE8, redo lsn=0/1935FE8
+db-1        | 2026-11-30 23:22:20.751 UTC [48] LOG:  database system is shut down
+db-1        |  done
+db-1        | server stopped
+db-1        |
+db-1        | PostgreSQL init process complete; ready for start up.
+db-1        |
+db-1        | 2026-11-30 23:22:20.848 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+db-1        | 2026-11-30 23:22:20.848 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1        | 2026-11-30 23:22:20.848 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1        | 2026-11-30 23:22:20.851 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1        | 2026-11-30 23:22:20.858 UTC [64] LOG:  database system was shut down at 2026-11-30 23:22:20 UTC
+db-1        | 2026-11-30 23:22:20.867 UTC [1] LOG:  database system is ready to accept connections
+ Container incidentlens-e2e-e2e-1 Stopping
+ Container incidentlens-e2e-e2e-1 Stopped
+ Container incidentlens-e2e-e2e-1 Removing
+ Container incidentlens-e2e-e2e-1 Removed
+ Container incidentlens-e2e-frontend-1 Stopping
+ Container incidentlens-e2e-worker-1 Stopping
+ Container incidentlens-e2e-frontend-1 Stopped
+ Container incidentlens-e2e-frontend-1 Removing
+ Container incidentlens-e2e-frontend-1 Removed
+ Container incidentlens-e2e-api-1 Stopping
+ Container incidentlens-e2e-worker-1 Stopped
+ Container incidentlens-e2e-worker-1 Removing
+ Container incidentlens-e2e-worker-1 Removed
+ Container incidentlens-e2e-api-1 Stopped
+ Container incidentlens-e2e-api-1 Removing
+ Container incidentlens-e2e-api-1 Removed
+ Container incidentlens-e2e-db-1 Stopping
+ Container incidentlens-e2e-db-1 Stopped
+ Container incidentlens-e2e-db-1 Removing
+ Container incidentlens-e2e-db-1 Removed
+ Volume incidentlens-e2e_postgres_data Removing
+ Volume incidentlens-e2e_postgres_data Removed
+EXIT 1 2026-11-30T23:23:28Z

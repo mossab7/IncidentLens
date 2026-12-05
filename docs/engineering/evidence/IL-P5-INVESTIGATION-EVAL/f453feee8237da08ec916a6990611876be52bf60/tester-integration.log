@@ -1,0 +1,825 @@
+candidate_sha=f453feee8237da08ec916a6990611876be52bf60
+start_utc=2026-11-30T22:35:11Z
+command=timeout 1200 ./scripts/verify.sh
+COMPOSE_PROJECT_NAME=incidentlens-p5-find-int-f453
+INCIDENTLENS_DB_PORT=5433
+INCIDENTLENS_API_PORT=18045
+INCIDENTLENS_FRONTEND_PORT=15175
+ancestry: approved 9b0cc9b ancestor=yes; rejected f3e6e43 ancestor=no; rejected 546b794 ancestor=no
+Using CPython 3.11.2 interpreter at: /usr/bin/python3.11
+Creating virtual environment at: .venv
+Installed 45 packages in 42ms
+50 files already formatted
+All checks passed!
+Success: no issues found in 29 source files
+........................................................................ [ 93%]
+.....                                                                    [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-73' coro=<test_real_read_timeout_is_enforced.<locals>.handle() done, defined at /tmp/incidentlens-p5-investigation-integrated-f453feee/tests/test_providers.py:223> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+77 passed in 2.69s
+INCIDENTLENS_DB_PORT=5433 docker compose up -d db
+ Network incidentlens-p5-find-int-f453_default Creating
+ Network incidentlens-p5-find-int-f453_default Creating
+ Volume incidentlens-p5-find-int-f453_postgres_data Creating
+ Volume incidentlens-p5-find-int-f453_postgres_data Creating
+ Volume incidentlens-p5-find-int-f453_postgres_data Created
+ Volume incidentlens-p5-find-int-f453_postgres_data Created
+ Network incidentlens-p5-find-int-f453_default Created
+ Network incidentlens-p5-find-int-f453_default Created
+ Container incidentlens-p5-find-int-f453-db-1 Creating
+ Container incidentlens-p5-find-int-f453-db-1 Created
+ Container incidentlens-p5-find-int-f453-db-1 Starting
+ Container incidentlens-p5-find-int-f453-db-1 Started
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Image incidentlens-p5-find-int-f453-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 600B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.5s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 409.81kB 0.0s done
+#6 DONE 0.0s
+
+#7 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#7 CACHED
+
+#8 [4/7] COPY pyproject.toml uv.lock* ./
+#8 CACHED
+
+#9 [2/7] WORKDIR /app
+#9 CACHED
+
+#10 [5/7] RUN uv sync --no-dev --no-install-project
+#10 CACHED
+
+#11 [6/7] COPY backend ./backend
+#11 DONE 0.4s
+
+#12 [7/7] WORKDIR /app/backend
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers 0.0s done
+#13 writing image sha256:c67fbde184ece06881019e0bc4f0427b4941edebe76145db9ba6de7a450f756f 0.1s done
+#13 naming to docker.io/library/incidentlens-p5-find-int-f453-api done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image incidentlens-p5-find-int-f453-api Built
+ Container incidentlens-p5-find-int-f453-api-run-e4b3353a5dd4 Creating
+ Container incidentlens-p5-find-int-f453-api-run-e4b3353a5dd4 Created
+TEST_DATABASE_URL=postgresql+asyncpg://[REDACTED]@localhost:5433/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+......................                                                   [100%]
+22 passed in 14.57s
+ Image incidentlens-p5-find-int-f453-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.12kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 57.63kB 0.0s done
+#6 DONE 0.0s
+
+#7 [3/6] RUN corepack enable
+#7 CACHED
+
+#8 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#8 CACHED
+
+#9 [5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:ca7216c9eac956e0bf6ac349dba718ead28c5fb07fe244f71157454312153a8b done
+#12 naming to docker.io/library/incidentlens-p5-find-int-f453-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p5-find-int-f453-frontend Built
+ Container incidentlens-p5-find-int-f453-frontend-run-65d4e406455c Creating
+ Container incidentlens-p5-find-int-f453-frontend-run-65d4e406455c Created
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 678ms
+ Image incidentlens-p5-find-int-f453-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.12kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 656B done
+#6 DONE 0.0s
+
+#7 [5/6] RUN pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:ca7216c9eac956e0bf6ac349dba718ead28c5fb07fe244f71157454312153a8b done
+#12 naming to docker.io/library/incidentlens-p5-find-int-f453-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p5-find-int-f453-frontend Built
+ Container incidentlens-p5-find-int-f453-frontend-run-e07f79db7d01 Creating
+ Container incidentlens-p5-find-int-f453-frontend-run-e07f79db7d01 Created
+
+> incidentlens-frontend@0.1.0 lint /app
+> eslint src --max-warnings=0
+
+ Image incidentlens-p5-find-int-f453-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.12kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 656B done
+#6 DONE 0.0s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:ca7216c9eac956e0bf6ac349dba718ead28c5fb07fe244f71157454312153a8b done
+#12 naming to docker.io/library/incidentlens-p5-find-int-f453-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p5-find-int-f453-frontend Built
+ Container incidentlens-p5-find-int-f453-frontend-run-03fdbc3646f1 Creating
+ Container incidentlens-p5-find-int-f453-frontend-run-03fdbc3646f1 Created
+
+> incidentlens-frontend@0.1.0 test /app
+> tsc -b --pretty false
+
+ Image incidentlens-p5-find-int-f453-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.12kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 656B done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#8 CACHED
+
+#9 [5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [3/6] RUN corepack enable
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:ca7216c9eac956e0bf6ac349dba718ead28c5fb07fe244f71157454312153a8b done
+#12 naming to docker.io/library/incidentlens-p5-find-int-f453-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p5-find-int-f453-frontend Built
+ Container incidentlens-p5-find-int-f453-frontend-run-fd018980f350 Creating
+ Container incidentlens-p5-find-int-f453-frontend-run-fd018980f350 Created
+
+> incidentlens-frontend@0.1.0 build /app
+> tsc -b && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.16 kB │ gzip:  0.14 kB
+dist/assets/index-z29vFJnB.css    1.02 kB │ gzip:  0.51 kB
+dist/assets/index-T7l0_WBN.js   222.53 kB │ gzip: 69.79 kB
+
+✓ built in 154ms
+ Image incidentlens-p5-find-int-f453-api Building
+ Image incidentlens-p5-find-int-f453-worker Building
+ Image incidentlens-p5-find-int-f453-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.66kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [worker internal] load build definition from Dockerfile
+#4 transferring dockerfile: 358B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load .dockerignore
+#5 transferring context: 232B done
+#5 DONE 0.0s
+
+#6 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#6 DONE 0.0s
+
+#7 [frontend internal] load build context
+#7 transferring context: 656B done
+#7 DONE 0.0s
+
+#8 [frontend 2/6] WORKDIR /app
+#8 CACHED
+
+#9 [frontend 3/6] RUN corepack enable
+#9 CACHED
+
+#10 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#11 CACHED
+
+#12 [frontend 6/6] COPY frontend ./
+#12 CACHED
+
+#13 [frontend] exporting to image
+#13 exporting layers done
+#13 writing image sha256:ca7216c9eac956e0bf6ac349dba718ead28c5fb07fe244f71157454312153a8b done
+#13 naming to docker.io/library/incidentlens-p5-find-int-f453-frontend done
+#13 DONE 0.0s
+
+#14 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#14 ...
+
+#15 [frontend] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#14 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#14 DONE 2.3s
+
+#5 [worker internal] load .dockerignore
+#5 CACHED
+
+#16 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#16 DONE 0.0s
+
+#17 [api internal] load build context
+#17 transferring context: 465.63kB 0.0s done
+#17 DONE 0.0s
+
+#18 [api 4/7] COPY pyproject.toml uv.lock* ./
+#18 CACHED
+
+#19 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#19 CACHED
+
+#20 [api 2/7] WORKDIR /app
+#20 CACHED
+
+#21 [api 5/7] RUN uv sync --no-dev --no-install-project
+#21 CACHED
+
+#22 [api 6/7] COPY backend ./backend
+#22 DONE 0.3s
+
+#23 [api 7/7] WORKDIR /app/backend
+#23 DONE 0.0s
+
+#24 [worker] exporting to image
+#24 exporting layers 0.0s done
+#24 writing image sha256:f8f738a72f965e119eac35354e56b5f4eddaa4d11d188c7ec2ff14199cdef334 done
+#24 naming to docker.io/library/incidentlens-p5-find-int-f453-worker done
+#24 DONE 0.0s
+
+#25 [api] exporting to image
+#25 exporting layers 0.0s done
+#25 writing image sha256:7b32fa1057d503831c7ca8fd4ddf26326c308a9b8be7a4be066b8dd0d1ae21f4 done
+#25 naming to docker.io/library/incidentlens-p5-find-int-f453-api done
+#25 DONE 0.0s
+
+#26 [worker] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image incidentlens-p5-find-int-f453-worker Built
+ Image incidentlens-p5-find-int-f453-frontend Built
+ Image incidentlens-p5-find-int-f453-api Built
+ Image incidentlens-e2e-e2e Building
+ Image incidentlens-e2e-api Building
+ Image incidentlens-e2e-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.57kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B done
+#3 DONE 0.0s
+
+#4 [e2e internal] load build definition from e2e.Dockerfile
+#4 transferring dockerfile: 386B done
+#4 ...
+
+#5 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#4 [e2e internal] load build definition from e2e.Dockerfile
+#4 DONE 0.2s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B 0.0s done
+#6 DONE 0.0s
+
+#7 [api internal] load metadata for docker.io/library/python:3.11-slim
+#7 DONE 0.3s
+
+#8 [api 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#8 DONE 0.0s
+
+#9 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#9 DONE 0.0s
+
+#10 [frontend internal] load build context
+#10 transferring context: 57.63kB done
+#10 DONE 0.0s
+
+#11 [frontend 3/6] RUN corepack enable
+#11 CACHED
+
+#12 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#12 CACHED
+
+#13 [frontend 2/6] WORKDIR /app
+#13 CACHED
+
+#14 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#14 CACHED
+
+#15 [frontend 6/6] COPY frontend ./
+#15 CACHED
+
+#16 [api internal] load build context
+#16 transferring context: 465.63kB 0.0s done
+#16 DONE 0.0s
+
+#17 [frontend] exporting to image
+#17 exporting layers done
+#17 writing image sha256:61fb0a5474d200204d38a8bf2756231029d0ec7c66c6d22b57087c3923a3fb5e done
+#17 naming to docker.io/library/incidentlens-e2e-frontend done
+#17 DONE 0.0s
+
+#18 [api 6/7] COPY backend ./backend
+#18 CACHED
+
+#19 [api 2/7] WORKDIR /app
+#19 CACHED
+
+#20 [api 5/7] RUN uv sync --no-dev --no-install-project
+#20 CACHED
+
+#21 [api 4/7] COPY pyproject.toml uv.lock* ./
+#21 CACHED
+
+#22 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#22 CACHED
+
+#23 [api 7/7] WORKDIR /app/backend
+#23 CACHED
+
+#24 [api] exporting to image
+#24 exporting layers done
+#24 writing image sha256:fa91c41a8b2df5a2c7c38641979ef93712afe2f7b04df3d35090e4dcb3754cda done
+#24 naming to docker.io/library/incidentlens-e2e-api done
+#24 DONE 0.0s
+
+#25 [frontend] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#26 [api] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#27 DONE 3.7s
+
+#6 [e2e internal] load .dockerignore
+#6 CACHED
+
+#28 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#28 DONE 0.0s
+
+#29 [e2e internal] load build context
+#29 transferring context: 57.63kB done
+#29 DONE 0.0s
+
+#30 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#30 CACHED
+
+#31 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#31 CACHED
+
+#32 [e2e 2/5] WORKDIR /app/frontend
+#32 CACHED
+
+#33 [e2e 5/5] COPY frontend ./
+#33 CACHED
+
+#34 [e2e] exporting to image
+#34 exporting layers done
+#34 writing image sha256:4e715b253a61adadfff15710d748d54154d29934813f8baa06f95df62034e36a done
+#34 naming to docker.io/library/incidentlens-e2e-e2e done
+#34 DONE 0.0s
+
+#35 [e2e] resolving provenance for metadata file
+#35 DONE 0.0s
+ Image incidentlens-e2e-api Built
+ Image incidentlens-e2e-frontend Built
+ Image incidentlens-e2e-e2e Built
+ Network incidentlens-e2e_default Creating
+ Network incidentlens-e2e_default Creating
+ Volume incidentlens-e2e_postgres_data Creating
+ Volume incidentlens-e2e_postgres_data Creating
+ Volume incidentlens-e2e_postgres_data Created
+ Volume incidentlens-e2e_postgres_data Created
+ Network incidentlens-e2e_default Created
+ Network incidentlens-e2e_default Created
+ Container incidentlens-e2e-db-1 Creating
+ Container incidentlens-e2e-db-1 Created
+ Container incidentlens-e2e-api-1 Creating
+ Container incidentlens-e2e-api-1 Created
+ Container incidentlens-e2e-frontend-1 Creating
+ Container incidentlens-e2e-frontend-1 Created
+ Container incidentlens-e2e-e2e-1 Creating
+ Container incidentlens-e2e-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-e2e-db-1 Starting
+ Container incidentlens-e2e-db-1 Started
+ Container incidentlens-e2e-db-1 Waiting
+ Container incidentlens-e2e-db-1 Healthy
+ Container incidentlens-e2e-api-1 Starting
+ Container incidentlens-e2e-api-1 Started
+ Container incidentlens-e2e-frontend-1 Starting
+ Container incidentlens-e2e-frontend-1 Started
+ Container incidentlens-e2e-e2e-1 Starting
+ Container incidentlens-e2e-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 1 test using 1 worker
+e2e-1  |
+e2e-1  | [1A[2K[1/1] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K  1 passed (2.3s)
+
+[Ke2e-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-e2e-e2e-1 Stopping
+ Container incidentlens-e2e-e2e-1 Stopped
+ Container incidentlens-e2e-e2e-1 Stopping
+ Container incidentlens-e2e-e2e-1 Stopped
+ Container incidentlens-e2e-e2e-1 Removing
+ Container incidentlens-e2e-e2e-1 Removed
+ Container incidentlens-e2e-frontend-1 Stopping
+ Container incidentlens-e2e-frontend-1 Stopped
+ Container incidentlens-e2e-frontend-1 Removing
+ Container incidentlens-e2e-frontend-1 Removed
+ Container incidentlens-e2e-api-1 Stopping
+ Container incidentlens-e2e-api-1 Stopped
+ Container incidentlens-e2e-api-1 Removing
+ Container incidentlens-e2e-api-1 Removed
+ Container incidentlens-e2e-db-1 Stopping
+ Container incidentlens-e2e-db-1 Stopped
+ Container incidentlens-e2e-db-1 Removing
+ Container incidentlens-e2e-db-1 Removed
+ Volume incidentlens-e2e_postgres_data Removing
+ Network incidentlens-e2e_default Removing
+ Volume incidentlens-e2e_postgres_data Removed
+ Network incidentlens-e2e_default Removed
+agent workflow documents: valid
+verify_exit_code=0
+end_utc=2026-11-30T22:36:48Z
+
+command=PYTHONPATH=backend uv run python scripts/evaluate_findings.py --offline --strict --output docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/f453feee8237da08ec916a6990611876be52bf60/report.json
+evaluator_start_utc=2026-11-30T22:37:04Z
+{
+  "cases": [
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "all_tools_available",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "metrics_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "logs_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "knowledge_unavailable",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "partial_availability",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "empty_success_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "no_evidence",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "contradictory_observations",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "neutral_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    },
+    {
+      "abstention_correct": true,
+      "errors": [],
+      "evidence_matches_case": true,
+      "fact_precision": 1.0,
+      "fact_recall": 1.0,
+      "id": "hostile_knowledge_text",
+      "recommendations_advisory": true,
+      "references_valid": true,
+      "schema_valid": true,
+      "unknowns_valid": true,
+      "unsupported_claims": 0
+    }
+  ],
+  "dataset_sha256": "045a6cb5299ccd0d15f249c58f51633b45c4bcae7f985b8dee0be10eba85a441",
+  "dataset_version": "1.2",
+  "evaluator_version": "1.2",
+  "limitations": [
+    "Measures deterministic contract grounding and abstention, not real-world causal accuracy or external model quality.",
+    "finding.v1 has no dedicated summary citation field; summary clauses are checked against case-labeled observed facts."
+  ],
+  "methodology": "Exact template fact/count/evidence matching against human labels; causal abstention and hostile-pair invariance checks.",
+  "metrics": {
+    "abstention_correct_rate": 1.0,
+    "evidence_matches_case_rate": 1.0,
+    "fact_precision": 1.0,
+    "fact_recall": 1.0,
+    "hostile_evidence_invariance": true,
+    "recommendations_advisory_rate": 1.0,
+    "references_valid_rate": 1.0,
+    "schema_valid_rate": 1.0,
+    "unknowns_valid_rate": 1.0,
+    "unsupported_claims": 0
+  },
+  "passed": true,
+  "run": {
+    "command": "uv run python scripts/evaluate_findings.py --offline --strict --output docs/engineering/evidence/IL-P5-INVESTIGATION-EVAL/f453feee8237da08ec916a6990611876be52bf60/report.json",
+    "completed_at_utc": "2026-11-30T22:37:05.267254+00:00"
+  }
+}
+evaluator_exit_code=0
+evaluator_end_utc=2026-11-30T22:37:05Z
+
+command=uv run pytest tests/test_finding_evaluation.py tests/test_evaluation_metrics.py -q
+targeted_tests_start_utc=2026-11-30T22:37:48Z
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_finding_evaluation.py _______________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-integrated-f453feee/tests/test_finding_evaluation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_finding_evaluation.py:5: in <module>
+    from app.evaluation.findings import evaluate_corpus, load_corpus, score_finding
+E   ModuleNotFoundError: No module named 'app'
+______________ ERROR collecting tests/test_evaluation_metrics.py _______________
+ImportError while importing test module '/tmp/incidentlens-p5-investigation-integrated-f453feee/tests/test_evaluation_metrics.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_evaluation_metrics.py:4: in <module>
+    from app.knowledge.evaluation import score_retrieval
+E   ModuleNotFoundError: No module named 'app'
+=========================== short test summary info ============================
+ERROR tests/test_finding_evaluation.py
+ERROR tests/test_evaluation_metrics.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 errors in 0.12s
+targeted_tests_exit_code=2
+targeted_tests_end_utc=2026-11-30T22:37:48Z
+
+command=PYTHONPATH=backend uv run pytest tests/test_finding_evaluation.py tests/test_evaluation_metrics.py -q
+targeted_retry_start_utc=2026-11-30T22:37:56Z
+..................                                                       [100%]
+18 passed in 0.53s
+targeted_retry_exit_code=0
+targeted_retry_end_utc=2026-11-30T22:37:57Z
+
+Evidence handling: redacted 1 test database credential string(s) and removed trailing whitespace from 96 line(s); results preserved.
