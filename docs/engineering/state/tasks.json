@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T21:21:44Z",
+  "updated_at": "2026-12-05T14:06:00Z",
   "state_store": "degraded snapshot; SQLite import/export is an open ORCH-STATE-DB-MIGRATION task",
   "tasks": [
     {
@@ -1044,7 +1044,7 @@
         "exact SHA independent tester/reviewer evidence"
       ],
       "verification": {
-        "architect": "Read-only analysis: a static token→workspace→role mapping requires no database migration or IdP, but is a new small authorization contract. Existing Grafana discovery is workspace-scoped and allowlisted. Normalize raw path metric labels to bounded route templates. Keep account administration/SSO/invitations out of scope.",
+        "architect": "Read-only analysis: a static token\u2192workspace\u2192role mapping requires no database migration or IdP, but is a new small authorization contract. Existing Grafana discovery is workspace-scoped and allowlisted. Normalize raw path metric labels to bounded route templates. Keep account administration/SSO/invitations out of scope.",
         "infrastructure_failures": [
           {
             "attempt": 1,
@@ -1860,7 +1860,7 @@
         "Add authenticated GET /api/v1/incidents/{incident_id}/investigations using existing bearer workspace authentication and get_workspace_incident; missing and foreign-workspace incidents both return 404.",
         "Query investigations with both incident_id and workspace_id predicates and return only summary fields: id, incident_id, status, tool_calls, finding, created_at, completed_at; do not include event or evidence content.",
         "Use dedicated history item/page schemas so existing POST and single-investigation GET response contracts remain unchanged; no migration is required.",
-        "Bound pagination: limit defaults to 50 and accepts 1–100; deterministic newest-first sort on (created_at, id); paired before_created_at and before_id keyset cursor; partially supplied cursor returns 422; return next cursor only if another page exists.",
+        "Bound pagination: limit defaults to 50 and accepts 1\u2013100; deterministic newest-first sort on (created_at, id); paired before_created_at and before_id keyset cursor; partially supplied cursor returns 422; return next cursor only if another page exists.",
         "Real PostgreSQL HTTP tests cover empty/multi-page histories, timestamp ties, no duplicate/missing rows across pages, fields, invalid limits/cursors, unauthenticated 401, and indistinguishable missing/foreign-workspace 404."
       ],
       "verification_commands": [
@@ -2279,7 +2279,7 @@
           "evidence": "docs/engineering/evidence/IL-P4-UI-LONG-CONTENT-WORKSPACE-CREDENTIALS/2bba09ac5464b62736c4e508156a3cdab058ddeb/reviewer/REVIEW.md",
           "summary": "Final diff contains only the long-content Playwright spec and quota integration test; production limiter, quota, auth, and Compose unchanged. Failed-gate predecessor 356a57b is an ancestor and its E2E changes are present in the reviewed diff; listed earlier rejected candidates are not ancestors."
         },
-        "integrated_base_gate": "PASS on 80d12ff at 2026-12-03T11:33:13Z–11:37:41Z, but this SHA does not include candidate 7066 test change; not a substitute for the required exact-candidate full gate.",
+        "integrated_base_gate": "PASS on 80d12ff at 2026-12-03T11:33:13Z\u201311:37:41Z, but this SHA does not include candidate 7066 test change; not a substitute for the required exact-candidate full gate.",
         "current_integration_failure": {
           "exact_sha": "356a57b168c8756b6858423c53b83d06b675f462",
           "command": "timeout 1200 ./scripts/verify.sh",
@@ -2359,7 +2359,7 @@
       "repair_budget": 2,
       "blockers": [],
       "acceptance_criteria": [
-        "Run every selected Playwright spec against the actual frontend, API, worker and PostgreSQL Compose services with a fresh disposable database per spec so one spec cannot consume another spec’s quota.",
+        "Run every selected Playwright spec against the actual frontend, API, worker and PostgreSQL Compose services with a fresh disposable database per spec so one spec cannot consume another spec\u2019s quota.",
         "Preserve the default Grafana skip behavior and explicit RUN_GRAFANA_E2E opt-in.",
         "Use sequential isolated Compose project names, bounded ports/timeouts and cleanup of only task-owned resources on both success and failure.",
         "Persist Playwright traces/results to a caller-selected host evidence directory outside the candidate tree; do not commit generated artifacts.",
@@ -2421,7 +2421,7 @@
         "reviewer": "APPROVED exact integrated SHA; evidence docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/80d12ff58d1a8b429d9ec073a5a7e5407203c9fd/reviewer/REVIEW.md. One LOW direct-compose default E2E path observation; required runner overrides.",
         "source_candidate": "f5e0a2951c9363b647da3d7f3d755f44270c400d independently passed; source report/evidence paths remain preserved.",
         "integration_sha": "80d12ff58d1a8b429d9ec073a5a7e5407203c9fd",
-        "full_gate": "PASS exact integrated SHA 80d12ff58d1a8b429d9ec073a5a7e5407203c9fd; `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 0, 2026-12-03T11:33:13Z–11:37:41Z. Backend unit 115 passed, PostgreSQL integration 59 passed, frontend lint/test/build, Compose config/build, real Compose chat/incidents/phase1 each 1/1, verify-agent-setup passed. Evidence docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/80d12ff58d1a8b429d9ec073a5a7e5407203c9fd/post-merge-verify/."
+        "full_gate": "PASS exact integrated SHA 80d12ff58d1a8b429d9ec073a5a7e5407203c9fd; `timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh` exit 0, 2026-12-03T11:33:13Z\u201311:37:41Z. Backend unit 115 passed, PostgreSQL integration 59 passed, frontend lint/test/build, Compose config/build, real Compose chat/incidents/phase1 each 1/1, verify-agent-setup passed. Evidence docs/engineering/evidence/IL-TEST-E2E-SPEC-ISOLATION/80d12ff58d1a8b429d9ec073a5a7e5407203c9fd/post-merge-verify/."
       },
       "candidate_history": [
         {
@@ -2478,7 +2478,7 @@
         "Provide an accessible knowledge/runbook screen reachable in the operational workflow, using only the authenticated workspace context already used by the frontend.",
         "Submit source title, content, and optional URI/author/license through the real POST /api/v1/knowledge/sources API; display the returned persisted source identity and metadata, and distinguish busy, success, validation, provider, and network-error states.",
         "Search through the real GET /api/v1/knowledge/search API and render returned chunk text, source title, provenance metadata, and score as escaped text; empty results are explicit and do not display stale results from an older query.",
-        "Enforce API field boundaries in the UI (title 1–240, content 1–500000 characters and at most 500000 UTF-8 bytes, source URI up to 2048, author up to 240, license up to 120, and query/top_k server bounds); blank, whitespace-only, and over-limit inputs cannot be submitted.",
+        "Enforce API field boundaries in the UI (title 1\u2013240, content 1\u2013500000 characters and at most 500000 UTF-8 bytes, source URI up to 2048, author up to 240, license up to 120, and query/top_k server bounds); blank, whitespace-only, and over-limit inputs cannot be submitted.",
         "Prevent duplicate concurrent ingestion submissions; stale search responses cannot replace newer results after query changes or component unmount; errors/retries preserve safe user input without falsely claiming persistence.",
         "Workspace-scoped APIs must not allow selecting another workspace through UI parameters; unauthorized, rate-limited, embedding-provider-unavailable, malformed, and oversized requests must fail visibly and safely without exposing secrets or raw provider errors.",
         "Add real Compose browser coverage that ingests deterministic runbook content through POST, then retrieves persisted chunks through GET; cover empty state, input boundaries, duplicate-submit prevention, query race ordering, and a bounded transport/provider failure path without fabricating API success.",
@@ -2514,7 +2514,7 @@
         {
           "category": "verification failure / assertion did not match specified behavior",
           "signature": "Compose Playwright stale-query test | 60s timeout waiting for non-required query label",
-          "summary": "With real frontend/API/PostgreSQL and deterministic Ollama-compatible fixture, first two knowledge E2E cases passed. The stale-query case timed out waiting for UI text `for “<query>”`, which is not an acceptance requirement and is not rendered. Replace assertion with distinct persisted source markers: hold the first actual API search response, assert the second source renders, release the first, and assert second remains while first source never appears."
+          "summary": "With real frontend/API/PostgreSQL and deterministic Ollama-compatible fixture, first two knowledge E2E cases passed. The stale-query case timed out waiting for UI text `for \u201c<query>\u201d`, which is not an acceptance requirement and is not rendered. Replace assertion with distinct persisted source markers: hold the first actual API search response, assert the second source renders, release the first, and assert second remains while first source never appears."
         },
         {
           "category": "verification failure / code formatting",
@@ -2859,7 +2859,7 @@
         {
           "category": "missing mandatory verification coverage / deterministic fixture mismatch",
           "signature": "theme E2E chat citation | first chronological evidence is unavailable metrics/logs, not long knowledge payload",
-          "summary": "After removing duplicate helpers, real-stack chat returned a citation for the deterministic responder’s first chronological evidence item (query_metrics), whose provider is unconfigured in E2E. The attempted long-runbook citation assertion failed before viewport checks. Do not weaken the explicit long-content-in-chat-citation criterion; identify a legitimate real-stack deterministic setup or decompose if the acceptance cannot be covered in this scope. No product behavior defect established."
+          "summary": "After removing duplicate helpers, real-stack chat returned a citation for the deterministic responder\u2019s first chronological evidence item (query_metrics), whose provider is unconfigured in E2E. The attempted long-runbook citation assertion failed before viewport checks. Do not weaken the explicit long-content-in-chat-citation criterion; identify a legitimate real-stack deterministic setup or decompose if the acceptance cannot be covered in this scope. No product behavior defect established."
         },
         {
           "category": "dependency resolved; original repair budget exhausted",
@@ -2950,7 +2950,7 @@
         {
           "category": "agent execution failure",
           "signature": "verification runner environment | E2E network/project/port overrides missing, default Docker IPAM exhausted",
-          "summary": "Independent tester run at 15:20:45Z–15:22:15Z passed 121 unit, 60 PostgreSQL integration, frontend checks/build and image builds, but `scripts/run-e2e.sh` failed before browser E2E because the tester invocation omitted the assigned E2E isolation overrides. This is explicitly documented as tester command configuration error; no browser coverage or overall gate pass. The run and report are preserved under tester/initial-misconfigured-run. Fresh tester dispatched with every required DB and E2E variable listed in the command; no product/infra budget reset."
+          "summary": "Independent tester run at 15:20:45Z\u201315:22:15Z passed 121 unit, 60 PostgreSQL integration, frontend checks/build and image builds, but `scripts/run-e2e.sh` failed before browser E2E because the tester invocation omitted the assigned E2E isolation overrides. This is explicitly documented as tester command configuration error; no browser coverage or overall gate pass. The run and report are preserved under tester/initial-misconfigured-run. Fresh tester dispatched with every required DB and E2E variable listed in the command; no product/infra budget reset."
         }
       ],
       "assigned_agent": null,
@@ -2960,9 +2960,9 @@
       "verification": {
         "candidate_sha": "656b1a0bbc6ba7d4d86e07dc05b58e6785f32251",
         "integrated_sha": "8d15f8d42d60954d22dee98cf1f79fce492111db",
-        "tester": "PASS exact candidate SHA; full gate exit 0 at 2026-12-03T15:46:31Z–15:53:22Z; evidence IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/tester/recovery-r1/",
+        "tester": "PASS exact candidate SHA; full gate exit 0 at 2026-12-03T15:46:31Z\u201315:53:22Z; evidence IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/tester/recovery-r1/",
         "reviewer": "APPROVED exact candidate SHA; evidence IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/reviewer/REVIEW.md",
-        "post_integration_gate": "PASS integrated SHA; full gate exit 0 at 2026-12-03T15:53:43Z–16:03:43Z; evidence IL-P4-CHAT-DETERMINISTIC-CITATION/8d15f8d42d60954d22dee98cf1f79fce492111db/post-integration/"
+        "post_integration_gate": "PASS integrated SHA; full gate exit 0 at 2026-12-03T15:53:43Z\u201316:03:43Z; evidence IL-P4-CHAT-DETERMINISTIC-CITATION/8d15f8d42d60954d22dee98cf1f79fce492111db/post-integration/"
       },
       "candidate_history": [
         {
@@ -3024,7 +3024,7 @@
         {
           "category": "infrastructure failure",
           "signature": "scripts/run-e2e.sh Docker network create | invalid pool request overlaps existing 10.31.238.0/24",
-          "summary": "Independent exact-SHA full gate at 15:39:24Z–15:43:08Z exited 1 after 121 unit, 60 PostgreSQL integration, frontend checks/build, chat E2E 1/1, incidents 1/1, and investigations E2E 2/2 passed. Next knowledge-rate-limit browser test never started; Docker refused a later E2E subnet because assigned consecutive 10.31.235+ range included existing unrelated `il-knowledge-00448-base-net` at 10.31.238.0/24. Candidate code had no failing test. Preserve tester/first-overlap-run. Compose/DB and network cleanup initially returned 1 due missing interpolation env but corrected retries both returned 0; only own resources removed. Fix scheduling with an explicitly checked eight-subnet free range 10.31.240–247 and new unique ports/projects."
+          "summary": "Independent exact-SHA full gate at 15:39:24Z\u201315:43:08Z exited 1 after 121 unit, 60 PostgreSQL integration, frontend checks/build, chat E2E 1/1, incidents 1/1, and investigations E2E 2/2 passed. Next knowledge-rate-limit browser test never started; Docker refused a later E2E subnet because assigned consecutive 10.31.235+ range included existing unrelated `il-knowledge-00448-base-net` at 10.31.238.0/24. Candidate code had no failing test. Preserve tester/first-overlap-run. Compose/DB and network cleanup initially returned 1 due missing interpolation env but corrected retries both returned 0; only own resources removed. Fix scheduling with an explicitly checked eight-subnet free range 10.31.240\u2013247 and new unique ports/projects."
         }
       ],
       "assigned_agent": null,
@@ -3034,10 +3034,10 @@
       "next_action": "Resume remaining Phase 4 UI work, beginning with bounded long-content overflow diagnosis on the newly accepted real chat citation workflow.",
       "verification": {
         "candidate_sha": "656b1a0bbc6ba7d4d86e07dc05b58e6785f32251",
-        "tester": "PASS exact SHA; timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh; exit 0; 2026-12-03T15:46:31Z–15:53:22Z; all seven E2E suites passed; evidence evidence/IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/tester/recovery-r1/.",
+        "tester": "PASS exact SHA; timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh; exit 0; 2026-12-03T15:46:31Z\u201315:53:22Z; all seven E2E suites passed; evidence evidence/IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/tester/recovery-r1/.",
         "reviewer": "APPROVED exact SHA; report evidence/IL-P4-UI-CITATION-SCROLL-E2E/656b1a0bbc6ba7d4d86e07dc05b58e6785f32251/reviewer/REVIEW.md.",
         "integrated_sha": "8d15f8d42d60954d22dee98cf1f79fce492111db",
-        "post_integration_gate": "PASS exit 0; timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh; 2026-12-03T15:53:43Z–16:03:43Z; evidence docs/engineering/evidence/IL-P4-CHAT-DETERMINISTIC-CITATION/8d15f8d42d60954d22dee98cf1f79fce492111db/post-integration/."
+        "post_integration_gate": "PASS exit 0; timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh; 2026-12-03T15:53:43Z\u201316:03:43Z; evidence docs/engineering/evidence/IL-P4-CHAT-DETERMINISTIC-CITATION/8d15f8d42d60954d22dee98cf1f79fce492111db/post-integration/."
       },
       "candidate_history": [
         {
@@ -3806,10 +3806,10 @@
       "acceptance_criteria": [
         "Run the selected Playwright E2E specs sequentially against one real Compose project and one PostgreSQL database/volume; do not create a fresh Compose project/network/database per spec. Playwright workers remain sequential. Keep default Grafana skip and explicit RUN_GRAFANA_E2E opt-in.",
         "Provision unique owner workspace slug and auth token per E2E spec through test-only DEV_WORKSPACE_TOKENS mappings. Authentication must auto-create or explicitly seed each workspace; evidence must state the token-to-slug mapping and provisioning mechanism. Add a distinct secondary token/workspace per spec where cross-workspace assertions require it.",
-        "Route real frontend API/SSE requests to each spec’s configured bearer token and use the same spec identity for direct API test requests. Do not mock or fabricate API responses. Existing targeted transport/provider failure tests may retain their explicit negative fixtures, but core workflows must use the real API.",
+        "Route real frontend API/SSE requests to each spec\u2019s configured bearer token and use the same spec identity for direct API test requests. Do not mock or fabricate API responses. Existing targeted transport/provider failure tests may retain their explicit negative fixtures, but core workflows must use the real API.",
         "Verify quota isolation is by workspace and leave production semantics unchanged: 120/min general and 20/min expensive request limits, including the intentional rate-limit boundary spec. Negative/boundary cases include missing/unknown token, wrong secondary workspace, duplicate specs, repeated data markers, workspace auto-provision races, and a deliberate over-quota test that still receives 429 only for its own workspace.",
         "Use unique Compose project name and default project network; do not create/customize a network or subnet. Do not publish host ports for E2E. If OLLAMA SSRF allowlisting needs the assigned project CIDR, discover it from the Compose-created default network and validate it before passing it to API/worker; do not broaden allowlists. Bound Compose/inspect commands and timeouts.",
-        "Persist traces/results outside the repo in a caller-selected evidence directory; cleanup only this project’s containers/volumes/network on success and failure. Verify cleanup does not touch other projects.",
+        "Persist traces/results outside the repo in a caller-selected evidence directory; cleanup only this project\u2019s containers/volumes/network on success and failure. Verify cleanup does not touch other projects.",
         "Run focused script/fixture/config tests and exact-SHA independent tester/reviewer. Actual real Compose/browser full suite and full scripts/verify.sh are required before integration. If Docker infrastructure prevents them, preserve the candidate as unaccepted; do not treat mocks, spec listing, or focused checks as E2E passes.",
         "Use the per-spec Compose project fallback only if actual one-stack tests with unique workspaces reproduce shared quota interference despite correct token mapping; record the exact spec, request counts, workspace IDs, and HTTP status distribution before considering fallback. Do not use the fallback for Docker resource failures."
       ],
@@ -4621,7 +4621,7 @@
         ],
         "current_candidate_sha": "631fe57617a4dc42b06d2cd04bb756fc83005a99"
       },
-      "next_action": "After outage assertion is corrected in a distinct recovery task and independently accepted, incorporate only the reviewed scoped diff into this candidate, inspect final diff against accepted base 3547bd2, then run `timeout 1200 ./scripts/verify.sh` and obtain fresh exact-SHA independent review.",
+      "next_action": "Its 2/2 budget remains exhausted. Distinct child IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY is READY from candidate 631fe576; only proceed through that child and preserve all prior candidates/findings.",
       "last_progress": "2026-12-04T21:50:57Z"
     },
     {
@@ -4936,7 +4936,7 @@
           "attempt": 1,
           "category": "verification failure / invalid integration-test request",
           "signature": "Grafana outage E2E | expected successful datasource-query HTTP status | expected 200, received 400",
-          "summary": "After per-spec identity provisioning was corrected, grafana.spec and grafana-states.spec passed against real Compose. The strict outage test returned HTTP 400 because its Grafana query request used ISO timestamps for from/to rather than the API-supported epoch or relative range. The prior generic assertion had masked this invalid request. No candidate SHA was frozen; only this task’s first recovery cycle is consumed.",
+          "summary": "After per-spec identity provisioning was corrected, grafana.spec and grafana-states.spec passed against real Compose. The strict outage test returned HTTP 400 because its Grafana query request used ISO timestamps for from/to rather than the API-supported epoch or relative range. The prior generic assertion had masked this invalid request. No candidate SHA was frozen; only this task\u2019s first recovery cycle is consumed.",
           "evidence": "docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION/diagnosis/pre-candidate-run-2/"
         },
         {
@@ -5154,7 +5154,7 @@
       ],
       "blockers": [],
       "assigned_agent": "Supervisor direct host recovery; no active child agents",
-      "next_action": "Docker environment is recovered. Continue exact candidate verification for IL-P4-GRAFANA-OUTAGE-ASSERTION, then the roles/dashboard umbrella full gate.",
+      "next_action": "Current Docker capacity is verified. Continue the preserved roles/dashboard acceptance recovery; no more Docker repair is needed unless a new failure is observed.",
       "evidence": "docs/engineering/evidence/IL-INFRA-DOCKER-POOL-RECOVERY-20261204/",
       "network_cleanup": {
         "removed_count": 34,
@@ -5167,7 +5167,17 @@
         },
         "candidate_networks": 34
       },
-      "last_progress": "2026-12-04T18:26:12.907761+00:00"
+      "last_progress": "2026-12-04T18:26:12.907761+00:00",
+      "revalidation_2026_12_05": {
+        "status": "PASS_CURRENT_ENVIRONMENT_REVALIDATED",
+        "timestamp_utc": "2026-12-05T12:24:00Z",
+        "evidence": "docs/engineering/evidence/DOCKER-RECOVERY/2026-12-05/RESUME-VALIDATION.md",
+        "network_inventory": "Six networks total, with four bridge subnets 172.17.0.0/16 through 172.20.0.0/16; isolated default Compose probe allocated 172.21.0.0/16 and cleaned successfully.",
+        "real_stack": "scripts/test-grafana-e2e.sh exit 0; 7 PostgreSQL role tests and Grafana discovery 1/1, states 1/1, outage 2/2; own resources cleaned.",
+        "abandoned_containers": "Three exited P1 DB containers tied by Compose labels to absent worktrees were removed by exact ID without -v; all three named database volumes remain. Shared-checkout incidentlens-db-1 and its volume remain preserved.",
+        "limits": "Historical reason the earlier 46-network inventory fell to the current six is not established; prior recorded removal of 34 verified empty IncidentLens networks remains the documented cleanup. No daemon configuration, host routes, unrelated resources, images, or persistent volumes were modified.",
+        "counter_policy": "Existing infrastructure_repair_count remains 1/3; this was evidence reconciliation and acceptance validation, not a reset."
+      }
     },
     {
       "id": "IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY",
@@ -5183,7 +5193,7 @@
       "failure_category": "Implementation race and missing mandatory signal-boundary verification coverage",
       "failure_signature": "verification harness | API container replaced while `compose run --build e2e` starts | ECONNREFUSED before Grafana assertions",
       "acceptance_criteria": [
-        "Install a run-owned EXIT cleanup trap immediately after scratch creation; failures at any later setup stage remove only this run’s scratch and Compose resources, and never leave generated credentials behind.",
+        "Install a run-owned EXIT cleanup trap immediately after scratch creation; failures at any later setup stage remove only this run\u2019s scratch and Compose resources, and never leave generated credentials behind.",
         "Build the E2E image before starting/health-checking API services; do not use `compose run --build` to recreate dependencies after the API is healthy.",
         "Start all services required by the three real Grafana specs on one unique Compose project with default per-project networks and dynamically allocated loopback ports; wait for the API readiness health check before any browser/API request.",
         "Run E2E containers without dependency recreation; event/log evidence shows no API restart between successful readiness and the first spec request.",
@@ -5223,9 +5233,9 @@
         "full_verify": "Not run at this scoped task; required at the roles/dashboard umbrella candidate before integration.",
         "tester_evidence": "docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/81be328b383463f3213473a8b3aa5d9938699764/tester/report.md",
         "reviewer_evidence": "docs/engineering/evidence/IL-P4-GRAFANA-E2E-LIFECYCLE-RECOVERY/81be328b383463f3213473a8b3aa5d9938699764/reviewer/REPORT.md",
-        "quick_checks": "bash -n, git diff --check, Ruff check, Ruff format check — all exit 0",
+        "quick_checks": "bash -n, git diff --check, Ruff check, Ruff format check \u2014 all exit 0",
         "cleanup_pytest": "17 passed, exit 0; timeout --signal=TERM --kill-after=10s 300s uv run pytest tests/test_grafana_e2e_runner_cleanup.py -q",
-        "real_compose": "timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh — exit 0; 7 PostgreSQL role tests and 3 Grafana Playwright specs passed; services ready before E2E; no API recreation/restart; teardown inventory empty; global inventory unchanged."
+        "real_compose": "timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh \u2014 exit 0; 7 PostgreSQL role tests and 3 Grafana Playwright specs passed; services ready before E2E; no API recreation/restart; teardown inventory empty; global inventory unchanged."
       },
       "candidate_history": [
         {
@@ -5465,7 +5475,7 @@
       "acceptance_criteria": [
         "Healthy datasource response is HTTP 200 with results.A, no error, at least one frame, and every frame has schema.refId exactly A, a non-empty fields array, and data.values array.",
         "Outage response is exactly HTTP 400 with results.A, errorSource downstream, nested status 502, and a non-empty string error.",
-        "The error string contains the exact fixture URL `http://prometheus:9090/api/v1/query` with a URL boundary and a concrete DNS, refused connection, unavailable, or timeout failure; generic unrelated “connect” text is insufficient.",
+        "The error string contains the exact fixture URL `http://prometheus:9090/api/v1/query` with a URL boundary and a concrete DNS, refused connection, unavailable, or timeout failure; generic unrelated \u201cconnect\u201d text is insufficient.",
         "Reject malformed object/array errors, missing errors, wrong refId, wrong datasource port (including 9091), lookalike hosts (including prometheus-other), and unrelated nested text; preserve response secret-redaction assertions.",
         "Run the assertion against the actual Grafana + Prometheus outage fixture after the lifecycle recovery candidate is approved; do not mock the HTTP response."
       ],
@@ -5486,11 +5496,10 @@
       "candidate_branch": "recovery/il-p4-grafana-outage-assertion-precision",
       "candidate_worktree": "/tmp/incidentlens-p4-grafana-outage-assertion-precision",
       "blockers": [
-        "Independent reviewer CHANGES_REQUIRED (MEDIUM): frontend/e2e/grafana.spec.ts:113 only checks that frame.data.values is an array; an empty array passes. Candidate 54804287 is not accepted.",
-        "Independent tester BLOCKED for the complete prescribed command set: `pnpm --dir frontend run test` exited 127 because pnpm is unavailable on the host. The real Compose E2E acceptance did pass; do not claim the host command passed.",
-        "This task repair budget is exhausted at 2/2. Do not repair the same task by resetting its counter; resume through a genuinely distinct, bounded recovery task."
+        "This task repair budget is exhausted at 2/2. Do not repair the same task by resetting its counter; resume through a genuinely distinct, bounded recovery task.",
+        "Historical candidate 54804287 remains rejected/unmerged; its scoped healthy-frame finding is fixed and independently approved in child candidate 2e7b681, but the full roles/dashboard umbrella still requires its own exact-SHA full gate and final review."
       ],
-      "next_action": "On explicit resume, create a distinct recovery task for the healthy-query non-empty data.values assertion and reproducible pnpm check using the pinned Node/pnpm toolchain; preserve candidate 54804287 unmerged and keep repair count 2/2. Then obtain fresh exact-SHA testing/review and only proceed to the roles/dashboard full gate after acceptance.",
+      "next_action": "Distinct recovery child IL-P4-GRAFANA-HEALTHY-FRAME-DATA is independently approved on 2e7b681c63ec558c52aa9222632a5513dee6af92; preserve parent repair count 2/2. Carry only that approved assertion into the roles/dashboard umbrella candidate and run its full exact-SHA gate/review.",
       "last_progress": "2026-12-04T21:50:57Z",
       "working_tree_evidence": {
         "candidate_sha": "54804287f5b7a673eb4a5bd8b0d0d9343690d2cb",
@@ -5502,8 +5511,8 @@
         ],
         "implementer_evidence": "docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/implementer/REPORT.md",
         "ancestry_evidence": "docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/ANCESTRY.md",
-        "real_compose": "timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh — exit 0; 7 PostgreSQL tests, Grafana discovery 1/1, states 1/1, outage 2/2; owned cleanup passed.",
-        "host_frontend_typecheck": "timeout 120s pnpm --dir frontend run test — exit 127 because host Node/pnpm unavailable; Compose-pinned E2E toolchain exercised specs. No host pnpm pass claimed.",
+        "real_compose": "timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh \u2014 exit 0; 7 PostgreSQL tests, Grafana discovery 1/1, states 1/1, outage 2/2; owned cleanup passed.",
+        "host_frontend_typecheck": "timeout 120s pnpm --dir frontend run test \u2014 exit 127 because host Node/pnpm unavailable; Compose-pinned E2E toolchain exercised specs. No host pnpm pass claimed.",
         "diff_check": "git diff --check and staged/final commit checks exit 0.",
         "candidate_status": "BLOCKED; unmerged; independent reviewer CHANGES_REQUIRED and tester BLOCKED overall.",
         "tester_evidence": "docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/tester/RESULT.md",
@@ -5562,7 +5571,7 @@
           "started_at": "2026-12-04T21:43:28Z",
           "worktree": "/tmp/incidentlens-p4-grafana-outage-reviewer-5480428",
           "evidence": "docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/reviewer/REPORT.md",
-          "result": "CHANGES_REQUIRED: MEDIUM — empty frame.data.values array passes healthy response assertion.",
+          "result": "CHANGES_REQUIRED: MEDIUM \u2014 empty frame.data.values array passes healthy response assertion.",
           "completed_at": "2026-12-04T21:50:57Z"
         }
       ],
@@ -5967,6 +5976,219 @@
           "next_action": "Preserve both outcomes; no additional identical retry without a changed condition or verified isolation fix."
         }
       ]
+    },
+    {
+      "id": "IL-P4-GRAFANA-HEALTHY-FRAME-DATA",
+      "title": "Require nonempty healthy Grafana frame values and verify pinned frontend toolchain",
+      "priority": "P1",
+      "state": "APPROVED",
+      "dependencies": [
+        "IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION",
+        "IL-INFRA-DOCKER-POOL-RECOVERY-20261204"
+      ],
+      "recovery_of": "IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION",
+      "base_commit": "54804287f5b7a673eb4a5bd8b0d0d9343690d2cb",
+      "candidate_commit": "2e7b681c63ec558c52aa9222632a5513dee6af92",
+      "repair_count": 0,
+      "repair_budget": 3,
+      "failure_category": null,
+      "failure_signature": null,
+      "acceptance_criteria": [
+        "The live healthy Grafana HTTP datasource response has results.A, no error, at least one frame, each schema.refId exactly A, a nonempty schema.fields array, and data.values is an array with length greater than zero; an empty values array is rejected.",
+        "The check is exercised by a real Grafana/Prometheus Compose HTTP fixture; the healthy response is not replaced with a mock.",
+        "Node 22 and pnpm 9.15.4 are selected from the repository pins; frozen-lockfile installation and the frontend TypeScript project check pass.",
+        "The isolated Grafana E2E fixture passes PostgreSQL role authorization, live Grafana discovery, state, and outage scenarios, then cleans its own containers, networks, and volumes.",
+        "Exact candidate diff contains only the scoped assertion beyond parent 54804287; independent tester and reviewer approve this exact SHA and document inherited ancestry. The scoped approval does not approve the umbrella implementation."
+      ],
+      "verification_commands": [
+        "timeout --signal=TERM --kill-after=20s 600s docker run --rm --user <host-uid>:<host-gid> -e HOME=/tmp -e COREPACK_HOME=/tmp/corepack -e PNPM_HOME=/tmp/pnpm -e PNPM_STORE_DIR=/tmp/pnpm-store -v <fresh-worktree>/frontend:/workspace -w /workspace node:22-bookworm-slim sh -lc 'node --version && corepack pnpm --version && corepack pnpm install --frozen-lockfile && corepack pnpm run test'",
+        "timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh",
+        "git diff --check 54804287f5b7a673eb4a5bd8b0d0d9343690d2cb 2e7b681c63ec558c52aa9222632a5513dee6af92"
+      ],
+      "required_infrastructure": [
+        "Docker Compose",
+        "Node 22.23.5",
+        "pnpm 9.15.4",
+        "pinned Grafana/Prometheus fixture"
+      ],
+      "expected_artifacts": [
+        "tester command logs and exact-SHA PASS",
+        "reviewer exact-SHA APPROVED report",
+        "ancestry statement",
+        "owned Compose cleanup evidence"
+      ],
+      "assigned_agent": "Supervisor implementation; independent tester /root/grafana_data_tester_2e7; independent reviewer /root/grafana_data_reviewer_2e7",
+      "candidate_branch": "recovery/il-p4-grafana-data-presence",
+      "candidate_worktree": "/tmp/incidentlens-p4-grafana-data-presence-20261205",
+      "blockers": [],
+      "next_action": "Its complete tested two-file Grafana E2E content is included in umbrella candidate 79a7a4ee0fe04f1da8f106d6ea56befbd4c59104 (identical blob IDs). Await the umbrella full gate and fresh full-diff review before integration.",
+      "last_progress": "2026-12-05T12:24:00Z",
+      "candidate_history": [
+        {
+          "sha": "2e7b681c63ec558c52aa9222632a5513dee6af92",
+          "parent": "54804287f5b7a673eb4a5bd8b0d0d9343690d2cb",
+          "status": "APPROVED for this scoped recovery only; unintegrated. Independent tester PASS and reviewer APPROVED.",
+          "tester_evidence": "docs/engineering/evidence/IL-P4-GRAFANA-HEALTHY-FRAME-DATA/2e7b681c63ec558c52aa9222632a5513dee6af92/tester/RESULT.md",
+          "reviewer_evidence": "docs/engineering/evidence/IL-P4-GRAFANA-HEALTHY-FRAME-DATA/2e7b681c63ec558c52aa9222632a5513dee6af92/reviewer/REPORT.md",
+          "ancestry": "Inherits rejected/unaccepted SHAs listed in tester and reviewer evidence; f481396, e3f2c881, and 244edba5 are not ancestors. Scoped approval does not approve inherited roles/dashboard code."
+        }
+      ],
+      "verification": {
+        "status": "PASS_SCOPED_ONLY",
+        "candidate_sha": "2e7b681c63ec558c52aa9222632a5513dee6af92",
+        "tester": {
+          "status": "PASS",
+          "evidence": "docs/engineering/evidence/IL-P4-GRAFANA-HEALTHY-FRAME-DATA/2e7b681c63ec558c52aa9222632a5513dee6af92/tester/RESULT.md",
+          "evidence_commit": "2103536b41d19268af1bc3ca5f90815107c143a1",
+          "exact_sha": true
+        },
+        "reviewer": {
+          "status": "APPROVED",
+          "evidence": "docs/engineering/evidence/IL-P4-GRAFANA-HEALTHY-FRAME-DATA/2e7b681c63ec558c52aa9222632a5513dee6af92/reviewer/REPORT.md",
+          "exact_sha": true
+        },
+        "full_gate": "NOT_RUN_FOR_SCOPED_CHILD; required for umbrella candidate before integration",
+        "integration": "PENDING"
+      }
+    },
+    {
+      "id": "IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY",
+      "title": "Complete exact-SHA full acceptance for the roles/dashboard umbrella",
+      "priority": "P0",
+      "state": "TESTING",
+      "dependencies": [
+        "IL-P4-GRAFANA-HEALTHY-FRAME-DATA",
+        "IL-INFRA-DOCKER-POOL-RECOVERY-20261204",
+        "IL-P4-UI"
+      ],
+      "recovery_of": "IL-P4-ROLES-DASHBOARD-CURRENT-BASE",
+      "base_commit": "631fe57617a4dc42b06d2cd04bb756fc83005a99",
+      "candidate_commit": "4671988db098a895c7b302993c041b3e87f71274",
+      "repair_count": 3,
+      "repair_budget": 3,
+      "failure_category": null,
+      "failure_signature": null,
+      "acceptance_criteria": [
+        "Carry the complete two-file Grafana E2E delta from approved child candidate 2e7b681 into the umbrella without changing its semantics; both Grafana spec blob IDs must match the tested child. Inspect the complete final diff from accepted base 3547bd206db17c725e1ce1e5de4d2e15c6646be5.",
+        "The role matrix remains credential-derived, workspace-scoped, and enforced server-side: viewer read-only; responder may perform incident/investigation/chat operations but cannot ingest knowledge; owner may perform all supported workspace operations; Alertmanager credentials cannot authenticate as users.",
+        "HTTP regressions cover every mutating operation by role, missing/invalid/conflicting mappings, client-supplied role/workspace overrides, cross-workspace IDs, separate webhook credentials, quota enforcement, and authorization boundary races.",
+        "The authenticated UI shows the effective role/workspace, hides or disables unavailable actions accessibly, and displays no fake success after denied requests; existing Phase 4 UI flows remain functional.",
+        "Metrics use bounded route/method/status labels without identifiers or secrets. Real Grafana/Prometheus coverage includes valid dashboard discovery, no-data/stale/provider states, actual outage response, malformed/error boundaries, and secret redaction.",
+        "Real isolated Compose/Playwright journeys run against the actual frontend/API, Grafana, Prometheus, and PostgreSQL fixtures. Effective E2E Compose config uses a unique default network and no published host ports; cleanup removes only resources created by that run.",
+        "Negative and boundary cases remain covered: empty Grafana values/frames, wrong refId/status/error source, malformed error objects/arrays, URL host/port/path lookalikes, missing credentials, role escalation attempts, cross-workspace access, and quota boundaries.",
+        "Run `timeout 1200 ./scripts/verify.sh` on this frozen candidate; it must exit 0. Obtain a fresh independent tester PASS and reviewer APPROVED for this exact SHA; review the complete diff and explicitly account for rejected/unreviewed ancestors.",
+        "After integration, run the required post-integration full gate on the resulting integration tree and record exact SHA/exit 0; never integrate rejected or unreviewed code."
+      ],
+      "verification_commands": [
+        "timeout 1200 ./scripts/verify.sh",
+        "isolated real Compose Grafana/Prometheus and role Playwright E2E",
+        "fresh independent exact-SHA tester and reviewer",
+        "post-integration timeout 1200 ./scripts/verify.sh"
+      ],
+      "required_infrastructure": [
+        "Docker Compose default per-project networks",
+        "Node 22 / pnpm 9 pinned toolchain",
+        "isolated PostgreSQL",
+        "Grafana/Prometheus fixture",
+        "dynamically allocated host ports"
+      ],
+      "expected_artifacts": [
+        "candidate commit",
+        "complete diff/ancestry report",
+        "full-gate logs",
+        "exact-SHA independent tester report",
+        "exact-SHA independent reviewer report",
+        "post-integration full-gate evidence"
+      ],
+      "assigned_agent": "Supervisor; post-integration exact-tree verification",
+      "candidate_branch": "recovery/il-p4-roles-dashboard-acceptance-20261205",
+      "candidate_worktree": "/tmp/incidentlens-p4-roles-dashboard-acceptance-20261205",
+      "blockers": [],
+      "next_action": "Sync the current verified candidate evidence and task ledger onto feat/phase2-planning as docs-only, commit that checkpoint, fast-forward the authoritative ref, then run timeout 1200 ./scripts/verify.sh against the integrated tree.",
+      "last_progress": "2026-12-05T14:06:00Z",
+      "candidate_history": [
+        {
+          "sha": "79a7a4ee0fe04f1da8f106d6ea56befbd4c59104",
+          "parent": "631fe57617a4dc42b06d2cd04bb756fc83005a99",
+          "base": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
+          "status": "FROZEN; full verify.sh, fresh exact-SHA independent tester, and complete final-diff review pending.",
+          "transferred_scope": "Only frontend/e2e/grafana.spec.ts and frontend/e2e/grafana-outage.spec.ts were changed relative to 631. Their blob IDs exactly match independently tested child candidate 2e7b681.",
+          "diff_inventory": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/79a7a4ee0fe04f1da8f106d6ea56befbd4c59104/DIFF-INVENTORY.md",
+          "ancestry_report": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/79a7a4ee0fe04f1da8f106d6ea56befbd4c59104/ANCESTRY.md",
+          "rejected_ancestors": "43398c3, db96f21, d37ad99; b2d14dc is also in accepted base 3547bd2. See ancestry report for defect descriptions and non-ancestors."
+        },
+        {
+          "sha": "79a7a4ee0fe04f1da8f106d6ea56befbd4c59104",
+          "status": "REJECTED: exact-SHA full verification exited 1; reviewer CHANGES_REQUIRED. Preserved unmerged.",
+          "failure_category": "verification harness configuration / missing mandatory coverage",
+          "failure_signature": "verification failure | scripts/test-grafana-e2e.sh via timeout 1200 ./scripts/verify.sh | No isolated workspace credentials configured for spec grafana",
+          "review_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/79a7a4ee0fe04f1da8f106d6ea56befbd4c59104/reviewer/REPORT.md on evidence branch evidence/roles-review-79a7a4e at db03c8256225c9479625a5d45c9ace83c6b2ca27",
+          "tester_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/79a7a4ee0fe04f1da8f106d6ea56befbd4c59104/tester/RESULT.md on evidence/roles-fullgate-tester-79a7a4e at dbb2302b231611eeed01d49a24e62d1bbcfd2a6f; full gate exit 1; cleanup exit 0.",
+          "ancestry": "Historical rejected 4711f1d and c3ab51f are ancestors through accepted base 3547; previous roles candidates 6904787, b51c54f, 458bb0a and rejected e3f2c881, 244edba5, b4a5c07 are not ancestors; see reviewer report for complete sequence."
+        },
+        {
+          "sha": "512e1b3787f098f094426024a7eac1e76e939e5f",
+          "parent": "79a7a4ee0fe04f1da8f106d6ea56befbd4c59104",
+          "base": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
+          "status": "REJECTED: exact-SHA full gate exit 1; reviewer CHANGES_REQUIRED; preserved unmerged.",
+          "repair_attempt": 1,
+          "diff_scope": "Adds per-spec credentials for grafana, grafana-states, and grafana-outage; maps dynamic workspace-scoped dashboard allowlist; passes identities through Compose; adds bounded dependency readiness and no-deps execution; preserves temporary failure diagnostics.",
+          "ancestry_report": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/512e1b3787f098f094426024a7eac1e76e939e5f/ANCESTRY.md",
+          "targeted_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/512e1b3787f098f094426024a7eac1e76e939e5f/IMPLEMENTER-TARGETED.md",
+          "rejected_ancestors": "43398c3, d37ad99, db96f21, 79a7a4e; see ancestry report. Rejected intermediate ancestry is preserved and requires exact final-diff approval per user policy.",
+          "failure_category": "test fixture assertion mismatch / candidate implementation defect",
+          "failure_signature": "verification failure | tests/test_grafana.py::test_provisioned_dashboard_uses_bounded_api_metrics_and_no_data_states | AssertionError: incidentlens_api absent from dynamically configured Grafana Compose fixture",
+          "full_gate_result": "timeout 1200 ./scripts/verify.sh exit 1; 132 passed, 1 failed; integration and later stages NOT_RUN; exact log/evidence commit pending.",
+          "tester_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/512e1b3787f098f094426024a7eac1e76e939e5f/tester/REPORT.md on evidence/il-p4-roles-dashboard-512e-tester at df98dd3d14a2747d40c8a259ea3c2b8c8f09ad2d; exact command exit 1; logs and Docker inventory report preserved.",
+          "reviewer_preliminary_findings": "HIGH: static test asserts incidentlens_api appears in fixture Compose although allowlist is injected dynamically. MEDIUM: production provisioning path /var/lib/grafana/dashboards/incidentlens does not match root-mount layout of tracked dashboard and documented setup. Final reviewer report pending.",
+          "reviewer_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/512e1b3787f098f094426024a7eac1e76e939e5f/reviewer/REPORT.md on evidence/il-p4-roles-review-512e1b3 at 6b3327f038c2e8003f2019ad6cac32a5a3ed7075; CHANGES_REQUIRED."
+        },
+        {
+          "sha": "6d232cde0452beae2e90b273bdc61e7dab578550",
+          "parent": "512e1b3787f098f094426024a7eac1e76e939e5f",
+          "base": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
+          "status": "REJECTED: full gate exit 1 and reviewer CHANGES_REQUIRED; preserved unmerged.",
+          "repair_attempt": 2,
+          "diff_scope": "Updates the Grafana unit assertion to verify dynamic workspace-scoped dashboard allowlisting; aligns production provider path with mounted root; mounts production provider file in the live Grafana fixture; removes duplicate fixture provider; updates usage docs.",
+          "ancestry_report": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/6d232cde0452beae2e90b273bdc61e7dab578550/ANCESTRY.md",
+          "targeted_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/6d232cde0452beae2e90b273bdc61e7dab578550/IMPLEMENTER-TARGETED.md",
+          "rejected_ancestors": "43398c3, d37ad99, db96f21, 79a7a4e, 512e1b3; ancestry alone is not a blocker but final diff review must confirm defects resolved.",
+          "reviewer_evidence": "Reviewer evidence 6d232cde CHANGES_REQUIRED, LOW exact mount destinations, on evidence/il-p4-roles-dashboard-acceptance-6d232cde at ab079bcba8e0253749776c2e83d042c7eeae6eae.",
+          "full_gate_result": "timeout 1200 ./scripts/verify.sh exit 1 at 2026-12-05T13:38:25Z. 133 unit, 67 PG integration, frontend/Compose, 24 main Playwright passed. Grafana role auth 6 passed/1 deadlock; Grafana browser specs and verify-agent-setup NOT_RUN.",
+          "failure_category": "verification harness concurrency/deadlock plus LOW documentation acceptance gap",
+          "failure_signature": "verification failure | tests/integration/test_role_authorization.py::test_parallel_viewer_mutations_are_denied_without_partial_writes[asyncio] setup | PostgreSQL DeadlockDetectedError during TRUNCATE ... RESTART IDENTITY CASCADE"
+        },
+        {
+          "sha": "4671988db098a895c7b302993c041b3e87f71274",
+          "parent": "6d232cde0452beae2e90b273bdc61e7dab578550",
+          "base": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
+          "status": "APPROVED exact-SHA tester PASS and reviewer APPROVED; integration and post-integration gate pending.",
+          "repair_attempt": 3,
+          "diff_scope": "Adds exact provisioning container mount destinations in docs; runs role authorization PostgreSQL tests without the background worker, starts worker afterward for browser tests, and asserts test/worker ordering.",
+          "ancestry_report": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/ANCESTRY.md",
+          "targeted_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/IMPLEMENTER-TARGETED.md",
+          "rejected_ancestors": "43398c3, d37ad99, db96f21, 79a7a4e, 512e1b3, 6d232cde; ancestry alone is not a blocker, exact final diff review required.",
+          "tester_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/tester/RESULT.md",
+          "reviewer_evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/reviewer/REPORT.md",
+          "full_gate_log": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/tester/full-gate.log"
+        }
+      ],
+      "verification": {
+        "status": "VERIFIED_UNINTEGRATED",
+        "candidate_sha": "4671988db098a895c7b302993c041b3e87f71274",
+        "scoped_grafana_child": "2e7b681c63ec558c52aa9222632a5513dee6af92 tester PASS/reviewer APPROVED, but umbrella candidate requires its own exact-SHA gates.",
+        "preflight": {
+          "effective_e2e_compose_config": "project has a default isolated network; api/db/e2e/embedding/frontend/worker have no published ports; named DB volume is run-scoped. Command exit 0 after setting INCIDENTLENS_E2E_ARTIFACTS_DIR."
+        },
+        "full_gate": "Candidate full gate PASS at 4671988. Post-integration gate PENDING on feat/phase2-planning integrated tree; exact tree SHA will be recorded before execution.",
+        "tester": "PASS: exact candidate SHA; full gate exit 0; no stages skipped; clean worktree before/after and owned resource cleanup verified. See tester/RESULT.md.",
+        "reviewer": "APPROVED: exact candidate SHA, full 46-path diff from accepted base 3547bd2, no findings, 2026-12-05T13:54:07Z. See reviewer/REPORT.md.",
+        "integration": "Integrated product squash at 0dc7df40cddcbd8dd65dd504935f3df8085ffd3c is now feat/phase2-planning HEAD by fast-forward CAS from 6e059e7. Candidate 4671988 tester/reviewer gates passed; post-integration full gate pending.",
+        "targeted": "PASS: bash -n; Ruff check/format; tests/test_grafana.py 9 passed; git diff --check; real `timeout --signal=TERM --kill-after=10s 900s ./scripts/test-grafana-e2e.sh` exit 0 (role authorization 7 passed; Grafana browser 1+1+2 passed). Role suite ran before worker start. Evidence: docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/.",
+        "current_stage": "Exact-SHA full gate progressed through 133 unit tests, 67 PostgreSQL integration tests, frontend/build/Compose stages, 24 primary Playwright specs, 7 dedicated role authorization tests, and first dedicated Grafana browser spec (1 passed); three Grafana specs/agent setup and final exit still pending."
+      },
+      "implementation_scope": "The umbrella branch 631fe576 lacks the healthy live datasource-values check and retains an overly broad outage assertion. Carry the complete independently reviewed/tested Grafana E2E delta from candidate 2e7b681 into these two files only; preserve all other umbrella files for full diff review.",
+      "integration_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c"
     }
   ],
   "agent_executions": [
@@ -6026,20 +6248,138 @@
       "base_sha": "81be328b383463f3213473a8b3aa5d9938699764",
       "candidate_sha": "54804287f5b7a673eb4a5bd8b0d0d9343690d2cb",
       "result_collected": true,
-      "result": "CHANGES_REQUIRED: MEDIUM — empty frame.data.values array passes healthy response assertion.",
+      "result": "CHANGES_REQUIRED: MEDIUM \u2014 empty frame.data.values array passes healthy response assertion.",
       "completed_at": "2026-12-04T21:50:57Z",
       "evidence": "docs/engineering/evidence/IL-P4-GRAFANA-OUTAGE-ASSERTION-PRECISION/54804287f5b7a673eb4a5bd8b0d0d9343690d2cb/reviewer/REPORT.md"
+    },
+    {
+      "agent_id": "/root/grafana_data_reviewer_2e7",
+      "task_id": "IL-P4-GRAFANA-HEALTHY-FRAME-DATA",
+      "role": "reviewer",
+      "state": "COMPLETED",
+      "started_at": null,
+      "completed_at": "2026-12-05T12:23:00Z",
+      "worktree": "/tmp/incidentlens-grafana-data-reviewer-2e7b681",
+      "base_sha": "54804287f5b7a673eb4a5bd8b0d0d9343690d2cb",
+      "candidate_sha": "2e7b681c63ec558c52aa9222632a5513dee6af92",
+      "result_collected": true,
+      "result": "APPROVED for scoped delta only; no tests run.",
+      "evidence": "docs/engineering/evidence/IL-P4-GRAFANA-HEALTHY-FRAME-DATA/2e7b681c63ec558c52aa9222632a5513dee6af92/reviewer/REPORT.md",
+      "start_time_note": "Exact agent start time not exposed by host; completion time taken from report."
+    },
+    {
+      "agent_id": "/root/grafana_data_tester_2e7",
+      "task_id": "IL-P4-GRAFANA-HEALTHY-FRAME-DATA",
+      "role": "tester",
+      "state": "COMPLETED",
+      "started_at": null,
+      "completed_at": "2026-12-05T12:24:16Z",
+      "worktree": "/tmp/incidentlens-grafana-data-tester-2e7b681",
+      "base_sha": "54804287f5b7a673eb4a5bd8b0d0d9343690d2cb",
+      "candidate_sha": "2e7b681c63ec558c52aa9222632a5513dee6af92",
+      "result_collected": true,
+      "result": "PASS scoped task; Node 22.23.5/pnpm 9.15.4, frontend check, Grafana Compose, 7 PostgreSQL tests and 4 Grafana browser specs exit 0; cleanup verified.",
+      "evidence": "docs/engineering/evidence/IL-P4-GRAFANA-HEALTHY-FRAME-DATA/2e7b681c63ec558c52aa9222632a5513dee6af92/tester/RESULT.md",
+      "start_time_note": "Exact agent start time not exposed by host; first command started 2026-12-05T12:22:28Z."
+    },
+    {
+      "agent_id": "/root/roles_fullgate_tester_79a7",
+      "task_id": "IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY",
+      "role": "tester",
+      "state": "COMPLETED",
+      "started_at": null,
+      "deadline": "2026-12-05T13:28:48Z",
+      "deadline_basis": "45-minute bounded execution window; full verify command itself bounded to 1200 seconds",
+      "worktree": "/tmp/incidentlens-p4-roles-fullgate-tester-79a7a4e",
+      "base_sha": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
+      "candidate_sha": "79a7a4ee0fe04f1da8f106d6ea56befbd4c59104",
+      "result_collected": true,
+      "owned_resources": "Unique COMPOSE_PROJECT_NAME; unique INCIDENTLENS_E2E_PROJECT; dynamically selected free DB host port; only tester-created Compose resources may be cleaned.",
+      "last_progress": "2026-12-05T12:49:41Z",
+      "current_command": "scripts/run-e2e.sh inside timeout 1200 ./scripts/verify.sh",
+      "progress_note": "Full gate reached actual Playwright E2E. Tester log at 2026-12-05 12:49:24Z showed 20/24 specs executed, including chat reconnect, tenant switch, role UI, knowledge, and incident cases. The command and Compose stack remain active; no overall exit or test summary collected.",
+      "completed_at": "2026-12-05T13:00:24Z",
+      "result": "FAIL: exact-SHA full gate exited 1 after the dedicated Grafana E2E lacked E2E_SPEC_IDENTITIES; no retry.",
+      "evidence": "evidence/roles-fullgate-tester-79a7a4e at dbb2302b231611eeed01d49a24e62d1bbcfd2a6f; report reports gate finished 2026-12-05T12:51:32Z."
+    },
+    {
+      "agent_id": "/root/roles_full_diff_reviewer_79a7",
+      "task_id": "IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY",
+      "role": "reviewer",
+      "state": "COMPLETED",
+      "started_at": null,
+      "deadline": "2026-12-05T13:13:48Z",
+      "deadline_basis": "30-minute bounded review window",
+      "worktree": "/tmp/incidentlens-p4-roles-dashboard-reviewer-79a7a4e",
+      "base_sha": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
+      "candidate_sha": "79a7a4ee0fe04f1da8f106d6ea56befbd4c59104",
+      "result_collected": true,
+      "owned_resources": "Read-only worktree; no product changes or test infrastructure.",
+      "completed_at": "2026-12-05T12:55:28Z",
+      "result": "CHANGES_REQUIRED: HIGH, dedicated Grafana runner did not provide workspace identity.",
+      "evidence": "evidence/roles-review-79a7a4e at db03c8256225c9479625a5d45c9ace83c6b2ca27."
+    },
+    {
+      "agent_id": "/root/roles_6d232_full_gate_tester",
+      "task_id": "IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY",
+      "role": "tester",
+      "state": "COMPLETED",
+      "started_at": null,
+      "completed_at": "2026-12-05T13:49:04Z",
+      "worktree": "/tmp/incidentlens-p4-roles-tester-6d232",
+      "base_sha": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
+      "candidate_sha": "6d232cde0452beae2e90b273bdc61e7dab578550",
+      "result_collected": true,
+      "result": "FAIL: timeout 1200 ./scripts/verify.sh exit 1 at Grafana role-test setup deadlock; Grafana browser specs and verify-agent-setup NOT_RUN; owned cleanup verified.",
+      "evidence": "evidence/il-p4-roles-dashboard-tester-6d232 at 1590b397a42398f9971374f61e215139f2b3cc6b"
+    },
+    {
+      "agent_id": "/root/roles_4671988_tester",
+      "task_id": "IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY",
+      "role": "tester",
+      "state": "COMPLETED",
+      "started_at": null,
+      "deadline": "2026-12-05T14:20:00Z",
+      "deadline_basis": "Bounded fresh exact-SHA verification; tester command has a 1200-second hard timeout and reviewer scope is the complete diff. Exact host launch time not exposed.",
+      "worktree": "/tmp/incidentlens-p4-roles-tester-4671988",
+      "base_sha": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
+      "candidate_sha": "4671988db098a895c7b302993c041b3e87f71274",
+      "result_collected": true,
+      "last_progress": "2026-12-05T13:55:08Z",
+      "progress_note": "Tester full gate reached dedicated Grafana browser stage after all prior stages and the 7 role authorization tests passed; first Grafana spec passed. Reviewer remains read-only and active.",
+      "completed_at": "2026-12-05T13:56:54Z",
+      "result": "PASS: exact-SHA timeout --signal=TERM --kill-after=30s 1200 ./scripts/verify.sh exit 0; cleanup exit 0; post-cleanup inventories empty.",
+      "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/tester/RESULT.md"
+    },
+    {
+      "agent_id": "/root/roles_4671988_reviewer",
+      "task_id": "IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY",
+      "role": "reviewer",
+      "state": "COMPLETED",
+      "started_at": null,
+      "deadline": "2026-12-05T14:20:00Z",
+      "deadline_basis": "Bounded fresh exact-SHA verification; tester command has a 1200-second hard timeout and reviewer scope is the complete diff. Exact host launch time not exposed.",
+      "worktree": "/tmp/incidentlens-p4-roles-reviewer-4671988",
+      "base_sha": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
+      "candidate_sha": "4671988db098a895c7b302993c041b3e87f71274",
+      "result_collected": true,
+      "last_progress": "2026-12-05T13:55:08Z",
+      "progress_note": "Tester full gate reached dedicated Grafana browser stage after all prior stages and the 7 role authorization tests passed; first Grafana spec passed. Reviewer remains read-only and active.",
+      "completed_at": "2026-12-05T13:54:07Z",
+      "result": "APPROVED exact-SHA source review with no findings.",
+      "evidence": "docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/4671988db098a895c7b302993c041b3e87f71274/reviewer/REPORT.md"
     }
   ],
   "last_checkpoint": {
-    "timestamp_utc": "2026-12-04T21:50:57Z",
-    "status": "PAUSED at explicit user request; mission incomplete",
+    "timestamp_utc": "2026-12-05T14:06:00Z",
+    "status": "ACTIVE; roles product diff integrated on feat/phase2-planning; post-integration verification pending",
     "integration_branch": "feat/phase2-planning",
     "latest_accepted_product_sha": "3547bd206db17c725e1ce1e5de4d2e15c6646be5",
     "active_agents": [],
-    "candidate_sha": "54804287f5b7a673eb4a5bd8b0d0d9343690d2cb",
-    "candidate_status": "BLOCKED; unmerged; tester blocked overall and reviewer changes required; repair budget 2/2 exhausted",
-    "next_action": "On explicit resume, create a distinct bounded recovery for the empty healthy frame data.values case and run the pnpm type check in the pinned toolchain; then obtain fresh exact-SHA independent acceptance.",
-    "integration_head_before_checkpoint_commit": "3547bd206db17c725e1ce1e5de4d2e15c6646be5"
+    "candidate_sha": "4671988db098a895c7b302993c041b3e87f71274",
+    "candidate_status": "Integrated product squash 0dc7df40; candidate 4671988 independently approved; post-integration gate not yet run.",
+    "next_action": "Commit the latest durable state/evidence docs to feat/phase2-planning as docs-only, then run one full verification gate on that exact integrated SHA.",
+    "integration_head_before_checkpoint_commit": "0dc7df40cddcbd8dd65dd504935f3df8085ffd3c",
+    "integration_checkpoint_sha": "6e059e7f8269c773f51047651b620849d8bd8798"
   }
 }

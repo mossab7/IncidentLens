@@ -1,6 +1,16 @@
 # IncidentLens Resume Checkpoint
 
-Snapshot: 2026-12-04T21:50:57Z (UTC). Status: **PAUSED on explicit user request; mission incomplete.** Do not auto-resume. All current agents completed; the latest tester and reviewer results are collected.
+Snapshot: 2026-12-05T12:49:41Z (UTC). Status: **ACTIVE after explicit resume; mission incomplete.** This update supersedes the pause status below. Candidate `79a7a4ee0fe04f1da8f106d6ea56befbd4c59104` is under one independent full-gate run and one independent full-diff review.
+
+## Current state after resume
+
+- Authoritative integration branch remains `feat/phase2-planning` at checkpoint `6e059e7f8269c773f51047651b620849d8bd8798`; latest accepted product code remains `3547bd206db17c725e1ce1e5de4d2e15c6646be5`. No product code has been integrated since then.
+- Docker capacity is verified usable. Current network inventory was six networks; a disposable default Compose project allocated `172.21.0.0/16`, reached healthy state, and cleaned its own resources. The real Grafana/Prometheus stack also passed and cleaned its own resources. Historical cause for the inventory changing from 46 networks to six is not established. Evidence: `docs/engineering/evidence/DOCKER-RECOVERY/2026-12-05/RESUME-VALIDATION.md`.
+- Three stopped P1 DB containers tied by Compose labels to absent worktrees were removed without `-v`; their named PostgreSQL volumes remain. The dirty shared-checkout DB container/volume, unrelated resources, images, and daemon configuration were preserved.
+- Distinct child `IL-P4-GRAFANA-HEALTHY-FRAME-DATA` is APPROVED for its one-line delta at `2e7b681c63ec558c52aa9222632a5513dee6af92`. Independent tester PASS and reviewer APPROVED evidence are committed/copied under `docs/engineering/evidence/IL-P4-GRAFANA-HEALTHY-FRAME-DATA/2e7b681c63ec558c52aa9222632a5513dee6af92/`. The inherited roles/dashboard candidate remains unapproved and unmerged; the child approval does not cover its full diff.
+- Current task: `IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY` is TESTING on candidate `79a7a4ee0fe04f1da8f106d6ea56befbd4c59104` (based on preserved candidate `631fe57617a4dc42b06d2cd04bb756fc83005a99`). Its only new code delta is the complete approved Grafana E2E spec content from child `2e7b681`; full diff inventory and ancestry are under `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/79a7a4ee0fe04f1da8f106d6ea56befbd4c59104/`. Dispatch the independent full-gate tester and reviewer, then integrate only after exact-SHA approvals.
+- Historical repair counters remain unchanged: outage precision 2/2, roles current-base 2/2, original roles umbrella 3/3, Docker pool recovery 1/3 infrastructure attempts. New healthy-frame child is 0/3; new umbrella recovery is 0/3.
+- Active agents: tester `/root/roles_fullgate_tester_79a7` and reviewer `/root/roles_full_diff_reviewer_79a7`, both on exact candidate `79a7a4ee0fe04f1da8f106d6ea56befbd4c59104`. The Grafana child worktree is `/tmp/incidentlens-p4-grafana-data-presence-20261205`; the current umbrella candidate worktree is `/tmp/incidentlens-p4-roles-dashboard-acceptance-20261205`; the dirty shared checkout remains untouched. No full-gate result has been recorded yet.
 
 ## Authoritative product state
 

@@ -1,0 +1,10 @@
+Effective worktree Compose project inventory:
+Containers with worktree full-gate Compose project label:
+Networks with worktree full-gate Compose project label:
+Volumes with worktree full-gate Compose project label:
+Containers with run-e2e ephemeral Compose project label incidentlens-e2e-73890-20256:
+Networks with run-e2e ephemeral Compose project label incidentlens-e2e-73890-20256:
+Volumes with run-e2e ephemeral Compose project label incidentlens-e2e-73890-20256:
+Containers with Grafana e2e ephemeral Compose project label incidentlens-grafana-77669-15699:
+Networks with Grafana e2e ephemeral Compose project label incidentlens-grafana-77669-15699:
+Volumes with Grafana e2e ephemeral Compose project label incidentlens-grafana-77669-15699:

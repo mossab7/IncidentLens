@@ -1,0 +1,4 @@
+start_utc=2026-12-05T12:22:52Z
+end_utc=2026-12-05T12:24:16Z
+exit_code=0
+command=timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh
