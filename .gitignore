@@ -15,3 +15,5 @@ frontend/vite.config.d.ts
 *.tsbuildinfo
 .env
 .grafana-e2e.*
+.incidentlens-demo/
+.incidentlens-demo-host-origin-*/

@@ -16,6 +16,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+MAX_FINGERPRINT_LENGTH = 64
+
 
 class Base(DeclarativeBase):
     pass
@@ -39,7 +41,7 @@ class Incident(Base):
     title: Mapped[str] = mapped_column(String(240))
     status: Mapped[str] = mapped_column(String(32), default="open")
     severity: Mapped[str] = mapped_column(String(32), default="warning")
-    fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    fingerprint: Mapped[str | None] = mapped_column(String(MAX_FINGERPRINT_LENGTH), nullable=True)
     labels: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

@@ -8,6 +8,7 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
+from fastapi.security import HTTPAuthorizationCredentials
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
@@ -16,19 +17,21 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.cors import CORSMiddleware
 
 from app.auth import (
+    bearer,
     expensive_workspace_for_request,
     require_roles,
     workspace_for_request,
     workspace_role_for_request,
 )
 from app.chat_api import router as chat_router
-from app.config import get_settings
+from app.config import cors_allowed_origins, get_settings
 from app.db import SessionLocal, get_session
 from app.knowledge.embeddings import configured_embedding
 from app.knowledge.ingestion import ingest_document
 from app.knowledge.retrieval import MAX_QUERY_CHARS, MAX_TOP_K, hybrid_search
 from app.middleware import RequestBodyLimit
 from app.models import (
+    MAX_FINGERPRINT_LENGTH,
     Incident,
     Investigation,
     InvestigationEvent,
@@ -39,6 +42,7 @@ from app.providers.grafana import configured_grafana
 from app.providers.http import ProviderError
 from app.rate_limits import enforce_workspace_limits
 from app.schemas import (
+    DemoResetRequest,
     IncidentCreate,
     IncidentOut,
     InvestigationHistoryItem,
@@ -48,6 +52,7 @@ from app.schemas import (
     KnowledgeIngest,
     KnowledgeSourceOut,
 )
+from app.services.demo_reset import reset_demo_workspace as reset_demo_workspace_service
 from app.services.incidents import apply_alert
 from app.services.incidents import get_incident as get_workspace_incident
 
@@ -71,9 +76,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="IncidentLens", version="0.1.0", lifespan=lifespan)
 app.add_middleware(RequestBodyLimit)
+_cors_settings = get_settings()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:15173", "http://frontend:5173"],
+    allow_origins=cors_allowed_origins(_cors_settings),
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
 )
@@ -133,6 +139,19 @@ async def self_monitoring_dashboard(
     if href is None:
         raise HTTPException(status_code=404, detail="dashboard not available for this workspace")
     return {"dashboard": {"uid": "incidentlens_api", "title": "IncidentLens API", "href": href}}
+
+
+@app.post("/api/v1/demo/reset")
+async def reset_demo_workspace(
+    payload: DemoResetRequest,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, object]:
+    """Reset only the explicitly configured, owner-authorized local demo tenant."""
+    settings = get_settings()
+    if payload.confirm != "RESET_DEMO_WORKSPACE":  # pragma: no cover - schema boundary
+        raise HTTPException(status_code=422, detail="demo reset confirmation is invalid")
+    return await reset_demo_workspace_service(session, credentials, settings=settings)
 
 
 @app.post("/api/v1/incidents", response_model=IncidentOut, status_code=201)
@@ -315,8 +334,12 @@ async def start_investigation(
     workspace: Workspace = Depends(require_roles("responder", "owner", expensive=True)),
     session: AsyncSession = Depends(get_session),
 ) -> Investigation:
+    locked_workspace_id = await session.scalar(
+        select(Workspace.id).where(Workspace.id == workspace.id).with_for_update()
+    )
+    if locked_workspace_id is None:
+        raise HTTPException(status_code=404, detail="incident not found")
     await get_workspace_incident(session, workspace.id, incident_id)
-    await session.scalar(select(Workspace.id).where(Workspace.id == workspace.id).with_for_update())
     active_count = await session.scalar(
         select(func.count(Investigation.id)).where(
             Investigation.workspace_id == workspace.id,
@@ -456,6 +479,15 @@ async def alertmanager_webhook(
     for raw_alert in alerts:
         if not isinstance(raw_alert, dict):
             raise HTTPException(status_code=422, detail="each alert must be an object")
+        if "fingerprint" in raw_alert and raw_alert["fingerprint"] is not None:
+            fingerprint = raw_alert["fingerprint"]
+            if not isinstance(fingerprint, str):
+                raise HTTPException(status_code=422, detail="alert fingerprint must be a string")
+            if len(fingerprint) > MAX_FINGERPRINT_LENGTH:
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"alert fingerprint must be at most {MAX_FINGERPRINT_LENGTH} characters",
+                )
         raw_labels = raw_alert.get("labels", {})
         if not isinstance(raw_labels, dict):
             raise HTTPException(status_code=422, detail="alert labels must be an object")

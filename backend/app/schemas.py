@@ -11,6 +11,12 @@ class IncidentCreate(BaseModel):
     labels: dict[str, str] = Field(default_factory=dict)
 
 
+class DemoResetRequest(BaseModel):
+    confirm: Literal["RESET_DEMO_WORKSPACE"]
+
+    model_config = {"extra": "forbid"}
+
+
 class IncidentOut(BaseModel):
     id: UUID
     title: str

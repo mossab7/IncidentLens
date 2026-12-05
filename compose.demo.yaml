@@ -1,0 +1,126 @@
+services:
+  db:
+    ports: !reset []
+  api:
+    environment:
+      DEMO_MODE: "true"
+      DEMO_WORKSPACE_SLUG: ${DEMO_WORKSPACE_SLUG:-demo}
+      DEMO_FRONTEND_ORIGIN: ${DEMO_FRONTEND_ORIGIN:-}
+      DECISION_PROVIDER_MODE: ${DEMO_DECISION_PROVIDER_MODE:-deterministic}
+      DECISION_ENDPOINT_URL: ${DEMO_DECISION_ENDPOINT_URL:-}
+      DECISION_MODEL: ${DEMO_DECISION_MODEL:-incidentlens-demo}
+      DECISION_ALLOWED_CIDRS: ${DEMO_PROVIDER_CIDRS:-127.0.0.1/32}
+      PROMETHEUS_URL: http://prometheus:9090
+      PROMETHEUS_ALLOWED_CIDRS: ${DEMO_PROVIDER_CIDRS:-127.0.0.1/32}
+      LOKI_URL: http://loki:3100
+      LOKI_ALLOWED_CIDRS: ${DEMO_PROVIDER_CIDRS:-127.0.0.1/32}
+    ports: !override
+      - "127.0.0.1:${INCIDENTLENS_API_PORT:-18000}:8000"
+    depends_on:
+      prometheus: {condition: service_healthy}
+      loki: {condition: service_healthy}
+  worker:
+    environment:
+      DECISION_PROVIDER_MODE: ${DEMO_DECISION_PROVIDER_MODE:-deterministic}
+      DECISION_ENDPOINT_URL: ${DEMO_DECISION_ENDPOINT_URL:-}
+      DECISION_MODEL: ${DEMO_DECISION_MODEL:-incidentlens-demo}
+      DECISION_ALLOWED_CIDRS: ${DEMO_PROVIDER_CIDRS:-127.0.0.1/32}
+      PROMETHEUS_URL: http://prometheus:9090
+      PROMETHEUS_ALLOWED_CIDRS: ${DEMO_PROVIDER_CIDRS:-127.0.0.1/32}
+      LOKI_URL: http://loki:3100
+      LOKI_ALLOWED_CIDRS: ${DEMO_PROVIDER_CIDRS:-127.0.0.1/32}
+    depends_on:
+      prometheus: {condition: service_healthy}
+      loki: {condition: service_healthy}
+  frontend:
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:18000}
+    ports: !override
+      - "127.0.0.1:${INCIDENTLENS_FRONTEND_PORT:-15173}:5173"
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: [demo]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=1h"]
+    volumes:
+      - ./demo/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9090/-/ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  loki:
+    image: grafana/loki:3.3.2
+    profiles: [demo]
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3100/ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  demo-workload:
+    build:
+      context: .
+      dockerfile: demo/Dockerfile
+    profiles: [demo]
+    environment:
+      DEMO_INTERNAL_TOKEN: ${DEMO_INTERNAL_TOKEN:?run scripts/demo.sh to create local demo config}
+      DEMO_RUN_ID: ${DEMO_RUN_ID:?run scripts/demo.sh to create local demo config}
+      DEMO_STATE_PATH: /var/lib/incidentlens-demo/state.json
+      LOKI_PUSH_URL: http://loki:3100/loki/api/v1/push
+    volumes:
+      - demo_state:/var/lib/incidentlens-demo
+    depends_on:
+      loki: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  decision-outage:
+    build:
+      context: .
+      dockerfile: demo/model-outage.Dockerfile
+    profiles: [demo]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  demo-seeder:
+    build:
+      context: .
+      dockerfile: demo/seed.Dockerfile
+    profiles: [demo]
+    environment:
+      INCIDENTLENS_API_URL: http://api:8000
+      DEMO_WORKLOAD_URL: http://demo-workload:9100
+      DEMO_PROMETHEUS_URL: http://prometheus:9090
+      DEMO_INTERNAL_TOKEN: ${DEMO_INTERNAL_TOKEN:?run scripts/demo.sh to create local demo config}
+      DEMO_RUN_ID: ${DEMO_RUN_ID:?run scripts/demo.sh to create local demo config}
+      DEMO_WORKSPACE_TOKEN: ${DEMO_WORKSPACE_TOKEN:-dev-owner-token}
+      DEMO_ALERTMANAGER_TOKEN: ${DEMO_ALERTMANAGER_TOKEN:-change-me-in-production}
+      DEMO_WORKSPACE_SLUG: ${DEMO_WORKSPACE_SLUG:-demo}
+    depends_on:
+      api: {condition: service_healthy}
+      demo-workload: {condition: service_healthy}
+      prometheus: {condition: service_healthy}
+      loki: {condition: service_healthy}
+  e2e:
+    environment:
+      E2E_SPEC_FILE: /app/frontend/e2e/demo.spec.ts
+      TEST_API_URL: http://api:8000
+      DEMO_WORKLOAD_URL: http://demo-workload:9100
+      DEMO_PROMETHEUS_URL: http://prometheus:9090
+      DEMO_INTERNAL_TOKEN: ${DEMO_INTERNAL_TOKEN:?run scripts/demo.sh to create local demo config}
+      DEMO_RUN_ID: ${DEMO_RUN_ID:?run scripts/demo.sh to create local demo config}
+      DEMO_WORKSPACE_TOKEN: ${DEMO_WORKSPACE_TOKEN:-dev-owner-token}
+      DEMO_ALERTMANAGER_TOKEN: ${DEMO_ALERTMANAGER_TOKEN:-change-me-in-production}
+    depends_on:
+      api: {condition: service_healthy}
+      frontend: {condition: service_started}
+      worker: {condition: service_started}
+      demo-workload: {condition: service_healthy}
+      prometheus: {condition: service_healthy}
+      loki: {condition: service_healthy}
+volumes:
+  demo_state:

@@ -1,0 +1,736 @@
+{
+  "schema_version": 1,
+  "decision_mode": "deterministic",
+  "seed_semantics": {
+    "activation_endpoint": "/activate",
+    "idempotency_key": "DEMO_RUN_ID + scenario_id + seed.version + scenario_digest",
+    "published_state": "Atomic schema-v2 records store run ID, scenario ID, explicit seed version, and a SHA-256 digest of the complete scenario definition; records survive workload restarts in the project-scoped demo_state volume.",
+    "repeat_behavior": "Repeated activation of the same run, scenario, seed version, and digest emits no second Loki log after local state is persisted. A crash after Loki accepts the log but before local state is persisted can cause a duplicate on retry; reset recreates Loki and clears seed state.",
+    "version_change_behavior": "A changed seed version or scenario digest under the same run ID is published as a distinct seed; same identity is deduplicated across restart.",
+    "legacy_state_migration": "Schema-v1 run/scenario keys migrate to legacy version-0 records; the first activation publishes the current version once because the old scenario definition cannot be inferred."
+  },
+  "reset_semantics": {
+    "api_endpoint": "/api/v1/demo/reset",
+    "workload_endpoint": "/reset",
+    "loki_cleanup": "scripts/demo.sh reset recreates only this project's Loki container.",
+    "scope": "Only the configured demo workspace and current Compose project are cleared.",
+    "retry_behavior": "Reset may be repeated after interruption and returns idempotent success.",
+    "foreign_workspace_behavior": "Other workspace data is preserved."
+  },
+  "scenarios": [
+    {
+      "id": "checkout-5xx",
+      "title": "Checkout API 5xx spike",
+      "service": "checkout-api",
+      "severity": "critical",
+      "inputs": {
+        "counter_initial_increment": 1,
+        "counter_increment_per_second": 5,
+        "log_line": "checkout request failed: payment dependency returned HTTP 502"
+      },
+      "expected_metrics": {
+        "name": "http_requests_total",
+        "labels": {
+          "service": "checkout-api",
+          "scenario": "checkout-5xx"
+        },
+        "rate_greater_than": 0
+      },
+      "expected_logs": {
+        "labels": {
+          "service": "checkout-api",
+          "scenario": "checkout-5xx",
+          "level": "error"
+        },
+        "contains": "checkout request failed: payment dependency returned HTTP 502"
+      },
+      "expected_alert": {
+        "status": "firing",
+        "fingerprint_template": "demo-{run_id}-{scenario_id}",
+        "labels": {
+          "alertname": "Checkout API 5xx spike",
+          "severity": "critical",
+          "service": "checkout-api",
+          "scenario": "checkout-5xx"
+        },
+        "first_delivery": {
+          "deduplicated": false,
+          "resolved": false
+        },
+        "duplicate_delivery": {
+          "deduplicated": true,
+          "resolved": false,
+          "same_incident": true
+        }
+      },
+      "expected_incident": {
+        "status": "open",
+        "title": "Checkout API 5xx spike",
+        "severity": "critical",
+        "labels": {
+          "alertname": "Checkout API 5xx spike",
+          "severity": "critical",
+          "service": "checkout-api",
+          "scenario": "checkout-5xx"
+        }
+      },
+      "expected_investigation": {
+        "terminal_status": "completed",
+        "finding_status": "inconclusive",
+        "tool_calls": 3,
+        "evidence_tools": [
+          "query_metrics",
+          "query_logs",
+          "search_knowledge"
+        ],
+        "metrics_available": true,
+        "minimum_metric_series": 1,
+        "logs_available": true,
+        "log_contains": "checkout request failed: payment dependency returned HTTP 502",
+        "root_cause_confirmed": false,
+        "limit": "The deterministic provider cites collected telemetry but does not confirm root cause."
+      },
+      "seed": {
+        "run_id_source": "DEMO_RUN_ID",
+        "scenario_id": "checkout-5xx",
+        "initial_counter_increment": 1,
+        "counter_increment_per_second": 5,
+        "emits_log": "checkout request failed: payment dependency returned HTTP 502",
+        "repeat_delivery": "The same persisted seed identity is deduplicated after state persistence and restart. A crash after Loki accepts the event but before local state persistence can cause a duplicate on retry; reset clears local Loki history.",
+        "expected_event": {
+          "type": "alertmanager_firing_delivery",
+          "status_code": 202,
+          "incident_created": true,
+          "deduplicated": false,
+          "fingerprint_template": "demo-{run_id}-{scenario_id}"
+        },
+        "version": 1
+      },
+      "reset": {
+        "workspace_slug": "demo",
+        "confirmation": "RESET_DEMO_WORKSPACE",
+        "data_cleared": [
+          "demo workspace incidents and investigations",
+          "workload counters",
+          "persisted run/scenario seed keys",
+          "local Loki history"
+        ],
+        "preserves": "Other workspaces and other Compose projects.",
+        "idempotent": true,
+        "authorization": "configured demo workspace owner bearer token"
+      }
+    },
+    {
+      "id": "checkout-timeout",
+      "title": "Checkout API timeout increase",
+      "service": "checkout-api",
+      "severity": "warning",
+      "inputs": {
+        "counter_initial_increment": 1,
+        "counter_increment_per_second": 5,
+        "log_line": "checkout request timed out after the configured upstream deadline"
+      },
+      "expected_metrics": {
+        "name": "http_requests_total",
+        "labels": {
+          "service": "checkout-api",
+          "scenario": "checkout-timeout"
+        },
+        "rate_greater_than": 0
+      },
+      "expected_logs": {
+        "labels": {
+          "service": "checkout-api",
+          "scenario": "checkout-timeout",
+          "level": "error"
+        },
+        "contains": "checkout request timed out after the configured upstream deadline"
+      },
+      "expected_alert": {
+        "status": "firing",
+        "fingerprint_template": "demo-{run_id}-{scenario_id}",
+        "labels": {
+          "alertname": "Checkout API timeout increase",
+          "severity": "warning",
+          "service": "checkout-api",
+          "scenario": "checkout-timeout"
+        },
+        "first_delivery": {
+          "deduplicated": false,
+          "resolved": false
+        },
+        "duplicate_delivery": {
+          "deduplicated": true,
+          "resolved": false,
+          "same_incident": true
+        }
+      },
+      "expected_incident": {
+        "status": "open",
+        "title": "Checkout API timeout increase",
+        "severity": "warning",
+        "labels": {
+          "alertname": "Checkout API timeout increase",
+          "severity": "warning",
+          "service": "checkout-api",
+          "scenario": "checkout-timeout"
+        }
+      },
+      "expected_investigation": {
+        "terminal_status": "completed",
+        "finding_status": "inconclusive",
+        "tool_calls": 3,
+        "evidence_tools": [
+          "query_metrics",
+          "query_logs",
+          "search_knowledge"
+        ],
+        "metrics_available": true,
+        "minimum_metric_series": 1,
+        "logs_available": true,
+        "log_contains": "checkout request timed out after the configured upstream deadline",
+        "root_cause_confirmed": false,
+        "limit": "The deterministic provider cites collected telemetry but does not confirm root cause."
+      },
+      "seed": {
+        "run_id_source": "DEMO_RUN_ID",
+        "scenario_id": "checkout-timeout",
+        "initial_counter_increment": 1,
+        "counter_increment_per_second": 5,
+        "emits_log": "checkout request timed out after the configured upstream deadline",
+        "repeat_delivery": "The same persisted seed identity is deduplicated after state persistence and restart. A crash after Loki accepts the event but before local state persistence can cause a duplicate on retry; reset clears local Loki history.",
+        "expected_event": {
+          "type": "alertmanager_firing_delivery",
+          "status_code": 202,
+          "incident_created": true,
+          "deduplicated": false,
+          "fingerprint_template": "demo-{run_id}-{scenario_id}"
+        },
+        "version": 1
+      },
+      "reset": {
+        "workspace_slug": "demo",
+        "confirmation": "RESET_DEMO_WORKSPACE",
+        "data_cleared": [
+          "demo workspace incidents and investigations",
+          "workload counters",
+          "persisted run/scenario seed keys",
+          "local Loki history"
+        ],
+        "preserves": "Other workspaces and other Compose projects.",
+        "idempotent": true,
+        "authorization": "configured demo workspace owner bearer token"
+      }
+    },
+    {
+      "id": "payments-retries",
+      "title": "Payment retry volume increased",
+      "service": "payments-api",
+      "severity": "warning",
+      "inputs": {
+        "counter_initial_increment": 1,
+        "counter_increment_per_second": 5,
+        "log_line": "payment request retried after a transient upstream response"
+      },
+      "expected_metrics": {
+        "name": "http_requests_total",
+        "labels": {
+          "service": "payments-api",
+          "scenario": "payments-retries"
+        },
+        "rate_greater_than": 0
+      },
+      "expected_logs": {
+        "labels": {
+          "service": "payments-api",
+          "scenario": "payments-retries",
+          "level": "error"
+        },
+        "contains": "payment request retried after a transient upstream response"
+      },
+      "expected_alert": {
+        "status": "firing",
+        "fingerprint_template": "demo-{run_id}-{scenario_id}",
+        "labels": {
+          "alertname": "Payment retry volume increased",
+          "severity": "warning",
+          "service": "payments-api",
+          "scenario": "payments-retries"
+        },
+        "first_delivery": {
+          "deduplicated": false,
+          "resolved": false
+        },
+        "duplicate_delivery": {
+          "deduplicated": true,
+          "resolved": false,
+          "same_incident": true
+        }
+      },
+      "expected_incident": {
+        "status": "open",
+        "title": "Payment retry volume increased",
+        "severity": "warning",
+        "labels": {
+          "alertname": "Payment retry volume increased",
+          "severity": "warning",
+          "service": "payments-api",
+          "scenario": "payments-retries"
+        }
+      },
+      "expected_investigation": {
+        "terminal_status": "completed",
+        "finding_status": "inconclusive",
+        "tool_calls": 3,
+        "evidence_tools": [
+          "query_metrics",
+          "query_logs",
+          "search_knowledge"
+        ],
+        "metrics_available": true,
+        "minimum_metric_series": 1,
+        "logs_available": true,
+        "log_contains": "payment request retried after a transient upstream response",
+        "root_cause_confirmed": false,
+        "limit": "The deterministic provider cites collected telemetry but does not confirm root cause."
+      },
+      "seed": {
+        "run_id_source": "DEMO_RUN_ID",
+        "scenario_id": "payments-retries",
+        "initial_counter_increment": 1,
+        "counter_increment_per_second": 5,
+        "emits_log": "payment request retried after a transient upstream response",
+        "repeat_delivery": "The same persisted seed identity is deduplicated after state persistence and restart. A crash after Loki accepts the event but before local state persistence can cause a duplicate on retry; reset clears local Loki history.",
+        "expected_event": {
+          "type": "alertmanager_firing_delivery",
+          "status_code": 202,
+          "incident_created": true,
+          "deduplicated": false,
+          "fingerprint_template": "demo-{run_id}-{scenario_id}"
+        },
+        "version": 1
+      },
+      "reset": {
+        "workspace_slug": "demo",
+        "confirmation": "RESET_DEMO_WORKSPACE",
+        "data_cleared": [
+          "demo workspace incidents and investigations",
+          "workload counters",
+          "persisted run/scenario seed keys",
+          "local Loki history"
+        ],
+        "preserves": "Other workspaces and other Compose projects.",
+        "idempotent": true,
+        "authorization": "configured demo workspace owner bearer token"
+      }
+    },
+    {
+      "id": "inventory-db-pool",
+      "title": "Inventory database pool saturation",
+      "service": "inventory-api",
+      "severity": "critical",
+      "inputs": {
+        "counter_initial_increment": 1,
+        "counter_increment_per_second": 5,
+        "log_line": "inventory query waited for a database connection from the bounded pool"
+      },
+      "expected_metrics": {
+        "name": "http_requests_total",
+        "labels": {
+          "service": "inventory-api",
+          "scenario": "inventory-db-pool"
+        },
+        "rate_greater_than": 0
+      },
+      "expected_logs": {
+        "labels": {
+          "service": "inventory-api",
+          "scenario": "inventory-db-pool",
+          "level": "error"
+        },
+        "contains": "inventory query waited for a database connection from the bounded pool"
+      },
+      "expected_alert": {
+        "status": "firing",
+        "fingerprint_template": "demo-{run_id}-{scenario_id}",
+        "labels": {
+          "alertname": "Inventory database pool saturation",
+          "severity": "critical",
+          "service": "inventory-api",
+          "scenario": "inventory-db-pool"
+        },
+        "first_delivery": {
+          "deduplicated": false,
+          "resolved": false
+        },
+        "duplicate_delivery": {
+          "deduplicated": true,
+          "resolved": false,
+          "same_incident": true
+        }
+      },
+      "expected_incident": {
+        "status": "open",
+        "title": "Inventory database pool saturation",
+        "severity": "critical",
+        "labels": {
+          "alertname": "Inventory database pool saturation",
+          "severity": "critical",
+          "service": "inventory-api",
+          "scenario": "inventory-db-pool"
+        }
+      },
+      "expected_investigation": {
+        "terminal_status": "completed",
+        "finding_status": "inconclusive",
+        "tool_calls": 3,
+        "evidence_tools": [
+          "query_metrics",
+          "query_logs",
+          "search_knowledge"
+        ],
+        "metrics_available": true,
+        "minimum_metric_series": 1,
+        "logs_available": true,
+        "log_contains": "inventory query waited for a database connection from the bounded pool",
+        "root_cause_confirmed": false,
+        "limit": "The deterministic provider cites collected telemetry but does not confirm root cause."
+      },
+      "seed": {
+        "run_id_source": "DEMO_RUN_ID",
+        "scenario_id": "inventory-db-pool",
+        "initial_counter_increment": 1,
+        "counter_increment_per_second": 5,
+        "emits_log": "inventory query waited for a database connection from the bounded pool",
+        "repeat_delivery": "The same persisted seed identity is deduplicated after state persistence and restart. A crash after Loki accepts the event but before local state persistence can cause a duplicate on retry; reset clears local Loki history.",
+        "expected_event": {
+          "type": "alertmanager_firing_delivery",
+          "status_code": 202,
+          "incident_created": true,
+          "deduplicated": false,
+          "fingerprint_template": "demo-{run_id}-{scenario_id}"
+        },
+        "version": 1
+      },
+      "reset": {
+        "workspace_slug": "demo",
+        "confirmation": "RESET_DEMO_WORKSPACE",
+        "data_cleared": [
+          "demo workspace incidents and investigations",
+          "workload counters",
+          "persisted run/scenario seed keys",
+          "local Loki history"
+        ],
+        "preserves": "Other workspaces and other Compose projects.",
+        "idempotent": true,
+        "authorization": "configured demo workspace owner bearer token"
+      }
+    },
+    {
+      "id": "queue-backlog",
+      "title": "Order processing queue backlog",
+      "service": "orders-worker",
+      "severity": "warning",
+      "inputs": {
+        "counter_initial_increment": 1,
+        "counter_increment_per_second": 5,
+        "log_line": "order processing lag exceeded the expected queue delay"
+      },
+      "expected_metrics": {
+        "name": "http_requests_total",
+        "labels": {
+          "service": "orders-worker",
+          "scenario": "queue-backlog"
+        },
+        "rate_greater_than": 0
+      },
+      "expected_logs": {
+        "labels": {
+          "service": "orders-worker",
+          "scenario": "queue-backlog",
+          "level": "error"
+        },
+        "contains": "order processing lag exceeded the expected queue delay"
+      },
+      "expected_alert": {
+        "status": "firing",
+        "fingerprint_template": "demo-{run_id}-{scenario_id}",
+        "labels": {
+          "alertname": "Order processing queue backlog",
+          "severity": "warning",
+          "service": "orders-worker",
+          "scenario": "queue-backlog"
+        },
+        "first_delivery": {
+          "deduplicated": false,
+          "resolved": false
+        },
+        "duplicate_delivery": {
+          "deduplicated": true,
+          "resolved": false,
+          "same_incident": true
+        }
+      },
+      "expected_incident": {
+        "status": "open",
+        "title": "Order processing queue backlog",
+        "severity": "warning",
+        "labels": {
+          "alertname": "Order processing queue backlog",
+          "severity": "warning",
+          "service": "orders-worker",
+          "scenario": "queue-backlog"
+        }
+      },
+      "expected_investigation": {
+        "terminal_status": "completed",
+        "finding_status": "inconclusive",
+        "tool_calls": 3,
+        "evidence_tools": [
+          "query_metrics",
+          "query_logs",
+          "search_knowledge"
+        ],
+        "metrics_available": true,
+        "minimum_metric_series": 1,
+        "logs_available": true,
+        "log_contains": "order processing lag exceeded the expected queue delay",
+        "root_cause_confirmed": false,
+        "limit": "The deterministic provider cites collected telemetry but does not confirm root cause."
+      },
+      "seed": {
+        "run_id_source": "DEMO_RUN_ID",
+        "scenario_id": "queue-backlog",
+        "initial_counter_increment": 1,
+        "counter_increment_per_second": 5,
+        "emits_log": "order processing lag exceeded the expected queue delay",
+        "repeat_delivery": "The same persisted seed identity is deduplicated after state persistence and restart. A crash after Loki accepts the event but before local state persistence can cause a duplicate on retry; reset clears local Loki history.",
+        "expected_event": {
+          "type": "alertmanager_firing_delivery",
+          "status_code": 202,
+          "incident_created": true,
+          "deduplicated": false,
+          "fingerprint_template": "demo-{run_id}-{scenario_id}"
+        },
+        "version": 1
+      },
+      "reset": {
+        "workspace_slug": "demo",
+        "confirmation": "RESET_DEMO_WORKSPACE",
+        "data_cleared": [
+          "demo workspace incidents and investigations",
+          "workload counters",
+          "persisted run/scenario seed keys",
+          "local Loki history"
+        ],
+        "preserves": "Other workspaces and other Compose projects.",
+        "idempotent": true,
+        "authorization": "configured demo workspace owner bearer token"
+      }
+    },
+    {
+      "id": "catalog-cache",
+      "title": "Catalog cache miss increase",
+      "service": "catalog-api",
+      "severity": "info",
+      "inputs": {
+        "counter_initial_increment": 1,
+        "counter_increment_per_second": 5,
+        "log_line": "catalog request fell back to the backing store after a cache miss"
+      },
+      "expected_metrics": {
+        "name": "http_requests_total",
+        "labels": {
+          "service": "catalog-api",
+          "scenario": "catalog-cache"
+        },
+        "rate_greater_than": 0
+      },
+      "expected_logs": {
+        "labels": {
+          "service": "catalog-api",
+          "scenario": "catalog-cache",
+          "level": "error"
+        },
+        "contains": "catalog request fell back to the backing store after a cache miss"
+      },
+      "expected_alert": {
+        "status": "firing",
+        "fingerprint_template": "demo-{run_id}-{scenario_id}",
+        "labels": {
+          "alertname": "Catalog cache miss increase",
+          "severity": "info",
+          "service": "catalog-api",
+          "scenario": "catalog-cache"
+        },
+        "first_delivery": {
+          "deduplicated": false,
+          "resolved": false
+        },
+        "duplicate_delivery": {
+          "deduplicated": true,
+          "resolved": false,
+          "same_incident": true
+        }
+      },
+      "expected_incident": {
+        "status": "open",
+        "title": "Catalog cache miss increase",
+        "severity": "info",
+        "labels": {
+          "alertname": "Catalog cache miss increase",
+          "severity": "info",
+          "service": "catalog-api",
+          "scenario": "catalog-cache"
+        }
+      },
+      "expected_investigation": {
+        "terminal_status": "completed",
+        "finding_status": "inconclusive",
+        "tool_calls": 3,
+        "evidence_tools": [
+          "query_metrics",
+          "query_logs",
+          "search_knowledge"
+        ],
+        "metrics_available": true,
+        "minimum_metric_series": 1,
+        "logs_available": true,
+        "log_contains": "catalog request fell back to the backing store after a cache miss",
+        "root_cause_confirmed": false,
+        "limit": "The deterministic provider cites collected telemetry but does not confirm root cause."
+      },
+      "seed": {
+        "run_id_source": "DEMO_RUN_ID",
+        "scenario_id": "catalog-cache",
+        "initial_counter_increment": 1,
+        "counter_increment_per_second": 5,
+        "emits_log": "catalog request fell back to the backing store after a cache miss",
+        "repeat_delivery": "The same persisted seed identity is deduplicated after state persistence and restart. A crash after Loki accepts the event but before local state persistence can cause a duplicate on retry; reset clears local Loki history.",
+        "expected_event": {
+          "type": "alertmanager_firing_delivery",
+          "status_code": 202,
+          "incident_created": true,
+          "deduplicated": false,
+          "fingerprint_template": "demo-{run_id}-{scenario_id}"
+        },
+        "version": 1
+      },
+      "reset": {
+        "workspace_slug": "demo",
+        "confirmation": "RESET_DEMO_WORKSPACE",
+        "data_cleared": [
+          "demo workspace incidents and investigations",
+          "workload counters",
+          "persisted run/scenario seed keys",
+          "local Loki history"
+        ],
+        "preserves": "Other workspaces and other Compose projects.",
+        "idempotent": true,
+        "authorization": "configured demo workspace owner bearer token"
+      }
+    },
+    {
+      "id": "identity-refresh",
+      "title": "Identity token refresh failures",
+      "service": "identity-api",
+      "severity": "critical",
+      "inputs": {
+        "counter_initial_increment": 1,
+        "counter_increment_per_second": 5,
+        "log_line": "identity token refresh failed with a simulated upstream 503 response"
+      },
+      "expected_metrics": {
+        "name": "http_requests_total",
+        "labels": {
+          "service": "identity-api",
+          "scenario": "identity-refresh"
+        },
+        "rate_greater_than": 0
+      },
+      "expected_logs": {
+        "labels": {
+          "service": "identity-api",
+          "scenario": "identity-refresh",
+          "level": "error"
+        },
+        "contains": "identity token refresh failed with a simulated upstream 503 response"
+      },
+      "expected_alert": {
+        "status": "firing",
+        "fingerprint_template": "demo-{run_id}-{scenario_id}",
+        "labels": {
+          "alertname": "Identity token refresh failures",
+          "severity": "critical",
+          "service": "identity-api",
+          "scenario": "identity-refresh"
+        },
+        "first_delivery": {
+          "deduplicated": false,
+          "resolved": false
+        },
+        "duplicate_delivery": {
+          "deduplicated": true,
+          "resolved": false,
+          "same_incident": true
+        }
+      },
+      "expected_incident": {
+        "status": "open",
+        "title": "Identity token refresh failures",
+        "severity": "critical",
+        "labels": {
+          "alertname": "Identity token refresh failures",
+          "severity": "critical",
+          "service": "identity-api",
+          "scenario": "identity-refresh"
+        }
+      },
+      "expected_investigation": {
+        "terminal_status": "completed",
+        "finding_status": "inconclusive",
+        "tool_calls": 3,
+        "evidence_tools": [
+          "query_metrics",
+          "query_logs",
+          "search_knowledge"
+        ],
+        "metrics_available": true,
+        "minimum_metric_series": 1,
+        "logs_available": true,
+        "log_contains": "identity token refresh failed with a simulated upstream 503 response",
+        "root_cause_confirmed": false,
+        "limit": "The deterministic provider cites collected telemetry but does not confirm root cause."
+      },
+      "seed": {
+        "run_id_source": "DEMO_RUN_ID",
+        "scenario_id": "identity-refresh",
+        "initial_counter_increment": 1,
+        "counter_increment_per_second": 5,
+        "emits_log": "identity token refresh failed with a simulated upstream 503 response",
+        "repeat_delivery": "The same persisted seed identity is deduplicated after state persistence and restart. A crash after Loki accepts the event but before local state persistence can cause a duplicate on retry; reset clears local Loki history.",
+        "expected_event": {
+          "type": "alertmanager_firing_delivery",
+          "status_code": 202,
+          "incident_created": true,
+          "deduplicated": false,
+          "fingerprint_template": "demo-{run_id}-{scenario_id}"
+        },
+        "version": 1
+      },
+      "reset": {
+        "workspace_slug": "demo",
+        "confirmation": "RESET_DEMO_WORKSPACE",
+        "data_cleared": [
+          "demo workspace incidents and investigations",
+          "workload counters",
+          "persisted run/scenario seed keys",
+          "local Loki history"
+        ],
+        "preserves": "Other workspaces and other Compose projects.",
+        "idempotent": true,
+        "authorization": "configured demo workspace owner bearer token"
+      }
+    }
+  ]
+}

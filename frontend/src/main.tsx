@@ -997,7 +997,7 @@ function FindingView({ finding, onCite }: { finding: Finding; onCite: (id: strin
 
 function EvidenceLinks({ ids, onCite, label = "Citations" }: { ids: string[]; onCite: (id: string) => void; label?: string }) {
   if (!ids.length) return <span className="muted">No evidence cited</span>;
-  return <div className="evidence-links"><span>{label}:</span>{ids.map((id) => <button type="button" className="text-link" key={id} onClick={() => onCite(id)}>Evidence {id.slice(0, 8)}</button>)}</div>;
+  return <div className="evidence-links"><span>{label}:</span>{ids.map((id) => <button type="button" className="text-link" data-evidence-id={id} key={id} onClick={() => onCite(id)}>Evidence {id.slice(0, 8)}</button>)}</div>;
 }
 
 createRoot(document.getElementById("root")!).render(<App />);

@@ -1,8 +1,16 @@
 import asyncio
 
+import pytest
 from app import main
 from app.main import investigation_events
-from app.models import Incident, IncidentEvent, Investigation, InvestigationEvent, Workspace
+from app.models import (
+    AlertReceipt,
+    Incident,
+    IncidentEvent,
+    Investigation,
+    InvestigationEvent,
+    Workspace,
+)
 from httpx import AsyncClient
 from pytest import MonkeyPatch
 from sqlalchemy import func, select
@@ -115,7 +123,16 @@ async def test_alertmanager_lifecycle_deduplicates_resolves_and_refires(
     first = await api_client.post("/api/v1/webhooks/alertmanager", headers=WEBHOOK, json=firing)
     duplicate = await api_client.post("/api/v1/webhooks/alertmanager", headers=WEBHOOK, json=firing)
     assert first.status_code == duplicate.status_code == 202
-    assert duplicate.json()["alerts"][0]["deduplicated"] is True
+    first_delivery = first.json()["alerts"][0]
+    duplicate_delivery = duplicate.json()["alerts"][0]
+    assert first_delivery["deduplicated"] is False
+    assert duplicate_delivery["deduplicated"] is True
+    assert first_delivery["incident_id"] == duplicate_delivery["incident_id"]
+    async with session_factory() as session:
+        count_after_duplicate = await session.scalar(
+            select(func.count()).select_from(Incident).where(Incident.fingerprint == "alert-1")
+        )
+    assert count_after_duplicate == 1
     resolved = alert("resolved", "endsAt", "2026-01-01T01:00:00Z")
     refire = alert("firing", "startsAt", "2026-01-02T00:00:00Z")
     resolved_response = await api_client.post(
@@ -171,6 +188,85 @@ async def test_webhook_rejects_malformed_alerts(api_client: AsyncClient) -> None
     )
     assert valid.status_code == 202
     assert non_object.status_code == invalid_labels.status_code == 422
+
+
+async def test_alertmanager_persists_64_character_fingerprint_and_keeps_fallbacks(
+    api_client: AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    fingerprint = "f" * 64
+    response = await api_client.post(
+        "/api/v1/webhooks/alertmanager",
+        headers=WEBHOOK,
+        json={
+            "alerts": [
+                {"fingerprint": fingerprint, "labels": {"alertname": "maximum fingerprint"}},
+                {"labels": {"alertname": "omitted fingerprint"}},
+                {"fingerprint": None, "labels": {"alertname": "null fingerprint"}},
+            ]
+        },
+    )
+
+    assert response.status_code == 202
+    async with session_factory() as session:
+        incidents = list((await session.scalars(select(Incident))).all())
+        receipt_count = await session.scalar(select(func.count()).select_from(AlertReceipt))
+
+    fingerprints = {incident.title: incident.fingerprint for incident in incidents}
+    assert len(incidents) == 3
+    assert fingerprints["maximum fingerprint"] == fingerprint
+    assert fingerprints["omitted fingerprint"] is not None
+    assert len(fingerprints["omitted fingerprint"]) == 64
+    assert fingerprints["null fingerprint"] is not None
+    assert len(fingerprints["null fingerprint"]) == 64
+    assert len(set(fingerprints.values())) == 3
+    assert receipt_count == 3
+
+
+@pytest.mark.parametrize("fingerprint", [42, True, [], {}])
+async def test_alertmanager_rejects_non_string_fingerprints_without_writes(
+    api_client: AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+    fingerprint: object,
+) -> None:
+    response = await api_client.post(
+        "/api/v1/webhooks/alertmanager",
+        headers=WEBHOOK,
+        json={"alerts": [{"fingerprint": fingerprint, "labels": {"alertname": "invalid"}}]},
+    )
+
+    assert response.status_code == 422
+    async with session_factory() as session:
+        incidents = await session.scalar(select(func.count()).select_from(Incident))
+        receipts = await session.scalar(select(func.count()).select_from(AlertReceipt))
+        events = await session.scalar(select(func.count()).select_from(IncidentEvent))
+    assert incidents == receipts == events == 0
+
+
+async def test_alertmanager_rejects_overlong_fingerprint_batch_atomically(
+    api_client: AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    response = await api_client.post(
+        "/api/v1/webhooks/alertmanager",
+        headers=WEBHOOK,
+        json={
+            "alerts": [
+                {
+                    "fingerprint": "valid-prefix-alert",
+                    "labels": {"alertname": "must not be stored"},
+                },
+                {"fingerprint": "x" * 65, "labels": {"alertname": "overlong"}},
+            ]
+        },
+    )
+
+    assert response.status_code == 422
+    async with session_factory() as session:
+        incidents = await session.scalar(select(func.count()).select_from(Incident))
+        receipts = await session.scalar(select(func.count()).select_from(AlertReceipt))
+        events = await session.scalar(select(func.count()).select_from(IncidentEvent))
+    assert incidents == receipts == events == 0
 
 
 async def test_alert_webhook_isolated_by_credential_workspace(api_client: AsyncClient) -> None:

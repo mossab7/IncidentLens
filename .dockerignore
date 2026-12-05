@@ -14,3 +14,5 @@ frontend/dist
 frontend/vite.config.js
 frontend/vite.config.d.ts
 *.tsbuildinfo
+.incidentlens-demo/
+.incidentlens-demo-host-origin-*/

@@ -40,6 +40,14 @@ if [[ "${RUN_GRAFANA_E2E:-0}" != "1" ]]; then
   done
   specs=("${filtered[@]}")
 fi
+# The demo scenarios run only in scripts/demo.sh test, which starts their
+# required Prometheus/Loki/workload services. Keep them out of this general API
+# stack and do not provision unused per-spec identities for them.
+filtered=()
+for spec in "${specs[@]}"; do
+  [[ "$spec" == */demo*.spec.ts ]] || filtered+=("$spec")
+done
+specs=("${filtered[@]}")
 if ((${#specs[@]} == 0)); then
   echo "No Playwright specs selected" >&2
   exit 2

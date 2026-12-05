@@ -2,8 +2,11 @@ import asyncio
 import secrets
 
 import pytest
-from app.config import Settings
+from app.config import Settings, cors_allowed_origins
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr
+from starlette.middleware.cors import CORSMiddleware
 
 USER_TOKEN = secrets.token_hex(32)
 WEBHOOK_TOKEN = secrets.token_hex(32)
@@ -151,6 +154,146 @@ def test_production_rejects_role_credential_reused_for_alertmanager() -> None:
 
     with pytest.raises(ValueError, match="user and Alertmanager"):
         settings.validate_security_configuration()
+
+
+def test_demo_frontend_origin_is_exact_and_mode_scoped() -> None:
+    settings = Settings(
+        security_mode="development",
+        demo_mode=True,
+        demo_frontend_origin="http://127.0.0.1:15173",
+    )
+    settings.validate_security_configuration()
+
+    assert cors_allowed_origins(settings) == [
+        "http://localhost:5173",
+        "http://localhost:15173",
+        "http://frontend:5173",
+        "http://127.0.0.1:15173",
+    ]
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "*",
+        "http://localhost:15173",
+        "http://127.0.0.1:0",
+        "http://127.0.0.1:65536",
+        "http://127.0.0.1:015173",
+        "http://127.0.0.1:15173/path",
+        "http://127.0.0.1:15173?x=1",
+        "http://127.0.0.1:15173#fragment",
+        "http://user@127.0.0.1:15173",
+        "null",
+        "https://127.0.0.1:15173",
+        "file://127.0.0.1:15173",
+        "http://192.168.1.2:15173",
+    ],
+)
+def test_demo_frontend_origin_rejects_non_exact_values(origin: str) -> None:
+    settings = Settings(demo_mode=True, demo_frontend_origin=origin)
+    with pytest.raises(ValueError, match="demo frontend origin"):
+        settings.validate_security_configuration()
+
+
+@pytest.mark.parametrize(
+    ("security_mode", "demo_mode"),
+    [("development", False), ("production", True), ("production", False)],
+)
+def test_demo_frontend_origin_is_rejected_outside_development_demo(
+    security_mode: str, demo_mode: bool
+) -> None:
+    settings = Settings(
+        security_mode=security_mode,
+        demo_mode=demo_mode,
+        demo_frontend_origin="http://127.0.0.1:15173",
+    )
+    with pytest.raises(ValueError, match="demo frontend origin"):
+        settings.validate_security_configuration()
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "http://127.0.0.1:15174",
+        "http://evil.example",
+        "null",
+        "http://192.168.1.2:15173",
+        "https://127.0.0.1:15173",
+    ],
+)
+def test_cors_rejects_unconfigured_demo_origins(origin: str) -> None:
+    settings = Settings(
+        demo_mode=True,
+        demo_frontend_origin="http://127.0.0.1:15173",
+    )
+    app = FastAPI()
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_allowed_origins(settings),
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
+    )
+
+    @app.get("/resource")
+    async def resource() -> dict[str, str]:
+        return {"status": "ok"}
+
+    async def request_preflight() -> tuple[int, str | None]:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://api.test"
+        ) as client:
+            response = await client.options(
+                "/resource",
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "GET",
+                    "Access-Control-Request-Headers": "authorization",
+                },
+            )
+            return response.status_code, response.headers.get("access-control-allow-origin")
+
+    status, allow_origin = asyncio.run(request_preflight())
+    assert status == 400
+    assert allow_origin is None
+
+
+def test_cors_allows_only_configured_demo_origin_and_internal_e2e_origin() -> None:
+    settings = Settings(
+        demo_mode=True,
+        demo_frontend_origin="http://127.0.0.1:15173",
+    )
+    app = FastAPI()
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_allowed_origins(settings),
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
+    )
+
+    @app.get("/resource")
+    async def resource() -> dict[str, str]:
+        return {"status": "ok"}
+
+    async def preflight(origin: str) -> tuple[int, str | None]:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://api.test"
+        ) as client:
+            response = await client.options(
+                "/resource",
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "GET",
+                    "Access-Control-Request-Headers": "authorization",
+                },
+            )
+            return response.status_code, response.headers.get("access-control-allow-origin")
+
+    host_origin_status, host_origin = asyncio.run(preflight("http://127.0.0.1:15173"))
+    internal_status, internal_origin = asyncio.run(preflight("http://frontend:5173"))
+    assert host_origin_status == internal_status == 200
+    assert host_origin == "http://127.0.0.1:15173"
+    assert internal_origin == "http://frontend:5173"
 
 
 @pytest.mark.parametrize(

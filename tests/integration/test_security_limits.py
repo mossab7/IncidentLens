@@ -7,6 +7,7 @@ import pytest
 from app.models import (
     AlertReceipt,
     Incident,
+    IncidentEvent,
     Investigation,
     Workspace,
     WorkspaceRateLimit,
@@ -108,6 +109,40 @@ async def test_authenticated_invalid_alert_attempts_consume_quota_but_invalid_au
         assert counter is not None and counter.request_count == 61
         assert await session.scalar(select(func.count(Incident.id))) == 0
         assert await session.scalar(select(func.count(AlertReceipt.id))) == 0
+
+
+@pytest.mark.integration
+async def test_mixed_overlong_fingerprint_batch_consumes_quota_without_alert_writes(
+    api_client: AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    response = await api_client.post(
+        "/api/v1/webhooks/alertmanager",
+        headers=ALERTMANAGER,
+        json={
+            "alerts": [
+                {
+                    "fingerprint": "valid-prefix",
+                    "labels": {"alertname": "must not be stored"},
+                },
+                {
+                    "fingerprint": "f" * 65,
+                    "labels": {"alertname": "rejected fingerprint"},
+                },
+            ]
+        },
+    )
+
+    assert response.status_code == 422
+    async with session_factory() as session:
+        workspace = await session.scalar(select(Workspace).where(Workspace.slug == "demo"))
+        assert workspace is not None
+        counter = await session.get(WorkspaceRateLimit, (workspace.id, "alertmanager"))
+        assert counter is not None
+        assert counter.request_count == 1
+        assert await session.scalar(select(func.count(Incident.id))) == 0
+        assert await session.scalar(select(func.count(AlertReceipt.id))) == 0
+        assert await session.scalar(select(func.count(IncidentEvent.id))) == 0
 
 
 @pytest.mark.integration

@@ -11,6 +11,12 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://incidentlens:incidentlens@db:5432/incidentlens"
     security_mode: Literal["development", "production"] = "development"
+    # Destructive demo reset behavior is opt-in and development-only.
+    demo_mode: bool = False
+    demo_workspace_slug: str = "demo"
+    # The interactive local demo publishes its frontend on a per-run loopback
+    # port. This exact origin is demo-only and never inferred from requests.
+    demo_frontend_origin: str = ""
     # Production credentials are set independently of the development-only map.
     workspace_tokens: SecretStr = SecretStr("")
     # Development-only credential maps.  Workspace identity is derived from the
@@ -170,6 +176,27 @@ class Settings(BaseSettings):
         return result
 
     def validate_security_configuration(self) -> None:
+        if self.demo_frontend_origin:
+            match = re.fullmatch(
+                r"http://127\.0\.0\.1:([1-9][0-9]{0,4})", self.demo_frontend_origin
+            )
+            port = int(match.group(1)) if match else 0
+            if (
+                self.security_mode != "development"
+                or not self.demo_mode
+                or match is None
+                or port > 65535
+                or str(port) != match.group(1)
+            ):
+                raise ValueError(
+                    "demo frontend origin requires development demo mode and an exact "
+                    "loopback origin"
+                )
+        if self.demo_mode and (
+            not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", self.demo_workspace_slug)
+            or len(self.demo_workspace_slug) > 80
+        ):
+            raise ValueError("demo workspace slug is invalid")
         if self.security_mode == "development":
             user_tokens = self.token_map(self.dev_workspace_tokens)
             role_tokens = self._role_token_map(self.dev_workspace_role_tokens, production=False)
@@ -179,6 +206,8 @@ class Settings(BaseSettings):
             if (user_tokens.keys() | role_tokens.keys()) & webhook_tokens.keys():
                 raise ValueError("user and Alertmanager credential maps must be distinct")
             return
+        if self.demo_mode:
+            raise ValueError("demo mode must be disabled in production")
         if (
             self._secret_value(self.dev_workspace_tokens).strip()
             or self._secret_value(self.dev_workspace_role_tokens).strip()
@@ -221,6 +250,14 @@ class Settings(BaseSettings):
         if self.security_mode == "production":
             return self._validated_token_map(self.webhook_workspace_tokens)
         return self.token_map(self.webhook_workspace_tokens)
+
+
+def cors_allowed_origins(settings: Settings) -> list[str]:
+    origins = ["http://localhost:5173", "http://localhost:15173", "http://frontend:5173"]
+    if settings.demo_frontend_origin:
+        settings.validate_security_configuration()
+        origins.append(settings.demo_frontend_origin)
+    return origins
 
 
 @lru_cache

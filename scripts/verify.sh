@@ -27,4 +27,6 @@ docker compose config --quiet
 docker compose build api worker frontend
 ./scripts/run-e2e.sh
 ./scripts/test-grafana-e2e.sh
+./scripts/demo.sh test
+./scripts/test-demo-interactive.sh
 ./scripts/verify-agent-setup.sh
