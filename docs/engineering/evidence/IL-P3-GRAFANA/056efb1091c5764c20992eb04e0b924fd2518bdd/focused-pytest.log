@@ -1,0 +1,7 @@
+Using CPython 3.11.2 interpreter at: /usr/bin/python3.11
+Creating virtual environment at: .venv
+Installed 45 packages in 112ms
+ImportError while loading conftest '/tmp/incidentlens-p3-grafana-clean/tests/integration/conftest.py'.
+tests/integration/conftest.py:5: in <module>
+    from app.db import get_session
+E   ModuleNotFoundError: No module named 'app'

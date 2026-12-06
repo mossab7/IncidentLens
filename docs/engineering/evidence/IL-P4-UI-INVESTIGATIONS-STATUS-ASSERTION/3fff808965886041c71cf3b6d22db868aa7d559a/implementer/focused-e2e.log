@@ -1,0 +1,622 @@
+ Image incidentlens-ui-status-recovery-api Building
+ Image incidentlens-ui-status-recovery-worker Building
+ Image incidentlens-ui-status-recovery-frontend Building
+ Image incidentlens-ui-status-recovery-e2e Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.07kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B done
+#3 DONE 0.0s
+
+#4 [e2e internal] load build definition from e2e.Dockerfile
+#4 transferring dockerfile: 480B done
+#4 DONE 0.4s
+
+#5 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#5 ...
+
+#6 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#6 DONE 0.0s
+
+#7 [frontend internal] load .dockerignore
+#7 transferring context: 232B done
+#7 DONE 0.0s
+
+#8 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#8 DONE 0.0s
+
+#9 [frontend internal] load build context
+#9 transferring context: 132.22kB done
+#9 DONE 0.0s
+
+#10 [frontend 3/6] RUN corepack enable
+#10 CACHED
+
+#11 [frontend 2/6] WORKDIR /app
+#11 CACHED
+
+#12 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#12 CACHED
+
+#13 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#13 CACHED
+
+#14 [frontend 6/6] COPY frontend ./
+#14 DONE 0.0s
+
+#15 [frontend] exporting to image
+#15 exporting layers 0.0s done
+#15 writing image sha256:6f4992c1d1187e6fdd1161d89adce580701bd7c06f6fdb3b2fe067a3734c80ea done
+#15 naming to docker.io/library/incidentlens-ui-status-recovery-frontend done
+#15 DONE 0.0s
+
+#16 [frontend] resolving provenance for metadata file
+#16 DONE 0.0s
+
+#17 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#17 DONE 0.4s
+
+#5 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#5 DONE 0.8s
+
+#7 [api internal] load .dockerignore
+#7 CACHED
+
+#18 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#18 DONE 0.0s
+
+#19 [e2e internal] load build context
+#19 transferring context: 911B done
+#19 DONE 0.0s
+
+#20 [e2e 2/5] WORKDIR /app/frontend
+#20 CACHED
+
+#21 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#21 CACHED
+
+#22 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#22 CACHED
+
+#23 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#23 DONE 0.0s
+
+#24 [worker internal] load build context
+#24 ...
+
+#25 [e2e 5/5] COPY frontend ./
+#25 DONE 0.4s
+
+#24 [api internal] load build context
+#24 transferring context: 305.44kB 0.0s done
+#24 DONE 0.5s
+
+#26 [worker 2/7] WORKDIR /app
+#26 CACHED
+
+#27 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#27 CACHED
+
+#28 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#28 CACHED
+
+#29 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#29 CACHED
+
+#30 [worker 6/7] COPY backend ./backend
+#30 CACHED
+
+#31 [worker 7/7] WORKDIR /app/backend
+#31 CACHED
+
+#32 [e2e] exporting to image
+#32 exporting layers 0.0s done
+#32 writing image sha256:67f4d8867d48cc03018eab0dcebb35fbb920a0ed32beba40677e769adf2ad5d7 0.1s done
+#32 naming to docker.io/library/incidentlens-ui-status-recovery-e2e done
+#32 DONE 0.3s
+
+#33 [worker] exporting to image
+#33 exporting layers done
+#33 writing image sha256:ad7c5579675a36f7ca1394a15f5f565e8a5fbf2adb71d15c8d69da7f16b8dd0b 0.1s done
+#33 naming to docker.io/library/incidentlens-ui-status-recovery-worker 0.0s done
+#33 DONE 0.1s
+
+#34 [api] exporting to image
+#34 exporting layers done
+#34 writing image sha256:ed404d9140786ab7a5d1032ed09d892d02f60e45e4bb14724862d78d03fadfab 0.1s done
+#34 naming to docker.io/library/incidentlens-ui-status-recovery-api done
+#34 DONE 0.1s
+
+#35 [e2e] resolving provenance for metadata file
+#35 DONE 0.1s
+
+#36 [worker] resolving provenance for metadata file
+#36 DONE 0.1s
+
+#37 [api] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image incidentlens-ui-status-recovery-api Built
+ Image incidentlens-ui-status-recovery-frontend Built
+ Image incidentlens-ui-status-recovery-worker Built
+ Image incidentlens-ui-status-recovery-e2e Built
+ Volume incidentlens-ui-status-recovery_postgres_data Creating
+ Volume incidentlens-ui-status-recovery_postgres_data Creating
+ Volume incidentlens-ui-status-recovery_postgres_data Created
+ Volume incidentlens-ui-status-recovery_postgres_data Created
+ Container incidentlens-ui-status-recovery-db-1 Creating
+ Container incidentlens-ui-status-recovery-db-1 Created
+ Container incidentlens-ui-status-recovery-api-1 Creating
+ Container incidentlens-ui-status-recovery-worker-1 Creating
+ Container incidentlens-ui-status-recovery-worker-1 Created
+ Container incidentlens-ui-status-recovery-api-1 Created
+ Container incidentlens-ui-status-recovery-frontend-1 Creating
+ Container incidentlens-ui-status-recovery-frontend-1 Created
+ Container incidentlens-ui-status-recovery-e2e-1 Creating
+ Container incidentlens-ui-status-recovery-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-ui-status-recovery-db-1 Starting
+ Container incidentlens-ui-status-recovery-db-1 Started
+ Container incidentlens-ui-status-recovery-db-1 Waiting
+ Container incidentlens-ui-status-recovery-db-1 Waiting
+ Container incidentlens-ui-status-recovery-db-1 Healthy
+ Container incidentlens-ui-status-recovery-api-1 Starting
+ Container incidentlens-ui-status-recovery-db-1 Healthy
+ Container incidentlens-ui-status-recovery-worker-1 Starting
+ Container incidentlens-ui-status-recovery-worker-1 Started
+ Container incidentlens-ui-status-recovery-api-1 Started
+ Container incidentlens-ui-status-recovery-frontend-1 Starting
+ Container incidentlens-ui-status-recovery-frontend-1 Started
+ Container incidentlens-ui-status-recovery-e2e-1 Starting
+ Container incidentlens-ui-status-recovery-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test "--grep-invert" "@grafana"
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 7 tests using 1 worker
+e2e-1  |
+e2e-1  | [1A[2K[1/7] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K  1) e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ────
+e2e-1  |
+e2e-1  |     [31mTest timeout of 30000ms exceeded.[39m
+e2e-1  |
+e2e-1  |     Error: page.waitForRequest: Test timeout of 30000ms exceeded.
+e2e-1  |
+e2e-1  |       32 |   // reconnect from the queued cursor while generation is still in progress.
+e2e-1  |       33 |   await expect(assistant.locator("small")).toContainText("queued", { timeout: 5_000 });
+e2e-1  |     > 34 |   const resumedRequest = page.waitForRequest((request) => {
+e2e-1  |          |                               ^
+e2e-1  |       35 |     const headers = request.headers();
+e2e-1  |       36 |     return request.url().includes("/chat/turns/") && Boolean(headers["last-event-id"]);
+e2e-1  |       37 |   });
+e2e-1  |         at /app/frontend/e2e/chat.spec.ts:34:31
+e2e-1  |
+e2e-1  |     attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K[2/7] e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1  | [1A[2K[3/7] e2e/investigations.spec.ts:3:1 › shows investigation detail loading and recovers from a failed history detail request
+e2e-1  | [1A[2K[4/7] e2e/investigations.spec.ts:62:1 › shows persisted investigation findings and replays missed SSE events after reconnect
+e2e-1  | [1A[2K[5/7] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K[6/7] e2e/selection-races.spec.ts:5:1 › late detail, chat, citation, and event work cannot replace the selected investigation
+e2e-1  | [1A[2K[7/7] e2e/selection-races.spec.ts:93:1 › cancels a held real SSE event when selection changes
+e2e-1  | [1A[2K  2) e2e/selection-races.spec.ts:93:1 › cancels a held real SSE event when selection changes ───────
+e2e-1  |
+e2e-1  |     Error: [31mTimed out 5000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m()[22m
+e2e-1  |
+e2e-1  |     Locator: locator('.history-row').filter({ hasText: 'bad3fc0b' })
+e2e-1  |     Expected: visible
+e2e-1  |     Received: <element(s) not found>
+e2e-1  |     Call log:
+e2e-1  |     [2m  - expect.toBeVisible with timeout 5000ms[22m
+e2e-1  |     [2m  - waiting for locator('.history-row').filter({ hasText: 'bad3fc0b' })[22m
+e2e-1  |
+e2e-1  |
+e2e-1  |       111 |     await page.locator(".incident-row").filter({ hasText: first.title }).getByRole("button", { name: "Details" }).click();
+e2e-1  |       112 |     const firstHistory = page.locator(".history-row").filter({ hasText: first.id.slice(0, 8) });
+e2e-1  |     > 113 |     await expect(firstHistory).toBeVisible();
+e2e-1  |           |                                ^
+e2e-1  |       114 |     await firstHistory.getByRole("button", { name: `Open investigation ${first.id.slice(0, 8)}` }).click();
+e2e-1  |       115 |     await expect(selectedInvestigationHeading(page, first.id)).toBeVisible();
+e2e-1  |       116 |
+e2e-1  |         at /app/frontend/e2e/selection-races.spec.ts:113:32
+e2e-1  |
+e2e-1  |     Error Context: test-results/selection-races-cancels-a--5edfd-vent-when-selection-changes/error-context.md
+e2e-1  |
+e2e-1  |     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/selection-races-cancels-a--5edfd-vent-when-selection-changes/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/selection-races-cancels-a--5edfd-vent-when-selection-changes/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K  2 failed
+e2e-1  |     e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ─────
+e2e-1  |     e2e/selection-races.spec.ts:93:1 › cancels a held real SSE event when selection changes ────────
+e2e-1  |   5 passed (1.0m)
+e2e-1  |  ELIFECYCLE  Command failed with exit code 1.
+
+[Ke2e-1 exited with code 1
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-ui-status-recovery-e2e-1 Stopping
+ Container incidentlens-ui-status-recovery-e2e-1 Stopped
+
+api-1  | INFO:     Started server process [8]
+api-1  | INFO:     Waiting for application startup.
+api-1  | INFO:     Application startup complete.
+api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1  | INFO:     10.31.220.6:47318 - "GET /readyz HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47324 - "OPTIONS /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47340 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47340 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47324 - "POST /api/v1/incidents HTTP/1.1" 201 Created
+api-1  | INFO:     10.31.220.6:47324 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47324 - "OPTIONS /api/v1/incidents/1f015460-2f4d-4f01-8222-1635c8ad0341/investigations HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47340 - "POST /api/v1/incidents/1f015460-2f4d-4f01-8222-1635c8ad0341/investigations HTTP/1.1" 202 Accepted
+api-1  | INFO:     10.31.220.6:47340 - "OPTIONS /api/v1/incidents/1f015460-2f4d-4f01-8222-1635c8ad0341/investigations?limit=20 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47324 - "OPTIONS /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89/events HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47356 - "GET /api/v1/incidents/1f015460-2f4d-4f01-8222-1635c8ad0341/investigations?limit=20 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47340 - "GET /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89/events HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47356 - "OPTIONS /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47324 - "GET /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47324 - "GET /api/v1/incidents/1f015460-2f4d-4f01-8222-1635c8ad0341/investigations?limit=20 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47324 - "OPTIONS /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89/chat/turns HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47356 - "POST /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89/chat/turns HTTP/1.1" 202 Accepted
+api-1  | INFO:     10.31.220.6:47356 - "OPTIONS /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89/chat/turns/c110d6f7-f1d3-41b3-8500-52d7f4734978/events HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47324 - "GET /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89/chat/turns/c110d6f7-f1d3-41b3-8500-52d7f4734978/events HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:47356 - "GET /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89/chat/turns/c110d6f7-f1d3-41b3-8500-52d7f4734978/events HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:59926 - "GET /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89/chat/turns/c110d6f7-f1d3-41b3-8500-52d7f4734978/events HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:59934 - "OPTIONS /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89/chat/evidence/35ec5704-483a-488e-9a78-c2d379fb1a38 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:59944 - "GET /api/v1/investigations/fb9bf613-3c0d-4e56-8f06-11e2fb487b89/chat/evidence/35ec5704-483a-488e-9a78-c2d379fb1a38 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:48834 - "OPTIONS /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:48840 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:48840 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1  | INFO:     10.31.220.6:48834 - "POST /api/v1/incidents HTTP/1.1" 201 Created
+api-1       | INFO:     10.31.220.6:48834 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:48834 - "OPTIONS /api/v1/incidents/21bbcd63-447c-4080-a184-7219d64f148d HTTP/1.1" 200 OK
+frontend-1  |
+frontend-1  | > incidentlens-frontend@0.1.0 dev /app
+api-1       | INFO:     10.31.220.6:48840 - "GET /api/v1/incidents/21bbcd63-447c-4080-a184-7219d64f148d HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:48840 - "OPTIONS /api/v1/incidents/21bbcd63-447c-4080-a184-7219d64f148d/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:48834 - "GET /api/v1/incidents/21bbcd63-447c-4080-a184-7219d64f148d/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:48834 - "OPTIONS /api/v1/incidents/21bbcd63-447c-4080-a184-7219d64f148d/resolve HTTP/1.1" 200 OK
+frontend-1  | > vite --host 0.0.0.0
+frontend-1  |
+frontend-1  |
+frontend-1  |   VITE v8.4.0  ready in 350 ms
+frontend-1  |
+frontend-1  |   ➜  Local:   http://localhost:5173/
+frontend-1  |   ➜  Network: http://10.31.220.5:5173/  eth0
+api-1       | INFO:     10.31.220.6:48840 - "POST /api/v1/incidents/21bbcd63-447c-4080-a184-7219d64f148d/resolve HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:48840 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:48840 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:48840 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:48840 - "GET /api/v1/incidents/21bbcd63-447c-4080-a184-7219d64f148d HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:48840 - "GET /api/v1/incidents/21bbcd63-447c-4080-a184-7219d64f148d/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54786 - "OPTIONS /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54792 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54792 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54786 - "POST /api/v1/incidents HTTP/1.1" 201 Created
+api-1       | INFO:     10.31.220.6:54786 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54786 - "OPTIONS /api/v1/incidents/afa3c190-db9c-4c58-aaa8-f791718860aa/investigations HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54792 - "POST /api/v1/incidents/afa3c190-db9c-4c58-aaa8-f791718860aa/investigations HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.220.6:54792 - "OPTIONS /api/v1/incidents/afa3c190-db9c-4c58-aaa8-f791718860aa/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54786 - "OPTIONS /api/v1/investigations/0d6e1300-e8f0-43aa-8788-8a413ac35f1a/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54804 - "GET /api/v1/incidents/afa3c190-db9c-4c58-aaa8-f791718860aa/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54792 - "GET /api/v1/investigations/0d6e1300-e8f0-43aa-8788-8a413ac35f1a/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54804 - "OPTIONS /api/v1/investigations/0d6e1300-e8f0-43aa-8788-8a413ac35f1a HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54786 - "GET /api/v1/investigations/0d6e1300-e8f0-43aa-8788-8a413ac35f1a HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54786 - "GET /api/v1/incidents/afa3c190-db9c-4c58-aaa8-f791718860aa/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54786 - "OPTIONS /api/v1/incidents/afa3c190-db9c-4c58-aaa8-f791718860aa HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54804 - "GET /api/v1/incidents/afa3c190-db9c-4c58-aaa8-f791718860aa HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54804 - "GET /api/v1/incidents/afa3c190-db9c-4c58-aaa8-f791718860aa/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54820 - "GET /api/v1/investigations/0d6e1300-e8f0-43aa-8788-8a413ac35f1a HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54804 - "GET /api/v1/investigations/0d6e1300-e8f0-43aa-8788-8a413ac35f1a HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54804 - "GET /api/v1/investigations/0d6e1300-e8f0-43aa-8788-8a413ac35f1a/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54786 - "GET /api/v1/investigations/0d6e1300-e8f0-43aa-8788-8a413ac35f1a HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54786 - "GET /api/v1/incidents/afa3c190-db9c-4c58-aaa8-f791718860aa/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54834 - "OPTIONS /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54836 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54836 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54834 - "POST /api/v1/incidents HTTP/1.1" 201 Created
+api-1       | INFO:     10.31.220.6:54834 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54834 - "OPTIONS /api/v1/incidents/38639bee-bbc2-4804-85e5-4bb466b0126d/investigations HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54836 - "POST /api/v1/incidents/38639bee-bbc2-4804-85e5-4bb466b0126d/investigations HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.220.6:54836 - "OPTIONS /api/v1/incidents/38639bee-bbc2-4804-85e5-4bb466b0126d/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54834 - "OPTIONS /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54836 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54840 - "GET /api/v1/incidents/38639bee-bbc2-4804-85e5-4bb466b0126d/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54840 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54834 - "OPTIONS /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54846 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54846 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54846 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54846 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d HTTP/1.1" 200 OK
+e2e-1       | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+db-1        | The files belonging to this database system will be owned by user "postgres".
+e2e-1       | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1       | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1       | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1       | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1       |
+e2e-1       | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1       | > playwright test "--grep-invert" "@grafana"
+e2e-1       |
+db-1        | This user must also own the server process.
+api-1       | INFO:     10.31.220.6:54834 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54846 - "GET /api/v1/incidents/38639bee-bbc2-4804-85e5-4bb466b0126d/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54846 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54834 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54858 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54858 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54870 - "GET /api/v1/investigations/d9dbb854-7374-4ec9-acee-29447c94de2d HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54870 - "GET /api/v1/incidents/38639bee-bbc2-4804-85e5-4bb466b0126d/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54878 - "OPTIONS /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54882 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+db-1        |
+db-1        | The database cluster will be initialized with locale "en_US.utf8".
+db-1        | The default database encoding has accordingly been set to "UTF8".
+db-1        | The default text search configuration will be set to "english".
+api-1       | INFO:     10.31.220.6:54882 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54878 - "POST /api/v1/incidents HTTP/1.1" 201 Created
+api-1       | INFO:     10.31.220.6:54878 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54878 - "OPTIONS /api/v1/incidents/1d0c2793-45e9-4a76-86c3-32137a3fff2d/investigations HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54882 - "POST /api/v1/incidents/1d0c2793-45e9-4a76-86c3-32137a3fff2d/investigations HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.220.6:54882 - "OPTIONS /api/v1/incidents/1d0c2793-45e9-4a76-86c3-32137a3fff2d/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54878 - "OPTIONS /api/v1/investigations/b587e45f-c4aa-4e51-8409-8627e78c85fd/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54882 - "GET /api/v1/investigations/b587e45f-c4aa-4e51-8409-8627e78c85fd/events HTTP/1.1" 200 OK
+e2e-1       |
+e2e-1       | Running 7 tests using 1 worker
+e2e-1       |
+e2e-1       | [1A[2K[1/7] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+api-1       | INFO:     10.31.220.6:54896 - "GET /api/v1/incidents/1d0c2793-45e9-4a76-86c3-32137a3fff2d/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54896 - "OPTIONS /api/v1/investigations/b587e45f-c4aa-4e51-8409-8627e78c85fd HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54878 - "GET /api/v1/investigations/b587e45f-c4aa-4e51-8409-8627e78c85fd HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54878 - "GET /api/v1/incidents/1d0c2793-45e9-4a76-86c3-32137a3fff2d/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54878 - "GET /api/v1/investigations/b587e45f-c4aa-4e51-8409-8627e78c85fd/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54896 - "OPTIONS /api/v1/incidents/1d0c2793-45e9-4a76-86c3-32137a3fff2d/resolve HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54900 - "POST /api/v1/incidents/1d0c2793-45e9-4a76-86c3-32137a3fff2d/resolve HTTP/1.1" 200 OK
+e2e-1       | [1A[2K  1) e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ────
+e2e-1       |
+e2e-1       |     [31mTest timeout of 30000ms exceeded.[39m
+e2e-1       |
+e2e-1       |     Error: page.waitForRequest: Test timeout of 30000ms exceeded.
+e2e-1       |
+e2e-1       |       32 |   // reconnect from the queued cursor while generation is still in progress.
+e2e-1       |       33 |   await expect(assistant.locator("small")).toContainText("queued", { timeout: 5_000 });
+e2e-1       |     > 34 |   const resumedRequest = page.waitForRequest((request) => {
+e2e-1       |          |                               ^
+e2e-1       |       35 |     const headers = request.headers();
+db-1        |
+e2e-1       |       36 |     return request.url().includes("/chat/turns/") && Boolean(headers["last-event-id"]);
+api-1       | INFO:     10.31.220.6:54900 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "OPTIONS /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54914 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54914 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "POST /api/v1/incidents HTTP/1.1" 201 Created
+api-1       | INFO:     10.31.220.6:54904 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "OPTIONS /api/v1/incidents/f5f9b041-c2da-4397-b433-56b1a41719f2/investigations HTTP/1.1" 200 OK
+db-1        | Data page checksums are disabled.
+db-1        |
+db-1        | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+db-1        | creating subdirectories ... ok
+db-1        | selecting dynamic shared memory implementation ... posix
+db-1        | selecting default max_connections ... 100
+db-1        | selecting default shared_buffers ... 128MB
+db-1        | selecting default time zone ... Etc/UTC
+db-1        | creating configuration files ... ok
+db-1        | running bootstrap script ... ok
+db-1        | performing post-bootstrap initialization ... ok
+db-1        | initdb: warning: enabling "trust" authentication for local connections
+db-1        | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+e2e-1       |       37 |   });
+e2e-1       |         at /app/frontend/e2e/chat.spec.ts:34:31
+e2e-1       |
+e2e-1       |     attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1       |     test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1       |     Usage:
+e2e-1       |
+e2e-1       |         pnpm exec playwright show-trace test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1       |
+db-1        | syncing data to disk ... ok
+db-1        |
+db-1        |
+db-1        | Success. You can now start the database server using:
+db-1        |
+db-1        |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+db-1        |
+db-1        | waiting for server to start....2026-12-03 10:29:38.194 UTC [48] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+db-1        | 2026-12-03 10:29:38.194 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1        | 2026-12-03 10:29:38.198 UTC [51] LOG:  database system was shut down at 2026-12-03 10:29:38 UTC
+db-1        | 2026-12-03 10:29:38.203 UTC [48] LOG:  database system is ready to accept connections
+db-1        |  done
+db-1        | server started
+db-1        | CREATE DATABASE
+db-1        |
+e2e-1       |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1       |
+e2e-1       |
+e2e-1       | [1A[2K[2/7] e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1       | [1A[2K[3/7] e2e/investigations.spec.ts:3:1 › shows investigation detail loading and recovers from a failed history detail request
+e2e-1       | [1A[2K[4/7] e2e/investigations.spec.ts:62:1 › shows persisted investigation findings and replays missed SSE events after reconnect
+e2e-1       | [1A[2K[5/7] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1       | [1A[2K[6/7] e2e/selection-races.spec.ts:5:1 › late detail, chat, citation, and event work cannot replace the selected investigation
+e2e-1       | [1A[2K[7/7] e2e/selection-races.spec.ts:93:1 › cancels a held real SSE event when selection changes
+e2e-1       | [1A[2K  2) e2e/selection-races.spec.ts:93:1 › cancels a held real SSE event when selection changes ───────
+e2e-1       |
+e2e-1       |     Error: [31mTimed out 5000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m()[22m
+e2e-1       |
+db-1        |
+db-1        | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+db-1        |
+db-1        | waiting for server to shut down....2026-12-03 10:29:38.546 UTC [48] LOG:  received fast shutdown request
+db-1        | 2026-12-03 10:29:38.547 UTC [48] LOG:  aborting any active transactions
+db-1        | 2026-12-03 10:29:38.549 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+db-1        | 2026-12-03 10:29:38.549 UTC [49] LOG:  shutting down
+db-1        | 2026-12-03 10:29:38.552 UTC [49] LOG:  checkpoint starting: shutdown immediate
+db-1        | 2026-12-03 10:29:38.866 UTC [49] LOG:  checkpoint complete: wrote 931 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.251 s, sync=0.058 s, total=0.317 s; sync files=301, longest=0.043 s, average=0.001 s; distance=4328 kB, estimate=4328 kB; lsn=0/1935FE8, redo lsn=0/1935FE8
+db-1        | 2026-12-03 10:29:38.891 UTC [48] LOG:  database system is shut down
+db-1        |  done
+e2e-1       |     Locator: locator('.history-row').filter({ hasText: 'bad3fc0b' })
+e2e-1       |     Expected: visible
+e2e-1       |     Received: <element(s) not found>
+e2e-1       |     Call log:
+e2e-1       |     [2m  - expect.toBeVisible with timeout 5000ms[22m
+e2e-1       |     [2m  - waiting for locator('.history-row').filter({ hasText: 'bad3fc0b' })[22m
+e2e-1       |
+e2e-1       |
+e2e-1       |       111 |     await page.locator(".incident-row").filter({ hasText: first.title }).getByRole("button", { name: "Details" }).click();
+e2e-1       |       112 |     const firstHistory = page.locator(".history-row").filter({ hasText: first.id.slice(0, 8) });
+e2e-1       |     > 113 |     await expect(firstHistory).toBeVisible();
+e2e-1       |           |                                ^
+e2e-1       |       114 |     await firstHistory.getByRole("button", { name: `Open investigation ${first.id.slice(0, 8)}` }).click();
+e2e-1       |       115 |     await expect(selectedInvestigationHeading(page, first.id)).toBeVisible();
+e2e-1       |       116 |
+api-1       | INFO:     10.31.220.6:54914 - "POST /api/v1/incidents/f5f9b041-c2da-4397-b433-56b1a41719f2/investigations HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.220.6:54914 - "OPTIONS /api/v1/incidents/f5f9b041-c2da-4397-b433-56b1a41719f2/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "OPTIONS /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54914 - "GET /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54924 - "GET /api/v1/incidents/f5f9b041-c2da-4397-b433-56b1a41719f2/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54924 - "OPTIONS /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "GET /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "GET /api/v1/incidents/f5f9b041-c2da-4397-b433-56b1a41719f2/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "GET /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "POST /api/v1/incidents HTTP/1.1" 201 Created
+api-1       | INFO:     10.31.220.6:54904 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "OPTIONS /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b/investigations HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54924 - "POST /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b/investigations HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.220.6:54924 - "OPTIONS /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "OPTIONS /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991/events HTTP/1.1" 200 OK
+e2e-1       |         at /app/frontend/e2e/selection-races.spec.ts:113:32
+e2e-1       |
+e2e-1       |     Error Context: test-results/selection-races-cancels-a--5edfd-vent-when-selection-changes/error-context.md
+e2e-1       |
+e2e-1       |     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1       |     test-results/selection-races-cancels-a--5edfd-vent-when-selection-changes/trace.zip
+e2e-1       |     Usage:
+e2e-1       |
+e2e-1       |         pnpm exec playwright show-trace test-results/selection-races-cancels-a--5edfd-vent-when-selection-changes/trace.zip
+e2e-1       |
+e2e-1       |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1       |
+api-1       | INFO:     10.31.220.6:54924 - "GET /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59942 - "GET /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59942 - "OPTIONS /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "GET /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "GET /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "GET /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:54904 - "GET /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59942 - "GET /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59944 - "GET /api/v1/incidents/f5f9b041-c2da-4397-b433-56b1a41719f2 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59944 - "GET /api/v1/incidents/f5f9b041-c2da-4397-b433-56b1a41719f2/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59950 - "GET /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59944 - "GET /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59944 - "GET /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59944 - "GET /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59944 - "GET /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991/events HTTP/1.1" 200 OK
+e2e-1       |
+e2e-1       | [1A[2K  2 failed
+e2e-1       |     e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ─────
+e2e-1       |     e2e/selection-races.spec.ts:93:1 › cancels a held real SSE event when selection changes ────────
+e2e-1       |   5 passed (1.0m)
+e2e-1       |  ELIFECYCLE  Command failed with exit code 1.
+db-1        | server stopped
+db-1        |
+db-1        | PostgreSQL init process complete; ready for start up.
+db-1        |
+db-1        | 2026-12-03 10:29:38.973 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+db-1        | 2026-12-03 10:29:38.973 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1        | 2026-12-03 10:29:38.973 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+api-1       | INFO:     10.31.220.6:59958 - "GET /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59958 - "GET /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59950 - "POST /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991/chat/turns HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.220.6:59958 - "GET /api/v1/incidents/f5f9b041-c2da-4397-b433-56b1a41719f2 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59958 - "GET /api/v1/incidents/f5f9b041-c2da-4397-b433-56b1a41719f2/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59958 - "GET /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59958 - "GET /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59960 - "GET /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59960 - "GET /api/v1/incidents/f5f9b041-c2da-4397-b433-56b1a41719f2/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59960 - "POST /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93/chat/turns HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.220.6:59960 - "GET /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93/chat/turns/8de02800-ebea-4150-8fa2-43c5dff83582/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59950 - "GET /api/v1/investigations/377c1f98-0488-4318-84bc-31a0b4f6da93/chat/evidence/7e55d855-7add-4a56-b08c-e6215aee8ffd HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59976 - "GET /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59976 - "GET /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59976 - "GET /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59976 - "GET /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59988 - "GET /api/v1/investigations/42b6e9c4-3b32-476f-8ef6-ec0f03488991 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59988 - "GET /api/v1/incidents/99c08229-25f6-42af-add8-f87f546b6c3b/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "OPTIONS /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:60008 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:60008 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "POST /api/v1/incidents HTTP/1.1" 201 Created
+api-1       | INFO:     10.31.220.6:59998 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "OPTIONS /api/v1/incidents/b1c891ff-8986-4f1e-91d4-ec308c06d4b3/investigations HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:60008 - "POST /api/v1/incidents/b1c891ff-8986-4f1e-91d4-ec308c06d4b3/investigations HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.220.6:60008 - "OPTIONS /api/v1/incidents/b1c891ff-8986-4f1e-91d4-ec308c06d4b3/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "OPTIONS /api/v1/investigations/bad3fc0b-8ad8-4abb-aa18-1fef2c7d212e/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:60008 - "GET /api/v1/investigations/bad3fc0b-8ad8-4abb-aa18-1fef2c7d212e/events HTTP/1.1" 200 OK
+db-1        | 2026-12-03 10:29:38.975 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1        | 2026-12-03 10:29:38.978 UTC [64] LOG:  database system was shut down at 2026-12-03 10:29:38 UTC
+api-1       | INFO:     10.31.220.6:60020 - "GET /api/v1/incidents/b1c891ff-8986-4f1e-91d4-ec308c06d4b3/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:60020 - "OPTIONS /api/v1/investigations/bad3fc0b-8ad8-4abb-aa18-1fef2c7d212e HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "GET /api/v1/investigations/bad3fc0b-8ad8-4abb-aa18-1fef2c7d212e HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "GET /api/v1/incidents/b1c891ff-8986-4f1e-91d4-ec308c06d4b3/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "GET /api/v1/investigations/bad3fc0b-8ad8-4abb-aa18-1fef2c7d212e HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "POST /api/v1/incidents HTTP/1.1" 201 Created
+db-1        | 2026-12-03 10:29:38.984 UTC [1] LOG:  database system is ready to accept connections
+api-1       | INFO:     10.31.220.6:59998 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "OPTIONS /api/v1/incidents/b3124e1f-0bd3-4a80-83fe-d2f4eb708fb6/investigations HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:60020 - "POST /api/v1/incidents/b3124e1f-0bd3-4a80-83fe-d2f4eb708fb6/investigations HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.220.6:60020 - "OPTIONS /api/v1/incidents/b3124e1f-0bd3-4a80-83fe-d2f4eb708fb6/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "OPTIONS /api/v1/investigations/ebbc6948-05be-4c14-8f02-91b591c264f6/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:47434 - "GET /api/v1/incidents/b3124e1f-0bd3-4a80-83fe-d2f4eb708fb6/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:60020 - "GET /api/v1/investigations/ebbc6948-05be-4c14-8f02-91b591c264f6/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:47434 - "OPTIONS /api/v1/investigations/ebbc6948-05be-4c14-8f02-91b591c264f6 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "GET /api/v1/investigations/ebbc6948-05be-4c14-8f02-91b591c264f6 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "GET /api/v1/incidents/b3124e1f-0bd3-4a80-83fe-d2f4eb708fb6/investigations?limit=20 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "GET /api/v1/investigations/ebbc6948-05be-4c14-8f02-91b591c264f6 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:59998 - "GET /api/v1/investigations/bad3fc0b-8ad8-4abb-aa18-1fef2c7d212e/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:47434 - "GET /api/v1/investigations/ebbc6948-05be-4c14-8f02-91b591c264f6/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:47450 - "GET /api/v1/incidents/b1c891ff-8986-4f1e-91d4-ec308c06d4b3 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.220.6:47450 - "GET /api/v1/incidents/b1c891ff-8986-4f1e-91d4-ec308c06d4b3/investigations?limit=20 HTTP/1.1" 429 Too Many Requests
+ Container incidentlens-ui-status-recovery-e2e-1 Stopping
+ Container incidentlens-ui-status-recovery-e2e-1 Stopped
+ Container incidentlens-ui-status-recovery-e2e-1 Removing
+ Container incidentlens-ui-status-recovery-e2e-1 Removed
+ Container incidentlens-ui-status-recovery-worker-1 Stopping
+ Container incidentlens-ui-status-recovery-frontend-1 Stopping
+ Container incidentlens-ui-status-recovery-frontend-1 Stopped
+ Container incidentlens-ui-status-recovery-frontend-1 Removing
+ Container incidentlens-ui-status-recovery-frontend-1 Removed
+ Container incidentlens-ui-status-recovery-api-1 Stopping
+ Container incidentlens-ui-status-recovery-worker-1 Stopped
+ Container incidentlens-ui-status-recovery-worker-1 Removing
+ Container incidentlens-ui-status-recovery-worker-1 Removed
+ Container incidentlens-ui-status-recovery-api-1 Stopped
+ Container incidentlens-ui-status-recovery-api-1 Removing
+ Container incidentlens-ui-status-recovery-api-1 Removed
+ Container incidentlens-ui-status-recovery-db-1 Stopping
+ Container incidentlens-ui-status-recovery-db-1 Stopped
+ Container incidentlens-ui-status-recovery-db-1 Removing
+ Container incidentlens-ui-status-recovery-db-1 Removed
+ Volume incidentlens-ui-status-recovery_postgres_data Removing
+ Volume incidentlens-ui-status-recovery_postgres_data Removed

@@ -1,0 +1,1103 @@
+Using CPython 3.11.2 interpreter at: /usr/bin/python3.11
+Creating virtual environment at: .venv
+Installed 45 packages in 326ms
+74 files already formatted
+All checks passed!
+Success: no issues found in 35 source files
+........................................................................ [ 54%]
+.............................................................            [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-121' coro=<test_real_read_timeout_is_enforced.<locals>.handle() running at /tmp/incidentlens-p4-roles-postgate-5361802/tests/test_providers.py:224> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+133 passed in 4.93s
+INCIDENTLENS_DB_PORT=5433 docker compose up -d db
+ Network il-rolespg-5361802_default Creating
+ Network il-rolespg-5361802_default Creating
+ Volume il-rolespg-5361802_postgres_data Creating
+ Volume il-rolespg-5361802_postgres_data Creating
+ Volume il-rolespg-5361802_postgres_data Created
+ Volume il-rolespg-5361802_postgres_data Created
+ Network il-rolespg-5361802_default Created
+ Network il-rolespg-5361802_default Created
+ Container il-rolespg-5361802-db-1 Creating
+ Container il-rolespg-5361802-db-1 Created
+ Container il-rolespg-5361802-db-1 Starting
+ Container il-rolespg-5361802-db-1 Started
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Image il-rolespg-5361802-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 556B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 310B done
+#4 DONE 0.1s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 612.43kB 0.0s done
+#6 DONE 0.0s
+
+#7 [2/7] WORKDIR /app
+#7 CACHED
+
+#8 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#8 CACHED
+
+#9 [4/7] COPY pyproject.toml uv.lock* ./
+#9 CACHED
+
+#10 [5/7] RUN uv sync --no-dev --no-install-project
+#10 CACHED
+
+#11 [6/7] COPY backend ./backend
+#11 DONE 0.0s
+
+#12 [7/7] WORKDIR /app/backend
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers 0.0s done
+#13 writing image sha256:4a730cf33d579112a68bae84b23c5c182db6d7600766eeaa94e5971d1f04f380 done
+#13 naming to docker.io/library/il-rolespg-5361802-api done
+#13 DONE 0.0s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image il-rolespg-5361802-api Built
+ Container il-rolespg-5361802-api-run-67b29c0fd856 Creating
+ Container il-rolespg-5361802-api-run-67b29c0fd856 Created
+TEST_DATABASE_URL=postgresql+asyncpg://[REDACTED]@localhost:5433/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+...................................................................      [100%]
+67 passed in 94.84s (0:01:34)
+ Image il-rolespg-5361802-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.03kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 310B 0.0s done
+#4 DONE 0.1s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 249.82kB 0.0s done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:fd197243e6efe683e9025c8d202ca02fbeb423e53633234b43bb80dc9021a687 done
+#12 naming to docker.io/library/il-rolespg-5361802-frontend 0.0s done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image il-rolespg-5361802-frontend Built
+ Container il-rolespg-5361802-frontend-run-fb0bc0c813aa Creating
+ Container il-rolespg-5361802-frontend-run-fb0bc0c813aa Created
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 676ms
+
+   ╭───────────────────────────────────────────────────────────────────╮
+   │                                                                   │
+   │                Update available! 9.15.4 → 12.26.0.                │
+   │   Changelog: https://github.com/pnpm/pnpm/releases/tag/v12.26.0   │
+   │         Run "corepack install -g pnpm@12.26.0" to update.         │
+   │                                                                   │
+   ╰───────────────────────────────────────────────────────────────────╯
+
+ Image il-rolespg-5361802-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.03kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 310B done
+#4 DONE 0.1s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 1.49kB done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#8 CACHED
+
+#9 [5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [3/6] RUN corepack enable
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:fd197243e6efe683e9025c8d202ca02fbeb423e53633234b43bb80dc9021a687 done
+#12 naming to docker.io/library/il-rolespg-5361802-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image il-rolespg-5361802-frontend Built
+ Container il-rolespg-5361802-frontend-run-29535899c55d Creating
+ Container il-rolespg-5361802-frontend-run-29535899c55d Created
+
+> incidentlens-frontend@0.1.0 lint /app
+> eslint src --max-warnings=0
+
+ Image il-rolespg-5361802-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.03kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 310B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 1.49kB done
+#6 DONE 0.0s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:fd197243e6efe683e9025c8d202ca02fbeb423e53633234b43bb80dc9021a687 done
+#12 naming to docker.io/library/il-rolespg-5361802-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image il-rolespg-5361802-frontend Built
+ Container il-rolespg-5361802-frontend-run-38842bf8af78 Creating
+ Container il-rolespg-5361802-frontend-run-38842bf8af78 Created
+
+> incidentlens-frontend@0.1.0 test /app
+> tsc -b --pretty false
+
+ Image il-rolespg-5361802-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.03kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 310B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 1.49kB done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:fd197243e6efe683e9025c8d202ca02fbeb423e53633234b43bb80dc9021a687 done
+#12 naming to docker.io/library/il-rolespg-5361802-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image il-rolespg-5361802-frontend Built
+ Container il-rolespg-5361802-frontend-run-b5d5b2fb72b5 Creating
+ Container il-rolespg-5361802-frontend-run-b5d5b2fb72b5 Created
+
+> incidentlens-frontend@0.1.0 build /app
+> tsc -b && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.16 kB │ gzip:  0.14 kB
+dist/assets/index-CDQsx-IT.css    8.95 kB │ gzip:  2.45 kB
+dist/assets/index-Cic52l7-.js   255.83 kB │ gzip: 77.43 kB
+
+✓ built in 191ms
+ Image il-rolespg-5361802-api Building
+ Image il-rolespg-5361802-worker Building
+ Image il-rolespg-5361802-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.53kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [api internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.0s
+
+#4 [frontend internal] load build definition from Dockerfile
+#4 transferring dockerfile: 226B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 310B done
+#6 DONE 0.0s
+
+#7 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#7 DONE 0.0s
+
+#8 [worker 1/7] FROM docker.io/library/python:3.11-slim
+#8 DONE 0.0s
+
+#9 [worker internal] load build context
+#9 transferring context: 653.01kB 0.1s done
+#9 DONE 0.2s
+
+#10 [api 2/7] WORKDIR /app
+#10 CACHED
+
+#11 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#11 CACHED
+
+#12 [api 4/7] COPY pyproject.toml uv.lock* ./
+#12 CACHED
+
+#13 [api 5/7] RUN uv sync --no-dev --no-install-project
+#13 CACHED
+
+#14 [frontend internal] load build context
+#14 transferring context: 249.82kB 0.0s done
+#14 DONE 0.3s
+
+#15 [frontend 2/6] WORKDIR /app
+#15 CACHED
+
+#16 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#16 CACHED
+
+#17 [frontend 3/6] RUN corepack enable
+#17 CACHED
+
+#18 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#18 CACHED
+
+#19 [frontend 6/6] COPY frontend ./
+#19 CACHED
+
+#20 [frontend] exporting to image
+#20 exporting layers done
+#20 writing image sha256:fd197243e6efe683e9025c8d202ca02fbeb423e53633234b43bb80dc9021a687 done
+#20 naming to docker.io/library/il-rolespg-5361802-frontend done
+#20 DONE 0.0s
+
+#21 [frontend] resolving provenance for metadata file
+#21 DONE 0.0s
+
+#22 [api 6/7] COPY backend ./backend
+#22 DONE 0.2s
+
+#23 [worker 7/7] WORKDIR /app/backend
+#23 DONE 0.0s
+
+#24 [worker] exporting to image
+#24 exporting layers 0.1s done
+#24 writing image sha256:92e1abfdfc1fd4ff87bd3ca677629dcac20647d738e9bc85ae4a74be441868c9 done
+#24 naming to docker.io/library/il-rolespg-5361802-worker 0.0s done
+#24 DONE 0.1s
+
+#25 [api] exporting to image
+#25 exporting layers 0.0s done
+#25 writing image sha256:8bd55af91260bc3dd33d33bd07a5ef12438b872393ccf39a18ac48ab5429ac26 done
+#25 naming to docker.io/library/il-rolespg-5361802-api done
+#25 DONE 0.1s
+
+#26 [worker] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image il-rolespg-5361802-api Built
+ Image il-rolespg-5361802-worker Built
+ Image il-rolespg-5361802-frontend Built
+ Image il-rolespg-e2e-5361802-87358-31587-embedding Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 670B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 144B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.11-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 2.99kB done
+#6 DONE 0.0s
+
+#7 [2/3] WORKDIR /fixture
+#7 CACHED
+
+#8 [3/3] COPY server.py ./server.py
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 writing image sha256:0a27d77a87badc35b99c497cb4b5521d754e3c6c9a9dc574af0af11821ec8747 done
+#9 naming to docker.io/library/il-rolespg-e2e-5361802-87358-31587-embedding done
+#9 DONE 0.0s
+
+#10 resolving provenance for metadata file
+#10 DONE 0.0s
+ Image il-rolespg-e2e-5361802-87358-31587-embedding Built
+ Volume il-rolespg-e2e-5361802-87358-31587_postgres_data Creating
+ Volume il-rolespg-e2e-5361802-87358-31587_postgres_data Creating
+ Network il-rolespg-e2e-5361802-87358-31587_default Creating
+ Network il-rolespg-e2e-5361802-87358-31587_default Creating
+ Volume il-rolespg-e2e-5361802-87358-31587_postgres_data Created
+ Volume il-rolespg-e2e-5361802-87358-31587_postgres_data Created
+ Network il-rolespg-e2e-5361802-87358-31587_default Created
+ Network il-rolespg-e2e-5361802-87358-31587_default Created
+ Container il-rolespg-e2e-5361802-87358-31587-embedding-1 Creating
+ Container il-rolespg-e2e-5361802-87358-31587-db-1 Creating
+ Container il-rolespg-e2e-5361802-87358-31587-embedding-1 Created
+ Container il-rolespg-e2e-5361802-87358-31587-db-1 Created
+ Container il-rolespg-e2e-5361802-87358-31587-embedding-1 Starting
+ Container il-rolespg-e2e-5361802-87358-31587-db-1 Starting
+ Container il-rolespg-e2e-5361802-87358-31587-embedding-1 Started
+ Container il-rolespg-e2e-5361802-87358-31587-db-1 Started
+Running real Playwright specs sequentially in project il-rolespg-e2e-5361802-87358-31587 with isolated per-spec workspaces; artifacts: /tmp/incidentlens-evidence/roles-postgate-5361802/e2e-artifacts
+ Image il-rolespg-e2e-5361802-87358-31587-api Building
+ Image il-rolespg-e2e-5361802-87358-31587-worker Building
+ Image il-rolespg-e2e-5361802-87358-31587-embedding Building
+ Image il-rolespg-e2e-5361802-87358-31587-frontend Building
+ Image il-rolespg-e2e-5361802-87358-31587-e2e Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.71kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [worker internal] load build definition from Dockerfile
+#4 transferring dockerfile: 358B done
+#4 DONE 0.0s
+
+#5 [embedding internal] load build definition from Dockerfile
+#5 transferring dockerfile: 144B done
+#5 DONE 0.0s
+
+#6 [embedding internal] load metadata for docker.io/library/python:3.11-slim
+#6 DONE 0.0s
+
+#7 [e2e internal] load build definition from e2e.Dockerfile
+#7 transferring dockerfile: 528B done
+#7 DONE 0.0s
+
+#8 [api internal] load .dockerignore
+#8 transferring context: 310B done
+#8 DONE 0.0s
+
+#9 [embedding internal] load .dockerignore
+#9 transferring context: 2B done
+#9 DONE 0.0s
+
+#10 [api 1/7] FROM docker.io/library/python:3.11-slim
+#10 DONE 0.0s
+
+#11 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#11 DONE 0.0s
+
+#12 [embedding internal] load build context
+#12 transferring context: 31B done
+#12 DONE 0.0s
+
+#13 [embedding 2/3] WORKDIR /fixture
+#13 CACHED
+
+#14 [embedding 3/3] COPY server.py ./server.py
+#14 CACHED
+
+#15 [api internal] load build context
+#15 transferring context: 653.01kB 0.0s done
+#15 DONE 0.1s
+
+#16 [frontend internal] load build context
+#16 transferring context: 249.82kB 0.0s done
+#16 DONE 0.0s
+
+#17 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#17 CACHED
+
+#18 [frontend 2/6] WORKDIR /app
+#18 CACHED
+
+#19 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#19 CACHED
+
+#20 [frontend 3/6] RUN corepack enable
+#20 CACHED
+
+#21 [frontend 6/6] COPY frontend ./
+#21 CACHED
+
+#22 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#22 CACHED
+
+#23 [worker 2/7] WORKDIR /app
+#23 CACHED
+
+#24 [worker 6/7] COPY backend ./backend
+#24 CACHED
+
+#25 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#25 CACHED
+
+#26 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#26 CACHED
+
+#27 [worker 7/7] WORKDIR /app/backend
+#27 CACHED
+
+#28 [embedding] exporting to image
+#28 exporting layers done
+#28 writing image sha256:0a27d77a87badc35b99c497cb4b5521d754e3c6c9a9dc574af0af11821ec8747 0.1s done
+#28 naming to docker.io/library/il-rolespg-e2e-5361802-87358-31587-embedding done
+#28 DONE 0.1s
+
+#29 [frontend] exporting to image
+#29 exporting layers done
+#29 writing image sha256:4d705b0833ef2962e154cac9dc96aa48299fe3d0c4f228c8f1cd390e61a8aa46 0.1s done
+#29 naming to docker.io/library/il-rolespg-e2e-5361802-87358-31587-frontend done
+#29 DONE 0.1s
+
+#30 [worker] exporting to image
+#30 exporting layers done
+#30 writing image sha256:c773aeeeeb8554ba0bc53f96225dc2e7688fffe4bc566a28d069a680731b5ea9 0.1s done
+#30 naming to docker.io/library/il-rolespg-e2e-5361802-87358-31587-worker 0.0s done
+#30 DONE 0.1s
+
+#31 [api] exporting to image
+#31 exporting layers done
+#31 writing image sha256:ba066b951e79e6b181c42f8d139a69166c41813904095ad8774b64e977c0d0e3 0.1s done
+#31 naming to docker.io/library/il-rolespg-e2e-5361802-87358-31587-api 0.0s done
+#31 DONE 0.1s
+
+#32 [embedding] resolving provenance for metadata file
+#32 DONE 0.0s
+
+#33 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#33 DONE 0.4s
+
+#8 [e2e internal] load .dockerignore
+#8 transferring context: 310B done
+#8 DONE 0.0s
+
+#34 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#34 DONE 0.0s
+
+#35 [e2e internal] load build context
+#35 DONE 0.0s
+
+#35 [e2e internal] load build context
+#35 transferring context: 249.82kB done
+#35 DONE 0.0s
+
+#36 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#36 CACHED
+
+#37 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#37 CACHED
+
+#38 [e2e 2/5] WORKDIR /app/frontend
+#38 CACHED
+
+#39 [e2e 5/5] COPY frontend ./
+#39 CACHED
+
+#40 [worker] resolving provenance for metadata file
+#40 DONE 0.0s
+
+#41 [api] resolving provenance for metadata file
+#41 DONE 0.0s
+
+#42 [frontend] resolving provenance for metadata file
+#42 DONE 0.0s
+
+#43 [e2e] exporting to image
+#43 exporting layers done
+#43 writing image sha256:3270725101a5d7036ad335ea6c386bc29c43661e9c5d157fae27af43efefd7bd
+#43 writing image sha256:3270725101a5d7036ad335ea6c386bc29c43661e9c5d157fae27af43efefd7bd 0.3s done
+#43 naming to docker.io/library/il-rolespg-e2e-5361802-87358-31587-e2e
+#43 naming to docker.io/library/il-rolespg-e2e-5361802-87358-31587-e2e 0.1s done
+#43 DONE 0.4s
+
+#44 [e2e] resolving provenance for metadata file
+#44 DONE 0.0s
+ Image il-rolespg-e2e-5361802-87358-31587-e2e Built
+ Image il-rolespg-e2e-5361802-87358-31587-embedding Built
+ Image il-rolespg-e2e-5361802-87358-31587-api Built
+ Image il-rolespg-e2e-5361802-87358-31587-frontend Built
+ Image il-rolespg-e2e-5361802-87358-31587-worker Built
+ Container il-rolespg-e2e-5361802-87358-31587-db-1 Running
+ Container il-rolespg-e2e-5361802-87358-31587-embedding-1 Running
+ Container il-rolespg-e2e-5361802-87358-31587-api-1 Creating
+ Container il-rolespg-e2e-5361802-87358-31587-worker-1 Creating
+ Container il-rolespg-e2e-5361802-87358-31587-api-1 Created
+ Container il-rolespg-e2e-5361802-87358-31587-frontend-1 Creating
+ Container il-rolespg-e2e-5361802-87358-31587-worker-1 Created
+ Container il-rolespg-e2e-5361802-87358-31587-frontend-1 Created
+ Container il-rolespg-e2e-5361802-87358-31587-e2e-1 Creating
+ Container il-rolespg-e2e-5361802-87358-31587-e2e-1 Created
+Attaching to e2e-1
+ Container il-rolespg-e2e-5361802-87358-31587-db-1 Waiting
+ Container il-rolespg-e2e-5361802-87358-31587-embedding-1 Waiting
+ Container il-rolespg-e2e-5361802-87358-31587-embedding-1 Waiting
+ Container il-rolespg-e2e-5361802-87358-31587-db-1 Waiting
+ Container il-rolespg-e2e-5361802-87358-31587-embedding-1 Healthy
+ Container il-rolespg-e2e-5361802-87358-31587-embedding-1 Healthy
+ Container il-rolespg-e2e-5361802-87358-31587-db-1 Healthy
+ Container il-rolespg-e2e-5361802-87358-31587-api-1 Starting
+ Container il-rolespg-e2e-5361802-87358-31587-db-1 Healthy
+ Container il-rolespg-e2e-5361802-87358-31587-worker-1 Starting
+ Container il-rolespg-e2e-5361802-87358-31587-api-1 Started
+ Container il-rolespg-e2e-5361802-87358-31587-frontend-1 Starting
+ Container il-rolespg-e2e-5361802-87358-31587-worker-1 Started
+ Container il-rolespg-e2e-5361802-87358-31587-frontend-1 Started
+ Container il-rolespg-e2e-5361802-87358-31587-e2e-1 Starting
+ Container il-rolespg-e2e-5361802-87358-31587-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | Running 24 tests using 1 worker
+e2e-1  |
+e2e-1  | [1/24] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [2/24] e2e/credentials.spec.ts:15:1 › requires a valid masked credential before workspace requests and keeps it out of page state
+e2e-1  | [3/24] e2e/credentials.spec.ts:58:1 › a real API 401 clears the active credential and workspace view
+e2e-1  | [4/24] e2e/credentials.spec.ts:77:1 › a real SSE 401 clears the active credential and prior workspace data
+e2e-1  | [5/24] e2e/credentials.spec.ts:113:1 › switching workspaces aborts old API and SSE delivery before stale tenant data can render
+e2e-1  | [6/24] e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1  | [7/24] e2e/investigations.spec.ts:3:1 › shows investigation detail loading and recovers from a failed history detail request
+e2e-1  | [8/24] e2e/investigations.spec.ts:62:1 › shows persisted investigation findings and replays missed SSE events after reconnect
+e2e-1  | [9/24] e2e/knowledge-rate-limit.spec.ts:3:1 › shows the real API response when an expensive knowledge search limit is reached
+e2e-1  | [10/24] e2e/knowledge.spec.ts:7:1 › ingests a workspace runbook through the API and searches its persisted chunks
+e2e-1  | [11/24] e2e/knowledge.spec.ts:139:1 › rejects source field boundaries and malformed HTML safely
+e2e-1  | [12/24] e2e/knowledge.spec.ts:194:1 › validates Unicode code points without truncating or submitting over-limit values
+e2e-1  | [13/24] e2e/knowledge.spec.ts:246:1 › reports an embedding provider outage safely and retries successfully
+e2e-1  | [14/24] e2e/knowledge.spec.ts:273:1 › a slower earlier search cannot overwrite the newer query result
+e2e-1  | [15/24] e2e/overflow.spec.ts:46:1 › long persisted knowledge and investigation evidence remain inspectable without horizontal page overflow
+e2e-1  | [16/24] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [17/24] e2e/roles.spec.ts:5:1 › viewer has workspace-scoped read access but no mutation controls
+e2e-1  | [18/24] e2e/roles.spec.ts:33:1 › responder can operate incidents while knowledge changes remain owner-only
+e2e-1  | [19/24] e2e/roles.spec.ts:48:1 › owner sees runbook management and role identity on mobile and desktop
+e2e-1  | [20/24] e2e/selection-races.spec.ts:5:1 › late detail, chat, citation, and event work cannot replace the selected investigation
+e2e-1  | [21/24] e2e/selection-races.spec.ts:93:1 › cancels a held real SSE event when selection changes
+e2e-1  | [22/24] e2e/theme.spec.ts:61:1 › theme preference survives reload, handles invalid storage, keyboard input and responsive layouts
+e2e-1  | [23/24] e2e/theme.spec.ts:156:1 › selected theme persists through real knowledge, investigation, and chat workflow
+e2e-1  | [24/24] e2e/workspace-identities.spec.ts:3:1 › validates per-spec workspace and role identities
+e2e-1  |   24 passed (1.2m)
+
+e2e-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container il-rolespg-e2e-5361802-87358-31587-e2e-1 Stopping
+ Container il-rolespg-e2e-5361802-87358-31587-e2e-1 Stopped
+ Volume incidentlens-grafana-91156-21084_db_data Creating
+ Network incidentlens-grafana-91156-21084_base Creating
+ Volume incidentlens-grafana-91156-21084_db_data Creating
+ Network incidentlens-grafana-91156-21084_base Creating
+ Network incidentlens-grafana-91156-21084_e2e Creating
+ Network incidentlens-grafana-91156-21084_e2e Creating
+ Volume incidentlens-grafana-91156-21084_db_data Created
+ Volume incidentlens-grafana-91156-21084_db_data Created
+ Network incidentlens-grafana-91156-21084_base Created
+ Network incidentlens-grafana-91156-21084_base Created
+ Container incidentlens-grafana-91156-21084-db-1 Creating
+ Container incidentlens-grafana-91156-21084-db-1 Created
+ Network incidentlens-grafana-91156-21084_e2e Created
+ Network incidentlens-grafana-91156-21084_e2e Created
+ Container incidentlens-grafana-91156-21084-prometheus-1 Creating
+ Container incidentlens-grafana-91156-21084-prometheus-1 Created
+ Container incidentlens-grafana-91156-21084-grafana-1 Creating
+ Container incidentlens-grafana-91156-21084-grafana-1 Created
+ Container incidentlens-grafana-91156-21084-db-1 Starting
+ Container incidentlens-grafana-91156-21084-prometheus-1 Starting
+ Container incidentlens-grafana-91156-21084-db-1 Started
+ Container incidentlens-grafana-91156-21084-prometheus-1 Started
+ Container incidentlens-grafana-91156-21084-grafana-1 Starting
+ Container incidentlens-grafana-91156-21084-grafana-1 Started
+ Container incidentlens-grafana-91156-21084-db-1 Waiting
+ Container incidentlens-grafana-91156-21084-grafana-1 Waiting
+ Container incidentlens-grafana-91156-21084-prometheus-1 Waiting
+ Container incidentlens-grafana-91156-21084-prometheus-1 Healthy
+ Container incidentlens-grafana-91156-21084-db-1 Healthy
+ Container incidentlens-grafana-91156-21084-grafana-1 Healthy
+Grafana host port: 32788; PostgreSQL host port: 32787; Compose project: incidentlens-grafana-91156-21084
+ Image incidentlens-grafana-91156-21084-api Building
+ Image incidentlens-grafana-91156-21084-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.10kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B done
+#3 DONE 0.1s
+
+#4 [api internal] load metadata for docker.io/library/python:3.11-slim
+#4 DONE 0.0s
+
+#5 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 310B 0.0s done
+#6 DONE 0.1s
+
+#7 [api 1/7] FROM docker.io/library/python:3.11-slim
+#7 DONE 0.0s
+
+#8 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#8 DONE 0.0s
+
+#9 [frontend internal] load build context
+#9 transferring context: 1.49kB done
+#9 DONE 0.0s
+
+#10 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#11 CACHED
+
+#12 [frontend 3/6] RUN corepack enable
+#12 CACHED
+
+#13 [frontend 2/6] WORKDIR /app
+#13 CACHED
+
+#14 [frontend 6/6] COPY frontend ./
+#14 CACHED
+
+#15 [frontend] exporting to image
+#15 exporting layers done
+#15 ...
+
+#16 [api internal] load build context
+#16 transferring context: 6.58kB 0.0s done
+#16 DONE 0.1s
+
+#15 [frontend] exporting to image
+#15 writing image sha256:7fa6c6900bf9f327db93212319cb55203b6e48b7db595ed5659dcf7c84f85134 0.0s done
+#15 naming to docker.io/library/incidentlens-grafana-91156-21084-frontend
+#15 naming to docker.io/library/incidentlens-grafana-91156-21084-frontend 0.2s done
+#15 DONE 0.3s
+
+#17 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#17 CACHED
+
+#18 [api 2/7] WORKDIR /app
+#18 CACHED
+
+#19 [api 4/7] COPY pyproject.toml uv.lock* ./
+#19 CACHED
+
+#20 [api 5/7] RUN uv sync --no-dev --no-install-project
+#20 CACHED
+
+#21 [api 6/7] COPY backend ./backend
+#21 CACHED
+
+#22 [api 7/7] WORKDIR /app/backend
+#22 CACHED
+
+#23 [api] exporting to image
+#23 exporting layers done
+#23 writing image sha256:4f2bb22151f74e1afab087694fa7d4a3da4f058d25cbe77b7db7e1706624d0cc 0.0s done
+#23 naming to docker.io/library/incidentlens-grafana-91156-21084-api 0.1s done
+#23 DONE 0.3s
+
+#24 [frontend] resolving provenance for metadata file
+#24 DONE 0.0s
+
+#25 [api] resolving provenance for metadata file
+#25 DONE 0.0s
+ Image incidentlens-grafana-91156-21084-api Built
+ Image incidentlens-grafana-91156-21084-frontend Built
+ Container incidentlens-grafana-91156-21084-db-1 Running
+ Container incidentlens-grafana-91156-21084-grafana-1 Running
+ Container incidentlens-grafana-91156-21084-prometheus-1 Running
+ Container incidentlens-grafana-91156-21084-api-1 Creating
+ Container incidentlens-grafana-91156-21084-api-1 Created
+ Container incidentlens-grafana-91156-21084-frontend-1 Creating
+ Container incidentlens-grafana-91156-21084-frontend-1 Created
+ Container incidentlens-grafana-91156-21084-db-1 Waiting
+ Container incidentlens-grafana-91156-21084-grafana-1 Waiting
+ Container incidentlens-grafana-91156-21084-db-1 Healthy
+ Container incidentlens-grafana-91156-21084-grafana-1 Healthy
+ Container incidentlens-grafana-91156-21084-api-1 Starting
+ Container incidentlens-grafana-91156-21084-api-1 Started
+ Container incidentlens-grafana-91156-21084-frontend-1 Starting
+ Container incidentlens-grafana-91156-21084-frontend-1 Started
+ Container incidentlens-grafana-91156-21084-frontend-1 Waiting
+ Container incidentlens-grafana-91156-21084-db-1 Waiting
+ Container incidentlens-grafana-91156-21084-grafana-1 Waiting
+ Container incidentlens-grafana-91156-21084-prometheus-1 Waiting
+ Container incidentlens-grafana-91156-21084-api-1 Waiting
+ Container incidentlens-grafana-91156-21084-grafana-1 Healthy
+ Container incidentlens-grafana-91156-21084-frontend-1 Healthy
+ Container incidentlens-grafana-91156-21084-db-1 Healthy
+ Container incidentlens-grafana-91156-21084-prometheus-1 Healthy
+ Container incidentlens-grafana-91156-21084-api-1 Healthy
+.......                                                                  [100%]
+7 passed in 3.33s
+ Image incidentlens-grafana-91156-21084-api Building
+ Image incidentlens-grafana-91156-21084-worker Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.09kB done
+#1 DONE 0.0s
+
+#2 [worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [api internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.0s
+
+#4 [worker internal] load .dockerignore
+#4 transferring context: 310B done
+#4 DONE 0.0s
+
+#5 [api 1/7] FROM docker.io/library/python:3.11-slim
+#5 DONE 0.0s
+
+#6 [api internal] load build context
+#6 transferring context: 653.01kB 0.0s done
+#6 DONE 0.0s
+
+#7 [api 2/7] WORKDIR /app
+#7 CACHED
+
+#8 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#8 CACHED
+
+#9 [api 5/7] RUN uv sync --no-dev --no-install-project
+#9 CACHED
+
+#10 [api 4/7] COPY pyproject.toml uv.lock* ./
+#10 CACHED
+
+#11 [api 6/7] COPY backend ./backend
+#11 CACHED
+
+#12 [api 7/7] WORKDIR /app/backend
+#12 CACHED
+
+#13 [worker] exporting to image
+#13 exporting layers done
+#13 writing image sha256:a5a50ef41a74f1d9a051b7a7e9e8ebdd0fd56602f9fc4ab9536484147167bf0f done
+#13 naming to docker.io/library/incidentlens-grafana-91156-21084-worker 0.1s done
+#13 DONE 0.3s
+
+#14 [api] exporting to image
+#14 exporting layers done
+#14 writing image sha256:4f2bb22151f74e1afab087694fa7d4a3da4f058d25cbe77b7db7e1706624d0cc done
+#14 naming to docker.io/library/incidentlens-grafana-91156-21084-api 0.1s done
+#14 DONE 0.3s
+
+#15 [api] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#16 [worker] resolving provenance for metadata file
+#16 DONE 0.0s
+ Image incidentlens-grafana-91156-21084-api Built
+ Image incidentlens-grafana-91156-21084-worker Built
+ Container incidentlens-grafana-91156-21084-api-1 Running
+ Container incidentlens-grafana-91156-21084-db-1 Running
+ Container incidentlens-grafana-91156-21084-grafana-1 Running
+ Container incidentlens-grafana-91156-21084-prometheus-1 Running
+ Container incidentlens-grafana-91156-21084-worker-1 Creating
+ Container incidentlens-grafana-91156-21084-worker-1 Created
+ Container incidentlens-grafana-91156-21084-db-1 Waiting
+ Container incidentlens-grafana-91156-21084-grafana-1 Waiting
+ Container incidentlens-grafana-91156-21084-db-1 Healthy
+ Container incidentlens-grafana-91156-21084-grafana-1 Healthy
+ Container incidentlens-grafana-91156-21084-worker-1 Starting
+ Container incidentlens-grafana-91156-21084-worker-1 Started
+ Container incidentlens-grafana-91156-21084-worker-1 Waiting
+ Container incidentlens-grafana-91156-21084-db-1 Waiting
+ Container incidentlens-grafana-91156-21084-grafana-1 Waiting
+ Container incidentlens-grafana-91156-21084-prometheus-1 Waiting
+ Container incidentlens-grafana-91156-21084-api-1 Waiting
+ Container incidentlens-grafana-91156-21084-worker-1 Healthy
+ Container incidentlens-grafana-91156-21084-prometheus-1 Healthy
+ Container incidentlens-grafana-91156-21084-api-1 Healthy
+ Container incidentlens-grafana-91156-21084-db-1 Healthy
+ Container incidentlens-grafana-91156-21084-grafana-1 Healthy
+ Image incidentlens-grafana-91156-21084-e2e Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 589B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from e2e.Dockerfile
+#2 transferring dockerfile: 528B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#3 DONE 0.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 310B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 249.82kB 0.0s done
+#6 DONE 0.0s
+
+#7 [4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#8 CACHED
+
+#9 [2/5] WORKDIR /app/frontend
+#9 CACHED
+
+#10 [5/5] COPY frontend ./
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 writing image sha256:6bd09ed8247b4eb8365fd9cf7c655ef3b93cb4f96dbac668bac8ee161d26b5af done
+#11 naming to docker.io/library/incidentlens-grafana-91156-21084-e2e done
+#11 DONE 0.0s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image incidentlens-grafana-91156-21084-e2e Built
+ Container incidentlens-grafana-91156-21084-e2e-run-4a02f9722682 Creating
+ Container incidentlens-grafana-91156-21084-e2e-run-4a02f9722682 Created
+
+Running 1 test using 1 worker
+
+[1/1] e2e/grafana.spec.ts:3:1 › @grafana real HTTP discovery renders only allowlisted links from the trusted origin
+  1 passed (5.2s)
+ Container incidentlens-grafana-91156-21084-api-1 Stopping
+ Container incidentlens-grafana-91156-21084-api-1 Stopped
+ Image incidentlens-grafana-91156-21084-e2e Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 589B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from e2e.Dockerfile
+#2 transferring dockerfile: 528B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 310B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 1.49kB 0.0s done
+#6 DONE 0.0s
+
+#7 [2/5] WORKDIR /app/frontend
+#7 CACHED
+
+#8 [3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#8 CACHED
+
+#9 [4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [5/5] COPY frontend ./
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 writing image sha256:6bd09ed8247b4eb8365fd9cf7c655ef3b93cb4f96dbac668bac8ee161d26b5af done
+#11 naming to docker.io/library/incidentlens-grafana-91156-21084-e2e done
+#11 DONE 0.0s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image incidentlens-grafana-91156-21084-e2e Built
+ Container incidentlens-grafana-91156-21084-e2e-run-637b9c4d5eec Creating
+ Container incidentlens-grafana-91156-21084-e2e-run-637b9c4d5eec Created
+
+Running 1 test using 1 worker
+
+[1/1] e2e/grafana-states.spec.ts:5:1 › @grafana live no-data, scrape-failure, and stale-sample states are bounded
+  1 passed (1.3s)
+ Container incidentlens-grafana-91156-21084-prometheus-1 Stopping
+ Container incidentlens-grafana-91156-21084-prometheus-1 Stopped
+ Image incidentlens-grafana-91156-21084-e2e Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 589B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from e2e.Dockerfile
+#2 transferring dockerfile: 528B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#3 DONE 0.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 310B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 1.49kB done
+#6 DONE 0.0s
+
+#7 [2/5] WORKDIR /app/frontend
+#7 CACHED
+
+#8 [3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#8 CACHED
+
+#9 [4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [5/5] COPY frontend ./
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 writing image sha256:6bd09ed8247b4eb8365fd9cf7c655ef3b93cb4f96dbac668bac8ee161d26b5af done
+#11 naming to docker.io/library/incidentlens-grafana-91156-21084-e2e done
+#11 DONE 0.0s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image incidentlens-grafana-91156-21084-e2e Built
+ Container incidentlens-grafana-91156-21084-e2e-run-87c2d7d51d73 Creating
+ Container incidentlens-grafana-91156-21084-e2e-run-87c2d7d51d73 Created
+
+Running 2 tests using 1 worker
+
+[1/2] e2e/grafana-outage.spec.ts:21:1 › @grafana reports a bounded datasource error when Prometheus is unavailable
+[2/2] e2e/grafana-outage.spec.ts:49:1 › @grafana outage contract rejects malformed, unrelated, and boundary-mismatched errors
+  2 passed (1.3s)
+agent workflow documents: valid

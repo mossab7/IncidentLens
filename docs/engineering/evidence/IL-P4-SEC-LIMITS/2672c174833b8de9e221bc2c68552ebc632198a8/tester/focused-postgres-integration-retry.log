@@ -1,0 +1,66 @@
+SHA: 2672c174833b8de9e221bc2c68552ebc632198a8
+COMMAND: COMPOSE_FILE=compose.yaml:/tmp/incidentlens-sec-tester-2672-compose.yaml COMPOSE_PROJECT_NAME=incidentlens-sec-tester-2672 INCIDENTLENS_DB_PORT=55457 timeout 600 make test-integration
+START_UTC: 2026-12-01T19:09:45Z
+INCIDENTLENS_DB_PORT=55457 docker compose up -d db
+ Container incidentlens-sec-tester-2672-db-1 Running
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Image incidentlens-sec-tester-2672-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 578B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 1.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 310.15kB 0.0s done
+#6 DONE 0.0s
+
+#7 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#7 CACHED
+
+#8 [4/7] COPY pyproject.toml uv.lock* ./
+#8 CACHED
+
+#9 [2/7] WORKDIR /app
+#9 CACHED
+
+#10 [5/7] RUN uv sync --no-dev --no-install-project
+#10 CACHED
+
+#11 [6/7] COPY backend ./backend
+#11 DONE 0.7s
+
+#12 [7/7] WORKDIR /app/backend
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 0.3s done
+#13 writing image sha256:5e6fd309911c8d4531ef7cf63c260d6da885946ac428c3201c1edca88142432f
+#13 writing image sha256:5e6fd309911c8d4531ef7cf63c260d6da885946ac428c3201c1edca88142432f 0.2s done
+#13 naming to docker.io/library/incidentlens-sec-tester-2672-api
+#13 naming to docker.io/library/incidentlens-sec-tester-2672-api 0.1s done
+#13 DONE 0.7s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image incidentlens-sec-tester-2672-api Built
+ Container incidentlens-sec-tester-2672-api-run-4bcc9d2bdaf2 Creating
+ Container incidentlens-sec-tester-2672-api-run-4bcc9d2bdaf2 Created
+TEST_DATABASE_URL=postgresql+asyncpg://[REDACTED]@localhost:55457/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+...........................................................              [100%]
+59 passed in 53.53s
+EXIT_CODE: 0
+END_UTC: 2026-12-01T19:10:54Z

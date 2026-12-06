@@ -1,0 +1,983 @@
+task=IL-P5-RETRIEVAL-EVAL
+candidate_sha=a99b6fe3611dd34061faef4a01e32699b07a3092
+started_utc=2026-11-30T21:25:36Z
+command=PATH=<docker-wrapper> COMPOSE_PROJECT_NAME=incidentlens-p5-retrieval-verify INCIDENTLENS_TEST_PROJECT=incidentlens-p5-retrieval-verify INCIDENTLENS_DB_PORT=55891 INCIDENTLENS_E2E_DB_PORT=15891 INCIDENTLENS_E2E_API_PORT=18091 INCIDENTLENS_E2E_FRONTEND_PORT=15191 timeout 1200 ./scripts/verify.sh
+docker_wrapper=adds isolated -p project and strips only --volumes from compose argv; all other operations forwarded
+45 files already formatted
+All checks passed!
+Success: no issues found in 26 source files
+..................................................                       [100%]
+50 passed in 1.70s
+INCIDENTLENS_DB_PORT=55891 docker compose up -d db
+ Network incidentlens-p5-retrieval-verify_default Creating
+ Network incidentlens-p5-retrieval-verify_default Creating
+ Volume incidentlens-p5-retrieval-verify_postgres_data Creating
+ Volume incidentlens-p5-retrieval-verify_postgres_data Creating
+ Volume incidentlens-p5-retrieval-verify_postgres_data Created
+ Volume incidentlens-p5-retrieval-verify_postgres_data Created
+ Network incidentlens-p5-retrieval-verify_default Created
+ Network incidentlens-p5-retrieval-verify_default Created
+ Container incidentlens-p5-retrieval-verify-db-1 Creating
+ Container incidentlens-p5-retrieval-verify-db-1 Created
+ Container incidentlens-p5-retrieval-verify-db-1 Starting
+ Container incidentlens-p5-retrieval-verify-db-1 Started
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Image incidentlens-p5-retrieval-verify-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 568B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 2.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 175.63kB 0.0s done
+#6 DONE 0.1s
+
+#7 [4/7] COPY pyproject.toml uv.lock* ./
+#7 CACHED
+
+#8 [2/7] WORKDIR /app
+#8 CACHED
+
+#9 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#9 CACHED
+
+#10 [5/7] RUN uv sync --no-dev --no-install-project
+#10 CACHED
+
+#11 [6/7] COPY backend ./backend
+#11 DONE 0.4s
+
+#12 [7/7] WORKDIR /app/backend
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers 0.1s done
+#13 writing image sha256:9268075ed773af7f3bfbfeb5070aaf308c4554e5dacb1adce004624a44a80393 done
+#13 naming to docker.io/library/incidentlens-p5-retrieval-verify-api done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image incidentlens-p5-retrieval-verify-api Built
+ Container incidentlens-p5-retrieval-verify-api-run-b5e0f247aecd Creating
+ Container incidentlens-p5-retrieval-verify-api-run-b5e0f247aecd Created
+TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:[REDACTED]@localhost:55891/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+..................                                                       [100%]
+18 passed in 16.02s
+ Image incidentlens-p5-retrieval-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.05kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 57.63kB 0.0s done
+#6 DONE 0.0s
+
+#7 [5/6] RUN pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:954a970b135a287cbf34619f1e6f2f1f429c19fa1892a28a087528e14e6286fe
+#12 writing image sha256:954a970b135a287cbf34619f1e6f2f1f429c19fa1892a28a087528e14e6286fe done
+#12 naming to docker.io/library/incidentlens-p5-retrieval-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p5-retrieval-verify-frontend Built
+ Container incidentlens-p5-retrieval-verify-frontend-run-56de1d73b96f Creating
+ Container incidentlens-p5-retrieval-verify-frontend-run-56de1d73b96f Created
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1s
+ Image incidentlens-p5-retrieval-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.05kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B 0.0s done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 656B 0.0s done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [5/6] RUN pnpm install --frozen-lockfile
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers done
+#12 writing image sha256:954a970b135a287cbf34619f1e6f2f1f429c19fa1892a28a087528e14e6286fe done
+#12 naming to docker.io/library/incidentlens-p5-retrieval-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p5-retrieval-verify-frontend Built
+ Container incidentlens-p5-retrieval-verify-frontend-run-006402254707 Creating
+ Container incidentlens-p5-retrieval-verify-frontend-run-006402254707 Created
+
+> incidentlens-frontend@0.1.0 lint /app
+> eslint src --max-warnings=0
+
+ Image incidentlens-p5-retrieval-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.05kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 656B done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:954a970b135a287cbf34619f1e6f2f1f429c19fa1892a28a087528e14e6286fe done
+#12 naming to docker.io/library/incidentlens-p5-retrieval-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p5-retrieval-verify-frontend Built
+ Container incidentlens-p5-retrieval-verify-frontend-run-fd9de80d68d4 Creating
+ Container incidentlens-p5-retrieval-verify-frontend-run-fd9de80d68d4 Created
+
+> incidentlens-frontend@0.1.0 test /app
+> tsc -b --pretty false
+
+ Image incidentlens-p5-retrieval-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.05kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 656B 0.0s done
+#6 DONE 0.0s
+
+#7 [5/6] RUN pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:954a970b135a287cbf34619f1e6f2f1f429c19fa1892a28a087528e14e6286fe done
+#12 naming to docker.io/library/incidentlens-p5-retrieval-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-p5-retrieval-verify-frontend Built
+ Container incidentlens-p5-retrieval-verify-frontend-run-ae537a44a426 Creating
+ Container incidentlens-p5-retrieval-verify-frontend-run-ae537a44a426 Created
+
+> incidentlens-frontend@0.1.0 build /app
+> tsc -b && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.16 kB │ gzip:  0.14 kB
+dist/assets/index-z29vFJnB.css    1.02 kB │ gzip:  0.51 kB
+dist/assets/index-T7l0_WBN.js   222.53 kB │ gzip: 69.79 kB
+
+✓ built in 291ms
+ Image incidentlens-p5-retrieval-verify-api Building
+ Image incidentlens-p5-retrieval-verify-worker Building
+ Image incidentlens-p5-retrieval-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.56kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [worker internal] load build definition from Dockerfile
+#4 transferring dockerfile: 358B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load .dockerignore
+#5 transferring context: 232B 0.0s done
+#5 DONE 0.0s
+
+#6 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#6 DONE 0.0s
+
+#7 [frontend internal] load build context
+#7 transferring context: 656B 0.0s done
+#7 DONE 0.0s
+
+#8 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#8 CACHED
+
+#9 [frontend 2/6] WORKDIR /app
+#9 CACHED
+
+#10 [frontend 3/6] RUN corepack enable
+#10 CACHED
+
+#11 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#11 CACHED
+
+#12 [frontend 6/6] COPY frontend ./
+#12 CACHED
+
+#13 [frontend] exporting to image
+#13 exporting layers done
+#13 writing image sha256:954a970b135a287cbf34619f1e6f2f1f429c19fa1892a28a087528e14e6286fe done
+#13 naming to docker.io/library/incidentlens-p5-retrieval-verify-frontend done
+#13 DONE 0.0s
+
+#14 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#14 ...
+
+#15 [frontend] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#14 [api internal] load metadata for docker.io/library/python:3.11-slim
+#14 DONE 0.7s
+
+#5 [worker internal] load .dockerignore
+#5 CACHED
+
+#16 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#16 DONE 0.0s
+
+#17 [worker internal] load build context
+#17 transferring context: 380.57kB 0.1s done
+#17 DONE 0.1s
+
+#18 [api 6/7] COPY backend ./backend
+#18 CACHED
+
+#19 [api 4/7] COPY pyproject.toml uv.lock* ./
+#19 CACHED
+
+#20 [api 5/7] RUN uv sync --no-dev --no-install-project
+#20 CACHED
+
+#21 [api 2/7] WORKDIR /app
+#21 CACHED
+
+#22 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#22 CACHED
+
+#23 [worker 7/7] WORKDIR /app/backend
+#23 CACHED
+
+#24 [api] exporting to image
+#24 exporting layers done
+#24 writing image sha256:9268075ed773af7f3bfbfeb5070aaf308c4554e5dacb1adce004624a44a80393 done
+#24 naming to docker.io/library/incidentlens-p5-retrieval-verify-api
+#24 naming to docker.io/library/incidentlens-p5-retrieval-verify-api done
+#24 DONE 0.0s
+
+#25 [worker] exporting to image
+#25 exporting layers done
+#25 writing image sha256:cc5f6be5997fd6421c623f691e33b4735c5f3fa2970872dc9eb734ef4046bc5c done
+#25 naming to docker.io/library/incidentlens-p5-retrieval-verify-worker done
+#25 DONE 0.0s
+
+#26 [api] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [worker] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image incidentlens-p5-retrieval-verify-worker Built
+ Image incidentlens-p5-retrieval-verify-frontend Built
+ Image incidentlens-p5-retrieval-verify-api Built
+ Image incidentlens-p5-retrieval-verify-e2e-frontend Building
+ Image incidentlens-p5-retrieval-verify-e2e-e2e Building
+ Image incidentlens-p5-retrieval-verify-e2e-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.58kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [e2e internal] load build definition from e2e.Dockerfile
+#3 transferring dockerfile: 386B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#4 DONE 0.0s
+
+#5 [api internal] load build definition from Dockerfile
+#5 transferring dockerfile: 358B done
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B 0.0s done
+#6 DONE 0.0s
+
+#7 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#7 DONE 0.0s
+
+#8 [frontend internal] load build context
+#8 transferring context: 57.63kB 0.0s done
+#8 DONE 0.2s
+
+#9 [api internal] load metadata for docker.io/library/python:3.11-slim
+#9 DONE 0.3s
+
+#6 [api internal] load .dockerignore
+#6 transferring context: 232B 0.0s done
+#6 DONE 0.0s
+
+#10 [frontend 3/6] RUN corepack enable
+#10 CACHED
+
+#11 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#11 CACHED
+
+#12 [frontend 2/6] WORKDIR /app
+#12 CACHED
+
+#13 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#13 CACHED
+
+#14 [frontend 6/6] COPY frontend ./
+#14 CACHED
+
+#15 [api 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#15 DONE 0.0s
+
+#16 [frontend] exporting to image
+#16 exporting layers done
+#16 writing image sha256:aa99712c48ba9d3ceffddfca661e56e25c734652a84389c6db95d069707dccbf 0.0s done
+#16 naming to docker.io/library/incidentlens-p5-retrieval-verify-e2e-frontend done
+#16 DONE 0.1s
+
+#17 [api internal] load build context
+#17 transferring context: 380.57kB 0.1s done
+#17 DONE 0.1s
+
+#18 [api 4/7] COPY pyproject.toml uv.lock* ./
+#18 CACHED
+
+#19 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#19 CACHED
+
+#20 [api 6/7] COPY backend ./backend
+#20 CACHED
+
+#21 [api 2/7] WORKDIR /app
+#21 CACHED
+
+#22 [api 5/7] RUN uv sync --no-dev --no-install-project
+#22 CACHED
+
+#23 [api 7/7] WORKDIR /app/backend
+#23 CACHED
+
+#24 [frontend] resolving provenance for metadata file
+#24 DONE 0.0s
+
+#25 [api] exporting to image
+#25 exporting layers done
+#25 writing image sha256:f8be732a987532dd12b6be7c783f0aa559a80fed6f36f6ba057a0f7953e0496b done
+#25 naming to docker.io/library/incidentlens-p5-retrieval-verify-e2e-api done
+#25 DONE 0.0s
+
+#26 [api] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#27 DONE 1.5s
+
+#6 [e2e internal] load .dockerignore
+#6 CACHED
+
+#28 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#28 DONE 0.0s
+
+#29 [e2e internal] load build context
+#29 transferring context: 57.63kB 0.0s done
+#29 DONE 0.0s
+
+#30 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#30 CACHED
+
+#31 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#31 CACHED
+
+#32 [e2e 2/5] WORKDIR /app/frontend
+#32 CACHED
+
+#33 [e2e 5/5] COPY frontend ./
+#33 CACHED
+
+#34 [e2e] exporting to image
+#34 exporting layers done
+#34 writing image sha256:787f5674f310b59c68ed2115748a16f09e353350424acee760ecc59e1ae42aae done
+#34 naming to docker.io/library/incidentlens-p5-retrieval-verify-e2e-e2e done
+#34 DONE 0.0s
+
+#35 [e2e] resolving provenance for metadata file
+#35 DONE 0.0s
+ Image incidentlens-p5-retrieval-verify-e2e-frontend Built
+ Image incidentlens-p5-retrieval-verify-e2e-e2e Built
+ Image incidentlens-p5-retrieval-verify-e2e-api Built
+ Network incidentlens-p5-retrieval-verify-e2e_default Creating
+ Network incidentlens-p5-retrieval-verify-e2e_default Creating
+ Volume incidentlens-p5-retrieval-verify-e2e_postgres_data Creating
+ Volume incidentlens-p5-retrieval-verify-e2e_postgres_data Creating
+ Volume incidentlens-p5-retrieval-verify-e2e_postgres_data Created
+ Volume incidentlens-p5-retrieval-verify-e2e_postgres_data Created
+ Network incidentlens-p5-retrieval-verify-e2e_default Created
+ Network incidentlens-p5-retrieval-verify-e2e_default Created
+ Container incidentlens-p5-retrieval-verify-e2e-db-1 Creating
+ Container incidentlens-p5-retrieval-verify-e2e-db-1 Created
+ Container incidentlens-p5-retrieval-verify-e2e-api-1 Creating
+ Container incidentlens-p5-retrieval-verify-e2e-api-1 Created
+ Container incidentlens-p5-retrieval-verify-e2e-frontend-1 Creating
+ Container incidentlens-p5-retrieval-verify-e2e-frontend-1 Created
+ Container incidentlens-p5-retrieval-verify-e2e-e2e-1 Creating
+ Container incidentlens-p5-retrieval-verify-e2e-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-p5-retrieval-verify-e2e-db-1 Starting
+ Container incidentlens-p5-retrieval-verify-e2e-db-1 Started
+ Container incidentlens-p5-retrieval-verify-e2e-db-1 Waiting
+ Container incidentlens-p5-retrieval-verify-e2e-db-1 Healthy
+ Container incidentlens-p5-retrieval-verify-e2e-api-1 Starting
+ Container incidentlens-p5-retrieval-verify-e2e-api-1 Started
+ Container incidentlens-p5-retrieval-verify-e2e-frontend-1 Starting
+ Container incidentlens-p5-retrieval-verify-e2e-frontend-1 Started
+ Container incidentlens-p5-retrieval-verify-e2e-e2e-1 Starting
+ Container incidentlens-p5-retrieval-verify-e2e-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 1 test using 1 worker
+e2e-1  |
+e2e-1  | [1A[2K[1/1] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K  1 passed (3.6s)
+
+[Ke2e-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-p5-retrieval-verify-e2e-e2e-1 Stopping
+ Container incidentlens-p5-retrieval-verify-e2e-e2e-1 Stopped
+ Container incidentlens-p5-retrieval-verify-e2e-e2e-1 Stopping
+ Container incidentlens-p5-retrieval-verify-e2e-e2e-1 Stopped
+ Container incidentlens-p5-retrieval-verify-e2e-e2e-1 Removing
+ Container incidentlens-p5-retrieval-verify-e2e-e2e-1 Removed
+ Container incidentlens-p5-retrieval-verify-e2e-frontend-1 Stopping
+ Container incidentlens-p5-retrieval-verify-e2e-frontend-1 Stopped
+ Container incidentlens-p5-retrieval-verify-e2e-frontend-1 Removing
+ Container incidentlens-p5-retrieval-verify-e2e-frontend-1 Removed
+ Container incidentlens-p5-retrieval-verify-e2e-api-1 Stopping
+ Container incidentlens-p5-retrieval-verify-e2e-api-1 Stopped
+ Container incidentlens-p5-retrieval-verify-e2e-api-1 Removing
+ Container incidentlens-p5-retrieval-verify-e2e-api-1 Removed
+ Container incidentlens-p5-retrieval-verify-e2e-db-1 Stopping
+ Container incidentlens-p5-retrieval-verify-e2e-db-1 Stopped
+ Container incidentlens-p5-retrieval-verify-e2e-db-1 Removing
+ Container incidentlens-p5-retrieval-verify-e2e-db-1 Removed
+ Network incidentlens-p5-retrieval-verify-e2e_default Removing
+ Network incidentlens-p5-retrieval-verify-e2e_default Removed
+agent workflow documents: valid
+verify_exit_code=0
+command=TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:[REDACTED]@localhost:55891/incidentlens PYTHONPATH=backend uv run make evaluate-retrieval TEST_DATABASE_URL=<isolated-database> EVAL_REPETITIONS=5 EVAL_OUTPUT=/tmp/incidentlens-p5-retrieval-verified-a99b6fe3611dd34061faef4a01e32699b07a3092.json
+TEST_DATABASE_URL="postgresql+asyncpg://incidentlens:[REDACTED]@localhost:55891/incidentlens" PYTHONPATH=backend uv run python scripts/evaluate_retrieval.py --repetitions "5" --output "/tmp/incidentlens-p5-retrieval-verified-a99b6fe3611dd34061faef4a01e32699b07a3092.json"
+{
+  "command": "make evaluate-retrieval TEST_DATABASE_URL=<disposable-postgresql-url> EVAL_REPETITIONS=5",
+  "corpus": {
+    "author": "IncidentLens project",
+    "documents": 10,
+    "license": "CC0-1.0",
+    "provenance": "Synthetic, hand-authored incident-response passages and relevance labels created for a deterministic retrieval benchmark; no production customer data.",
+    "queries": 10,
+    "relevance_judgments": 10,
+    "sha256": "b688b7201c3704fa6078aaf34beea1fb59d9e2e22297da556d0bb994a10afdc8",
+    "version": "incidentlens-retrieval-benchmark-v1"
+  },
+  "environment": {
+    "embedding_dimensions": 768,
+    "embedding_model": "evaluation-token-hash",
+    "embedding_version": "fixture-v2",
+    "logical_cpu_count": 8,
+    "pgvector_python": "0.5.1",
+    "pgvector_version": "0.8.7",
+    "platform": "Linux-6.1.0-52-amd64-x86_64-with-glibc2.36",
+    "postgres_version": "16.16 (Debian 16.16-1.pgdg12+1)",
+    "python": "3.11.2",
+    "sqlalchemy": "2.1.9"
+  },
+  "generated_at_utc": "2026-11-30T21:27:20.979231+00:00",
+  "latency_ms": {
+    "hybrid": {
+      "p50_ms": 11.488,
+      "p95_ms": 14.337,
+      "samples": 50
+    },
+    "lexical": {
+      "p50_ms": 2.72,
+      "p95_ms": 3.377,
+      "samples": 50
+    },
+    "vector": {
+      "p50_ms": 5.934,
+      "p95_ms": 8.586,
+      "samples": 50
+    }
+  },
+  "limitations": [
+    "The corpus and judgments are small, synthetic, hand-authored fixtures.",
+    "The token-hash embedding fixture is deterministic and is not a semantic embedding model.",
+    "Scores describe this corpus only and do not establish production retrieval quality.",
+    "Latency is a local test-environment observation, not a production performance claim.",
+    "One document maps to one short chunk in this corpus; large multi-chunk sources are not represented."
+  ],
+  "method": {
+    "latency_includes": "embedding fixture and retrieval database query; excludes ingestion",
+    "latency_percentile_method": "linear interpolation over sorted wall-clock samples",
+    "measured_repetitions_per_query_method": 5,
+    "metric_k_values": [
+      1,
+      3,
+      5
+    ],
+    "ranking_k": 5,
+    "warmup_runs_per_query_method": 1
+  },
+  "quality_metrics": {
+    "hybrid": {
+      "1": {
+        "mean_reciprocal_rank": 0.77,
+        "ndcg_at_k": 0.7,
+        "recall_at_k": 0.7
+      },
+      "3": {
+        "mean_reciprocal_rank": 0.77,
+        "ndcg_at_k": 0.763093,
+        "recall_at_k": 0.8
+      },
+      "5": {
+        "mean_reciprocal_rank": 0.77,
+        "ndcg_at_k": 0.801778,
+        "recall_at_k": 0.9
+      }
+    },
+    "lexical": {
+      "1": {
+        "mean_reciprocal_rank": 0.1,
+        "ndcg_at_k": 0.1,
+        "recall_at_k": 0.1
+      },
+      "3": {
+        "mean_reciprocal_rank": 0.1,
+        "ndcg_at_k": 0.1,
+        "recall_at_k": 0.1
+      },
+      "5": {
+        "mean_reciprocal_rank": 0.1,
+        "ndcg_at_k": 0.1,
+        "recall_at_k": 0.1
+      }
+    },
+    "vector": {
+      "1": {
+        "mean_reciprocal_rank": 0.77,
+        "ndcg_at_k": 0.7,
+        "recall_at_k": 0.7
+      },
+      "3": {
+        "mean_reciprocal_rank": 0.77,
+        "ndcg_at_k": 0.763093,
+        "recall_at_k": 0.8
+      },
+      "5": {
+        "mean_reciprocal_rank": 0.77,
+        "ndcg_at_k": 0.801778,
+        "recall_at_k": 0.9
+      }
+    }
+  },
+  "query_results": [
+    {
+      "query": "database connections timing out because all pool slots are used",
+      "ranked_keys": {
+        "hybrid": [
+          "postgres-pool",
+          "object-store-throttle",
+          "kafka-lag",
+          "redis-eviction",
+          "postgres-locks"
+        ],
+        "lexical": [],
+        "vector": [
+          "postgres-pool",
+          "object-store-throttle",
+          "kafka-lag",
+          "redis-eviction",
+          "postgres-locks"
+        ]
+      },
+      "relevant_keys": [
+        "postgres-pool"
+      ]
+    },
+    {
+      "query": "writes waiting behind old database transactions",
+      "ranked_keys": {
+        "hybrid": [
+          "postgres-pool",
+          "postgres-locks",
+          "tls-expiry",
+          "object-store-throttle",
+          "kubernetes-crash"
+        ],
+        "lexical": [],
+        "vector": [
+          "postgres-pool",
+          "postgres-locks",
+          "tls-expiry",
+          "object-store-throttle",
+          "kubernetes-crash"
+        ]
+      },
+      "relevant_keys": [
+        "postgres-locks"
+      ]
+    },
+    {
+      "query": "pods repeatedly restart after readiness probes fail",
+      "ranked_keys": {
+        "hybrid": [
+          "kubernetes-crash",
+          "object-store-throttle",
+          "tls-expiry",
+          "redis-eviction",
+          "kubernetes-dns"
+        ],
+        "lexical": [],
+        "vector": [
+          "kubernetes-crash",
+          "object-store-throttle",
+          "tls-expiry",
+          "redis-eviction",
+          "kubernetes-dns"
+        ]
+      },
+      "relevant_keys": [
+        "kubernetes-crash"
+      ]
+    },
+    {
+      "query": "services cannot resolve names in cluster",
+      "ranked_keys": {
+        "hybrid": [
+          "loki-ingestion",
+          "redis-eviction",
+          "postgres-locks",
+          "object-store-throttle",
+          "tls-expiry"
+        ],
+        "lexical": [],
+        "vector": [
+          "loki-ingestion",
+          "redis-eviction",
+          "postgres-locks",
+          "object-store-throttle",
+          "tls-expiry"
+        ]
+      },
+      "relevant_keys": [
+        "kubernetes-dns"
+      ]
+    },
+    {
+      "query": "logs are delayed and ingesters reject samples",
+      "ranked_keys": {
+        "hybrid": [
+          "loki-ingestion",
+          "object-store-throttle",
+          "redis-eviction",
+          "kafka-lag",
+          "kubernetes-crash"
+        ],
+        "lexical": [
+          "loki-ingestion"
+        ],
+        "vector": [
+          "loki-ingestion",
+          "object-store-throttle",
+          "redis-eviction",
+          "kafka-lag",
+          "kubernetes-crash"
+        ]
+      },
+      "relevant_keys": [
+        "loki-ingestion"
+      ]
+    },
+    {
+      "query": "monitoring targets fail to scrape metrics before timeout",
+      "ranked_keys": {
+        "hybrid": [
+          "prometheus-scrape",
+          "postgres-locks",
+          "kubernetes-crash",
+          "object-store-throttle",
+          "tls-expiry"
+        ],
+        "lexical": [],
+        "vector": [
+          "prometheus-scrape",
+          "postgres-locks",
+          "kubernetes-crash",
+          "object-store-throttle",
+          "tls-expiry"
+        ]
+      },
+      "relevant_keys": [
+        "prometheus-scrape"
+      ]
+    },
+    {
+      "query": "cache keys disappear when memory fills up",
+      "ranked_keys": {
+        "hybrid": [
+          "redis-eviction",
+          "prometheus-scrape",
+          "kafka-lag",
+          "kubernetes-crash",
+          "object-store-throttle"
+        ],
+        "lexical": [],
+        "vector": [
+          "redis-eviction",
+          "prometheus-scrape",
+          "kafka-lag",
+          "kubernetes-crash",
+          "object-store-throttle"
+        ]
+      },
+      "relevant_keys": [
+        "redis-eviction"
+      ]
+    },
+    {
+      "query": "stream processing backlog increases for a consumer group",
+      "ranked_keys": {
+        "hybrid": [
+          "kafka-lag",
+          "kubernetes-crash",
+          "tls-expiry",
+          "object-store-throttle",
+          "redis-eviction"
+        ],
+        "lexical": [],
+        "vector": [
+          "kafka-lag",
+          "kubernetes-crash",
+          "tls-expiry",
+          "object-store-throttle",
+          "redis-eviction"
+        ]
+      },
+      "relevant_keys": [
+        "kafka-lag"
+      ]
+    },
+    {
+      "query": "client handshake errors started after certificate validity ended",
+      "ranked_keys": {
+        "hybrid": [
+          "object-store-throttle",
+          "redis-eviction",
+          "kubernetes-crash",
+          "prometheus-scrape",
+          "tls-expiry"
+        ],
+        "lexical": [],
+        "vector": [
+          "object-store-throttle",
+          "redis-eviction",
+          "kubernetes-crash",
+          "prometheus-scrape",
+          "tls-expiry"
+        ]
+      },
+      "relevant_keys": [
+        "tls-expiry"
+      ]
+    },
+    {
+      "query": "storage API returns slow down and 503 responses",
+      "ranked_keys": {
+        "hybrid": [
+          "object-store-throttle",
+          "loki-ingestion",
+          "kafka-lag",
+          "prometheus-scrape",
+          "postgres-pool"
+        ],
+        "lexical": [],
+        "vector": [
+          "object-store-throttle",
+          "loki-ingestion",
+          "kafka-lag",
+          "prometheus-scrape",
+          "postgres-pool"
+        ]
+      },
+      "relevant_keys": [
+        "object-store-throttle"
+      ]
+    }
+  ],
+  "report_version": "incidentlens-retrieval-results-v1"
+}
+JSON report: /tmp/incidentlens-p5-retrieval-verified-a99b6fe3611dd34061faef4a01e32699b07a3092.json
+Markdown report: /tmp/incidentlens-p5-retrieval-verified-a99b6fe3611dd34061faef4a01e32699b07a3092.md
+evaluation_exit_code=0
+independent_result_json=/tmp/incidentlens-p5-retrieval-verified-a99b6fe3611dd34061faef4a01e32699b07a3092.json
+cleanup_command=docker compose down (isolated project only; no volume flags)
+ Container incidentlens-p5-retrieval-verify-db-1 Stopping
+ Container incidentlens-p5-retrieval-verify-db-1 Stopped
+ Container incidentlens-p5-retrieval-verify-db-1 Removing
+ Container incidentlens-p5-retrieval-verify-db-1 Removed
+ Network incidentlens-p5-retrieval-verify_default Removing
+ Network incidentlens-p5-retrieval-verify_default Removed
+cleanup_exit_code=0
+finished_utc=2026-11-30T21:27:22Z
+
+Evidence handling note: credential-like values in local test connection/config lines were redacted; command outcomes and test output are unchanged.
+
+Evidence handling note: trailing terminal whitespace from captured Compose output was removed for Git hygiene; test results and exit codes are unchanged.

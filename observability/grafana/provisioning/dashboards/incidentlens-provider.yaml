@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: IncidentLens self-monitoring
+    orgId: 1
+    folder: IncidentLens
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /var/lib/grafana/dashboards

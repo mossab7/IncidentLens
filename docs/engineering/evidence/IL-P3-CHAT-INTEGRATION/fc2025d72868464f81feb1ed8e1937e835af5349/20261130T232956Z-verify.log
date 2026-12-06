@@ -1,0 +1,643 @@
+Using CPython 3.11.2 interpreter at: /usr/bin/python3.11
+Creating virtual environment at: .venv
+Installed 45 packages in 41ms
+57 files already formatted
+All checks passed!
+Success: no issues found in 32 source files
+........................................................................ [ 83%]
+..............                                                           [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-81' coro=<test_real_read_timeout_is_enforced.<locals>.handle() done, defined at /tmp/incidentlens-p3-chat-integration-clean/tests/test_providers.py:223> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+86 passed in 3.64s
+INCIDENTLENS_DB_PORT=15549 docker compose up -d db
+time="2026-11-30T23:30:13Z" level=warning msg="a network with name incidentlens-chat-integration-verify-net exists but was not created by compose.\nSet `external: true` to use an existing network"
+ Volume incidentlens-chat-integration-verify_postgres_data Creating
+ Volume incidentlens-chat-integration-verify_postgres_data Creating
+ Volume incidentlens-chat-integration-verify_postgres_data Created
+ Volume incidentlens-chat-integration-verify_postgres_data Created
+ Container incidentlens-chat-integration-verify-db-1 Creating
+ Container incidentlens-chat-integration-verify-db-1 Created
+ Container incidentlens-chat-integration-verify-db-1 Starting
+ Container incidentlens-chat-integration-verify-db-1 Started
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+time="2026-11-30T23:30:14Z" level=warning msg="a network with name incidentlens-chat-integration-verify-net exists but was not created by compose.\nSet `external: true` to use an existing network"
+ Image incidentlens-chat-integration-verify-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 592B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 487.03kB 0.0s done
+#6 DONE 0.0s
+
+#7 [2/7] WORKDIR /app
+#7 CACHED
+
+#8 [4/7] COPY pyproject.toml uv.lock* ./
+#8 CACHED
+
+#9 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#9 CACHED
+
+#10 [5/7] RUN uv sync --no-dev --no-install-project
+#10 CACHED
+
+#11 [6/7] COPY backend ./backend
+#11 DONE 0.0s
+
+#12 [7/7] WORKDIR /app/backend
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers 0.0s done
+#13 writing image sha256:cd0c22494d16fe735176a62da2c0db05a899d34ad31bccadaf4a8abf4a3e6736 0.0s done
+#13 naming to docker.io/library/incidentlens-chat-integration-verify-api done
+#13 DONE 0.0s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image incidentlens-chat-integration-verify-api Built
+ Container incidentlens-chat-integration-verify-api-run-bee2de646163 Creating
+ Container incidentlens-chat-integration-verify-api-run-bee2de646163 Created
+TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:incidentlens@localhost:15549/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+................................                                         [100%]
+32 passed in 23.73s
+ Image incidentlens-chat-integration-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.10kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 66.93kB done
+#6 DONE 0.2s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:0ddda580ce7db98775996d24facb4edbe9b95839fb1a28f7c4a672ed7a18fff3 0.0s done
+#12 naming to docker.io/library/incidentlens-chat-integration-verify-frontend done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-chat-integration-verify-frontend Built
+time="2026-11-30T23:30:45Z" level=warning msg="a network with name incidentlens-chat-integration-verify-net exists but was not created by compose.\nSet `external: true` to use an existing network"
+ Container incidentlens-chat-integration-verify-frontend-run-1dba42744084 Creating
+ Container incidentlens-chat-integration-verify-frontend-run-1dba42744084 Created
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 743ms
+ Image incidentlens-chat-integration-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.10kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 701B done
+#6 DONE 0.0s
+
+#7 [3/6] RUN corepack enable
+#7 CACHED
+
+#8 [5/6] RUN pnpm install --frozen-lockfile
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:0ddda580ce7db98775996d24facb4edbe9b95839fb1a28f7c4a672ed7a18fff3 done
+#12 naming to docker.io/library/incidentlens-chat-integration-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-chat-integration-verify-frontend Built
+time="2026-11-30T23:30:47Z" level=warning msg="a network with name incidentlens-chat-integration-verify-net exists but was not created by compose.\nSet `external: true` to use an existing network"
+ Container incidentlens-chat-integration-verify-frontend-run-102b88d38793 Creating
+ Container incidentlens-chat-integration-verify-frontend-run-102b88d38793 Created
+
+> incidentlens-frontend@0.1.0 lint /app
+> eslint src --max-warnings=0
+
+ Image incidentlens-chat-integration-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.10kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 701B done
+#6 DONE 0.0s
+
+#7 [3/6] RUN corepack enable
+#7 CACHED
+
+#8 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:0ddda580ce7db98775996d24facb4edbe9b95839fb1a28f7c4a672ed7a18fff3 done
+#12 naming to docker.io/library/incidentlens-chat-integration-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-chat-integration-verify-frontend Built
+time="2026-11-30T23:30:51Z" level=warning msg="a network with name incidentlens-chat-integration-verify-net exists but was not created by compose.\nSet `external: true` to use an existing network"
+ Container incidentlens-chat-integration-verify-frontend-run-1f62942b0a5c Creating
+ Container incidentlens-chat-integration-verify-frontend-run-1f62942b0a5c Created
+
+> incidentlens-frontend@0.1.0 test /app
+> tsc -b --pretty false
+
+ Image incidentlens-chat-integration-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.10kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 701B done
+#6 DONE 0.0s
+
+#7 [3/6] RUN corepack enable
+#7 CACHED
+
+#8 [5/6] RUN pnpm install --frozen-lockfile
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:0ddda580ce7db98775996d24facb4edbe9b95839fb1a28f7c4a672ed7a18fff3 done
+#12 naming to docker.io/library/incidentlens-chat-integration-verify-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-chat-integration-verify-frontend Built
+time="2026-11-30T23:30:58Z" level=warning msg="a network with name incidentlens-chat-integration-verify-net exists but was not created by compose.\nSet `external: true` to use an existing network"
+ Container incidentlens-chat-integration-verify-frontend-run-43472b65264b Creating
+ Container incidentlens-chat-integration-verify-frontend-run-43472b65264b Created
+
+> incidentlens-frontend@0.1.0 build /app
+> tsc -b && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.16 kB │ gzip:  0.14 kB
+dist/assets/index-CfCuaFbc.css    1.40 kB │ gzip:  0.65 kB
+dist/assets/index-Ce6jyi3R.js   226.26 kB │ gzip: 70.88 kB
+
+✓ built in 155ms
+ Image incidentlens-chat-integration-verify-api Building
+ Image incidentlens-chat-integration-verify-worker Building
+ Image incidentlens-chat-integration-verify-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.64kB done
+#1 DONE 0.0s
+
+#2 [worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#4 DONE 0.0s
+
+#5 [frontend internal] load .dockerignore
+#5 transferring context: 232B done
+#5 DONE 0.0s
+
+#6 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#6 DONE 0.0s
+
+#7 [frontend internal] load build context
+#7 transferring context: 701B done
+#7 DONE 0.0s
+
+#8 [frontend 3/6] RUN corepack enable
+#8 CACHED
+
+#9 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [frontend 2/6] WORKDIR /app
+#10 CACHED
+
+#11 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#11 CACHED
+
+#12 [frontend 6/6] COPY frontend ./
+#12 CACHED
+
+#13 [frontend] exporting to image
+#13 exporting layers done
+#13 writing image sha256:0ddda580ce7db98775996d24facb4edbe9b95839fb1a28f7c4a672ed7a18fff3 done
+#13 naming to docker.io/library/incidentlens-chat-integration-verify-frontend done
+#13 DONE 0.1s
+
+#14 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#14 ...
+
+#15 [frontend] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#14 [api internal] load metadata for docker.io/library/python:3.11-slim
+#14 DONE 0.4s
+
+#5 [worker internal] load .dockerignore
+#5 CACHED
+
+#16 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#16 DONE 0.0s
+
+#17 [worker internal] load build context
+#17 transferring context: 558.81kB 0.0s done
+#17 DONE 0.1s
+
+#18 [worker 2/7] WORKDIR /app
+#18 CACHED
+
+#19 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#19 CACHED
+
+#20 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#20 CACHED
+
+#21 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#21 CACHED
+
+#18 [api 2/7] WORKDIR /app
+#18 CACHED
+
+#19 [api 4/7] COPY pyproject.toml uv.lock* ./
+#19 CACHED
+
+#20 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#20 CACHED
+
+#21 [api 5/7] RUN uv sync --no-dev --no-install-project
+#21 CACHED
+
+#22 [api 6/7] COPY backend ./backend
+#22 DONE 0.1s
+
+#23 [worker 7/7] WORKDIR /app/backend
+#23 DONE 0.0s
+
+#24 [api] exporting to image
+#24 exporting layers 0.0s done
+#24 writing image sha256:ade9ff59563df04d1f3da83b7c37ff126ffad40f5938da63513ae5675460994c done
+#24 naming to docker.io/library/incidentlens-chat-integration-verify-api done
+#24 DONE 0.0s
+
+#25 [worker] exporting to image
+#25 exporting layers 0.0s done
+#25 writing image sha256:c5e018df95f5616059b595c47477380a3ac1fae43d00aac1ac93e3bd4265f209 done
+#25 naming to docker.io/library/incidentlens-chat-integration-verify-worker done
+#25 DONE 0.0s
+
+#26 [worker] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image incidentlens-chat-integration-verify-api Built
+ Image incidentlens-chat-integration-verify-worker Built
+ Image incidentlens-chat-integration-verify-frontend Built
+ Image incidentlens-e2e-worker Building
+ Image incidentlens-e2e-frontend Building
+ Image incidentlens-e2e-e2e Building
+ Image incidentlens-e2e-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.99kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [e2e internal] load build definition from e2e.Dockerfile
+#3 transferring dockerfile: 386B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load build definition from Dockerfile
+#4 transferring dockerfile: 226B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.2s
+
+#7 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#7 DONE 0.2s
+
+#6 [api internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.2s
+
+#8 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#8 DONE 0.0s
+
+#9 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#9 DONE 0.0s
+
+#10 [frontend internal] load build context
+#10 transferring context: 66.93kB 0.1s done
+#10 DONE 0.1s
+
+#11 [worker internal] load build context
+#11 transferring context: 558.81kB 0.1s done
+#11 DONE 0.2s
+
+#12 [frontend 2/6] WORKDIR /app
+#12 CACHED
+
+#13 [frontend 3/6] RUN corepack enable
+#13 CACHED
+
+#14 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#14 CACHED
+
+#15 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#15 CACHED
+
+#16 [frontend 6/6] COPY frontend ./
+#16 CACHED
+
+#17 [frontend] exporting to image
+#17 exporting layers done
+#17 writing image sha256:3978303b6956ced8e061a657382d0d88efe09f3e15e17f76d3bf7925d28a52a1 done
+#17 naming to docker.io/library/incidentlens-e2e-frontend done
+#17 DONE 0.0s
+
+#18 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#18 CACHED
+
+#19 [worker 6/7] COPY backend ./backend
+#19 CACHED
+
+#20 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#20 CACHED
+
+#21 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#21 CACHED
+
+#22 [worker 2/7] WORKDIR /app
+#22 CACHED
+
+#23 [worker 7/7] WORKDIR /app/backend
+#23 CACHED
+
+#24 [api] exporting to image
+#24 exporting layers done
+#24 writing image sha256:a241d9c1512ed0ec1fdea8c2b665bb11fdc3645830805dfa269afec753529239 done
+#24 naming to docker.io/library/incidentlens-e2e-api 0.0s done
+#24 DONE 0.0s
+
+#6 [e2e internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.2s
+
+#25 [frontend] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#26 [worker] exporting to image
+#26 exporting layers done
+#26 writing image sha256:c2af633184db60ee1cbdca849a87958ebf878e9783086491648fad7c60115b88 done
+#26 naming to docker.io/library/incidentlens-e2e-worker done
+#26 DONE 0.0s
+
+#27 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#27 DONE 0.4s
+
+#28 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#28 DONE 0.0s
+
+#29 [e2e internal] load build context
+#29 transferring context: 701B 0.0s done
+#29 DONE 0.0s
+
+#30 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#30 CACHED
+
+#31 [e2e 2/5] WORKDIR /app/frontend
+#31 CACHED
+
+#32 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#32 CACHED
+
+#33 [e2e 5/5] COPY frontend ./
+#33 CACHED
+
+#34 [e2e] exporting to image
+#34 exporting layers done
+#34 writing image sha256:9be420cddbf0bbe47067fe7163192bfa05cac14ff58b970e9da5d333e6c7befa
+#34 writing image sha256:9be420cddbf0bbe47067fe7163192bfa05cac14ff58b970e9da5d333e6c7befa done
+#34 naming to docker.io/library/incidentlens-e2e-e2e done
+#34 DONE 0.0s
+
+#35 [e2e] resolving provenance for metadata file
+#35 DONE 0.0s
+
+#36 [worker] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [api] resolving provenance for metadata file
+#37 DONE 0.1s
+ Image incidentlens-e2e-api Built
+ Image incidentlens-e2e-frontend Built
+ Image incidentlens-e2e-worker Built
+ Image incidentlens-e2e-e2e Built
+time="2026-11-30T23:31:06Z" level=warning msg="a network with name incidentlens-e2e-net exists but was not created by compose.\nSet `external: true` to use an existing network"
+ Volume incidentlens-e2e_postgres_data Creating
+ Volume incidentlens-e2e_postgres_data Creating
+ Volume incidentlens-e2e_postgres_data Created
+ Volume incidentlens-e2e_postgres_data Created
+ Container incidentlens-e2e-db-1 Creating
+ Container incidentlens-e2e-db-1 Created
+ Container incidentlens-e2e-worker-1 Creating
+ Container incidentlens-e2e-api-1 Creating
+ Container incidentlens-e2e-worker-1 Created
+ Container incidentlens-e2e-api-1 Created
+ Container incidentlens-e2e-frontend-1 Creating
+ Container incidentlens-e2e-frontend-1 Created
+ Container incidentlens-e2e-e2e-1 Creating
+ Container incidentlens-e2e-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-e2e-db-1 Starting
+ Container incidentlens-e2e-db-1 Started
+ Container incidentlens-e2e-db-1 Waiting
+ Container incidentlens-e2e-db-1 Waiting
+ Container incidentlens-e2e-db-1 Healthy
+ Container incidentlens-e2e-worker-1 Starting
+ Container incidentlens-e2e-db-1 Healthy
+ Container incidentlens-e2e-api-1 Starting
+ Container incidentlens-e2e-worker-1 Started
+ Container incidentlens-e2e-api-1 Started
+ Container incidentlens-e2e-frontend-1 Starting
+ Container incidentlens-e2e-frontend-1 Started
+ Container incidentlens-e2e-e2e-1 Starting
+ Container incidentlens-e2e-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 2 tests using 2 workers
+e2e-1  |
+e2e-1  | [1A[2K[1/2] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K[2/2] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K  2 passed (6.5s)
+
+[Ke2e-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-e2e-e2e-1 Stopping
+ Container incidentlens-e2e-e2e-1 Stopped
+ Container incidentlens-e2e-e2e-1 Stopping
+ Container incidentlens-e2e-e2e-1 Stopped
+ Container incidentlens-e2e-e2e-1 Removing
+ Container incidentlens-e2e-e2e-1 Removed
+ Container incidentlens-e2e-worker-1 Stopping
+ Container incidentlens-e2e-frontend-1 Stopping
+ Container incidentlens-e2e-frontend-1 Stopped
+ Container incidentlens-e2e-frontend-1 Removing
+ Container incidentlens-e2e-frontend-1 Removed
+ Container incidentlens-e2e-api-1 Stopping
+ Container incidentlens-e2e-worker-1 Stopped
+ Container incidentlens-e2e-worker-1 Removing
+ Container incidentlens-e2e-worker-1 Removed
+ Container incidentlens-e2e-api-1 Stopped
+ Container incidentlens-e2e-api-1 Removing
+ Container incidentlens-e2e-api-1 Removed
+ Container incidentlens-e2e-db-1 Stopping
+ Container incidentlens-e2e-db-1 Stopped
+ Container incidentlens-e2e-db-1 Removing
+ Container incidentlens-e2e-db-1 Removed
+ Volume incidentlens-e2e_postgres_data Removing
+ Volume incidentlens-e2e_postgres_data Removed
+agent workflow documents: valid

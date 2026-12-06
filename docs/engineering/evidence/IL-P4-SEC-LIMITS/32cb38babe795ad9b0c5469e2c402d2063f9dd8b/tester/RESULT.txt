@@ -1,0 +1,23 @@
+# Independent tester result
+
+Result: **FAIL / CHANGES_REQUIRED**
+Candidate SHA: `32cb38babe795ad9b0c5469e2c402d2063f9dd8b`
+Base SHA: `e2561025287789aa9237af1334f121689dbce552`
+Checkout: fresh detached worktree `/tmp/incidentlens-p4-security-limits-tester`
+Observed: 2026-12-01 18:44 UTC
+
+## Findings
+
+The implementation in `backend/app/main.py` sums UTF-8 key/value bytes and rejects `label_bytes > 16_384` (around lines 408–419). However, the committed HTTP regression tests do not submit an alert whose aggregate label bytes exceed 16 KiB and assert rejection/no partial writes. Existing tests cover alert count, labels per alert, individual key/value UTF-8 limits, and an accepted boundary. The required aggregate regression is missing, so the exact candidate does not satisfy the full acceptance coverage and is not approved.
+
+The independent reviewer also returned CHANGES_REQUIRED for the same missing aggregate regression. The full verification gate was not run on this rejected candidate, as directed; do not infer a full-gate pass from implementer evidence.
+
+## Actual test commands and outcomes
+
+- Initial `uv run pytest tests/test_security_limits.py -q`: exit 2 because tester omitted `PYTHONPATH=backend`; corrected command below.
+- Initial PostgreSQL focused run before schema migration: exit 1 (2 passed, 9 setup errors because `chat_events` table did not exist). This was tester preflight error; migrated the disposable DB before retry.
+- `COMPOSE_FILE=compose.yaml:/tmp/incidentlens-p4-sec-limits-tester-compose.yaml COMPOSE_PROJECT_NAME=incidentlens-p4-security-limits-tester INCIDENTLENS_DB_PORT=55463 docker compose run --build --rm --no-deps api ../.venv/bin/alembic upgrade head`: exit 0.
+- `PYTHONPATH=backend uv run pytest tests/test_security_limits.py -q`: exit 0, 2 passed.
+- `TEST_DATABASE_URL=postgresql+asyncpg://<redacted>@localhost:55463/incidentlens PYTHONPATH=backend timeout 600 uv run pytest tests/integration/test_security_limits.py tests/integration/test_migration_lifecycle.py -q`: exit 0, 11 passed, including real PostgreSQL lifecycle/concurrency tests.
+
+Raw log copies are sanitized in this directory: `unit.log`, `focused-postgres-migration.log`, and `migration-upgrade.log`. The initial setup failures are documented above; no test was weakened. Candidate source remains unchanged. No full-gate execution was performed by this tester.

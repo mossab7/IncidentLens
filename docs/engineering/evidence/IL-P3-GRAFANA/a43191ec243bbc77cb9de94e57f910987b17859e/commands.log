@@ -1,0 +1,28 @@
+
+[2026-11-30T23:58:08Z] START focused-grafana
+[2026-11-30T23:58:09Z] END focused-grafana exit=4
+
+[2026-11-30T23:58:09Z] START ruff-check
+[2026-11-30T23:58:09Z] END ruff-check exit=0
+
+[2026-11-30T23:58:09Z] START ruff-format
+[2026-11-30T23:58:09Z] END ruff-format exit=0
+
+[2026-11-30T23:58:09Z] START mypy
+[2026-11-30T23:58:20Z] END mypy exit=0
+
+[2026-11-30T23:58:20Z] START frontend-lint
+[2026-11-30T23:58:20Z] END frontend-lint exit=127
+
+[2026-11-30T23:58:20Z] START frontend-test
+[2026-11-30T23:58:20Z] END frontend-test exit=127
+
+[2026-11-30T23:58:20Z] START frontend-build
+[2026-11-30T23:58:20Z] END frontend-build exit=127
+[2026-11-30T23:58:34Z] START focused-grafana-unit
+[2026-11-30T23:58:36Z] END focused-grafana-unit exit=0
+[2026-11-30T23:58:55Z] START verify-full
+[2026-12-01T00:00:30Z] END verify-full exit=1
+[2026-12-01T00:00:51Z] START grafana-e2e
+[2026-12-01T00:01:41Z] END grafana-e2e exit=0
+[2026-12-01T00:02:00Z] NOTE: focused unit corrected after an initial nonexistent tests/test_api.py path; corrected focused result 31 passed. verify.sh provided the disposable API integration DB and Python path. Direct host frontend attempts lacked pnpm; verify.sh pinned Node container fallback succeeded.

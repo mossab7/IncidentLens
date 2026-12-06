@@ -1,0 +1,9 @@
+
+[2026-11-30T23:02:40Z] COMMAND: docker compose -p incidentlens-p3-chat-int -f compose.yaml -f /tmp/chat-compose-override.yaml run --rm --no-deps frontend pnpm test
+ Container incidentlens-p3-chat-int-frontend-run-7ead0c06da7e Creating
+ Container incidentlens-p3-chat-int-frontend-run-7ead0c06da7e Created
+
+> incidentlens-frontend@0.1.0 test /app
+> tsc -b --pretty false
+
+[2026-11-30T23:02:46Z] EXIT: 0

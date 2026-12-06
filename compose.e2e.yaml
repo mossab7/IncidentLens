@@ -1,0 +1,28 @@
+services:
+  embedding:
+    build: {context: tests/fixtures/ollama-embeddings}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+  db:
+    ports: !reset []
+  api:
+    ports: !reset []
+    environment:
+      OLLAMA_URL: http://embedding:11434
+      OLLAMA_ALLOWED_CIDRS: ${INCIDENTLENS_E2E_SUBNET:-}
+    depends_on:
+      embedding: {condition: service_healthy}
+  worker:
+    environment:
+      OLLAMA_URL: http://embedding:11434
+      OLLAMA_ALLOWED_CIDRS: ${INCIDENTLENS_E2E_SUBNET:-}
+    depends_on:
+      embedding: {condition: service_healthy}
+  frontend:
+    ports: !reset []
+  e2e:
+    volumes:
+      - ${INCIDENTLENS_E2E_ARTIFACTS_DIR:?set INCIDENTLENS_E2E_ARTIFACTS_DIR}:/artifacts

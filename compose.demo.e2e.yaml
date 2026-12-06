@@ -1,0 +1,17 @@
+services:
+  db:
+    ports: !reset []
+  api:
+    ports: !reset []
+  frontend:
+    ports: !reset []
+    environment:
+      VITE_API_BASE_URL: http://api:8000
+  e2e:
+    user: "${INCIDENTLENS_HOST_UID:?set INCIDENTLENS_HOST_UID}:${INCIDENTLENS_HOST_GID:?set INCIDENTLENS_HOST_GID}"
+    environment:
+      HOME: /tmp
+      PLAYWRIGHT_OUTPUT_DIR: /artifacts/playwright
+      PLAYWRIGHT_JSON_OUTPUT_FILE: /artifacts/results.json
+    volumes:
+      - ${INCIDENTLENS_E2E_ARTIFACTS_DIR:?set INCIDENTLENS_E2E_ARTIFACTS_DIR}:/artifacts

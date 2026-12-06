@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-29",
+  "tasks": [
+    {
+      "id": "IL-INFRA-SETUP",
+      "title": "Autonomous multi-agent engineering workflow",
+      "priority": "P0",
+      "state": "COMPLETED",
+      "dependencies": [],
+      "base_commit": "897c694",
+      "candidate_commit": "7cd8e85",
+      "acceptance_criteria": [
+        "Repository-local role instructions and supervisor policy exist.",
+        "All four roles complete native delegation smoke tests.",
+        "A defective disposable candidate is rejected, repaired, and independently re-approved.",
+        "A deterministic verification entry point exists and failures are recorded.",
+        "Launch/recovery instructions and a ready Goal prompt exist."
+      ],
+      "assignments": [
+        {"role": "architect", "task_id": "SMOKE-ARCH-001", "status": "PASS", "mode": "read-only"},
+        {"role": "implementer", "task_id": "SMOKE-IMPL-001", "status": "PASS", "candidate_commit": "afb671585006059507ff94ab6eca5446741c5f38"},
+        {"role": "tester", "task_id": "SMOKE-TEST-001", "status": "PASS", "candidate_commit": "afb671585006059507ff94ab6eca5446741c5f38"},
+        {"role": "reviewer", "task_id": "SMOKE-REVIEW-001", "status": "CHANGES_REQUIRED", "candidate_commit": "afb671585006059507ff94ab6eca5446741c5f38"},
+        {"role": "implementer", "task_id": "SMOKE-FIX-001", "status": "PASS", "candidate_commit": "7e208284f2e9fd7785d7c51c2d223a5db9c76531"},
+        {"role": "tester", "task_id": "SMOKE-TEST-003", "status": "PASS", "candidate_commit": "7e208284f2e9fd7785d7c51c2d223a5db9c76531"},
+        {"role": "reviewer", "task_id": "SMOKE-REVIEW-002", "status": "APPROVED", "candidate_commit": "7e208284f2e9fd7785d7c51c2d223a5db9c76531"}
+      ],
+      "verification": {
+        "script": "scripts/verify.sh",
+        "status": "FAILED_AS_DESIGNED",
+        "last_run": "2026-11-29",
+        "evidence": "ruff format/check passed; mypy exited 1: TelemetryProvider has no attribute name at backend/app/investigation.py:29. Later checks were not run because the strict script stops on failure."
+      },
+      "repair_cycles": 1,
+      "blockers": [],
+      "next_action": "Hold; do not start application delivery from this setup task."
+    },
+    {
+      "id": "IL-P1-VERIFY",
+      "title": "Phase 1 verification remediation",
+      "priority": "P0",
+      "state": "PENDING",
+      "dependencies": ["IL-INFRA-SETUP"],
+      "acceptance_criteria": [
+        "Real Postgres+pgvector integration coverage for incident, workspace, auth, webhook, worker, and SSE scenarios.",
+        "Browser flow coverage and CI/local gate parity.",
+        "No Phase 1 merge until all required gates pass."
+      ],
+      "blockers": [
+        "The strict gate currently stops at mypy: TelemetryProvider lacks name at backend/app/investigation.py:29.",
+        "Required real-DB, SSE, worker-recovery, browser-flow, and CI-parity work is not independently verified."
+      ],
+      "next_action": "Delegate architecture plan only after IL-INFRA-SETUP completes."
+    }
+  ]
+}

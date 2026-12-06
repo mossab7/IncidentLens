@@ -1,0 +1,107 @@
+Using CPython 3.11.2 interpreter at: /usr/bin/python3.11
+Creating virtual environment at: .venv
+Installed 45 packages in 121ms
+70 files already formatted
+All checks passed!
+Success: no issues found in 35 source files
+........................................................................ [ 63%]
+.........................................                                [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-107' coro=<test_real_read_timeout_is_enforced.<locals>.handle() running at /tmp/incidentlens-p4-ui-investigations-r5-tester-47bfe239/tests/test_providers.py:224> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+113 passed in 3.74s
+INCIDENTLENS_DB_PORT=55641 docker compose up -d db
+ Network incidentlens-r5-independent_default Creating
+ Network incidentlens-r5-independent_default Creating
+ Volume incidentlens-r5-independent_postgres_data Creating
+ Volume incidentlens-r5-independent_postgres_data Creating
+ Volume incidentlens-r5-independent_postgres_data Created
+ Volume incidentlens-r5-independent_postgres_data Created
+ Network incidentlens-r5-independent_default Created
+ Network incidentlens-r5-independent_default Created
+ Container incidentlens-r5-independent-db-1 Creating
+ Container incidentlens-r5-independent-db-1 Created
+ Container incidentlens-r5-independent-db-1 Starting
+ Container incidentlens-r5-independent-db-1 Started
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Image incidentlens-r5-independent-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 602B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 1.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 594.04kB 0.0s done
+#6 DONE 0.2s
+
+#7 [2/7] WORKDIR /app
+#7 CACHED
+
+#8 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#8 CACHED
+
+#9 [4/7] COPY pyproject.toml uv.lock* ./
+#9 CACHED
+
+#10 [5/7] RUN uv sync --no-dev --no-install-project
+#10 CACHED
+
+#11 [6/7] COPY backend ./backend
+#11 DONE 0.2s
+
+#12 [7/7] WORKDIR /app/backend
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers 0.0s done
+#13 writing image sha256:18b3b7f5f6c839249137a56d3da3b15c646a1c022f8d4e3e7855a5fadbbccbb1 done
+#13 naming to docker.io/library/incidentlens-r5-independent-api done
+#13 DONE 0.0s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image incidentlens-r5-independent-api Built
+ Container incidentlens-r5-independent-api-run-fc6896e14984 Creating
+ Container incidentlens-r5-independent-api-run-fc6896e14984 Created
+TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:incidentlens@localhost:55641/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+..........................................F................              [100%]
+=================================== FAILURES ===================================
+______ test_general_fixed_window_is_shared_atomic_and_saturates_at_quota _______
+
+api_client = <httpx.AsyncClient object at 0x7f7c535015d0>
+session_factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x7f7c534bbb80>, autoflush=True, expire_on_commit=False)
+
+    @pytest.mark.integration
+    async def test_general_fixed_window_is_shared_atomic_and_saturates_at_quota(
+        api_client: AsyncClient,
+        session_factory: async_sessionmaker[AsyncSession],
+    ) -> None:
+        async def request() -> int:
+            response = await api_client.get("/api/v1/incidents", headers=PRIMARY)
+            if response.status_code == 429:
+                assert 1 <= int(response.headers["Retry-After"]) <= 60
+            return response.status_code
+
+        statuses = await asyncio.gather(*(request() for _ in range(125)))
+>       assert statuses.count(200) == 120
+E       assert 121 == 120
+E        +  where 121 = <built-in method count of list object at 0x7f7c52f57180>(200)
+E        +    where <built-in method count of list object at 0x7f7c52f57180> = [200, 200, 200, 200, 200, 200, ...].count
+
+tests/integration/test_security_limits.py:190: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_security_limits.py::test_general_fixed_window_is_shared_atomic_and_saturates_at_quota
+1 failed, 58 passed in 34.29s
+make: *** [Makefile:8: test-integration] Error 1

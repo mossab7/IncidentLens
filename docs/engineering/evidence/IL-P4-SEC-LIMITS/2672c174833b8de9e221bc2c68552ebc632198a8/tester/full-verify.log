@@ -1,0 +1,583 @@
+SHA: 2672c174833b8de9e221bc2c68552ebc632198a8
+COMMAND: COMPOSE_FILE=compose.yaml:/tmp/incidentlens-sec-tester-2672-compose.yaml COMPOSE_PROJECT_NAME=incidentlens-sec-tester-2672 INCIDENTLENS_DB_PORT=55457 INCIDENTLENS_E2E_PROJECT=incidentlens-sec-tester-2672 INCIDENTLENS_E2E_DB_PORT=55457 timeout 1200 ./scripts/verify.sh
+START_UTC: 2026-12-01T19:11:45Z
+70 files already formatted
+All checks passed!
+Success: no issues found in 35 source files
+........................................................................ [ 63%]
+.........................................                                [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-107' coro=<test_real_read_timeout_is_enforced.<locals>.handle() done, defined at /tmp/incidentlens-security-final-tester-2672/tests/test_providers.py:223> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+113 passed in 3.42s
+INCIDENTLENS_DB_PORT=55457 docker compose up -d db
+ Container incidentlens-sec-tester-2672-db-1 Running
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Container incidentlens-sec-tester-2672-api-run-4d69c2bad1bd Creating
+ Container incidentlens-sec-tester-2672-api-run-4d69c2bad1bd Created
+TEST_DATABASE_URL=postgresql+asyncpg://[REDACTED]@localhost:55457/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+...........................................................              [100%]
+59 passed in 52.62s
+ Image incidentlens-sec-tester-2672-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.07kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 80.91kB 0.0s done
+#6 DONE 0.0s
+
+#7 [5/6] RUN pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:a107ebb6f1ceae0c39d2b0c94b4c1c1622ed6ceddbf12f7dafe79d786e73f83c done
+#12 naming to docker.io/library/incidentlens-sec-tester-2672-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-sec-tester-2672-frontend Built
+ Container incidentlens-sec-tester-2672-frontend-run-8dd58d7c64de Creating
+ Container incidentlens-sec-tester-2672-frontend-run-8dd58d7c64de Created
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.1s
+
+   ╭───────────────────────────────────────────────────────────────────╮
+   │                                                                   │
+   │                Update available! 9.15.4 → 12.25.1.                │
+   │   Changelog: https://github.com/pnpm/pnpm/releases/tag/v12.25.1   │
+   │         Run "corepack install -g pnpm@12.25.1" to update.         │
+   │                                                                   │
+   ╰───────────────────────────────────────────────────────────────────╯
+
+ Image incidentlens-sec-tester-2672-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.07kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 800B done
+#6 DONE 0.0s
+
+#7 [5/6] RUN pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:a107ebb6f1ceae0c39d2b0c94b4c1c1622ed6ceddbf12f7dafe79d786e73f83c done
+#12 naming to docker.io/library/incidentlens-sec-tester-2672-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-sec-tester-2672-frontend Built
+ Container incidentlens-sec-tester-2672-frontend-run-9f92ffd4febd Creating
+ Container incidentlens-sec-tester-2672-frontend-run-9f92ffd4febd Created
+
+> incidentlens-frontend@0.1.0 lint /app
+> eslint src --max-warnings=0
+
+ Image incidentlens-sec-tester-2672-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.07kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 800B 0.0s done
+#6 DONE 0.0s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:a107ebb6f1ceae0c39d2b0c94b4c1c1622ed6ceddbf12f7dafe79d786e73f83c done
+#12 naming to docker.io/library/incidentlens-sec-tester-2672-frontend
+#12 naming to docker.io/library/incidentlens-sec-tester-2672-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-sec-tester-2672-frontend Built
+ Container incidentlens-sec-tester-2672-frontend-run-fff23e300a1b Creating
+ Container incidentlens-sec-tester-2672-frontend-run-fff23e300a1b Created
+
+> incidentlens-frontend@0.1.0 test /app
+> tsc -b --pretty false
+
+ Image incidentlens-sec-tester-2672-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.07kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 800B done
+#6 DONE 0.0s
+
+#7 [3/6] RUN corepack enable
+#7 CACHED
+
+#8 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#8 CACHED
+
+#9 [5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:a107ebb6f1ceae0c39d2b0c94b4c1c1622ed6ceddbf12f7dafe79d786e73f83c done
+#12 naming to docker.io/library/incidentlens-sec-tester-2672-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-sec-tester-2672-frontend Built
+ Container incidentlens-sec-tester-2672-frontend-run-77becabb9601 Creating
+ Container incidentlens-sec-tester-2672-frontend-run-77becabb9601 Created
+
+> incidentlens-frontend@0.1.0 build /app
+> tsc -b && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.16 kB │ gzip:  0.14 kB
+dist/assets/index-BMFuV08A.css    3.50 kB │ gzip:  1.24 kB
+dist/assets/index-mNIScHwr.js   231.06 kB │ gzip: 71.93 kB
+
+✓ built in 286ms
+ Image incidentlens-sec-tester-2672-api Building
+ Image incidentlens-sec-tester-2672-worker Building
+ Image incidentlens-sec-tester-2672-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.59kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#4 DONE 0.0s
+
+#5 [frontend internal] load .dockerignore
+#5 transferring context: 232B done
+#5 DONE 0.0s
+
+#6 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#6 DONE 0.0s
+
+#7 [frontend internal] load build context
+#7 transferring context: 800B 0.0s done
+#7 DONE 0.0s
+
+#8 [api internal] load metadata for docker.io/library/python:3.11-slim
+#8 ...
+
+#9 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [frontend 2/6] WORKDIR /app
+#11 CACHED
+
+#12 [frontend 3/6] RUN corepack enable
+#12 CACHED
+
+#13 [frontend 6/6] COPY frontend ./
+#13 CACHED
+
+#14 [frontend] exporting to image
+#14 exporting layers done
+#14 writing image sha256:a107ebb6f1ceae0c39d2b0c94b4c1c1622ed6ceddbf12f7dafe79d786e73f83c done
+#14 naming to docker.io/library/incidentlens-sec-tester-2672-frontend done
+#14 DONE 0.0s
+
+#15 [frontend] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#8 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#8 DONE 0.5s
+
+#5 [api internal] load .dockerignore
+#5 CACHED
+
+#16 [api 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#16 DONE 0.0s
+
+#17 [api internal] load build context
+#17 transferring context: 634.19kB 0.1s done
+#17 DONE 0.2s
+
+#18 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#18 CACHED
+
+#19 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#19 CACHED
+
+#20 [worker 2/7] WORKDIR /app
+#20 CACHED
+
+#21 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#21 CACHED
+
+#22 [api 6/7] COPY backend ./backend
+#22 DONE 0.1s
+
+#23 [worker 7/7] WORKDIR /app/backend
+#23 DONE 0.0s
+
+#24 [api] exporting to image
+#24 exporting layers 0.1s done
+#24 writing image sha256:2d897511b4028f3ee1490b9b04a4dc5cc640b6e287be97063a8451339d7e5524 done
+#24 naming to docker.io/library/incidentlens-sec-tester-2672-api
+#24 naming to docker.io/library/incidentlens-sec-tester-2672-api 0.0s done
+#24 DONE 0.1s
+
+#25 [worker] exporting to image
+#25 exporting layers 0.1s done
+#25 writing image sha256:f7d490e13978142a0f1368cd646bf4b3e8d6ceb51fea4e2ca50d4c5a18874464 done
+#25 naming to docker.io/library/incidentlens-sec-tester-2672-worker done
+#25 DONE 0.1s
+
+#26 [worker] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image incidentlens-sec-tester-2672-api Built
+ Image incidentlens-sec-tester-2672-worker Built
+ Image incidentlens-sec-tester-2672-frontend Built
+ Image incidentlens-sec-tester-2672-api Building
+ Image incidentlens-sec-tester-2672-worker Building
+ Image incidentlens-sec-tester-2672-frontend Building
+ Image incidentlens-sec-tester-2672-e2e Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.09kB done
+#1 DONE 0.0s
+
+#2 [worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B 0.0s done
+#2 DONE 0.0s
+
+#3 [e2e internal] load build definition from e2e.Dockerfile
+#3 transferring dockerfile: 480B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load build definition from Dockerfile
+#4 transferring dockerfile: 226B done
+#4 DONE 0.0s
+
+#5 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B 0.0s done
+#6 DONE 0.0s
+
+#7 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#7 ...
+
+#8 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#8 DONE 0.0s
+
+#6 [api internal] load .dockerignore
+#6 transferring context: 232B 0.0s done
+#6 DONE 0.0s
+
+#7 [api internal] load metadata for docker.io/library/python:3.11-slim
+#7 DONE 0.2s
+
+#9 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#9 DONE 0.0s
+
+#10 [frontend internal] load build context
+#10 transferring context: 80.91kB 0.0s done
+#10 DONE 0.2s
+
+#11 [api internal] load build context
+#11 ...
+
+#12 [frontend 2/6] WORKDIR /app
+#12 CACHED
+
+#13 [frontend 3/6] RUN corepack enable
+#13 CACHED
+
+#14 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#14 CACHED
+
+#15 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#15 CACHED
+
+#16 [frontend 6/6] COPY frontend ./
+#16 CACHED
+
+#11 [worker internal] load build context
+#11 transferring context: 634.19kB 0.0s done
+#11 DONE 0.2s
+
+#6 [e2e internal] load .dockerignore
+#6 transferring context: 232B 0.0s done
+#6 DONE 0.0s
+
+#17 [frontend] exporting to image
+#17 exporting layers done
+#17 writing image sha256:a107ebb6f1ceae0c39d2b0c94b4c1c1622ed6ceddbf12f7dafe79d786e73f83c 0.1s done
+#17 naming to docker.io/library/incidentlens-sec-tester-2672-frontend done
+#17 DONE 0.1s
+
+#18 [frontend] resolving provenance for metadata file
+#18 DONE 0.0s
+
+#19 [worker 2/7] WORKDIR /app
+#19 CACHED
+
+#20 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#20 CACHED
+
+#21 [worker 6/7] COPY backend ./backend
+#21 CACHED
+
+#22 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#22 CACHED
+
+#23 [worker 5/7] RUN uv sync --no-dev --no-install-project
+#23 CACHED
+
+#24 [worker 7/7] WORKDIR /app/backend
+#24 CACHED
+
+#25 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#25 DONE 0.5s
+
+#26 [api] exporting to image
+#26 exporting layers done
+#26 writing image sha256:2d897511b4028f3ee1490b9b04a4dc5cc640b6e287be97063a8451339d7e5524 done
+#26 naming to docker.io/library/incidentlens-sec-tester-2672-api done
+#26 DONE 0.0s
+
+#27 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#27 DONE 0.0s
+
+#28 [worker] exporting to image
+#28 exporting layers done
+#28 writing image sha256:f7d490e13978142a0f1368cd646bf4b3e8d6ceb51fea4e2ca50d4c5a18874464 done
+#28 naming to docker.io/library/incidentlens-sec-tester-2672-worker done
+#28 DONE 0.0s
+
+#29 [e2e internal] load build context
+#29 transferring context: 800B done
+#29 DONE 0.0s
+
+#30 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#30 CACHED
+
+#31 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#31 CACHED
+
+#32 [e2e 2/5] WORKDIR /app/frontend
+#32 CACHED
+
+#33 [e2e 5/5] COPY frontend ./
+#33 CACHED
+
+#34 [e2e] exporting to image
+#34 exporting layers done
+#34 writing image sha256:3b110f62af9271ad60773d9400befe13dfec965f607580b15a51456b656eab12 done
+#34 naming to docker.io/library/incidentlens-sec-tester-2672-e2e done
+#34 DONE 0.0s
+
+#35 [api] resolving provenance for metadata file
+#35 DONE 0.0s
+
+#36 [worker] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [e2e] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image incidentlens-sec-tester-2672-worker Built
+ Image incidentlens-sec-tester-2672-api Built
+ Image incidentlens-sec-tester-2672-frontend Built
+ Image incidentlens-sec-tester-2672-e2e Built
+ Container incidentlens-sec-tester-2672-db-1 Running
+ Container incidentlens-sec-tester-2672-api-1 Creating
+ Container incidentlens-sec-tester-2672-worker-1 Creating
+ Container incidentlens-sec-tester-2672-worker-1 Created
+ Container incidentlens-sec-tester-2672-api-1 Created
+ Container incidentlens-sec-tester-2672-frontend-1 Creating
+ Container incidentlens-sec-tester-2672-frontend-1 Created
+ Container incidentlens-sec-tester-2672-e2e-1 Creating
+ Container incidentlens-sec-tester-2672-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-sec-tester-2672-db-1 Waiting
+ Container incidentlens-sec-tester-2672-db-1 Waiting
+ Container incidentlens-sec-tester-2672-db-1 Healthy
+ Container incidentlens-sec-tester-2672-api-1 Starting
+ Container incidentlens-sec-tester-2672-db-1 Healthy
+ Container incidentlens-sec-tester-2672-worker-1 Starting
+ Container incidentlens-sec-tester-2672-api-1 Started
+ Container incidentlens-sec-tester-2672-frontend-1 Starting
+ Container incidentlens-sec-tester-2672-worker-1 Started
+ Container incidentlens-sec-tester-2672-frontend-1 Started
+ Container incidentlens-sec-tester-2672-e2e-1 Starting
+ Container incidentlens-sec-tester-2672-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test "--grep-invert" "@grafana"
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 3 tests using 1 worker
+e2e-1  |
+e2e-1  | [1A[2K[1/3] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K[2/3] e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1  | [1A[2K[3/3] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K  3 passed (13.2s)
+
+[Ke2e-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-sec-tester-2672-e2e-1 Stopping
+ Container incidentlens-sec-tester-2672-e2e-1 Stopped
+ Container incidentlens-sec-tester-2672-e2e-1 Stopping
+ Container incidentlens-sec-tester-2672-e2e-1 Stopped
+ Container incidentlens-sec-tester-2672-e2e-1 Removing
+ Container incidentlens-sec-tester-2672-e2e-1 Removed
+ Container incidentlens-sec-tester-2672-worker-1 Stopping
+ Container incidentlens-sec-tester-2672-frontend-1 Stopping
+ Container incidentlens-sec-tester-2672-frontend-1 Stopped
+ Container incidentlens-sec-tester-2672-frontend-1 Removing
+ Container incidentlens-sec-tester-2672-frontend-1 Removed
+ Container incidentlens-sec-tester-2672-api-1 Stopping
+ Container incidentlens-sec-tester-2672-worker-1 Stopped
+ Container incidentlens-sec-tester-2672-worker-1 Removing
+ Container incidentlens-sec-tester-2672-worker-1 Removed
+ Container incidentlens-sec-tester-2672-api-1 Stopped
+ Container incidentlens-sec-tester-2672-api-1 Removing
+ Container incidentlens-sec-tester-2672-api-1 Removed
+ Container incidentlens-sec-tester-2672-db-1 Stopping
+ Container incidentlens-sec-tester-2672-db-1 Stopped
+ Container incidentlens-sec-tester-2672-db-1 Removing
+ Container incidentlens-sec-tester-2672-db-1 Removed
+ Volume incidentlens-sec-tester-2672_postgres_data Removing
+ Network incidentlens-sec-tester-2672_default Removing
+ Volume incidentlens-sec-tester-2672_postgres_data Removed
+ Network incidentlens-sec-tester-2672_default Removed
+agent workflow documents: valid
+EXIT_CODE: 0
+END_UTC: 2026-12-01T19:14:20Z

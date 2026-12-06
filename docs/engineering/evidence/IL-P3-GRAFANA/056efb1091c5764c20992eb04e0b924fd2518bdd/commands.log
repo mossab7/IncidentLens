@@ -1,0 +1,49 @@
+
+[2026-11-30T23:54:09Z] COMMAND: uv run pytest tests/test_grafana.py tests/test_providers.py tests/test_decision_provider.py tests/integration/test_api_lifecycle.py -q
+[2026-11-30T23:54:10Z] EXIT 4
+
+[2026-11-30T23:54:10Z] COMMAND: uv run ruff check backend tests
+[2026-11-30T23:54:10Z] EXIT 0
+
+[2026-11-30T23:54:10Z] COMMAND: uv run ruff format --check backend tests
+[2026-11-30T23:54:11Z] EXIT 0
+
+[2026-11-30T23:54:11Z] COMMAND: env PYTHONPATH=backend uv run mypy backend/app
+[2026-11-30T23:54:22Z] EXIT 0
+
+[2026-11-30T23:54:22Z] COMMAND: corepack pnpm --dir frontend lint
+[2026-11-30T23:54:22Z] EXIT 127
+
+[2026-11-30T23:54:22Z] COMMAND: corepack pnpm --dir frontend test --run
+[2026-11-30T23:54:22Z] EXIT 127
+
+[2026-11-30T23:54:22Z] COMMAND: corepack pnpm --dir frontend build
+[2026-11-30T23:54:22Z] EXIT 127
+
+[2026-11-30T23:54:35Z] COMMAND: env PYTHONPATH=backend uv run pytest tests/test_grafana.py tests/test_providers.py tests/test_decision_provider.py tests/integration/test_api_lifecycle.py -q
+[2026-11-30T23:54:39Z] EXIT 1
+
+[2026-11-30T23:54:39Z] COMMAND: docker compose -p ilp3grafana056-dockerpnpm run --rm --build --no-deps frontend pnpm lint
+[2026-11-30T23:54:40Z] EXIT 1
+
+[2026-11-30T23:54:40Z] COMMAND: docker compose -p ilp3grafana056-dockerpnpm run --rm --build --no-deps frontend pnpm test
+[2026-11-30T23:54:40Z] EXIT 1
+
+[2026-11-30T23:54:40Z] COMMAND: docker compose -p ilp3grafana056-dockerpnpm run --rm --build --no-deps frontend pnpm build
+[2026-11-30T23:54:40Z] EXIT 1
+
+[2026-11-30T23:55:14Z] COMMAND: env PYTHONPATH=backend uv run pytest tests/test_grafana.py tests/test_providers.py tests/test_decision_provider.py -q
+[2026-11-30T23:55:16Z] EXIT 0
+
+[2026-11-30T23:55:16Z] COMMAND: env COMPOSE_FILE=compose.yaml:/tmp/incidentlens-p3-grafana-clean/docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/compose-override.yaml docker compose -p ilp3grafana056-dockerpnpm run --rm --build --no-deps frontend pnpm lint
+[2026-11-30T23:55:19Z] EXIT 0
+
+[2026-11-30T23:55:19Z] COMMAND: env COMPOSE_FILE=compose.yaml:/tmp/incidentlens-p3-grafana-clean/docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/compose-override.yaml docker compose -p ilp3grafana056-dockerpnpm run --rm --build --no-deps frontend pnpm test
+[2026-11-30T23:55:26Z] EXIT 0
+
+[2026-11-30T23:55:26Z] COMMAND: env COMPOSE_FILE=compose.yaml:/tmp/incidentlens-p3-grafana-clean/docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/compose-override.yaml docker compose -p ilp3grafana056-dockerpnpm run --rm --build --no-deps frontend pnpm build
+[2026-11-30T23:55:33Z] EXIT 0
+[2026-11-30T23:56:05Z] COMMAND: env COMPOSE_FILE=compose.yaml:/tmp/incidentlens-p3-grafana-clean/docs/engineering/evidence/IL-P3-GRAFANA/056efb1091c5764c20992eb04e0b924fd2518bdd/compose-override.yaml docker compose -p ilp3grafana056-dockerpnpm down --remove-orphans --volumes
+[2026-11-30T23:56:05Z] EXIT 0
+[2026-11-30T23:56:05Z] COMMAND: docker network rm ilp3grafana056-default
+[2026-11-30T23:56:05Z] EXIT 0

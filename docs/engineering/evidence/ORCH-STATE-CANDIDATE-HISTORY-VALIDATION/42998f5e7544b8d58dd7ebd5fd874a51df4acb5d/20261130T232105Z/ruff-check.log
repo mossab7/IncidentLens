@@ -1,0 +1,2 @@
+$ uv run ruff check backend tests
+All checks passed!

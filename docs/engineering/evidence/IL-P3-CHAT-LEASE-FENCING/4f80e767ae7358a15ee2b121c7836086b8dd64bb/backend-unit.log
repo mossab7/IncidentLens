@@ -1,0 +1,8 @@
+START 2026-11-30T23:17:21Z
+COMMAND: PYTHONPATH=backend uv run pytest tests -q --ignore=tests/integration
+........................................................................ [ 83%]
+..............                                                           [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-81' coro=<test_real_read_timeout_is_enforced.<locals>.handle() done, defined at /tmp/incidentlens-p3-chat-fencing-clean/tests/test_providers.py:223> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+86 passed in 2.49s
+EXIT 0 2026-11-30T23:17:24Z

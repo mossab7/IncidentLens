@@ -1,0 +1,5 @@
+command=scripts/demo.sh test (default .incidentlens-demo state)
+started_utc=2026-12-05T23:30:15Z
+sha=04800748a100f740b9f1237a12c7abeef0c8d286
+exit=0
+finished_utc=2026-12-05T23:33:14Z

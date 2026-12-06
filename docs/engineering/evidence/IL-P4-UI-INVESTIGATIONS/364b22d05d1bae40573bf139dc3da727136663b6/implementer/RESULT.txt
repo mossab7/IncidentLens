@@ -1,0 +1,10 @@
+# Implementer verification evidence
+
+Clean candidate: `364b22d05d1bae40573bf139dc3da727136663b6`
+Accepted base: `e2561025287789aa9237af1334f121689dbce552`
+Clean candidate tree: `0b50b9450ed1b60577326fb33b2c93891c63aa69`
+Repaired implementation commit before clean reconstruction: `2661bf2da474ec2dfe1a96a3cc21ff8bfa39ae63`, same tree `0b50b945...`; it descends from rejected `8d6de44` and is preserved as an ineligible recovery artifact. The clean candidate has no rejected candidate in its ancestry.
+
+Implementer ran `timeout 1200 ./scripts/verify.sh` on the identical source tree at 2661bf2: exit 0, 111 unit, 49 PostgreSQL integration, 5 actual Compose Playwright, frontend/static/Compose/workflow checks. Focused `timeout 600 ./scripts/run-e2e.sh`: exit 0, 5/5. Frontend lint, TypeScript, build exit 0. Logs are preserved here with database URLs and bearer values sanitized.
+
+The full gate has not yet been independently rerun on exact clean SHA 364b22d; tester and reviewer results are required.

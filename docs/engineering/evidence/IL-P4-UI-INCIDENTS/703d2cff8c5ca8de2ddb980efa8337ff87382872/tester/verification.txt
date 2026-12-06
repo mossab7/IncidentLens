@@ -1,0 +1,24 @@
+Task: IL-P4-UI-INCIDENTS independent exact-SHA test
+Candidate SHA: 703d2cff8c5ca8de2ddb980efa8337ff87382872
+Fresh checkout: detached worktree /tmp/incidentlens-p4-ui-incidents-tester; clean before and after; candidate files unchanged.
+
+Frontend commands ran in the pinned Docker Node 22 image because host Node/pnpm are unavailable:
+- docker compose config --quiet: exit 0
+- docker compose build frontend: exit 0
+- docker compose run --rm --no-deps frontend pnpm lint: exit 0
+- docker compose run --rm --no-deps frontend pnpm test: exit 0 (configured `test` script is `tsc -b --pretty false`)
+- docker compose run --rm --no-deps frontend pnpm build: exit 0
+
+`pnpm test --run` was not run by this independent tester and is not counted as passing. `docs/KNOWN_ISSUES.md` records that this repository has no test-runner script; the documented `--run` option is unsupported. Browser behavior was exercised separately using actual Compose Playwright without response mocks.
+
+Focused real Compose browser command:
+CI=1 COMPOSE_PROJECT_NAME=incidentlens-p4-ui-tester COMPOSE_FILE=compose.yaml:/tmp/incidentlens-p4-ui-tester-compose.yaml INCIDENTLENS_E2E_DB_PORT=55452 INCIDENTLENS_E2E_API_PORT=18011 INCIDENTLENS_E2E_FRONTEND_PORT=15191 timeout 600 ./scripts/run-e2e.sh
+Result: exit 0 at 2026-12-01 17:48:07 UTC; 3/3 tests passed. Includes create → search/status/severity filters → clear filters → detail from real GET → resolve → refresh/reload persistence; viewport overflow assertions at 320/768/1280px; existing chat and Phase 1 journeys also passed. No API mocks.
+
+Exact-SHA full gate command:
+timeout 1200 env CI=1 COMPOSE_PROJECT_NAME=incidentlens-p4-ui-tester COMPOSE_FILE=compose.yaml:/tmp/incidentlens-p4-ui-tester-compose.yaml INCIDENTLENS_DB_PORT=55451 INCIDENTLENS_E2E_DB_PORT=55452 INCIDENTLENS_E2E_API_PORT=18010 INCIDENTLENS_E2E_FRONTEND_PORT=15190 TEST_DATABASE_URL=<redacted disposable PostgreSQL URL> ./scripts/verify.sh
+Result: exit 0 at 2026-12-01 17:50:15 UTC, captured from completed command session. Ruff/format/mypy passed; 111 unit tests passed; 45 PostgreSQL integration tests passed; frontend lint/type/build passed; Compose config/build passed; 3 real Playwright E2E tests passed; workflow documentation validation passed. The unit suite prints an existing “Task was destroyed but it is pending!” warning from `tests/test_providers.py::test_real_read_timeout_is_enforced`; no test failed.
+
+Logs: `frontend-checks.log.gz`, `focused-compose-e2e.log.gz`, and `full-gate.log.gz`; the Compose override is `compose-network-override.yaml`. Disposable DB URLs/passwords are redacted in logs.
+
+Isolation: this tester used external network `incidentlens-p4-ui-tester-net` on 10.31.208.0/24 and existing empty E2E network `incidentlens-e2e-ci-net` on 10.31.205.0/24. Ports 55451, 55452, 18010, 15190, 18011, 15191 were dedicated/free. Tester stopped only its own `incidentlens-p4-ui-tester-db-1` container after verification and retained its named volume. The E2E script removed its own temporary E2E volume. Existing chat task DB containers were not touched.

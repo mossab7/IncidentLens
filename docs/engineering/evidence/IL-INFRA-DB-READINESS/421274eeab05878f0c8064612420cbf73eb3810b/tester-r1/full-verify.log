@@ -1,0 +1,1215 @@
+Using CPython 3.11.2 interpreter at: /usr/bin/python3.11
+Creating virtual environment at: .venv
+Installed 45 packages in 115ms
+70 files already formatted
+All checks passed!
+Success: no issues found in 35 source files
+........................................................................ [ 63%]
+.........................................                                [100%]Task was destroyed but it is pending!
+task: <Task pending name='Task-107' coro=<test_real_read_timeout_is_enforced.<locals>.handle() running at /tmp/incidentlens-compose-ready-independent/tests/test_providers.py:224> wait_for=<Future pending cb=[Task.task_wakeup()]>>
+
+113 passed in 4.95s
+INCIDENTLENS_DB_PORT=55472 docker compose up -d db
+ Volume incidentlens-compose-ready-independent_postgres_data Creating
+ Volume incidentlens-compose-ready-independent_postgres_data Creating
+ Volume incidentlens-compose-ready-independent_postgres_data Created
+ Volume incidentlens-compose-ready-independent_postgres_data Created
+ Container incidentlens-compose-ready-independent-db-1 Creating
+ Container incidentlens-compose-ready-independent-db-1 Created
+ Container incidentlens-compose-ready-independent-db-1 Starting
+ Container incidentlens-compose-ready-independent-db-1 Started
+docker compose run --rm --no-deps api ../.venv/bin/alembic upgrade head
+ Image incidentlens-compose-ready-independent-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 596B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 358B done
+#2 DONE 0.2s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 232B done
+#4 DONE 0.2s
+
+#5 [1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 593.57kB 0.0s done
+#6 DONE 0.0s
+
+#7 [2/7] WORKDIR /app
+#7 CACHED
+
+#8 [3/7] RUN pip install --no-cache-dir uv==0.13.0
+#8 CACHED
+
+#9 [4/7] COPY pyproject.toml uv.lock* ./
+#9 CACHED
+
+#10 [5/7] RUN uv sync --no-dev --no-install-project
+#10 CACHED
+
+#11 [6/7] COPY backend ./backend
+#11 DONE 0.0s
+
+#12 [7/7] WORKDIR /app/backend
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers 0.0s done
+#13 writing image sha256:4b754c24a7bff6f29f11e75ace001cbfaca7580f048ea2437f0afad61a17009b 0.0s done
+#13 naming to docker.io/library/incidentlens-compose-ready-independent-api done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image incidentlens-compose-ready-independent-api Built
+ Container incidentlens-compose-ready-independent-api-run-b72450916c49 Creating
+ Container incidentlens-compose-ready-independent-api-run-b72450916c49 Created
+TEST_DATABASE_URL=postgresql+asyncpg://[REDACTED]@localhost:55472/incidentlens PYTHONPATH=backend uv run pytest tests/integration -q
+...........................................................              [100%]
+59 passed in 35.16s
+ Image incidentlens-compose-ready-independent-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.11kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.1s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 80.91kB 0.0s done
+#6 DONE 0.1s
+
+#7 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#7 CACHED
+
+#8 [5/6] RUN pnpm install --frozen-lockfile
+#8 CACHED
+
+#9 [2/6] WORKDIR /app
+#9 CACHED
+
+#10 [3/6] RUN corepack enable
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:2a066aba1de61b3b56e442af7bcf544e5330dbf889d8ad7b9f3e069eeeb9c4b6 done
+#12 naming to docker.io/library/incidentlens-compose-ready-independent-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-compose-ready-independent-frontend Built
+ Container incidentlens-compose-ready-independent-frontend-run-fec1c00dd233 Creating
+ Container incidentlens-compose-ready-independent-frontend-run-fec1c00dd233 Created
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 642ms
+
+   ╭───────────────────────────────────────────────────────────────────╮
+   │                                                                   │
+   │                Update available! 9.15.4 → 12.25.1.                │
+   │   Changelog: https://github.com/pnpm/pnpm/releases/tag/v12.25.1   │
+   │         Run "corepack install -g pnpm@12.25.1" to update.         │
+   │                                                                   │
+   ╰───────────────────────────────────────────────────────────────────╯
+
+ Image incidentlens-compose-ready-independent-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.11kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 800B done
+#6 DONE 0.0s
+
+#7 [5/6] RUN pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] RUN corepack enable
+#9 CACHED
+
+#10 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:2a066aba1de61b3b56e442af7bcf544e5330dbf889d8ad7b9f3e069eeeb9c4b6 done
+#12 naming to docker.io/library/incidentlens-compose-ready-independent-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-compose-ready-independent-frontend Built
+ Container incidentlens-compose-ready-independent-frontend-run-f6b3592adc99 Creating
+ Container incidentlens-compose-ready-independent-frontend-run-f6b3592adc99 Created
+
+> incidentlens-frontend@0.1.0 lint /app
+> eslint src --max-warnings=0
+
+ Image incidentlens-compose-ready-independent-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.11kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 800B done
+#6 DONE 0.0s
+
+#7 [5/6] RUN pnpm install --frozen-lockfile
+#7 CACHED
+
+#8 [3/6] RUN corepack enable
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [2/6] WORKDIR /app
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:2a066aba1de61b3b56e442af7bcf544e5330dbf889d8ad7b9f3e069eeeb9c4b6 done
+#12 naming to docker.io/library/incidentlens-compose-ready-independent-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-compose-ready-independent-frontend Built
+ Container incidentlens-compose-ready-independent-frontend-run-0b1770af44f1 Creating
+ Container incidentlens-compose-ready-independent-frontend-run-0b1770af44f1 Created
+
+> incidentlens-frontend@0.1.0 test /app
+> tsc -b --pretty false
+
+ Image incidentlens-compose-ready-independent-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.11kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 232B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/node:22-bookworm-slim
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 800B done
+#6 DONE 0.0s
+
+#7 [3/6] RUN corepack enable
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#9 CACHED
+
+#10 [5/6] RUN pnpm install --frozen-lockfile
+#10 CACHED
+
+#11 [6/6] COPY frontend ./
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:2a066aba1de61b3b56e442af7bcf544e5330dbf889d8ad7b9f3e069eeeb9c4b6 done
+#12 naming to docker.io/library/incidentlens-compose-ready-independent-frontend done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image incidentlens-compose-ready-independent-frontend Built
+ Container incidentlens-compose-ready-independent-frontend-run-dd1561782e02 Creating
+ Container incidentlens-compose-ready-independent-frontend-run-dd1561782e02 Created
+
+> incidentlens-frontend@0.1.0 build /app
+> tsc -b && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.16 kB │ gzip:  0.14 kB
+dist/assets/index-BMFuV08A.css    3.50 kB │ gzip:  1.24 kB
+dist/assets/index-mNIScHwr.js   231.06 kB │ gzip: 71.93 kB
+
+✓ built in 304ms
+ Image incidentlens-compose-ready-independent-api Building
+ Image incidentlens-compose-ready-independent-worker Building
+ Image incidentlens-compose-ready-independent-frontend Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.65kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 226B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#3 DONE 0.0s
+
+#4 [api internal] load build definition from Dockerfile
+#4 transferring dockerfile: 358B done
+#4 DONE 0.0s
+
+#5 [worker internal] load metadata for docker.io/library/python:3.11-slim
+#5 ...
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.0s
+
+#7 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#7 DONE 0.0s
+
+#8 [frontend internal] load build context
+#8 transferring context: 800B done
+#8 DONE 0.0s
+
+#9 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#10 CACHED
+
+#11 [frontend 2/6] WORKDIR /app
+#11 CACHED
+
+#12 [frontend 3/6] RUN corepack enable
+#12 CACHED
+
+#13 [frontend 6/6] COPY frontend ./
+#13 CACHED
+
+#14 [frontend] exporting to image
+#14 exporting layers done
+#14 writing image sha256:2a066aba1de61b3b56e442af7bcf544e5330dbf889d8ad7b9f3e069eeeb9c4b6 done
+#14 naming to docker.io/library/incidentlens-compose-ready-independent-frontend done
+#14 DONE 0.0s
+
+#15 [frontend] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#5 [api internal] load metadata for docker.io/library/python:3.11-slim
+#5 DONE 0.5s
+
+#6 [api internal] load .dockerignore
+#6 CACHED
+
+#16 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#16 DONE 0.0s
+
+#17 [api internal] load build context
+#17 transferring context: 634.15kB 0.0s done
+#17 DONE 0.0s
+
+#18 [worker 2/7] WORKDIR /app
+#18 CACHED
+
+#19 [worker 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#19 CACHED
+
+#20 [worker 4/7] COPY pyproject.toml uv.lock* ./
+#20 CACHED
+
+#21 [api 5/7] RUN uv sync --no-dev --no-install-project
+#21 CACHED
+
+#22 [api 6/7] COPY backend ./backend
+#22 DONE 0.3s
+
+#23 [api 7/7] WORKDIR /app/backend
+#23 DONE 0.0s
+
+#24 [api] exporting to image
+#24 exporting layers 0.0s done
+#24 writing image sha256:e4fa9372545d0dbea081dcf2114fab1c4f75ffbcf2d941a82f366f469aa3abfa done
+#24 naming to docker.io/library/incidentlens-compose-ready-independent-api done
+#24 DONE 0.1s
+
+#25 [worker] exporting to image
+#25 exporting layers 0.0s done
+#25 writing image sha256:51da3c941c0f1c0cfb7e63e5024e1ae1324cd05669bf84f714f9fc08af1eb8d4 done
+#25 naming to docker.io/library/incidentlens-compose-ready-independent-worker done
+#25 DONE 0.1s
+
+#26 [worker] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.0s
+ Image incidentlens-compose-ready-independent-frontend Built
+ Image incidentlens-compose-ready-independent-api Built
+ Image incidentlens-compose-ready-independent-worker Built
+ Image incidentlens-compose-ready-independent-e2e-api Building
+ Image incidentlens-compose-ready-independent-e2e-worker Building
+ Image incidentlens-compose-ready-independent-e2e-frontend Building
+ Image incidentlens-compose-ready-independent-e2e-e2e Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.19kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 358B done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 226B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load metadata for docker.io/library/node:22-bookworm-slim
+#4 DONE 0.0s
+
+#5 [e2e internal] load build definition from e2e.Dockerfile
+#5 transferring dockerfile: 480B done
+#5 DONE 0.0s
+
+#6 [frontend internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.3s
+
+#7 [api internal] load metadata for docker.io/library/python:3.11-slim
+#7 DONE 0.3s
+
+#6 [api internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.3s
+
+#8 [api internal] load build context
+#8 ...
+
+#9 [worker 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#9 DONE 0.0s
+
+#10 [frontend 1/6] FROM docker.io/library/node:22-bookworm-slim
+#10 DONE 0.1s
+
+#11 [frontend internal] load build context
+#11 transferring context: 80.91kB 0.0s done
+#11 DONE 0.1s
+
+#12 [frontend 3/6] RUN corepack enable
+#12 CACHED
+
+#13 [frontend 5/6] RUN pnpm install --frozen-lockfile
+#13 CACHED
+
+#14 [frontend 4/6] COPY frontend/package.json frontend/pnpm-lock.yaml* ./
+#14 CACHED
+
+#15 [frontend 2/6] WORKDIR /app
+#15 CACHED
+
+#16 [frontend 6/6] COPY frontend ./
+#16 CACHED
+
+#17 [e2e internal] load metadata for mcr.microsoft.com/playwright:v1.52.0-noble
+#17 DONE 0.5s
+
+#8 [api internal] load build context
+#8 transferring context: 634.15kB 0.1s done
+#8 DONE 0.2s
+
+#6 [e2e internal] load .dockerignore
+#6 transferring context: 232B done
+#6 DONE 0.3s
+
+#18 [frontend] exporting to image
+#18 exporting layers done
+#18 writing image sha256:a0a5e914b117d14dd61176a2a50b9f3ea8c821ab16284727a47729c1c08a7db2 done
+#18 naming to docker.io/library/incidentlens-compose-ready-independent-e2e-frontend 0.0s done
+#18 DONE 0.0s
+
+#19 [e2e 1/5] FROM mcr.microsoft.com/playwright:v1.52.0-noble@sha256:a021500a801bab0611049217ffad6b9697d827205c15babb86a53bc1a61c02d5
+#19 DONE 0.0s
+
+#20 [api 4/7] COPY pyproject.toml uv.lock* ./
+#20 CACHED
+
+#21 [api 2/7] WORKDIR /app
+#21 CACHED
+
+#22 [api 5/7] RUN uv sync --no-dev --no-install-project
+#22 CACHED
+
+#23 [api 3/7] RUN pip install --no-cache-dir uv==0.13.0
+#23 CACHED
+
+#24 [api 6/7] COPY backend ./backend
+#24 CACHED
+
+#25 [worker 7/7] WORKDIR /app/backend
+#25 CACHED
+
+#26 [e2e internal] load build context
+#26 transferring context: 80.91kB done
+#26 DONE 0.0s
+
+#27 [e2e 4/5] RUN corepack enable && pnpm install --frozen-lockfile
+#27 CACHED
+
+#28 [e2e 2/5] WORKDIR /app/frontend
+#28 CACHED
+
+#29 [e2e 3/5] COPY frontend/package.json frontend/pnpm-lock.yaml ./
+#29 CACHED
+
+#30 [e2e 5/5] COPY frontend ./
+#30 CACHED
+
+#31 [worker] exporting to image
+#31 exporting layers done
+#31 writing image sha256:9d8eefa10f7aa5032cde8ff1de8c0d20a1a8009b784ccd813495311e688ead70 done
+#31 naming to docker.io/library/incidentlens-compose-ready-independent-e2e-worker done
+#31 DONE 0.0s
+
+#32 [api] exporting to image
+#32 exporting layers done
+#32 writing image sha256:03dd8e934772eb74e75164a9d8a65ea9bde0d2835ef278e0be51a088ebb2b543 done
+#32 naming to docker.io/library/incidentlens-compose-ready-independent-e2e-api done
+#32 DONE 0.0s
+
+#33 [frontend] resolving provenance for metadata file
+#33 DONE 0.0s
+
+#34 [e2e] exporting to image
+#34 exporting layers done
+#34 writing image sha256:384c3139722c72ccc48841e74bb9fd4a5128dda0ea4771af20ce8d9e31b727d2 done
+#34 naming to docker.io/library/incidentlens-compose-ready-independent-e2e-e2e done
+#34 DONE 0.0s
+
+#35 [api] resolving provenance for metadata file
+#35 DONE 0.0s
+
+#36 [worker] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [e2e] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image incidentlens-compose-ready-independent-e2e-api Built
+ Image incidentlens-compose-ready-independent-e2e-frontend Built
+ Image incidentlens-compose-ready-independent-e2e-worker Built
+ Image incidentlens-compose-ready-independent-e2e-e2e Built
+ Volume incidentlens-compose-ready-independent-e2e_postgres_data Creating
+ Volume incidentlens-compose-ready-independent-e2e_postgres_data Creating
+ Volume incidentlens-compose-ready-independent-e2e_postgres_data Created
+ Volume incidentlens-compose-ready-independent-e2e_postgres_data Created
+ Container incidentlens-compose-ready-independent-e2e-db-1 Creating
+ Container incidentlens-compose-ready-independent-e2e-db-1 Created
+ Container incidentlens-compose-ready-independent-e2e-api-1 Creating
+ Container incidentlens-compose-ready-independent-e2e-worker-1 Creating
+ Container incidentlens-compose-ready-independent-e2e-worker-1 Created
+ Container incidentlens-compose-ready-independent-e2e-api-1 Created
+ Container incidentlens-compose-ready-independent-e2e-frontend-1 Creating
+ Container incidentlens-compose-ready-independent-e2e-frontend-1 Created
+ Container incidentlens-compose-ready-independent-e2e-e2e-1 Creating
+ Container incidentlens-compose-ready-independent-e2e-e2e-1 Created
+Attaching to e2e-1
+ Container incidentlens-compose-ready-independent-e2e-db-1 Starting
+ Container incidentlens-compose-ready-independent-e2e-db-1 Started
+ Container incidentlens-compose-ready-independent-e2e-db-1 Waiting
+ Container incidentlens-compose-ready-independent-e2e-db-1 Waiting
+ Container incidentlens-compose-ready-independent-e2e-db-1 Healthy
+ Container incidentlens-compose-ready-independent-e2e-worker-1 Starting
+ Container incidentlens-compose-ready-independent-e2e-db-1 Healthy
+ Container incidentlens-compose-ready-independent-e2e-api-1 Starting
+ Container incidentlens-compose-ready-independent-e2e-api-1 Started
+ Container incidentlens-compose-ready-independent-e2e-frontend-1 Starting
+ Container incidentlens-compose-ready-independent-e2e-worker-1 Started
+ Container incidentlens-compose-ready-independent-e2e-frontend-1 Started
+ Container incidentlens-compose-ready-independent-e2e-e2e-1 Starting
+ Container incidentlens-compose-ready-independent-e2e-e2e-1 Started
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 3 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test "--grep-invert" "@grafana"
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 3 tests using 1 worker
+e2e-1  |
+e2e-1  | [1A[2K[1/3] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K  1) e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ────
+e2e-1  |
+e2e-1  |     [31mTest timeout of 30000ms exceeded.[39m
+e2e-1  |
+e2e-1  |     Error: page.waitForRequest: Test timeout of 30000ms exceeded.
+e2e-1  |
+e2e-1  |       32 |   // reconnect from the queued cursor while generation is still in progress.
+e2e-1  |       33 |   await expect(assistant.locator("small")).toContainText("queued", { timeout: 5_000 });
+e2e-1  |     > 34 |   const resumedRequest = page.waitForRequest((request) => {
+e2e-1  |          |                               ^
+e2e-1  |       35 |     const headers = request.headers();
+e2e-1  |       36 |     return request.url().includes("/chat/turns/") && Boolean(headers["last-event-id"]);
+e2e-1  |       37 |   });
+e2e-1  |         at /app/frontend/e2e/chat.spec.ts:34:31
+e2e-1  |
+e2e-1  |     attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K[2/3] e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1  | [1A[2K  2) e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1  |
+e2e-1  |     Error: [31mTimed out 5000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m
+e2e-1  |
+e2e-1  |     Locator: getByRole('listitem').filter({ hasText: 'Workspace filter journey 1796154685629' })
+e2e-1  |     Expected string: [32m"warning · open"[39m
+e2e-1  |     Received: <element(s) not found>
+e2e-1  |     Call log:
+e2e-1  |     [2m  - expect.toContainText with timeout 5000ms[22m
+e2e-1  |     [2m  - waiting for getByRole('listitem').filter({ hasText: 'Workspace filter journey 1796154685629' })[22m
+e2e-1  |
+e2e-1  |
+e2e-1  |        9 |
+e2e-1  |       10 |   const incident = page.getByRole("listitem").filter({ hasText: title });
+e2e-1  |     > 11 |   await expect(incident).toContainText("warning · open");
+e2e-1  |          |                          ^
+e2e-1  |       12 |   await page.getByLabel("Search incidents").fill(title);
+e2e-1  |       13 |   await page.getByLabel("Status", { exact: true }).selectOption("open");
+e2e-1  |       14 |   await page.getByLabel("Severity", { exact: true }).selectOption("warning");
+e2e-1  |         at /app/frontend/e2e/incidents.spec.ts:11:26
+e2e-1  |
+e2e-1  |     Error Context: test-results/incidents-creates-filters--4909b-eloads-a-persisted-incident/error-context.md
+e2e-1  |
+e2e-1  |     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/incidents-creates-filters--4909b-eloads-a-persisted-incident/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/incidents-creates-filters--4909b-eloads-a-persisted-incident/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K[3/3] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1  | [1A[2K  3) e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident ────
+e2e-1  |
+e2e-1  |     Error: [31mTimed out 5000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m
+e2e-1  |
+e2e-1  |     Locator: getByRole('listitem').filter({ hasText: 'Browser checkout regression 1796154692662' })
+e2e-1  |     Expected string: [32m"open"[39m
+e2e-1  |     Received: <element(s) not found>
+e2e-1  |     Call log:
+e2e-1  |     [2m  - expect.toContainText with timeout 5000ms[22m
+e2e-1  |     [2m  - waiting for getByRole('listitem').filter({ hasText: 'Browser checkout regression 1796154692662' })[22m
+e2e-1  |
+e2e-1  |
+e2e-1  |        8 |   await page.getByRole("button", { name: "Create", exact: true }).click();
+e2e-1  |        9 |   const incident = page.getByRole("listitem").filter({ hasText: title });
+e2e-1  |     > 10 |   await expect(incident).toContainText("open");
+e2e-1  |          |                          ^
+e2e-1  |       11 |   await incident.getByRole("button", { name: "Investigate" }).click();
+e2e-1  |       12 |   await expect(page.getByRole("heading", { name: "Investigation" })).toBeVisible();
+e2e-1  |       13 |   await expect(page.getByLabel("Investigation events")).toContainText("queued", { timeout: 15_000 });
+e2e-1  |         at /app/frontend/e2e/phase1.spec.ts:10:26
+e2e-1  |
+e2e-1  |     Error Context: test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/error-context.md
+e2e-1  |
+e2e-1  |     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1  |     test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/trace.zip
+e2e-1  |     Usage:
+e2e-1  |
+e2e-1  |         pnpm exec playwright show-trace test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/trace.zip
+e2e-1  |
+e2e-1  |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1  |
+e2e-1  |
+e2e-1  | [1A[2K  3 failed
+e2e-1  |     e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ─────
+e2e-1  |     e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1  |     e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident ─────
+e2e-1  |  ELIFECYCLE  Command failed with exit code 1.
+
+[Ke2e-1 exited with code 1
+ Compose Stopping Aborting on container exit...
+ Container incidentlens-compose-ready-independent-e2e-e2e-1 Stopping
+ Container incidentlens-compose-ready-independent-e2e-e2e-1 Stopped
+
+e2e-1  | curl: (7) Failed to connect to frontend port 5173 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 3 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 1 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  | curl: (7) Failed to connect to api port 8000 after 0 ms: Couldn't connect to server
+e2e-1  |
+e2e-1  | > incidentlens-frontend@0.1.0 test:e2e /app/frontend
+e2e-1  | > playwright test "--grep-invert" "@grafana"
+e2e-1  |
+e2e-1  |
+e2e-1  | Running 3 tests using 1 worker
+e2e-1  |
+e2e-1  | [1A[2K[1/3] e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations
+e2e-1  | [1A[2K  1) e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ────
+e2e-1  |
+e2e-1  |     [31mTest timeout of 30000ms exceeded.[39m
+e2e-1  |
+api-1  | INFO:     Started server process [8]
+api-1  | INFO:     Waiting for application startup.
+api-1       | INFO:     Application startup complete.
+api-1       | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1       | INFO:     10.31.212.7:55844 - "GET /readyz HTTP/1.1" 200 OK
+frontend-1  |
+frontend-1  | > incidentlens-frontend@0.1.0 dev /app
+frontend-1  | > vite --host 0.0.0.0
+frontend-1  |
+frontend-1  |
+frontend-1  |   VITE v8.4.0  ready in 334 ms
+frontend-1  |
+api-1       | INFO:     10.31.212.7:55858 - "OPTIONS /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:55870 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:55870 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:55858 - "POST /api/v1/incidents HTTP/1.1" 201 Created
+api-1       | INFO:     10.31.212.7:55858 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:55858 - "OPTIONS /api/v1/incidents/f0af6dee-ab4f-439b-b4b3-5fbc1a230d01/investigations HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:55870 - "POST /api/v1/incidents/f0af6dee-ab4f-439b-b4b3-5fbc1a230d01/investigations HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.212.7:55870 - "OPTIONS /api/v1/investigations/fcb652b7-23c7-4102-ab36-297b996ee49a/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:55858 - "GET /api/v1/investigations/fcb652b7-23c7-4102-ab36-297b996ee49a/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:55870 - "OPTIONS /api/v1/investigations/fcb652b7-23c7-4102-ab36-297b996ee49a/chat/turns HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:55882 - "POST /api/v1/investigations/fcb652b7-23c7-4102-ab36-297b996ee49a/chat/turns HTTP/1.1" 202 Accepted
+api-1       | INFO:     10.31.212.7:55882 - "OPTIONS /api/v1/investigations/fcb652b7-23c7-4102-ab36-297b996ee49a/chat/turns/8fb83ab1-5518-479e-ab98-afac3e4d0bb7/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:55870 - "GET /api/v1/investigations/fcb652b7-23c7-4102-ab36-297b996ee49a/chat/turns/8fb83ab1-5518-479e-ab98-afac3e4d0bb7/events HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:55882 - "GET /api/v1/investigations/fcb652b7-23c7-4102-ab36-297b996ee49a/chat/turns/8fb83ab1-5518-479e-ab98-afac3e4d0bb7/events HTTP/1.1" 404 Not Found
+api-1       | INFO:     10.31.212.7:55882 - "GET /api/v1/investigations/fcb652b7-23c7-4102-ab36-297b996ee49a/chat/turns/8fb83ab1-5518-479e-ab98-afac3e4d0bb7/events HTTP/1.1" 404 Not Found
+api-1       | INFO:     10.31.212.7:46294 - "OPTIONS /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:46302 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:46302 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:46294 - "POST /api/v1/incidents HTTP/1.1" 500 Internal Server Error
+api-1       | ERROR:    Exception in ASGI application
+api-1       | Traceback (most recent call last):
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/uvicorn/protocols/http/httptools_impl.py", line 420, in run_asgi
+api-1       |     result = await app(  # type: ignore[func-returns-value]
+e2e-1  |     Error: page.waitForRequest: Test timeout of 30000ms exceeded.
+e2e-1       |
+e2e-1       |       32 |   // reconnect from the queued cursor while generation is still in progress.
+frontend-1  |   ➜  Local:   http://localhost:5173/
+frontend-1  |   ➜  Network: http://10.31.212.6:5173/  eth0
+api-1       |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+api-1       |     return await self.app(scope, receive, send)
+db-1        | The files belonging to this database system will be owned by user "postgres".
+db-1        | This user must also own the server process.
+db-1        |
+db-1        | The database cluster will be initialized with locale "en_US.utf8".
+db-1        | The default database encoding has accordingly been set to "UTF8".
+db-1        | The default text search configuration will be set to "english".
+db-1        |
+db-1        | Data page checksums are disabled.
+e2e-1       |       33 |   await expect(assistant.locator("small")).toContainText("queued", { timeout: 5_000 });
+e2e-1       |     > 34 |   const resumedRequest = page.waitForRequest((request) => {
+db-1        |
+db-1        | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+db-1        | creating subdirectories ... ok
+db-1        | selecting dynamic shared memory implementation ... posix
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1224, in __call__
+api-1       |     await super().__call__(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+api-1       |     await self.middleware_stack(scope, receive, send)
+db-1        | selecting default max_connections ... 100
+db-1        | selecting default shared_buffers ... 128MB
+db-1        | selecting default time zone ... Etc/UTC
+db-1        | creating configuration files ... ok
+db-1        | running bootstrap script ... ok
+db-1        | performing post-bootstrap initialization ... ok
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 186, in __call__
+api-1       |     raise exc
+db-1        | initdb: warning: enabling "trust" authentication for local connections
+db-1        | syncing data to disk ... ok
+db-1        |
+db-1        |
+db-1        | Success. You can now start the database server using:
+db-1        |
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 164, in __call__
+api-1       |     await self.app(scope, receive, _send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/_body_limit.py", line 80, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 203, in __call__
+api-1       |     response = await self.dispatch_func(request, call_next)
+api-1       |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+e2e-1       |          |                               ^
+e2e-1       |       35 |     const headers = request.headers();
+e2e-1       |       36 |     return request.url().includes("/chat/turns/") && Boolean(headers["last-event-id"]);
+e2e-1       |       37 |   });
+e2e-1       |         at /app/frontend/e2e/chat.spec.ts:34:31
+e2e-1       |
+e2e-1       |     attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1       |     test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1       |     Usage:
+db-1        |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+db-1        |
+db-1        | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+db-1        | waiting for server to start....2026-12-01 19:50:36.033 UTC [48] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+db-1        | 2026-12-01 19:50:36.034 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1        | 2026-12-01 19:50:36.038 UTC [51] LOG:  database system was shut down at 2026-12-01 19:50:35 UTC
+e2e-1       |
+e2e-1       |         pnpm exec playwright show-trace test-results/chat-streams-reconnects-an-be934-zed-investigation-citations/trace.zip
+e2e-1       |
+e2e-1       |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1       |
+e2e-1       |
+e2e-1       | [1A[2K[2/3] e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1       | [1A[2K  2) e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+api-1       |   File "/app/backend/app/main.py", line 74, in correlation_and_metrics
+api-1       |     response = await call_next(request)
+api-1       |                ^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 179, in call_next
+api-1       |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 149, in coro
+api-1       |     await self.app(scope, receive_or_disconnect, send_no_error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 91, in __call__
+e2e-1       |
+e2e-1       |     Error: [31mTimed out 5000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m
+e2e-1       |
+e2e-1       |     Locator: getByRole('listitem').filter({ hasText: 'Workspace filter journey 1796154685629' })
+e2e-1       |     Expected string: [32m"warning · open"[39m
+e2e-1       |     Received: <element(s) not found>
+api-1       |     await self.simple_response(scope, receive, send, request_headers=headers)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 149, in simple_response
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/backend/app/middleware.py", line 58, in __call__
+api-1       |     await self.app(scope, replay_receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+api-1       |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+e2e-1       |     Call log:
+e2e-1       |     [2m  - expect.toContainText with timeout 5000ms[22m
+e2e-1       |     [2m  - waiting for getByRole('listitem').filter({ hasText: 'Workspace filter journey 1796154685629' })[22m
+e2e-1       |
+e2e-1       |
+e2e-1       |        9 |
+e2e-1       |       10 |   const incident = page.getByRole("listitem").filter({ hasText: title });
+e2e-1       |     > 11 |   await expect(incident).toContainText("warning · open");
+db-1        | 2026-12-01 19:50:36.043 UTC [48] LOG:  database system is ready to accept connections
+db-1        |  done
+db-1        | server started
+db-1        | CREATE DATABASE
+db-1        |
+e2e-1       |          |                          ^
+e2e-1       |       12 |   await page.getByLabel("Search incidents").fill(title);
+e2e-1       |       13 |   await page.getByLabel("Status", { exact: true }).selectOption("open");
+e2e-1       |       14 |   await page.getByLabel("Severity", { exact: true }).selectOption("warning");
+e2e-1       |         at /app/frontend/e2e/incidents.spec.ts:11:26
+e2e-1       |
+e2e-1       |     Error Context: test-results/incidents-creates-filters--4909b-eloads-a-persisted-incident/error-context.md
+e2e-1       |
+e2e-1       |     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+api-1       |     await app(scope, receive, sender)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+api-1       |     await self.middleware_stack(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2929, in app
+api-1       |     await route.handle(scope, receive, send)
+e2e-1       |     test-results/incidents-creates-filters--4909b-eloads-a-persisted-incident/trace.zip
+e2e-1       |     Usage:
+e2e-1       |
+e2e-1       |         pnpm exec playwright show-trace test-results/incidents-creates-filters--4909b-eloads-a-persisted-incident/trace.zip
+e2e-1       |
+e2e-1       |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1       |
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 1375, in handle
+api-1       |     await super().handle(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/routing.py", line 289, in handle
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 175, in app
+api-1       |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+e2e-1       |
+e2e-1       | [1A[2K[3/3] e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident
+e2e-1       | [1A[2K  3) e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident ────
+e2e-1       |
+e2e-1       |     Error: [31mTimed out 5000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m
+e2e-1       |
+e2e-1       |     Locator: getByRole('listitem').filter({ hasText: 'Browser checkout regression 1796154692662' })
+db-1        |
+db-1        | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+e2e-1       |     Expected string: [32m"open"[39m
+e2e-1       |     Received: <element(s) not found>
+db-1        |
+db-1        | waiting for server to shut down....2026-12-01 19:50:36.262 UTC [48] LOG:  received fast shutdown request
+db-1        | 2026-12-01 19:50:36.263 UTC [48] LOG:  aborting any active transactions
+db-1        | 2026-12-01 19:50:36.266 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+db-1        | 2026-12-01 19:50:36.266 UTC [49] LOG:  shutting down
+db-1        | 2026-12-01 19:50:36.267 UTC [49] LOG:  checkpoint starting: shutdown immediate
+db-1        | 2026-12-01 19:50:36.295 UTC [49] LOG:  checkpoint complete: wrote 931 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.015 s, sync=0.009 s, total=0.030 s; sync files=301, longest=0.002 s, average=0.001 s; distance=4328 kB, estimate=4328 kB; lsn=0/1935FE8, redo lsn=0/1935FE8
+e2e-1       |     Call log:
+e2e-1       |     [2m  - expect.toContainText with timeout 5000ms[22m
+e2e-1       |     [2m  - waiting for getByRole('listitem').filter({ hasText: 'Browser checkout regression 1796154692662' })[22m
+e2e-1       |
+e2e-1       |
+e2e-1       |        8 |   await page.getByRole("button", { name: "Create", exact: true }).click();
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+api-1       |     await app(scope, receive, sender)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 161, in app
+api-1       |     response = await f(request)
+api-1       |                ^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 762, in app
+e2e-1       |        9 |   const incident = page.getByRole("listitem").filter({ hasText: title });
+e2e-1       |     > 10 |   await expect(incident).toContainText("open");
+e2e-1       |          |                          ^
+e2e-1       |       11 |   await incident.getByRole("button", { name: "Investigate" }).click();
+api-1       |     raw_response = await run_endpoint_function(
+api-1       |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 381, in run_endpoint_function
+e2e-1       |       12 |   await expect(page.getByRole("heading", { name: "Investigation" })).toBeVisible();
+e2e-1       |       13 |   await expect(page.getByLabel("Investigation events")).toContainText("queued", { timeout: 15_000 });
+e2e-1       |         at /app/frontend/e2e/phase1.spec.ts:10:26
+e2e-1       |
+e2e-1       |     Error Context: test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/error-context.md
+e2e-1       |
+e2e-1       |     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-1       |     test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/trace.zip
+e2e-1       |     Usage:
+e2e-1       |
+e2e-1       |         pnpm exec playwright show-trace test-results/phase1-investigates-reconn-8df48-nd-resolves-a-real-incident/trace.zip
+e2e-1       |
+e2e-1       |     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-1       |
+e2e-1       |
+db-1        | 2026-12-01 19:50:36.304 UTC [48] LOG:  database system is shut down
+db-1        |  done
+db-1        | server stopped
+db-1        |
+db-1        | PostgreSQL init process complete; ready for start up.
+db-1        |
+db-1        | 2026-12-01 19:50:36.399 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+db-1        | 2026-12-01 19:50:36.399 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1        | 2026-12-01 19:50:36.399 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1        | 2026-12-01 19:50:36.401 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-1        | 2026-12-01 19:50:36.407 UTC [64] LOG:  database system was shut down at 2026-12-01 19:50:36 UTC
+e2e-1       | [1A[2K  3 failed
+e2e-1       |     e2e/chat.spec.ts:3:1 › streams, reconnects, and renders authorized investigation citations ─────
+e2e-1       |     e2e/incidents.spec.ts:3:1 › creates, filters, opens, resolves, and reloads a persisted incident
+e2e-1       |     e2e/phase1.spec.ts:3:1 › investigates, reconnects the stream, and resolves a real incident ─────
+e2e-1       |  ELIFECYCLE  Command failed with exit code 1.
+api-1       |     return await dependant.call(**values)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/backend/app/main.py", line 105, in create_incident
+api-1       |     await session.refresh(incident)
+db-1        | 2026-12-01 19:50:36.414 UTC [1] LOG:  database system is ready to accept connections
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/ext/asyncio/session.py", line 532, in refresh
+api-1       |     await greenlet_spawn(
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/util/concurrency.py", line 216, in greenlet_spawn
+api-1       |     result = context.switch(value)
+api-1       |              ^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 3401, in refresh
+api-1       |     raise sa_exc.InvalidRequestError(
+api-1       | sqlalchemy.exc.InvalidRequestError: Could not refresh instance '<Incident at 0x7f74605bac10>'
+api-1       | INFO:     10.31.212.7:58930 - "OPTIONS /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:58934 - "GET /api/v1/incidents?limit=100 HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:58934 - "OPTIONS /api/v1/incidents HTTP/1.1" 200 OK
+api-1       | INFO:     10.31.212.7:58930 - "POST /api/v1/incidents HTTP/1.1" 500 Internal Server Error
+api-1       | ERROR:    Exception in ASGI application
+api-1       | Traceback (most recent call last):
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 620, in _prepare_and_execute
+api-1       |     self._rows = deque(await prepared_stmt.fetch(*parameters))
+api-1       |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/asyncpg/prepared_stmt.py", line 177, in fetch
+api-1       |     data = await self.__bind_execute(args, 0, timeout)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/asyncpg/prepared_stmt.py", line 268, in __bind_execute
+api-1       |     data, status, _ = await self.__do_execute(
+api-1       |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/asyncpg/prepared_stmt.py", line 257, in __do_execute
+api-1       |     return await executor(protocol)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "asyncpg/protocol/protocol.pyx", line 197, in bind_execute
+api-1       | asyncpg.exceptions.ForeignKeyViolationError: insert or update on table "incidents" violates foreign key constraint "incidents_workspace_id_fkey"
+api-1       | DETAIL:  Key (workspace_id)=(13fc40e2-ffb0-4325-88fe-0659eae8cbd8) is not present in table "workspaces".
+api-1       |
+api-1       | The above exception was the direct cause of the following exception:
+api-1       |
+api-1       | Traceback (most recent call last):
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+api-1       |     self.dialect.do_execute(
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+api-1       |     cursor.execute(statement, parameters)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 671, in execute
+api-1       |     await_(self._prepare_and_execute(operation, parameters))
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/util/concurrency.py", line 171, in await_
+api-1       |     return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/util/concurrency.py", line 209, in greenlet_spawn
+api-1       |     value = await result
+api-1       |             ^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 633, in _prepare_and_execute
+api-1       |     self._handle_exception(error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 583, in _handle_exception
+api-1       |     self._adapt_connection._handle_exception(error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 862, in _handle_exception
+api-1       |     super()._handle_exception(error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/connectors/asyncio.py", line 412, in _handle_exception
+api-1       |     self._handle_exception_no_connection(self.dbapi, error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 855, in _handle_exception_no_connection
+api-1       |     raise translated_error from error
+api-1       | sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.ForeignKeyViolationError: insert or update on table "incidents" violates foreign key constraint "incidents_workspace_id_fkey"
+api-1       |
+api-1       | The above exception was the direct cause of the following exception:
+api-1       |
+api-1       | Traceback (most recent call last):
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/uvicorn/protocols/http/httptools_impl.py", line 420, in run_asgi
+api-1       |     result = await app(  # type: ignore[func-returns-value]
+api-1       |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+api-1       |     return await self.app(scope, receive, send)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1224, in __call__
+api-1       |     await super().__call__(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/applications.py", line 96, in __call__
+api-1       |     await self.middleware_stack(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 186, in __call__
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 164, in __call__
+api-1       |     await self.app(scope, receive, _send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/_body_limit.py", line 80, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 203, in __call__
+api-1       |     response = await self.dispatch_func(request, call_next)
+api-1       |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/backend/app/main.py", line 74, in correlation_and_metrics
+api-1       |     response = await call_next(request)
+api-1       |                ^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 179, in call_next
+api-1       |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 149, in coro
+api-1       |     await self.app(scope, receive_or_disconnect, send_no_error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 91, in __call__
+api-1       |     await self.simple_response(scope, receive, send, request_headers=headers)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 149, in simple_response
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/backend/app/middleware.py", line 58, in __call__
+api-1       |     await self.app(scope, replay_receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+api-1       |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+api-1       |     await app(scope, receive, sender)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/routing.py", line 683, in __call__
+api-1       |     await self.middleware_stack(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 2929, in app
+api-1       |     await route.handle(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 1375, in handle
+api-1       |     await super().handle(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/routing.py", line 289, in handle
+api-1       |     await self.app(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 175, in app
+api-1       |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+api-1       |     raise exc
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+api-1       |     await app(scope, receive, sender)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 161, in app
+api-1       |     response = await f(request)
+api-1       |                ^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 762, in app
+api-1       |     raw_response = await run_endpoint_function(
+api-1       |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 381, in run_endpoint_function
+api-1       |     return await dependant.call(**values)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/backend/app/main.py", line 104, in create_incident
+api-1       |     await session.commit()
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/ext/asyncio/session.py", line 1309, in commit
+api-1       |     await greenlet_spawn(self.sync_session.commit)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/util/concurrency.py", line 216, in greenlet_spawn
+api-1       |     result = context.switch(value)
+api-1       |              ^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 2177, in commit
+api-1       |     trans.commit(_to_root=True)
+api-1       |   File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction.commit>", line 2, in commit
+api-1       |     return target(fn, self, _to_root=_to_root)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+api-1       |     ret_value = fn(self, *arg, **kw)
+api-1       |                 ^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 1412, in commit
+api-1       |     self._prepare_impl()
+api-1       |   File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._prepare_impl>", line 2, in _prepare_impl
+api-1       |     return target(fn, self)
+api-1       |            ^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+api-1       |     ret_value = fn(self, *arg, **kw)
+api-1       |                 ^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 1386, in _prepare_impl
+api-1       |     self.session.flush()
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 4626, in flush
+api-1       |     self._flush(objects)
+api-1       |   File "<sqlalchemy generated warned() wrapper for sqlalchemy.orm.session.Session._flush>", line 2, in _flush
+api-1       |     return target(fn, self, objects=objects)
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+api-1       |     return fn(*args, **kwargs)  # type: ignore[no-any-return]
+api-1       |            ^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 4769, in _flush
+api-1       |     with util.safe_reraise():
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+api-1       |     raise exc_value.with_traceback(exc_tb)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/session.py", line 4730, in _flush
+api-1       |     flush_context.execute()
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/unitofwork.py", line 467, in execute
+api-1       |     rec.execute(self)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/unitofwork.py", line 643, in execute
+api-1       |     util.preloaded.orm_persistence._save_obj(
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/persistence.py", line 92, in _save_obj
+api-1       |     _emit_insert_statements(
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/orm/persistence.py", line 1250, in _emit_insert_statements
+api-1       |     result = connection.execute(
+api-1       |              ^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1494, in execute
+api-1       |     return meth(
+api-1       |            ^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/sql/elements.py", line 534, in _execute_on_connection
+api-1       |     return connection._execute_clauseelement(
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1714, in _execute_clauseelement
+api-1       |     ret = self._execute_context(
+api-1       |           ^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1868, in _execute_context
+api-1       |     return self._exec_single_context(
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1996, in _exec_single_context
+api-1       |     self._handle_dbapi_exception(
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
+api-1       |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+api-1       |     self.dialect.do_execute(
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+api-1       |     cursor.execute(statement, parameters)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 671, in execute
+api-1       |     await_(self._prepare_and_execute(operation, parameters))
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/util/concurrency.py", line 171, in await_
+api-1       |     return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+api-1       |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/util/concurrency.py", line 209, in greenlet_spawn
+api-1       |     value = await result
+api-1       |             ^^^^^^^^^^^^
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 633, in _prepare_and_execute
+api-1       |     self._handle_exception(error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 583, in _handle_exception
+api-1       |     self._adapt_connection._handle_exception(error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 862, in _handle_exception
+api-1       |     super()._handle_exception(error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/connectors/asyncio.py", line 412, in _handle_exception
+api-1       |     self._handle_exception_no_connection(self.dbapi, error)
+api-1       |   File "/app/.venv/lib/python3.11/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py", line 855, in _handle_exception_no_connection
+api-1       |     raise translated_error from error
+api-1       | sqlalchemy.exc.IntegrityError: (sqlalchemy.dialects.postgresql.asyncpg.ForeignKeyViolationError) insert or update on table "incidents" violates foreign key constraint "incidents_workspace_id_fkey"
+api-1       | [SQL: INSERT INTO incidents (id, workspace_id, title, status, severity, fingerprint, labels) VALUES ($1::UUID, $2::UUID, $3::VARCHAR, $4::VARCHAR, $5::VARCHAR, $6::VARCHAR, $7::JSONB) RETURNING incidents.created_at, incidents.updated_at]
+api-1       | [parameters: (UUID('11ff4171-c95d-4d27-ae74-3865a8436b0f'), UUID('13fc40e2-ffb0-4325-88fe-0659eae8cbd8'), 'Browser checkout regression 1796154692662', 'open', 'warning', None, '{}')]
+api-1       | (Background on this error at: https://sqlalche.me/e/21/gkpj)
+ Container incidentlens-compose-ready-independent-e2e-e2e-1 Stopping
+ Container incidentlens-compose-ready-independent-e2e-e2e-1 Stopped
+ Container incidentlens-compose-ready-independent-e2e-e2e-1 Removing
+ Container incidentlens-compose-ready-independent-e2e-e2e-1 Removed
+ Container incidentlens-compose-ready-independent-e2e-worker-1 Stopping
+ Container incidentlens-compose-ready-independent-e2e-frontend-1 Stopping
+ Container incidentlens-compose-ready-independent-e2e-frontend-1 Stopped
+ Container incidentlens-compose-ready-independent-e2e-frontend-1 Removing
+ Container incidentlens-compose-ready-independent-e2e-frontend-1 Removed
+ Container incidentlens-compose-ready-independent-e2e-api-1 Stopping
+ Container incidentlens-compose-ready-independent-e2e-worker-1 Stopped
+ Container incidentlens-compose-ready-independent-e2e-worker-1 Removing
+ Container incidentlens-compose-ready-independent-e2e-worker-1 Removed
+ Container incidentlens-compose-ready-independent-e2e-api-1 Stopped
+ Container incidentlens-compose-ready-independent-e2e-api-1 Removing
+ Container incidentlens-compose-ready-independent-e2e-api-1 Removed
+ Container incidentlens-compose-ready-independent-e2e-db-1 Stopping
+ Container incidentlens-compose-ready-independent-e2e-db-1 Stopped
+ Container incidentlens-compose-ready-independent-e2e-db-1 Removing
+ Container incidentlens-compose-ready-independent-e2e-db-1 Removed
+ Volume incidentlens-compose-ready-independent-e2e_postgres_data Removing
+ Volume incidentlens-compose-ready-independent-e2e_postgres_data Removed

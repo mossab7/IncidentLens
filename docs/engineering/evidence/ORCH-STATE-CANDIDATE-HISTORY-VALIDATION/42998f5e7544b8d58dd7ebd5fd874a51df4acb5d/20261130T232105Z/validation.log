@@ -1,0 +1,8 @@
+$ git rev-parse HEAD
+42998f5e7544b8d58dd7ebd5fd874a51df4acb5d
+
+$ git diff --check <candidate>^ <candidate>
+
+$ uv run pytest tests/test_engineering_state.py -q
+...............................                                          [100%]
+31 passed in 2.47s
