@@ -1,14 +1,16 @@
 # Release status and verification record
 
-**Product snapshot:** feat/phase2-planning at 7ad316b907a04276f1c9c7833fe7501565ce36c4
-**Snapshot date:** 2026-12-05
+**Product integration snapshot:** feat/phase2-planning at `d772c9d97f7add1c8180016f42ae3c452382fb4a`
+**Executable code verification SHA:** `7ad316b907a04276f1c9c7833fe7501565ce36c4`
+**Snapshot date:** 2026-12-06
 
-**Status:** locally demonstrable and independently verified; not production-ready.
+**Status:** locally demonstrable and independently verified at the stated SHAs; final product
+acceptance remains pending. IncidentLens is not production-ready.
 
-This report describes accepted product code at the snapshot SHA above and the separate
-release-documentation candidate `04800748a100f740b9f1237a12c7abeef0c8d286`. That docs-only
-candidate passed independent documentation testing/review and the clean-clone workflow below.
-Its integration and final product acceptance remain pending.
+This report describes accepted product code at 7ad and integrated release documentation at
+d772. Release-document candidate `dde616de295f4eec29c709d25742957a9a890819` passed exact-SHA
+independent tester/reviewer checks. The README workflow and real-stack Playwright demo passed
+from a clean clone at documentation candidate `04800748a100f740b9f1237a12c7abeef0c8d286`.
 
 ## Completion
 
@@ -17,15 +19,15 @@ recommended requirements.
 
 | Measure | Complete | Total | Percentage | Scope |
 | --- | ---: | ---: | ---: | --- |
-| Mandatory requirements fully implemented | 16 | 16 | 100% | Release candidate `04800748a100f740b9f1237a12c7abeef0c8d286` |
-| Mandatory requirements accepted and integrated | 15 | 16 | 93.75% | Authoritative branch `feat/phase2-planning` at `7ad316b907a04276f1c9c7833fe7501565ce36c4` |
+| Mandatory requirements fully implemented | 16 | 16 | 100% | Integrated product tree at `d772c9d97f7add1c8180016f42ae3c452382fb4a` |
+| Mandatory requirements accepted and integrated | 16 | 16 | 100% | Authoritative branch `feat/phase2-planning` at `d772c9d97f7add1c8180016f42ae3c452382fb4a` |
 
-R-16 release documentation and clean-clone acceptance are implemented and verified on
-candidate `04800748a100f740b9f1237a12c7abeef0c8d286`, so it counts toward implementation
-completion. That documentation-only candidate is not yet integrated, so R-16 is excluded
-from the accepted/integrated count. The IL-P5-RELEASE-DOCS repair counter remains 2 of 2;
-it was not reset. Recommended chat/Grafana and roles/dashboard requirements are implemented
-and integrated.
+R-16 release documentation is independently accepted at candidate dde616d and integrated at
+d772. Its clean-clone local workflow passed at docs candidate 048. The product code full gate
+is recorded at 7ad; the integrated docs/evidence changes do not alter executable paths. The
+IL-P5-RELEASE-DOCS repair counter remains exhausted at 2/2. The follow-up status task is
+exhausted at 1/1; a distinct docs reconciliation task is active at 0/1. Recommended
+chat/Grafana and roles/dashboard requirements are also implemented and integrated.
 
 ## Phase status
 
@@ -36,7 +38,7 @@ and integrated.
 | Phase 3: bounded investigation and model adapters | Accepted and integrated | Tools integration e2ef0f4b7ce9412826846f84506fe35b99d636a1; decision-provider integration 2a13c746f1629b80844c6e39026f1585dae1d1e0. |
 | Phase 4: UI and security | Accepted and integrated | UI acceptance includes 3547bd206db17c725e1ce1e5de4d2e15c6646be5; security and role/dashboard work is present in the accepted product tree. |
 | Phase 5: demo and evaluations | Accepted and integrated | Seven-scenario demo at 7ad316b; retrieval evaluation at 165fc04; deterministic finding evaluation at f453feee8237da08ec916a6990611876be52bf60. |
-| Phase 5: final release docs | Candidate verified; integration pending | Candidate 0480074 passed exact-SHA docs testing/review and clean-clone real-stack demo; final branch integration and acceptance remain. |
+| Phase 5: final release docs | Integrated; final acceptance pending | Exact docs/evidence tree integrated at d772 from independently accepted candidate dde616d; clean-clone real-stack demo recorded at 0480074. |
 
 ## Verification at the product snapshot
 
@@ -137,20 +139,19 @@ deterministic fixtures. External provider behavior remains unverified.
 ## Branch and publication
 
 The accepted product branch is feat/phase2-planning at
-7ad316b907a04276f1c9c7833fe7501565ce36c4. It was published to origin and the remote
-branch was confirmed at that SHA; see the
-[publication record](engineering/evidence/IL-P5-DEMO/7ad316b907a04276f1c9c7833fe7501565ce36c4/publication/RESULT.md).
-Remote main was not promoted. The integration branch is
-the development baseline; stable promotion remains subject to the separate publication
-policy and an eligible verified milestone.
+`d772c9d97f7add1c8180016f42ae3c452382fb4a`. This SHA was pushed to origin and confirmed
+by bounded `git ls-remote` on 2026-12-06; the prior publication evidence at 7ad records the
+same branch's earlier push and its safety scan. Remote main remains unpromoted. Stable
+promotion remains subject to the publication policy and an eligible verified milestone.
 
 ## Remaining work
 
-1. Integrate the independently accepted release-doc candidate into `feat/phase2-planning`;
-   preserve its exact candidate SHA and the 2/2 repair count.
-2. Complete final acceptance on the resulting docs-only product tree, reusing the exact
-   product-code gate at 7ad316b only after confirming no executable paths changed.
-3. Publish the accepted integration branch best-effort under the existing publication policy.
+1. Complete and independently accept the bounded status-reconciliation candidate; it updates
+   README, DEPLOYMENT, RELEASE_STATUS, and PRODUCT_STATUS without touching executable paths.
+2. Complete final acceptance on the reconciled docs-only tree, reusing the exact product-code
+   gate at 7ad316b after confirming no executable paths changed.
+3. Publish the resulting accepted integration snapshot best-effort; d772 has already been
+   pushed and remotely confirmed.
 
 The local product is not production-ready. Live external provider behavior, production
 identity/deployment controls, operational SLOs, and backup/restore remain unverified or absent.

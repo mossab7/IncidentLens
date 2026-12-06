@@ -1,13 +1,16 @@
 # Local deployment and configuration
 
-**Product code snapshot:** `7ad316b907a04276f1c9c7833fe7501565ce36c4`
+**Product integration snapshot:** `d772c9d97f7add1c8180016f42ae3c452382fb4a`
 
-**Status:** the integrated full gate passed at product code SHA `7ad316b`. The README
-workflow and real-stack Playwright demo also passed from a clean clone at documentation
-candidate SHA `04800748a100f740b9f1237a12c7abeef0c8d286`; that candidate changes only
-README, documentation, and evidence relative to the product code. See the
+**Executable product code:** `7ad316b907a04276f1c9c7833fe7501565ce36c4`
+
+**Status:** the full gate passed on executable SHA `7ad316b`. The README workflow and
+real-stack Playwright demo passed from a clean clone at docs candidate
+`04800748a100f740b9f1237a12c7abeef0c8d286`; see the
 [clean-clone result](engineering/evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/clean-clone-default/RESULT.md).
-Final documentation integration and release acceptance remain pending.
+The independently tested and reviewed release documentation tree from candidate
+`dde616de295f4eec29c709d25742957a9a890819` is integrated at d772. Final product acceptance
+remains pending. This document describes a local deployment workflow, not production approval.
 
 IncidentLens provides reproducible local development and demo Compose configurations. This
 document is not a production deployment approval.
