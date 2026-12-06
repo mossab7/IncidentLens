@@ -5,14 +5,13 @@ receives Alertmanager events, keeps incidents and investigations scoped to works
 collects metrics, logs, and knowledge through configured provider adapters. Investigations
 store evidence and provenance and distinguish observations from unconfirmed hypotheses.
 
-> **Project status:** accepted integration branch **feat/phase2-planning** is at
-> **d772c9d97f7add1c8180016f42ae3c452382fb4a**; its executable product code passed the full
-> gate at **7ad316b907a04276f1c9c7833fe7501565ce36c4**. Release documentation candidate
-> **dde616de295f4eec29c709d25742957a9a890819** passed independent tester/reviewer checks and
-> is integrated at d772. The fresh-clone local demo passed at docs candidate **04800748**.
-> Final release status reconciliation and overall acceptance remain pending. Live external
-> provider behavior and production deployment are unverified; IncidentLens is not
-> production-ready. See the
+> **Project status:** the accepted integration branch **feat/phase2-planning** includes the
+> independently tested and reviewed release-status candidate **34a1a1eb3fca0dce89957695ed0477c22e34b15b**.
+> Its executable product code passed the full gate at **7ad316b907a04276f1c9c7833fe7501565ce36c4**;
+> all 16 mandatory roadmap requirements are accepted and integrated. The fresh-clone local
+> demo passed at docs candidate **04800748a100f740b9f1237a12c7abeef0c8d286**. Live external
+> provider behavior and production deployment operations remain unverified; IncidentLens is
+> not production-ready. See the
 > [release status](docs/RELEASE_STATUS.md) for evidence and limitations.
 
 ## Capabilities

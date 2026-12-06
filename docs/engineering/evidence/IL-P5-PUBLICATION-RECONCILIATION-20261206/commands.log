@@ -1,0 +1,24 @@
+Source: state/incidentlens-resume-20261205 at 78edb670833ad1756f5c31488635b6034a02d9fe, docs/engineering/PROGRESS.md task IL-PUBLICATION.
+Extraction command: `git show 78edb670833ad1756f5c31488635b6034a02d9fe:docs/engineering/PROGRESS.md | sed -n '8205,8214p'`
+Extraction result: exit 0; output preserved verbatim below from the source ledger commit.
+--- source ledger excerpt ---
+TASK: IL-PUBLICATION (supplementary)
+AGENT: supervisor
+PREVIOUS STATE: accepted integration SHA d772 local; remote confirmation not yet recorded for this publication cycle
+NEW STATE: integration SHA d772 pushed and remotely confirmed
+CANDIDATE SHA: `d772c9d97f7add1c8180016f42ae3c452382fb4a`
+VERIFICATION: `GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10' timeout 60s git push origin d772c9d97f7add1c8180016f42ae3c452382fb4a:refs/heads/feat/phase2-planning` exit 0; `GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10' timeout 45s git ls-remote --heads origin refs/heads/feat/phase2-planning refs/heads/main` exit 0 and reported integration ref d772 and main `3e99c24141e8bdca986156d0267e3c138ff75afd`. No main promotion attempted. The accepted docs tree's exact tester/reviewer and prior high-confidence scan evidence are documented at `docs/engineering/evidence/IL-P5-RELEASE-EVIDENCE-GIT-HYGIENE/dde616de295f4eec29c709d25742957a9a890819/`; the scan was not exhaustive.
+FAILURE CATEGORY: None.
+ATTEMPTS: Best-effort publication attempt 1; no retry required.
+NEXT ACTION: Publish a later accepted integration snapshot at the next natural checkpoint; do not merge/promote main without an eligible verified milestone.
+LAST MEANINGFUL PROGRESS: Accepted docs integration d772 was pushed and remotely confirmed on 2026-12-06 UTC; exact push-second timestamp was not separately captured.
+--- end source ledger excerpt ---
+The source excerpt is a supervisor's durable record, not original terminal output. Original raw stdout and command seconds were not retained.
+Recorded explicit-SHA push command: GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10' timeout 60s git push origin d772c9d97f7add1c8180016f42ae3c452382fb4a:refs/heads/feat/phase2-planning
+Recorded exit code: 0
+Recorded bounded remote query: GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10' timeout 45s git ls-remote --heads origin refs/heads/feat/phase2-planning refs/heads/main
+Recorded exit code: 0
+Recorded refs: d772c9d97f7add1c8180016f42ae3c452382fb4a refs/heads/feat/phase2-planning; 3e99c24141e8bdca986156d0267e3c138ff75afd refs/heads/main
+Raw stdout and exact command seconds were not retained.
+
+Independent current-ref query for 34a is preserved in docs/engineering/evidence/IL-P5-FINAL-STATUS-AND-PUBLICATION-RECORD/4c67493518a531e4b5190d43da7ff8a34d7acc3c/reviewer/commands.log; it ran 2026-12-06T01:53:48Z and exited 0. It does not establish historical 34a push command or exit.

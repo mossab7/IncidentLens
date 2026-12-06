@@ -1,16 +1,17 @@
 # Local deployment and configuration
 
-**Product integration snapshot:** `d772c9d97f7add1c8180016f42ae3c452382fb4a`
+**Accepted integration branch:** `feat/phase2-planning` includes release-status candidate
+`34a1a1eb3fca0dce89957695ed0477c22e34b15b`.
 
 **Executable product code:** `7ad316b907a04276f1c9c7833fe7501565ce36c4`
 
-**Status:** the full gate passed on executable SHA `7ad316b`. The README workflow and
-real-stack Playwright demo passed from a clean clone at docs candidate
+**Status:** final product acceptance passed. The full gate passed on executable SHA `7ad316b`.
+The README workflow and real-stack Playwright demo passed from a clean clone at docs candidate
 `04800748a100f740b9f1237a12c7abeef0c8d286`; see the
 [clean-clone result](engineering/evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/clean-clone-default/RESULT.md).
-The independently tested and reviewed release documentation tree from candidate
-`dde616de295f4eec29c709d25742957a9a890819` is integrated at d772. Final product acceptance
-remains pending. This document describes a local deployment workflow, not production approval.
+The release-status candidate `34a1a1e` passed fresh exact-SHA independent testing and review.
+See the [final acceptance record](engineering/evidence/IL-P5-FINAL-ACCEPTANCE/34a1a1eb3fca0dce89957695ed0477c22e34b15b/RESULT.md).
+This document describes a local deployment workflow, not production approval.
 
 IncidentLens provides reproducible local development and demo Compose configurations. This
 document is not a production deployment approval.
