@@ -2,17 +2,17 @@
 
 ## RESUME
 
-- Authoritative integration branch: `feat/phase2-planning` at `7ad316b907a04276f1c9c7833fe7501565ce36c4`.
-- Latest verified release-doc candidate: `99d495f5c389ef88724c156b164362405cc2ad27`, based on 7ad; documentation-only and not integrated. Its metrics-only correction passed exact-SHA tester/reviewer checks. Those reports are preserved in the canonical state worktree at `docs/engineering/evidence/IL-P5-RELEASE-METRICS-RECONCILIATION/99d495f5c389ef88724c156b164362405cc2ad27/{tester/RESULT.md,reviewer/REPORT.md}`. This file refresh is a separate docs-only candidate and is pending its own exact-SHA acceptance.
-- Current phase: Phase 1–5 product code, demo, and evaluation are integrated. Final release documentation/status and final acceptance are in progress.
-- Active task: `IL-P5-PRODUCT-STATUS-REFRESH` is being updated from the current evidence. Parent `IL-P5-RELEASE-DOCS` is decomposing recovery children and awaits product-status refresh, then final docs integration/acceptance.
-- Next action: finish and independently verify this status-document candidate; then squash the accepted documentation/evidence diff onto 7ad, confirm no executable paths changed, record final acceptance, and publish the integration branch best-effort.
-- Open blockers: this product-status refresh and final release-doc integration/acceptance. Live external provider behavior and production deployment remain unverified; IncidentLens is not production-ready. The earlier Grafana gate exit 137 cause remains unresolved although the later exact full gate passed.
-- Repair budgets: parent release-doc task remains exhausted at 2/2; metric reconciliation child completed at 0/1; this status refresh child is 0/1. All other historical repair counters and rejected candidates remain recorded in `tasks.json`/`PROGRESS.md` without resets.
+- Authoritative integration branch: `feat/phase2-planning` at `d772c9d97f7add1c8180016f42ae3c452382fb4a`.
+- Latest accepted release documentation integration: `d772c9d97f7add1c8180016f42ae3c452382fb4a`, a docs/evidence-only squash of exact candidate `dde616de295f4eec29c709d25742957a9a890819`. The candidate has independent tester PASS and reviewer APPROVED evidence at `evidence/IL-P5-RELEASE-EVIDENCE-GIT-HYGIENE/dde616de295f4eec29c709d25742957a9a890819/`.
+- Current phase: Phase 1–5 product code, demo, evaluation, and release documentation are integrated. Final acceptance and best-effort integration-branch publication remain.
+- Active task: `IL-P5-PRODUCT-STATUS-POST-INTEGRATION` is refreshing this status after R-16 integration; then perform final acceptance and best-effort integration-branch publication.
+- Next action: independently verify this status-only update, record the final acceptance basis and remaining limitations, then publish the accepted integration SHA to the integration branch if remote state permits.
+- Open blockers: no known mandatory implementation blocker. Live external provider behavior and production deployment remain unverified; IncidentLens is not production-ready. The earlier Grafana gate exit 137 cause remains unexplained, although the later exact full gate passed.
+- Repair budgets: parent release-doc task remains exhausted at 2/2; metrics reconciliation, status refresh, and evidence hygiene children completed at 0/1. The post-integration status child has 0/1. Historical counters and rejected SHAs remain preserved in `tasks.json`/`PROGRESS.md`.
 - Latest full product gate: `timeout --signal=TERM --kill-after=30s 1200s ./scripts/verify.sh` passed exit 0 on exact product SHA `7ad316b907a04276f1c9c7833fe7501565ce36c4` at 2026-12-05T22:10:29Z–22:19:46Z. See [gate evidence](evidence/IL-P5-DEMO/7ad316b907a04276f1c9c7833fe7501565ce36c4/post-integration-attempt-2/RESULT.md).
 - Clean-clone local demo: exact docs candidate `04800748a100f740b9f1237a12c7abeef0c8d286`; README workflow, seven-scenario Playwright, telemetry/model outage cases, and scoped cleanup passed. See [clean-clone evidence](evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/clean-clone-default/RESULT.md).
-- Implementation completion: 16/16 mandatory requirements (100%) on the verified release-doc candidate 99d; R-16 is implemented and verified but not integrated.
-- Verified integration completion: 15/16 mandatory requirements (93.75%) on accepted branch 7ad. The integration branch does not yet contain R-16. Recommended R-17/R-18 are accepted and integrated.
+- Implementation completion: 16/16 mandatory requirements (100%) are implemented and verified on the integrated product tree.
+- Verified integration completion: 16/16 mandatory requirements (100%) on accepted branch `feat/phase2-planning` at `d772c9d`. Recommended R-17/R-18 are also accepted and integrated.
 
 ## Requirement matrix
 
@@ -33,7 +33,7 @@
 | R-13 | Production auth, workspace isolation, resource limits and security regressions | Mandatory | ACCEPTED_INTEGRATED | Auth `72667d1`, isolation `91f70cd`, limits `bb201f9`; gate `083dc05` |
 | R-14 | Seven-scenario instrumented demo and reset | Mandatory | ACCEPTED_INTEGRATED | Exact accepted demo SHA `7ad316b`; [gate evidence](evidence/IL-P5-DEMO/7ad316b907a04276f1c9c7833fe7501565ce36c4/post-integration-attempt-2/RESULT.md) |
 | R-15 | Reproducible retrieval and deterministic investigation-quality evaluation | Mandatory | ACCEPTED_INTEGRATED | Retrieval `165fc04`; findings evaluator `f453feee` |
-| R-16 | Accurate release docs and clean-clone deployment acceptance | Mandatory | VERIFIED_UNINTEGRATED | Exact release-doc [tester](evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/tester/RESULT.md), [reviewer](evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/reviewer/REPORT.md), and [clean-clone result](evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/clean-clone-default/RESULT.md); metric-only correction at `99d` is separately tester/reviewer approved |
+| R-16 | Accurate release docs and clean-clone deployment acceptance | Mandatory | ACCEPTED_INTEGRATED | Exact hygiene candidate [tester](evidence/IL-P5-RELEASE-EVIDENCE-GIT-HYGIENE/dde616de295f4eec29c709d25742957a9a890819/tester/RESULT.md), [reviewer](evidence/IL-P5-RELEASE-EVIDENCE-GIT-HYGIENE/dde616de295f4eec29c709d25742957a9a890819/reviewer/REPORT.md), and [clean-clone result](evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/clean-clone-default/RESULT.md); exact docs/evidence tree integrated at `d772c9d` |
 | R-17 | Persisted chat and safe Grafana discovery | Recommended | ACCEPTED_INTEGRATED | Chat/Grafana `454fee7`; full gate |
 | R-18 | Expanded roles and self-monitoring dashboard | Recommended | ACCEPTED_INTEGRATED | Roles/dashboard `0dc7df4`; integrated gate `5361802` |
 
