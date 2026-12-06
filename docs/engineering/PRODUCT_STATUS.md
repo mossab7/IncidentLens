@@ -2,36 +2,41 @@
 
 ## RESUME
 
-- Authoritative integration branch: `feat/phase2-planning`.
-- Latest accepted product tree: `5361802c207ca6e07911b546c782aced4f92ac0f`; roles/dashboard product commit `0dc7df40cddcbd8dd65dd504935f3df8085ffd3c`.
-- Current phase: Phase 4 roles/dashboard is completed and integrated. Phase 5 demo is next; release documentation and clean-clone deployment remain outstanding.
-- Active tasks: `IL-P5-DEMO-CURRENT-BASE-RECOVERY` is READY for architecture review; `IL-P5-DEMO` parent repair budget remains exhausted at 3/3; citation child repair count remains 1/2.
-- Next action: define the clean current-base port from accepted SHA 5361802c, then recover the seven-scenario implementation while preserving the accepted role/auth/E2E code and all engineering state.
-- Open blockers: no external blocker. The old demo candidate `cc2590c` is preserved but unaccepted; its diff deletes/rewrites task-state files and overlaps 21 accepted role/auth/E2E paths, so it cannot be merged wholesale.
-- Repair budgets: roles original 3/3, current-base 2/2, final recovery 3/3 (completed); demo parent 3/3; demo citation child 1/2; new current-base recovery 0/2; release docs 1/2. No counters reset.
-- Latest full gate: `timeout 1200 ./scripts/verify.sh` passed with exit 0 on integrated SHA `5361802c207ca6e07911b546c782aced4f92ac0f` at 2026-12-05T14:09:12Z–14:14:38Z. Evidence: `docs/engineering/evidence/IL-P4-ROLES-DASHBOARD-ACCEPTANCE-RECOVERY/5361802c207ca6e07911b546c782aced4f92ac0f/tester/`.
-- Implementation completion: 14/16 mandatory requirements fully implemented (87.5%); R-14 is partial and R-16 is not implemented.
-- Verified integration completion: 14/16 mandatory requirements accepted/integrated (87.5%). Recommended R-18 roles/dashboard is now accepted/integrated; recommended status remains outside the mandatory denominator.
+- Authoritative integration branch: `feat/phase2-planning` at `7ad316b907a04276f1c9c7833fe7501565ce36c4`.
+- Latest verified release-doc candidate: `99d495f5c389ef88724c156b164362405cc2ad27`, based on 7ad; documentation-only and not integrated. Its metrics-only correction passed exact-SHA tester/reviewer checks. Those reports are preserved in the canonical state worktree at `docs/engineering/evidence/IL-P5-RELEASE-METRICS-RECONCILIATION/99d495f5c389ef88724c156b164362405cc2ad27/{tester/RESULT.md,reviewer/REPORT.md}`. This file refresh is a separate docs-only candidate and is pending its own exact-SHA acceptance.
+- Current phase: Phase 1–5 product code, demo, and evaluation are integrated. Final release documentation/status and final acceptance are in progress.
+- Active task: `IL-P5-PRODUCT-STATUS-REFRESH` is being updated from the current evidence. Parent `IL-P5-RELEASE-DOCS` is decomposing recovery children and awaits product-status refresh, then final docs integration/acceptance.
+- Next action: finish and independently verify this status-document candidate; then squash the accepted documentation/evidence diff onto 7ad, confirm no executable paths changed, record final acceptance, and publish the integration branch best-effort.
+- Open blockers: this product-status refresh and final release-doc integration/acceptance. Live external provider behavior and production deployment remain unverified; IncidentLens is not production-ready. The earlier Grafana gate exit 137 cause remains unresolved although the later exact full gate passed.
+- Repair budgets: parent release-doc task remains exhausted at 2/2; metric reconciliation child completed at 0/1; this status refresh child is 0/1. All other historical repair counters and rejected candidates remain recorded in `tasks.json`/`PROGRESS.md` without resets.
+- Latest full product gate: `timeout --signal=TERM --kill-after=30s 1200s ./scripts/verify.sh` passed exit 0 on exact product SHA `7ad316b907a04276f1c9c7833fe7501565ce36c4` at 2026-12-05T22:10:29Z–22:19:46Z. See [gate evidence](evidence/IL-P5-DEMO/7ad316b907a04276f1c9c7833fe7501565ce36c4/post-integration-attempt-2/RESULT.md).
+- Clean-clone local demo: exact docs candidate `04800748a100f740b9f1237a12c7abeef0c8d286`; README workflow, seven-scenario Playwright, telemetry/model outage cases, and scoped cleanup passed. See [clean-clone evidence](evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/clean-clone-default/RESULT.md).
+- Implementation completion: 16/16 mandatory requirements (100%) on the verified release-doc candidate 99d; R-16 is implemented and verified but not integrated.
+- Verified integration completion: 15/16 mandatory requirements (93.75%) on accepted branch 7ad. The integration branch does not yet contain R-16. Recommended R-17/R-18 are accepted and integrated.
 
 ## Requirement matrix
 
-| ID | Original requirement | Class | Status | Evidence / note |
+| ID | Requirement | Class | Status | Evidence |
 |---|---|---|---|---|
-| R-01 | Compose platform starts API, worker, PostgreSQL/pgvector, and frontend | Mandatory | ACCEPTED_INTEGRATED | Phase 1 integration `cf394aff`; independent full gate |
-| R-02 | Backend foundation, workspace auth, incident CRUD, readiness and metrics | Mandatory | ACCEPTED_INTEGRATED | Phase 1 integration `cf394aff`; auth hardening `72667d1` |
-| R-03 | Authenticated Alertmanager ingestion, deduplication and incident lifecycle | Mandatory | ACCEPTED_INTEGRATED | Phase 1 integration `cf394aff`; lifecycle regressions |
-| R-04 | Persistent investigation loop with deterministic tools and evidence | Mandatory | ACCEPTED_INTEGRATED | Phase 1 plus Phase 3 tools integration `e2ef0f4` |
-| R-05 | Live UI follows investigations through SSE | Mandatory | ACCEPTED_INTEGRATED | Phase 1 integration `cf394aff`; real Compose browser flow |
-| R-06 | Full Phase 1 unit, integration, browser and CI verification gate | Mandatory | ACCEPTED_INTEGRATED | Phase 1 recovery `cf394aff`; independent verification |
-| R-07 | SSRF-safe Prometheus and Loki adapters | Mandatory | ACCEPTED_INTEGRATED | Phase 2 integration `a799902`; independent tests/review |
-| R-08 | Knowledge ingestion, chunking, provenance and embedding versioning | Mandatory | ACCEPTED_INTEGRATED | Phase 2 integration `a799902`; retrieval evidence `165fc04` |
-| R-09 | Workspace-scoped lexical, vector and hybrid retrieval | Mandatory | ACCEPTED_INTEGRATED | Phase 2 `a799902`; retrieval report/evidence `165fc04` |
-| R-10 | Bounded schema-validated tools and evidence-backed findings | Mandatory | ACCEPTED_INTEGRATED | `e2ef0f4`; independent review and integrated gate |
-| R-11 | OpenAI-compatible/Ollama decision providers with deterministic mode and bounded deadlines | Mandatory | ACCEPTED_INTEGRATED | `2a13c74`; independent review and full gate |
-| R-12 | Complete operational UI, responsive/accessibility states and replay/reconnect | Mandatory | ACCEPTED_INTEGRATED | Investigation, knowledge, chat citation, theme/accessibility, history, and long-content child evidence; umbrella integrated at `3547bd2`, full gate passed |
-| R-13 | Production auth, tenant isolation, limits and security regressions | Mandatory | ACCEPTED_INTEGRATED | Production auth `72667d1`, workspace isolation `91f70cd`, request limits `bb201f9`; integrated full gate `083dc05` |
-| R-14 | Reproducible instrumented demo with scenarios and reset | Mandatory | IN_PROGRESS | Preserved old parent `cc2590c` is unintegrated; approved manifest/seed children remain; current-base reconstruction and real Compose/PostgreSQL/telemetry/browser acceptance pending |
-| R-15 | Retrieval and deterministic investigation-quality evaluation with limitations | Mandatory | ACCEPTED_INTEGRATED | Retrieval evidence `165fc04`; evaluator `f453feee` with independent tester/reviewer and full gate |
-| R-16 | Clean-clone README, deployment, troubleshooting and final release documentation | Mandatory | NOT_STARTED | `IL-P5-RELEASE-DOCS` remains blocked on accepted demo and clean-clone release workflow; README currently contains only the title and remains scheduled for release-doc work |
-| R-17 | Persisted chat and safe Grafana discovery | Recommended | ACCEPTED_INTEGRATED | Chat/Grafana and cancellation persistence regression integrated at `454fee7` |
-| R-18 | Expanded roles and self-monitoring dashboard | Recommended | ACCEPTED_INTEGRATED | Product squash `0dc7df4`; integrated full gate `5361802` exit 0; exact candidate review approved and candidate full gate passed |
+| R-01 | Compose API, worker, PostgreSQL/pgvector and frontend | Mandatory | ACCEPTED_INTEGRATED | Phase 1 `cf394aff`; full gate |
+| R-02 | Backend foundation, workspace auth, incidents, readiness and metrics | Mandatory | ACCEPTED_INTEGRATED | Phase 1 `cf394aff`; auth `72667d1` |
+| R-03 | Alertmanager ingestion, deduplication and incident lifecycle | Mandatory | ACCEPTED_INTEGRATED | Phase 1 `cf394aff`; lifecycle regressions |
+| R-04 | Persistent investigation loop, bounded tools and evidence | Mandatory | ACCEPTED_INTEGRATED | Phase 3 tools `e2ef0f4` |
+| R-05 | Live investigation UI over replayable SSE | Mandatory | ACCEPTED_INTEGRATED | Phase 1 Compose browser workflow; Phase 4 UI `3547bd2` |
+| R-06 | Full unit, integration, browser and CI verification | Mandatory | ACCEPTED_INTEGRATED | Phase 1 recovery `cf394aff`; current full gate at 7ad |
+| R-07 | SSRF-safe Prometheus and Loki adapters | Mandatory | ACCEPTED_INTEGRATED | Phase 2 `a799902` |
+| R-08 | Knowledge ingestion, provenance and embedding versioning | Mandatory | ACCEPTED_INTEGRATED | Phase 2 `a799902`; retrieval evidence `165fc04` |
+| R-09 | Workspace-scoped lexical, vector and hybrid retrieval | Mandatory | ACCEPTED_INTEGRATED | Phase 2 `a799902`; benchmark `165fc04` |
+| R-10 | Schema-validated investigation tools and evidence-backed findings | Mandatory | ACCEPTED_INTEGRATED | `e2ef0f4`; independent review/gate |
+| R-11 | Deterministic, OpenAI-compatible and Ollama decision providers with bounded deadlines | Mandatory | ACCEPTED_INTEGRATED | `2a13c74`; full gate |
+| R-12 | Operational UI, accessibility/responsive states and reconnect/replay | Mandatory | ACCEPTED_INTEGRATED | UI acceptance `3547bd2`; full gate |
+| R-13 | Production auth, workspace isolation, resource limits and security regressions | Mandatory | ACCEPTED_INTEGRATED | Auth `72667d1`, isolation `91f70cd`, limits `bb201f9`; gate `083dc05` |
+| R-14 | Seven-scenario instrumented demo and reset | Mandatory | ACCEPTED_INTEGRATED | Exact accepted demo SHA `7ad316b`; [gate evidence](evidence/IL-P5-DEMO/7ad316b907a04276f1c9c7833fe7501565ce36c4/post-integration-attempt-2/RESULT.md) |
+| R-15 | Reproducible retrieval and deterministic investigation-quality evaluation | Mandatory | ACCEPTED_INTEGRATED | Retrieval `165fc04`; findings evaluator `f453feee` |
+| R-16 | Accurate release docs and clean-clone deployment acceptance | Mandatory | VERIFIED_UNINTEGRATED | Exact release-doc [tester](evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/tester/RESULT.md), [reviewer](evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/reviewer/REPORT.md), and [clean-clone result](evidence/IL-P5-RELEASE-DOCS/04800748a100f740b9f1237a12c7abeef0c8d286/clean-clone-default/RESULT.md); metric-only correction at `99d` is separately tester/reviewer approved |
+| R-17 | Persisted chat and safe Grafana discovery | Recommended | ACCEPTED_INTEGRATED | Chat/Grafana `454fee7`; full gate |
+| R-18 | Expanded roles and self-monitoring dashboard | Recommended | ACCEPTED_INTEGRATED | Roles/dashboard `0dc7df4`; integrated gate `5361802` |
+
+## Release limitations
+
+The demo and clean-clone run use local PostgreSQL, Prometheus, Loki and a deterministic decision provider. They do not verify live external LLM/model quality. Production identity issuance, SSO, token rotation and login UI are not provided; the deployment owner must supply a trusted identity and credential-delivery boundary. The checked-in Compose configuration is for development, testing and demonstrations. Production topology, secret management, SLOs, backups/restore and scale testing remain unverified. Do not describe the product as production-ready.

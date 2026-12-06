@@ -1,0 +1,24 @@
+Candidate SHA: 92c486a83229324f90c7443f0e17a5d74624b57c
+Base SHA: 7ad316b907a04276f1c9c7833fe7501565ce36c4
+Approved source docs candidate: 01cf0fe4386b4b1c1c6b03ba2147892a8bb60dfe
+Timestamp UTC: 2026-12-06T00:39:35Z
+
+Command: git diff --cached --check
+Exit code: 0
+
+Command: git diff --check 7ad316b907a04276f1c9c7833fe7501565ce36c4..HEAD
+Exit code: 0
+
+Command: Python 3 local Markdown link and fence check on changed Markdown files
+Exit code: 0
+Result: All inspected local links resolve and fenced blocks are balanced.
+
+Command: candidate ancestry and changed-path inspection
+Exit code: 0
+Result: candidate parent is exact 7ad316b907a04276f1c9c7833fe7501565ce36c4; changed paths are README.md/docs only; rejected 1f87e0f and 37e68ee are not ancestors.
+
+Command: evidence repackaging and credential-pattern scan (during staging)
+Exit code: 0
+Result: Five gzip files decompress byte-for-byte to source logs with recorded SHA-256 values; no high-confidence secret or sensitive/generated path findings.
+
+The staged candidate contains no application source, test, dependency, migration, Compose, CI, or verification-script changes. No product tests or aggregate gate were run because this is a docs/evidence-only recovery. Existing exact 7ad code gate remains applicable.

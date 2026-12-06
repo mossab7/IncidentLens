@@ -1,5 +1,12 @@
 # Known issues and environment limitations
 
+The dated entries below are historical environment observations, not assertions about the
+current host. Later isolated Compose verification passed on product SHA
+7ad316b907a04276f1c9c7833fe7501565ce36c4; the exact result is documented in
+RELEASE_STATUS.md. The demo and Grafana runners use unique Compose projects and
+Compose-assigned project networks. The 2026-12-03 address-pool failure did not reproduce in
+that accepted full gate.
+
 ## 2026-11-29: Node.js and pnpm are unavailable
 
 The host does not have Node/pnpm. The pinned frontend commands are run in the Node 22 Compose image during `scripts/verify.sh`; host availability is not required for that gate.
@@ -19,4 +26,4 @@ The contributor-guide example `pnpm --dir frontend test --run` does not match th
 
 ## 2026-12-03: Compose frontend command hit Docker subnet exhaustion
 
-`docker compose -p il-p4-ui-knowledge-focused run --rm --no-deps frontend pnpm lint` could not create Compose's default bridge network because the Docker daemon's predefined address pools are fully subnetted. The equivalent pinned Node image command (`docker run --rm --network none ... pnpm lint/test/build`) passes without creating a network. Real browser E2E runs use an explicitly created isolated bridge subnet.
+At that time, `docker compose -p il-p4-ui-knowledge-focused run --rm --no-deps frontend pnpm lint` could not create a default network because the daemon address pools were exhausted. The frontend checks also ran in the pinned Node image without network access. Later accepted browser/demo runners use unique Compose project names and Compose-assigned project networks; they do not create custom subnets. That isolated setup passed the full gate on the accepted product snapshot listed above.

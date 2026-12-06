@@ -1,0 +1,1 @@
+Independent tester supplied a redacted log. Raw local log contains a disposable test database URL and was not copied. Evidence copy strips trailing terminal padding only. No credential-bearing content was intentionally retained.
