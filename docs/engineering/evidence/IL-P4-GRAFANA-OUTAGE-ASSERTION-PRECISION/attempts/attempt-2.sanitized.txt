@@ -1,6 +1,0 @@
-started_utc=2026-12-04T21:34:22Z
-ended_utc=2026-12-04T21:35:19Z
-exit=1
-command=timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh
-summary=Grafana discovery spec passed 1/1. The outage spec did not execute because Playwright reported a TypeScript syntax error from missing closing braces in the negative-case list. The script verified owned-resource cleanup.
-owned_resource_cleanup=verified

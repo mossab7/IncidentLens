@@ -1,4 +1,0 @@
-command=bash -n scripts/test-grafana-e2e.sh
-started_utc=2026-12-04T21:19:26Z
-ended_utc=2026-12-04T21:19:26Z
-exit=0

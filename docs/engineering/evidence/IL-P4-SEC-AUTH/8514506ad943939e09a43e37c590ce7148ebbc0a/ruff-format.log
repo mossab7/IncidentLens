@@ -1,3 +1,0 @@
-COMMAND: uv run ruff format --check backend tests
-62 files already formatted
-EXIT: 0

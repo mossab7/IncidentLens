@@ -1,5 +1,0 @@
-GET /healthz HTTP 200
-GET /readyz HTTP 200
-GET frontend / HTTP 200
-dynamic_frontend_url=http://127.0.0.1:50835
-compose_project=incidentlens-demo-425009-18167

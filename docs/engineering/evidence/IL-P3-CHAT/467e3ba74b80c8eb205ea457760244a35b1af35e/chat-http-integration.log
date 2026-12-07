@@ -1,5 +1,0 @@
-
-[2026-11-30T23:02:29Z] COMMAND: env TEST_DATABASE_URL=postgresql+asyncpg://incidentlens:incidentlens@localhost:15463/incidentlens PYTHONPATH=backend uv run pytest tests/integration/test_chat_http.py -q
-.......                                                                  [100%]
-7 passed in 5.42s
-[2026-11-30T23:02:36Z] EXIT: 0

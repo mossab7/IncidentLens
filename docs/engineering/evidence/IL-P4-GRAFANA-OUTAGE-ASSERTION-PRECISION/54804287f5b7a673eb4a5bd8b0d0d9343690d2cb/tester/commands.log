@@ -1,3 +1,0 @@
-2026-12-04 21:44:33 UTC | pnpm --dir frontend run test | exit 127 | frontend-test.log
-2026-12-04 21:44:47 UTC | timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh | exit 0 | grafana-e2e.log
-2026-12-04 21:46:39 UTC | git diff --check 81be328b383463f3213473a8b3aa5d9938699764 54804287f5b7a673eb4a5bd8b0d0d9343690d2cb | exit 0 | diff-check.log

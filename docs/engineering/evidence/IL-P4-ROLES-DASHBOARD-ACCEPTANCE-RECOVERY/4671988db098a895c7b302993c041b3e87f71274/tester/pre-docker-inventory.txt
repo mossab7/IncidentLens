@@ -1,4 +1,0 @@
-Effective worktree Compose project inventory:
-All containers with candidate Compose project label:
-Networks with candidate Compose project label:
-Volumes with candidate Compose project label:

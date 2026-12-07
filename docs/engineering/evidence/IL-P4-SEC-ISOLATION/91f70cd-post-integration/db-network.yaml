@@ -1,5 +1,0 @@
-networks:
-  default:
-    ipam:
-      config:
-        - subnet: 10.242.22.0/24

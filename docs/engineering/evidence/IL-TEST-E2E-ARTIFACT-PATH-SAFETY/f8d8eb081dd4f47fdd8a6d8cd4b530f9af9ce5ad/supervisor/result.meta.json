@@ -1,8 +1,0 @@
-{
-  "task": "IL-TEST-E2E-ARTIFACT-PATH-SAFETY",
-  "candidate_sha": "f8d8eb081dd4f47fdd8a6d8cd4b530f9af9ce5ad",
-  "command": "timeout 120s python3 -m pytest -q tests/test_run_e2e_cleanup.py",
-  "exit_code": 0,
-  "result": "4 passed; system pytest warned unknown asyncio_mode config option",
-  "timestamp_utc": "2026-12-03T23:28:53+00:00"
-}

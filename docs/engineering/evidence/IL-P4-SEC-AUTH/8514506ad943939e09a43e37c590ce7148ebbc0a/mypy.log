@@ -1,3 +1,0 @@
-COMMAND: PYTHONPATH=backend uv run mypy backend/app
-Success: no issues found in 33 source files
-EXIT: 0

@@ -1,4 +1,0 @@
-start_utc=2026-12-05T12:22:28Z
-end_utc=2026-12-05T12:22:43Z
-exit_code=0
-command=timeout --signal=TERM --kill-after=20s 600s docker run --rm --user 1000:1000 -e HOME=/tmp -e COREPACK_HOME=/tmp/corepack -e PNPM_HOME=/tmp/pnpm -e PNPM_STORE_DIR=/tmp/pnpm-store -v /tmp/incidentlens-grafana-data-tester-2e7b681/frontend:/workspace -w /workspace node:22-bookworm-slim sh -lc "node --version && corepack pnpm --version && corepack pnpm install --frozen-lockfile && corepack pnpm run test"

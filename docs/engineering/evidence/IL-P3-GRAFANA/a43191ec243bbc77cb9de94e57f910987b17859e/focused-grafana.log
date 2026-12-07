@@ -1,7 +1,0 @@
-Using CPython 3.11.2 interpreter at: /usr/bin/python3.11
-Creating virtual environment at: .venv
-Installed 45 packages in 124ms
-ERROR: file or directory not found: tests/test_api.py
-
-
-no tests ran in 0.00s

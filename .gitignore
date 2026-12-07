@@ -14,6 +14,26 @@ frontend/vite.config.js
 frontend/vite.config.d.ts
 *.tsbuildinfo
 .env
+
+# AI-agent configuration and local orchestration state. These files are
+# intentionally kept locally for contributors and are not product inputs.
+.codex/
+AGENTS.md
+docs/engineering/
+docs/reports/
+docs/PROGRESS.md
+scripts/verify-agent-setup.sh
+
+# Local agent prompts, checkpoints, ledgers, execution traces and logs.
+**/.agents/
+**/agent-logs/
+**/checkpoints/
+**/execution-logs/
+**/prompts/
+*.prompt
+*.prompt.md
+*.agent.log
+*.execution.log
 .grafana-e2e.*
 .incidentlens-demo/
 .incidentlens-demo-host-origin-*/

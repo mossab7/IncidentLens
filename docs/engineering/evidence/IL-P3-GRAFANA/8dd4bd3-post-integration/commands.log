@@ -1,4 +1,0 @@
-[2026-12-01T00:15:32Z] START timeout 1200 ./scripts/verify.sh
-[2026-12-01T00:17:08Z] END exit=0
-[2026-12-01T00:17:34Z] START GRAFANA_TEST_CIDR=10.240.254.0/24 timeout 900 ./scripts/test-grafana-e2e.sh
-[2026-12-01T00:18:22Z] END exit=0

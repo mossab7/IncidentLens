@@ -1,1 +1,0 @@
-Raw outputs are retained in accompanying `.log` or `.log.gz` files. Compressed logs preserve the exact original bytes and are used where Compose output trailing whitespace would violate git diff --check.

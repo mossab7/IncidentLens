@@ -1,9 +1,0 @@
-START 2026-12-01T00:35:47Z
-COMMAND: PYTHONPATH=backend timeout 120 uv run pytest tests/test_auth_security.py -q
-Using CPython 3.11.2 interpreter at: /usr/bin/python3.11
-Creating virtual environment at: .venv
-Installed 45 packages in 123ms
-.............                                                            [100%]
-13 passed in 2.29s
-EXIT: 0
-END 2026-12-01T00:35:51Z

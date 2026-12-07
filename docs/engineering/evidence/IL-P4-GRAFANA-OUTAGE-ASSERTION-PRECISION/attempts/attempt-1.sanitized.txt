@@ -1,6 +1,0 @@
-started_utc=2026-12-04T21:32:43Z
-ended_utc=2026-12-04T21:33:40Z
-exit=1
-command=timeout --signal=TERM --kill-after=30s 900s ./scripts/test-grafana-e2e.sh
-summary=The real Grafana route reached the healthy datasource assertion. PostgreSQL integration passed 7/7; the test failed because the new assertion expected `fields` at frame root, while the real Grafana frame exposes `schema.fields`. The script verified owned-resource cleanup.
-owned_resource_cleanup=verified

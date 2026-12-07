@@ -1,8 +1,0 @@
-Role: independent tester
-Candidate SHA: 47bfe239d8711e862d161232fcd5fbe1beccf0c0
-Worktree: /tmp/incidentlens-p4-ui-investigations-r5-tester-47bfe239
-Initial status: clean detached HEAD
-Isolated Compose project: incidentlens-r5-independent
-Ports: DB 55641, API 18041, frontend 15141
-Task-owned Docker subnet: 10.32.222.0/24
-Host artifact mount: tester/playwright-results -> /app/frontend/test-results
